@@ -1,14 +1,16 @@
-# Serein Atelier
+# Serein
 
 **1.0.0　/　Windows 11 x64　/　Electron · React · Astryx**
 
 Serein 是自用桌面界面框架。用 Atelier 调好外观与交互，再用 `$serein` 创建独立应用。新应用拥有自己的名字、图标、依赖和版本，开发与运行都可以脱离 Atelier。
 
-[开始体验](#在这台电脑上打开)　·　[创建自己的应用](docs/reuse.md)　·　[复用组件](docs/components.md)　·　[本轮验证](docs/preview/1.0.0/README.md)　·　[开发路线图](docs/roadmap.md)
+[下载与恢复](docs/backup.md)　·　[开始体验](#在这台电脑上打开)　·　[创建自己的应用](docs/reuse.md)　·　[复用组件](docs/components.md)　·　[本轮验证](docs/preview/1.0.0/README.md)　·　[开发路线图](docs/roadmap.md)
 
 ![落日主题下的 Serein Atelier 工作台](docs/preview/1.0.0/atelier.png)
 
 ## 在这台电脑上打开
+
+从 GitHub 下载时，先看[私有备份与恢复指南](docs/backup.md)。源码与大体积的 Windows 程序分开保存。
 
 本机交付目录为 `release/1.0.0/`。双击 `Atelier/Serein Atelier.exe` 即可打开，复制到别处时保留完整的 Atelier 文件夹。开发构建可通过根目录的 [Atelier.cmd](Atelier.cmd) 打开。默认使用「落日」，明暗跟随系统。窗口默认 18 px 圆角，支持缩放、最大化和还原。品牌标志采用[落霞](docs/brand/README.md)，切换主题时保持不变。
 
@@ -28,7 +30,7 @@ Serein 是自用桌面界面框架。用 Atelier 调好外观与交互，再用 
 | 窗口与托盘 | **窗口外观** 打开独立预览，再回到主窗更换主题。**设置** 可切换语言、开启托盘并决定关闭窗口时的行为。 |
 | 动效与快捷键 | **动效实验室** 慢放和重播徽标、按钮、开关、导航与页面切换，导出动效 JSON。按 Ctrl+K 搜索命令，Ctrl+B 收起侧栏，Ctrl+, 打开设置。 |
 
-[明暗对照](docs/preview/0.9.0/components.png)　·　[动效实验室](docs/preview/0.9.0/motion.png)　·　[紧凑窗口](docs/preview/0.9.0/compact.png)　·　[操作记录](docs/preview/0.9.0/events.png)　·　[上一版体验](docs/preview/0.5.0/README.md)　·　[原型外框对照](docs/preview/compare.html)
+[明暗对照](docs/preview/0.9.0/components.png)　·　[动效实验室](docs/preview/0.9.0/motion.png)　·　[紧凑窗口](docs/preview/0.9.0/compact.png)　·　[操作记录](docs/preview/0.9.0/events.png)　·　[0.9.0 体验](docs/preview/0.9.0/README.md)　·　[原型外框对照](docs/preview/compare.html)
 
 ### 关闭后会留下什么
 

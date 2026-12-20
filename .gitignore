@@ -5,8 +5,19 @@ dist/
 *.log
 test-results/
 .DS_Store
-/*.lnk
 
 /templates/*/vendor/
 /templates/*/release/
 /release/
+
+# Local preferences and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+.serein/
+profile/
+*.lnk
+*.pfx
+*.p12
+*.key

@@ -21,7 +21,7 @@
 
 ## 安装或迁移技能
 
-本机已经安装 1.0.0。要移到另一台自己的开发机，复制 `release/1.0.0/Serein-1.0.0.zip`。在目标机将包解压到 Codex 的 `skills` 目录，得到 `serein/SKILL.md`、`agents`、`assets`、`references` 和 `scripts`。若目录已有版本，先留存旧版并检查本地改动。只复制源码树内的 `skills/serein` 会缺少随包构建的模板和组件。
+首次设置时，从[私有备份](backup.md)下载 `Serein-Skill-1.0.0.zip`，或从原开发机复制 `release/1.0.0/Serein-1.0.0.zip`。在目标机将包解压到 Codex 的 `skills` 目录，得到 `serein/SKILL.md`、`agents`、`assets`、`references` 和 `scripts`。若目录已有版本，先留存旧版并检查本地改动。只复制源码树内的 `skills/serein` 会缺少随包构建的模板和组件。
 
 在 PowerShell 中，下面两行可确认默认目录里的版本。使用自定义 Codex 目录时，换成实际安装位置。
 
