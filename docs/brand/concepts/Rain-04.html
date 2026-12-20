@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Serein Atelier · 雨滴比例</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#16203e;font:14px/1.5 "Segoe UI Variable","Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1120px,94%);margin:0 auto;padding:28px 0 24px}header,nav,.row,.links,.sizes,.controls label,.actions,.tilebar{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:0 1px 23px}h1{margin:0;font-weight:600;font-size:21px;letter-spacing:-.6px}header small{font:500 12px 'Segoe UI';color:#5f6b88;letter-spacing:2px}
+a{color:#425587;text-decoration:none}a:hover{text-decoration:underline}button{cursor:pointer;color:inherit;background:none;border:0;border-radius:10px;font:inherit;padding:9px 14px;white-space:nowrap}button:hover{background:#e9edf9}button:focus-visible,a:focus-visible{outline:3px solid #86a3ff}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:18px}.work,.controls,.tilebar{background:white;border:1px solid #e4e8f2;border-radius:19px;overflow:hidden}
+.work{display:grid;grid-template-rows:1fr 115px}.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;gap:21px;min-height:343px;padding:42px 16px 28px}
+#fullmark{display:flex;transition:color .15s}.caption{position:absolute;left:23px;top:19px;color:#667797;font-size:12px;letter-spacing:.03em}#current{color:#3459cd;background:#eef3ff;border-radius:8px;padding:5px 10px}.brand{display:flex;align-items:center;justify-content:center;gap:.29em;font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-weight:600;letter-spacing:-.045em;line-height:1.1;white-space:nowrap;font-size:clamp(24px,3.7vw,50px)}.inverse{background:#111c40;color:white;font-size:29px}.brand svg{height:1.15em;width:1.15em}.controls{padding:24px;display:flex;flex-direction:column}h2{font-size:18px;letter-spacing:-.3px;margin:0}output{font:500 14px 'Segoe UI';font-variant-numeric:tabular-nums;color:#3859bc}nav{gap:3px;padding:4px;background:#f2f4f9;border-radius:12px;margin:18px 0 2px}nav button{font-size:13px;flex:1;padding:7px 4px;color:#53627d}nav button[aria-pressed=true]{background:white;color:#2547bf;box-shadow:0 1px 4px #14264c1c;font-weight:600}
+.controls label{margin-top:22px;font-size:13px}input{width:100%;margin:11px 0 2px;cursor:pointer;accent-color:#4165e7}.actions{margin-top:auto;padding-top:25px}.primary{background:#3656d8;color:white;padding:10px 19px}.primary:hover{background:#2a47bd}
+.tilebar{margin-top:18px;gap:0}.strip{flex:1;padding:18px 26px;min-width:0}.strip+.strip{background:#e9eef9;flex:.72}.strip h3{font-size:13px;font-weight:500;color:#5b6884;margin:0 0 12px}.sizes{gap:12px}.sizes div{display:flex;align-items:center;flex-direction:column;gap:5px;color:#647391;font-size:11px}.sizes span{height:68px;display:grid;place-items:center}.mono{color:#152345}.links{margin:19px 2px 0;color:#687592;font-size:13px;flex-wrap:wrap}.links div{display:flex;gap:18px;flex-wrap:wrap}.icon{display:block}
+@media(max-width:800px){.deck{grid-template-columns:1fr}.tilebar{display:block}.controls label{margin-top:14px}.hero{min-height:296px}.brand{font-size:clamp(21px,6vw,38px)}.strip{padding:16px}.links{gap:6px}.work{grid-template-rows:1fr 92px}header small{letter-spacing:1px}.sizes{gap:4px}.controls{padding:19px}}
+</style></head><body>
+<main><header><h1>Serein Atelier</h1><small>RAIN &nbsp; / &nbsp; 04</small></header>
+<div class="deck"><section class="work">
+<div class="hero"><span class="caption">双雨滴 &nbsp; / &nbsp; 矢量样稿</span><div id="fullmark"></div><div class="brand" id="mainbrand"></div></div>
+<div class="brand inverse" id="inverse"></div></section>
+<section class="controls"><div class="row"><h2>形态微调</h2><span id="current">微圆</span></div>
+<nav aria-label="比例预设"><button data-mode="0">长尖</button><button data-mode="1">圆头</button><button data-mode="2">短尖</button><button data-mode="3">微圆</button></nav>
+<label for="round">尖端半径 <output id="rv"></output></label><input type="range" id="round" min="0.5" max="13" step="0.5" value="4">
+<label for="length">雨滴长度 <output id="lv"></output></label><input type="range" id="length" min="108" max="152" step="1" value="126">
+<label for="gap">中间留白 <output id="gv"></output></label><input type="range" id="gap" min="10" max="30" step="1" value="20">
+<div class="actions"><button id="reset">重置</button><button class="primary" id="download">导出 SVG</button></div>
+</section></div>
+<section class="tilebar">
+<div class="strip"><h3>应用图标</h3><div id="app" class="sizes"></div></div>
+<div class="strip"><h3>单色标志</h3><div id="tray" class="sizes"></div></div>
+</section>
+<footer class="links"><div>提案原图<a href="A3.1-Straight.png">A3.1 &nbsp;↗</a><a href="A3.2-Balance.png">A3.2 &nbsp;↗</a><a href="A3.4-Poise.png">A3.4 &nbsp;↗</a></div><span>预设为几何近似值 · 参数以 200 × 200 画板为准</span></footer></main>
+<script>
+const el=id=>document.getElementById(id), fields=['round','length','gap'].map(el)
+const presets=[[.5,152,14],[12,114,16],[.5,132,20],[4,126,20]]
+const n=x=>Number(x.toFixed(3))
+function makePath(r,L,g){
+ const R=27,angle=-.69,k=(R-r)/L, angleDiff=Math.acos(k)
+ const norm=a=>[Math.cos(a),Math.sin(a)],delta=norm(angle),out=norm(angle-angleDiff),inside=norm(angle+angleDiff)
+ const b=delta.map((v,i)=>100-v*(L*.35)-inside[i]*(R+g/2-L*.35*k))
+ const t=delta.map((v,i)=>b[i]+v*L)
+ const extent=Math.max(...b.map(v=>Math.abs(v-100)+R),...t.map(v=>Math.abs(v-100)+r))
+ fit=Math.min(1,95/extent)
+ const pt=(c,v,R)=>c.map((x,i)=>n(x+v[i]*R)).join(' ')
+ return 'M'+pt(b,out,R)+'L'+pt(t,out,r)+'A'+r+' '+r+' 0 0 1 '+pt(t,inside,r)+'L'+pt(b,inside,R)+'A'+R+' '+R+' 0 1 1 '+pt(b,out,R)+'Z'
+}
+let path='',fit=1
+function svg(id,size,mode){
+ let fill=mode==='ink'?'#142346':mode==='color'?'url(#'+id+')':'#fff'
+ let gradient='<defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="74" y1="2" x2="120" y2="199"><stop stop-color="#46BAFF"/><stop offset=".53" stop-color="#426DF6"/><stop offset="1" stop-color="#452FE5"/></linearGradient></defs>'
+ let tile=mode==='app'?'<rect width="200" height="200" rx="49" fill="url(#'+id+')"/>':''
+ let scale=(mode==='app'?0.79:mode==='ink'?1.02:1)*fit
+ return '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="'+size+'" height="'+size+'" viewBox="0 0 200 200" aria-hidden="true">'+(tile||mode==='color'?gradient:'')+tile+'<g transform="translate(100 100) scale('+scale+') translate(-100 -100)"><path fill="'+fill+'" d="'+path+' '+reversePath(path)+'"/></g></svg>'
+}
+function reversePath(p){let re=/[ML](-?[.\d]+) (-?[.\d]+)|A([.\d]+) ([.\d]+) 0 ([01]) 1 (-?[.\d]+) (-?[.\d]+)/g;return p.replace(re,(s,a,b,c,d,e,f,g)=>a===undefined?'A'+c+' '+d+' 0 '+e+' 1 '+n(200-f)+' '+n(200-g):s[0]+n(200-a)+' '+n(200-b))}
+function draw(){
+ let val=fields.map(x=>Number(x.value))
+ path=makePath(...val)
+ const i=presets.findIndex(x=>x.every((v,j)=>v===val[j]))
+ document.querySelectorAll('nav button').forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)))
+ el('current').textContent=i<0?'自定义':document.querySelectorAll('nav button')[i].textContent
+ ;['rv','lv','gv'].forEach((id,j)=>el(id).textContent=val[j])
+ el('fullmark').innerHTML=svg('big',196,'color')
+ el('mainbrand').innerHTML=svg('brand',56,'color')+'Serein Atelier'
+ el('inverse').innerHTML=svg('dark',38,'white')+'Serein Atelier'
+ for(const [id,mode,values] of [['app','app',[16,20,24,32,48,64]],['tray','ink',[16,20,24,32,48]]])
+ el(id).innerHTML=values.map(s=>'<div><span>'+svg(id+s,s,mode)+'</span>'+s+' px</div>').join('')
+}
+function choose(i){fields.forEach((f,j)=>f.value=presets[i][j]);draw()}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>choose(i))
+fields.forEach(f=>f.oninput=draw)
+el('reset').onclick=()=>choose(3)
+el('download').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([svg('rain',512,'color').replace('aria-hidden="true"','role="img" aria-label="Serein"')],{type:'image/svg+xml'}))
+ const link=document.createElement('a');link.href=url;link.download='Serein-Rain-'+fields.map(f=>f.value).join('-')+'.svg';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+choose(3)
+</script></body></html>

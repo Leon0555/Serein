@@ -1,0 +1,8 @@
+.sr-grid{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:14px}
+.sr-grid-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.sr-table-frame{border:1px solid var(--hairline);border-radius:var(--radius-card);background:var(--base);min-width:0;overflow:auto;scrollbar-width:thin}
+.sr-table-frame :where(th,td){font-variant-numeric:tabular-nums}
+/* Spacer cells span all columns and must retain the virtualizer's height. */
+.sr-table-frame :where(tr:not([aria-hidden="true"])>td:not([colspan])){height:var(--row);font-size:13px}
+.sr-col-settings .range{width:min(55%,250px)}
+.sr-grid [role=alert]{color:var(--negative)}

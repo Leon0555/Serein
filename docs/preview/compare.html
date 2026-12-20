@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+<title>Serein Atelier · 窗口外框</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#faf9f8;color:#242327;font:16px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}
+  main{max-width:1072px;margin:auto;padding:46px 26px 60px}
+  header{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.4px;font-weight:610}
+  h1{font-size:clamp(25px,3vw,35px);letter-spacing:-1px;margin:38px 0 4px}
+  p{margin:0 0 26px;color:#5f5f67}
+  section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,446px),1fr));gap:20px}
+  a{display:block;border-radius:16px;background:white;color:inherit;text-decoration:none;overflow:hidden;border:1px solid #e3e3e6}
+  a:hover,a:focus-visible{outline:2px solid #c04417;outline-offset:3px}
+  .detail{height:218px;overflow:hidden;position:relative;background:#e5e7eb}
+  .detail img{position:absolute;transform:scale(2);transform-origin:0 0;inset:-84px auto auto -84px}
+  .caption{display:flex;align-items:center;gap:10px;padding:16px 21px;justify-content:space-between}
+  .caption span{color:#6a686e;font-size:14px}
+  @media(max-width:520px){
+    main{padding:26px 16px}
+    .detail{height:145px}
+    .detail img{transform:none;inset:-34px auto auto -34px}
+    .caption{flex-wrap:wrap;padding:14px 16px}
+  }
+  footer{margin-top:24px;font-size:14px;color:#5f5f67}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="../../apps/atelier/assets/brand/mark.svg" width="32" alt="">Serein Atelier</header>
+  <h1>圆角与投影</h1>
+  <p>同一台 Windows 11 电脑，窗口固定为 1200 × 800。左上角放大两倍，点任意图片查看完整窗口。</p>
+  <section>
+    <a href="shadow/radius-native.png">
+      <div class="detail"><img alt="系统原生外框与侧栏的左上角" src="shadow/radius-native.png"></div>
+      <div class="caption"><strong>系统原生</strong><span>保留系统阴影</span></div>
+    </a>
+    <a href="shadow/radius-16.png">
+      <div class="detail"><img alt="16 px外框与侧栏的左上角" src="shadow/radius-16.png"></div>
+      <div class="caption"><strong>16 px</strong><span>接近侧栏圆角</span></div>
+    </a>
+    <a href="shadow/radius-18.png">
+      <div class="detail"><img alt="18 px外框与侧栏的左上角" src="shadow/radius-18.png"></div>
+      <div class="caption"><strong>18 px</strong><span>默认 · 柔和投影</span></div>
+    </a>
+    <a href="shadow/radius-20.png">
+      <div class="detail"><img alt="20 px外框与侧栏的左上角" src="shadow/radius-20.png"></div>
+      <div class="caption"><strong>20 px</strong><span>外框弧度最大</span></div>
+    </a>
+  </section>
+  <footer>在 Atelier 的「窗口外观」里切换外框。系统原生由 Windows 绘制阴影，三档大圆角共用随明暗模式变化的柔和投影。</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "kind": "serein.motion",
+  "version": 1,
+  "recipe": {
+    "target": "page",
+    "mode": "lively",
+    "speed": 0.25,
+    "duration": 550,
+    "stiffness": 265,
+    "damping": 25,
+    "scale": 75,
+    "travel": 90
+  }
+}

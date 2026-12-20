@@ -1,0 +1,14 @@
+{
+  "name": "@serein/tokens",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {},
+  "files": [
+    "src"
+  ]
+}

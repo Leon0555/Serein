@@ -1,0 +1,35 @@
+{
+  "kind": "serein.theme",
+  "version": 2,
+  "theme": "sunset",
+  "mode": "system",
+  "density": "standard",
+  "card": 24,
+  "control": 16,
+  "motion": "lively",
+  "shadows": true,
+  "colors": {
+    "light": {
+      "accent": "#255780",
+      "onAccent": "#FFFFFF",
+      "base": "#FFFFFF",
+      "panel": "#F3F9FF",
+      "rail": "#F5F5F6",
+      "stroke": "#E7E7EB",
+      "ink": "#1F2025",
+      "muted": "#67686F",
+      "field": "#B4B5BD"
+    },
+    "dark": {
+      "accent": "#FFBB82",
+      "onAccent": "#1C181B",
+      "base": "#19191B",
+      "panel": "#222225",
+      "rail": "#232326",
+      "stroke": "#36363B",
+      "ink": "#F3F3F5",
+      "muted": "#B2B2BD",
+      "field": "#666671"
+    }
+  }
+}

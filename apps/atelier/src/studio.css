@@ -1,0 +1,101 @@
+.theme-studio{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.studio-bar,.studio-bar-end,.base-select,.design-caption,.album-copy,.album-sync,.ink-cell,.ink-input,.checks-link,.contrast-item,.editor-error{
+  display:flex;align-items:center;min-width:0
+}
+.studio-bar,.album-copy,.album-sync,.ink-cell,.editor-error{justify-content:space-between;gap:12px}
+.studio-bar{min-height:34px;flex-wrap:wrap}
+.base-select{gap:12px}
+.base-select>span{white-space:nowrap;font-size:13px;color:var(--muted)}
+.base-select>*:last-child{width:158px;min-width:0}
+.studio-bar-end{gap:4px}
+.tool-line{width:1px;height:20px;background:var(--hairline);margin:0 8px}
+.studio-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.9cqw,26px)}
+.design-caption{justify-content:space-between;margin:0 0 10px 2px;height:23px}
+.shell .design-caption h2{font-size:15px;font-weight:600}
+.draft-dot{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.draft-dot::before{content:'';background:var(--accent);width:6px;aspect-ratio:1;border-radius:50%}
+.album-window{background:var(--base);border:1px solid var(--hairline);border-radius:18px;display:grid;
+  grid-template-columns:52px minmax(0,1fr);padding:10px;gap:clamp(12px,1.6cqw,20px);min-width:0}
+.album-nav{border-radius:var(--radius-sidebar);display:flex;align-items:center;flex-direction:column;
+  color:var(--muted);gap:12px;padding:10px 0;background:var(--rail-bg)}
+.album-nav svg{box-sizing:content-box;width:18px;height:18px;padding:9px;stroke-width:1.7}
+.album-nav svg:first-child{color:var(--accent);background:var(--wash);border-radius:var(--radius-control)}
+.album-content{padding:6px 6px 0 0;min-width:0}
+.album-card{background:var(--panel);border:1px solid var(--hairline);border-radius:var(--radius-card);
+  box-shadow:var(--card-depth);overflow:clip;min-width:0}
+.album-cover{position:relative;height:clamp(72px,8.7cqw,123px)}
+.album-cover .scene::before{background-size:100% 510%}
+.album-copy{padding:12px clamp(10px,1.5cqw,16px);color:var(--ink);gap:6px}
+.album-copy h3{font-size:15px}
+.album-copy small{font-size:12px;display:block;margin-top:2px;color:var(--muted)}
+.album-sync{font-size:13px;min-height:var(--row);padding-inline:3px;color:var(--ink)}
+.studio-tabs{width:min(320px,60%)}
+.checks-link{border:0;background:transparent;color:var(--positive);gap:6px;font-size:13px;padding:6px 0}
+.checks-link svg{width:16px;height:16px}
+.checks-link.review{color:var(--warning)}
+.checks-link:hover{text-decoration:underline;text-underline-offset:3px}
+.ink-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 20px;column-gap:clamp(24px,3cqw,42px)}
+.ink-cell{height:calc(var(--row) + 14px);gap:6px}
+.ink-cell:nth-child(n+4){border-top:1px solid var(--hairline)}
+.ink-cell label{font-size:13px;cursor:text}
+.ink-input{gap:8px;background:var(--base);border:1px solid var(--hairline);height:36px;padding:5px 9px 5px 5px;
+  border-radius:var(--radius-control);flex:none}
+.ink-input:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.ink-cell[data-invalid=true] .ink-input{border-color:var(--negative);color:var(--negative)}
+.ink-input input{border:none;background:none;margin:0;outline:none;padding:0}
+.ink-input input[type=color]{width:24px;height:24px;cursor:pointer;border-radius:calc(var(--radius-control) - 4px);overflow:clip;
+  box-shadow:0 0 0 1px var(--hairline)}
+.ink-input input[type=color]:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.ink-input input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.ink-input input[type=color]::-webkit-color-swatch{border:0}
+.ink-input input:not([type=color]){font:13px var(--mono);width:7.3ch;color:inherit;letter-spacing:.015em}
+.studio-size .range,.studio-size .choice{width:clamp(250px,50%,420px)}
+.contrast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.contrast-item{padding:14px 16px;background:var(--panel);border:1px solid var(--hairline);color:var(--ink);
+  border-radius:var(--radius-card);gap:12px;text-align:left}
+.contrast-item:hover{border-color:var(--field-stroke)}
+.contrast-item strong{font-size:13px;font-weight:570}
+.contrast-item small{display:block;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+.contrast-item>svg{margin-left:auto;flex:none;color:var(--positive);width:16px}
+.contrast-item[data-pass=false]>svg,.promote-warn{color:var(--warning)}
+.aa{display:grid;place-items:center;border-radius:var(--radius-control);box-shadow:0 0 0 1px var(--hairline);
+  width:40px;height:40px;font-size:18px;font-weight:600;flex:none}
+.editor-error{background:color-mix(in srgb,var(--negative) 7%,var(--base));color:var(--negative);
+  border-radius:var(--radius-card);font-size:13px;padding:5px 12px}
+.chips-preview{position:absolute;inset:auto 12px 12px auto;border-radius:30px;
+  padding:4px;background:var(--base);box-shadow:0 1px 8px #0002;display:flex;gap:3px}
+.chips-preview i{width:18px;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px #0001}
+@container body-area (width < 875px){
+  .theme-studio{gap:16px}
+  .ink-grid{padding-inline:14px;column-gap:18px}
+  .contrast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .album-window{grid-template-columns:40px minmax(0,1fr);gap:10px;padding:7px}
+  .album-nav svg{padding:6px}
+  .album-copy h3{font-size:14px}
+  .album-content{padding-right:2px}
+  .album-copy{padding:9px}
+}
+@container body-area (width < 750px){
+  .ink-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ink-cell:nth-child(3){border-top:1px solid var(--hairline)}
+  .album-window{grid-template-columns:minmax(0,1fr)}
+  .album-content{padding:0}
+  .album-nav{display:none}
+  .base-select>*:last-child{width:124px}
+}
+@container body-area (width < 605px){
+  .studio-pair,.contrast-grid{grid-template-columns:minmax(0,1fr)}
+  .studio-head .astryx-button svg{display:none}
+}
+@media(max-height:720px){
+  .album-cover{height:62px}
+  .theme-studio{gap:13px}
+  .album-copy{padding-block:8px}
+  .ink-cell{height:53px}
+}
+
+.checks-link.invalid{color:var(--negative)}
+.album-sync:has(input)>*{width:100%;min-width:0}
+.album-copy{padding-block:clamp(8px,calc(var(--scale-pad) - 8px),16px)}
+@media(max-height:720px){.album-copy{padding-block:clamp(6px,calc(var(--scale-pad) - 12px),12px)}}
+@container body-area (width < 780px){.studio-tabs:lang(en){width:278px}}

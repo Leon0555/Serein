@@ -1,0 +1,21 @@
+{
+  "name": "serein",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm --filter @serein/atelier build && pnpm --filter @serein/browser-check build",
+    "start": "pnpm --filter @serein/atelier start",
+    "test": "pnpm --filter @serein/atelier test && pnpm --filter @serein/browser-check test",
+    "test:desktop": "pnpm --filter @serein/atelier test",
+    "test:browser": "pnpm --filter @serein/browser-check test",
+    "kit": "node tools/kit.mjs",
+    "test:kit": "node --test --test-concurrency=1 tests/kit/*.test.mjs",
+    "serein": "node skills/serein/scripts/serein.mjs",
+    "test:standalone": "node tests/kit/standalone.mjs",
+    "portable": "pnpm --filter @serein/atelier build && node tools/atelier-windows.mjs"
+  },
+  "version": "1.0.0"
+}

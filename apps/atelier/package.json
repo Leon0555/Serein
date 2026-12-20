@@ -1,0 +1,32 @@
+{
+  "name": "@serein/atelier",
+  "productName": "Serein Atelier",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "start": "electron .",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs"
+  },
+  "dependencies": {
+    "@serein/tokens": "workspace:*",
+    "@serein/motion": "workspace:*",
+    "@serein/ui": "workspace:*",
+    "@serein/layouts": "workspace:*",
+    "@serein/electron": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "0.562.0",
+    "motion": "15.0.3"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.8.2",
+    "playwright": "1.62.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

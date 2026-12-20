@@ -1,0 +1,18 @@
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:1}
+:root[data-motion=off] *, :root[data-motion=off] *::before, :root[data-motion=off] *::after{
+  animation-duration:.001ms!important;transition-duration:0s!important;scroll-behavior:auto!important;
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:0s!important;scroll-behavior:auto!important}
+}
+
+:root[data-motion=soft] .page{animation-name:appear-soft}
+@keyframes appear-soft{from{opacity:0}}
+@keyframes enter{from{opacity:0;translate:0 7px}}
+@keyframes sr-forward{from{opacity:0;translate:12px 0}}
+@keyframes sr-back{from{opacity:0;translate:-12px 0}}
+.sr-enter{animation:enter var(--motion) var(--curve)}
+.sr-forward{animation:sr-forward var(--motion) var(--curve)}
+.sr-back{animation:sr-back var(--motion) var(--curve)}
+:root[data-motion=soft] :is(.sr-enter,.sr-forward,.sr-back){animation-name:appear-soft}

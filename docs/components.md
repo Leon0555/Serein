@@ -1,0 +1,101 @@
+# 在 React 项目中复用 Serein
+
+**1.0.0　·　组件与工作区接入**
+
+新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
+
+先看 [最小 React 应用](../tests/browser/src/main.tsx)。它和 [Atelier](../apps/atelier/src/main.tsx) 共用控件、布局和动效。前者在普通浏览器运行，后者多了一层 Electron 桌面能力。
+
+| 需要 | 入口 | 由项目决定 |
+| --- | --- | --- |
+| 颜色、圆角与密度 | [@serein/tokens](../packages/tokens/src/index.ts) | 开放的主题、品牌色与默认值 |
+| 动效、系统偏好 | [@serein/motion](../packages/motion/src/index.ts) | 切换时机与业务反馈 |
+| 控件、表格与反馈 | [@serein/ui](../packages/ui/src/index.ts) | 组成表单、校验输入、写入数据 |
+| 页面结构 | [@serein/layouts](../packages/layouts/src/index.ts) | 品牌、导航、内容、操作和快捷键 |
+| Windows 桌面能力 | [@serein/electron](../packages/electron/src/index.cjs) | 应用标识、图标、入口、可用功能 |
+
+## 先跑通一个页面
+
+当前包通过 pnpm 工作区引用，直接提供 TypeScript 源码。使用 React 自动 JSX 转换。在项目的 `package.json` 中按需声明 `workspace:*` 依赖，示例见 [浏览器项目清单](../tests/browser/package.json)。不要在普通页面导入 Electron 主进程。
+
+~~~tsx
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { defaults } from '@serein/tokens'
+import { Button, SereinProvider, TextInput } from '@serein/ui'
+import { CompactLayout } from '@serein/layouts'
+import '@serein/ui/styles.css'
+import '@serein/layouts/styles.css'
+
+function RenamePreview() {
+  const [prefix, edit] = useState('Summer')
+  return <CompactLayout label="文件名预览" actions={
+    <Button label="重置" onClick={() => edit('Summer')} />
+  }>
+    <TextInput label="文件名前缀" value={prefix} onChange={edit} />
+    <output>{prefix.trim() || 'Untitled'}-01.jpg</output>
+  </CompactLayout>
+}
+
+createRoot(document.getElementById('root')!).render(
+  <SereinProvider design={{ ...defaults, theme: 'ocean' }} locale="zh-CN">
+    <RenamePreview />
+  </SereinProvider>
+)
+~~~
+
+每个文档挂一个 `SereinProvider`。它把主题变量、明暗模式与减少动态效果偏好同步到文档根节点，弹窗使用同一份外观。UI 样式包含 Astryx 的基础样式和重置。采用全屏窗口时，由自己的入口决定滚动边界、背景和标题区。
+
+`design` 控制页面，`brand` 可覆盖浅深模式的强调色与前景色。标志资源由应用独立提供。`useSerein().t(中文, 英文)` 根据 `locale` 选择内置文案，项目可用 `labels` 按英文原文补充翻译。桌面菜单和内置语言目前覆盖简体中文和英文。
+
+## 组合布局
+
+| 布局 | 常用方式 | 可运行参考 |
+| --- | --- | --- |
+| `SidebarLayout` | 提供导航项目、当前页、品牌、侧栏宽度和折叠偏好。窄屏自动收起。`desktop` 开启标题区，`embedded` 允许嵌入其他页面。 | [Atelier](../apps/atelier/src/main.tsx) 和 [文件列表](../apps/atelier/src/examples.tsx) |
+| `SplitLayout` | `list` 放搜索与选择，子节点放详情。列表和详情各有可访问名称。 | [模拟线路](../apps/atelier/src/routes.tsx) |
+| `DashboardLayout` | `metrics` 放摘要，子节点承载表格或图表。 | [模拟事件](../apps/atelier/src/monitor.tsx) |
+| `ConversationLayout` | `history` 放话题，`composer` 放输入操作，子节点是消息内容。 | [本地留言](../apps/atelier/src/examples.tsx) |
+| `CompactLayout` | 标题、表单与一组主次操作。 | [独立预览](../apps/atelier/src/preview.tsx) |
+
+`SettingsCenter` 只显示已启用且有内容的分组。`useAppKeys` 接收可选的设置、侧栏和命令面板动作。`CommandMenu` 的每一项都绑定项目实际提供的操作。关闭能力时同步移除入口与快捷键。
+
+## 交互约定
+
+- **编辑**　每条记录使用独立的 `key` 和 [useAutosave](../packages/ui/src/save.ts)。`edit(value)` 默认等待 500 ms，`edit(value, 'now')` 用于开关，`edit(value, 'hold')` 暂停提交不完整输入。输入法组词结束后再提交有效值。`flush()` 适合失焦或回车，`retry()` 供失败后手动重试。
+- **保存**　同一编辑器一次只执行一个写入。较早的请求完成时不会把新草稿标成已保存。写入函数失败时要拒绝 Promise。`dirty` 为真时由业务决定留在原页、等待或放弃。组件卸载会取消未发出的计时任务，不会替业务保存草稿。
+- **应用**　如果软件运行中需要额外确认，已保存的值和运行中的快照分别持有。停止操作独立于编辑校验。[示例](../apps/atelier/src/routes.tsx) 只操作内存。
+- **弹窗**　`Modal` 有 sm、md、lg、xl 四档宽度。传入 `dirty` 后，按 Esc 或点击关闭图标会先确认放弃。主动取消按钮是否保留输入由调用方决定。`Toast` 支持撤销，持续错误留在对应字段附近。
+- **页面状态**　[StatusPanel](../apps/atelier/src/states.tsx) 支持首次、载入、正常、空数据、无结果、错误、离线和禁用。正常时直接显示内容。其他状态的按钮由调用方绑定实际恢复动作。
+
+## 让另一个项目还原设计
+
+1. 在「主题编辑」导出 JSON。使用 [`decodeTheme`](../packages/tokens/src/codec.ts) 检查文件。仅在 `result.ok` 时将 `result.value` 传给 `SereinProvider`。若只需对照局部效果，在已有根提供器中使用 `DesignPreview`，传入 `design` 和 `scheme`。新主题文件带有 `serein.theme` 标识和格式版本 2。旧版本 1 文件会从主题标识与尺寸重建，忽略冗余的 CSS 变量表。
+2. 在「组件库」调整控件并复制示例。复制内容是带导入的 TSX 函数组件。按钮示例带当前预览用的配色和参数，已有全局主题的页面可直接复用其中的 `Button`。表单会带上示例输入值。接入业务时把演示回调替换成真实动作。
+3. 从「动效实验室」导出版本 1 的 `serein.motion`。使用 [`decodeMotion` 和 `motionSettings`](../packages/motion/src/recipe.ts) 生成适用于 Motion 的过渡、初始缩放和位移比例。传入系统减弱动态效果或项目关闭动效的状态。灵动模式按基准时长和速度同时调节刚度与阻尼，实际稳定时间受二者影响。轻盈模式使用缓动，位移与缩放变化减半。
+4. 两类文件上限均为 32 KB。选取文件后先检查字节数，校验成功再替换当前参数。读取失败时保留旧数据。工作台的 CSS 导出供样式表引用，Atelier 只从 JSON 还原设计。
+
+[独立使用示例](../tests/browser/src/main.tsx) 的 **Load design** 可以依次载入主题、动效，再点 **Replay**。示例对笔记应用自己的图标与文字执行同一套参数，未打包 Atelier 的图片或调校页面。
+
+## 使用大表格
+
+[DataGrid](../packages/ui/src/grid.tsx) 基于 Astryx Table。`id` 决定列偏好的存储键，`rowKey` 使用稳定记录标识，不能用当前排序后的下标。列名可随语言变更，列 `key` 保持稳定。首列保留，最后一列使用剩余宽度。可调整列宽、显隐、排序和多选，按需固定首列。
+
+普通文本表格默认从 100 行启用虚拟滚动。用 `cellClass` 着色，使用 `compare` 为带单位的显示值提供数值排序。包含 `render` 的自定义列使用常规渲染。超大数据若必须使用自定义内容，先分批提供数据。
+
+仅在用户改变筛选条件时更新 `filterKey`。主动排序和筛选会回到首条结果。数据源持续刷新时保持键值不变，保留可见位置。列设置存于 `serein.grid.v1.<id>`，不在该键保存业务内容。
+
+## 需要桌面窗口时
+
+参考 [主进程入口](../apps/atelier/electron/main.cjs)、[桥接类型](../packages/electron/src/bridge.d.ts) 和 [窗口适配](../apps/atelier/src/frame.ts)。`createDesktop` 接收应用标识、本地入口、图标及显式能力开关。`size` 可选 `standard`、`compact`、`workspace`、`conversation`。
+
+- `features` 下的 `settings`、`commands`、`tray`、`preview` 可独立关闭。托盘还需配置两个图标，实际是否显示由用户偏好决定。主窗口默认关闭即退出。
+- `preview` 复用一个附属窗口，限制桌面操作。Atelier 使用同源存储同步已保存的外观和语言。新项目自行决定共享哪些数据。
+- `formats` 限制主窗口可请求的文本导出格式。系统对话框由主进程打开。预览窗口不开放导出、托盘或创建新窗口。
+- Windows 18 px 自定义轮廓会配合独立阴影窗口。切换原生外框涉及重新创建窗口。收至托盘会释放页面。需要跨关窗保留的业务数据，应由应用持续保存。
+
+## 如何检查
+
+在仓库根目录先执行 `pnpm build`。`pnpm test:browser` 检查普通页面及独立构建，`pnpm test:desktop` 检查桌面交互和窗口。浏览器示例的构建过程会拒绝引入 Atelier 或 Electron 的运行时代码。
+
+独立模板、既有页面与版本切换的检查见 [1.0.0 实测](preview/1.0.0/README.md)。

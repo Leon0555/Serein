@@ -1,0 +1,26 @@
+{
+  "name": "@serein/browser-check",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "@serein/tokens": "workspace:*",
+    "@serein/motion": "workspace:*",
+    "@serein/ui": "workspace:*",
+    "@serein/layouts": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "0.562.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "playwright": "1.62.1"
+  }
+}

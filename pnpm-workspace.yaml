@@ -1,0 +1,7 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+  - 'tests/browser'
+allowBuilds:
+  '@astryxdesign/core': false
+  esbuild: false

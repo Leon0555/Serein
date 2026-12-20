@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.cache/
+*.tsbuildinfo
+*.log
+test-results/
+.DS_Store
+/*.lnk
+
+/templates/*/vendor/
+/templates/*/release/
+/release/

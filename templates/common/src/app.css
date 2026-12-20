@@ -1,0 +1,67 @@
+html,body,#root{margin:0;overflow:hidden;background:transparent}
+body{line-height:1.5}
+.brand span{overflow:hidden;text-overflow:ellipsis}
+.brand img{border-radius:8px}
+.sr-settings,.workspace{max-width:960px;margin-inline:auto}
+.shell .workspace [role=alert],.dialog-body [role=alert]{color:var(--negative);font-size:13px}
+.list-card{padding:var(--scale-pad);background:var(--panel)}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.summary>span,.metric>span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.summary:not(.sr-compact .summary){margin-bottom:16px}
+.items{display:grid;gap:8px;min-width:0}
+.item-row,.record,.item-check{display:flex;align-items:center;min-width:0;gap:10px}
+.item-row{
+  background:var(--base);border:1px solid var(--hairline);border-radius:var(--radius-control);
+  padding:3px 8px;min-height:var(--row)
+}
+.item-check,.record,.themes button{
+  color:inherit;background:none;border:none;border-radius:var(--radius-control);font:inherit
+}
+.item-check,.record{text-align:left;padding:8px;overflow-wrap:anywhere}
+.item-check{flex:1;align-self:stretch}
+.item-check[aria-pressed=true] span{color:var(--muted);text-decoration:line-through}
+.item-check svg,.record svg{width:18px;height:18px;flex:none;stroke-width:1.7;color:var(--muted)}
+.item-check[aria-pressed=true] svg,.item-check:hover svg{color:var(--accent)}
+.item-field{display:grid;gap:6px;min-width:0}
+.record{width:100%;min-height:var(--row);padding-inline:12px}
+.record:hover{background:var(--hovered)}
+.record[aria-pressed=true]{background:var(--wash);color:var(--accent)}
+.record[aria-pressed=true] svg{color:inherit}
+.record span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.detail{display:grid;gap:12px;min-height:190px;align-content:start}
+.detail h2{overflow-wrap:anywhere}
+.detail .actions{justify-content:flex-start;margin-top:22px}
+.metric{padding:var(--scale-pad);display:grid;gap:10px}
+.metric strong{font-size:25px;line-height:1.2}
+.sr-settings .row .astryx-segmented-control{flex:0 1 346px;max-width:346px;min-width:0}
+.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.themes button{display:flex;flex-direction:column;gap:8px;align-items:center;min-width:0;
+  padding:12px 4px;font-size:13px;border:1px solid var(--hairline);background:var(--panel);
+  transition:background var(--soft-motion),scale var(--soft-motion)}
+.themes button:hover{background:var(--hovered)}
+.themes button:active{scale:.98}
+.themes button[aria-pressed=true]{font-weight:600;background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--accent);border-color:transparent}
+.themes button span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:white}
+.shell.mini{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:color-mix(in srgb,var(--rail-bg) 55%,var(--panel))}
+.mini-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:4px 20px}
+.mini.sr-desktop .mini-head{padding-inline-start:max(20px,env(titlebar-area-x,0px));padding-inline-end:max(148px,calc(100% - env(titlebar-area-width,100%)))}
+.mini-head .icon-button{position:relative;z-index:2}
+.mini .brand{font-size:16px;height:38px;min-width:0;flex:1;padding:0}
+.mini .brand img{width:24px;border-radius:6px}
+.mini .icon-button{app-region:no-drag}
+.mini>main{overflow:auto;padding:4px 20px 16px;scrollbar-width:thin;container:body-area / inline-size}
+.mini .workspace{animation:enter var(--motion) var(--curve)}
+.mini .sr-compact{max-width:680px;gap:14px;box-shadow:var(--card-depth)}
+.mini .sr-compact>header,.mini .sr-compact>.summary{grid-row:1;grid-column:1}
+.mini .sr-compact>header{justify-self:start}
+.mini .sr-compact>.summary{justify-self:end;gap:20px}
+.mini .sr-compact .sr-state{min-height:160px}
+.mini .setting-list{background:var(--elevated)}
+.write-failure{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:12;
+  background:var(--elevated);color:var(--negative);padding:10px 16px;border-radius:var(--radius-control);box-shadow:var(--depth)}
+.write-failure button{margin-left:12px;border:0;background:none;color:var(--accent)}
+@container body-area (width<520px){
+  .themes{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+  .sr-settings .row{flex-wrap:wrap;padding-block:12px}
+  .mini .sr-compact>.summary{grid-row:2;justify-self:stretch}
+}

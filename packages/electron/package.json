@@ -1,0 +1,23 @@
+{
+  "name": "@serein/electron",
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "exports": {
+    ".": "./src/index.cjs",
+    "./geometry": "./src/window.cjs",
+    "./shadow": "./src/shadow.cjs",
+    "./bridge": "./src/bridge.d.ts"
+  },
+  "peerDependencies": {
+    "electron": "45.8.2"
+  },
+  "peerDependenciesMeta": {
+    "electron": {
+      "optional": true
+    }
+  },
+  "files": [
+    "src"
+  ]
+}

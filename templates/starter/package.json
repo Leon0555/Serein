@@ -1,0 +1,29 @@
+{
+  "name": "desktop-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc && vite build",
+    "start": "electron .",
+    "portable": "pnpm build && node tools/portable.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "0.562.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.8.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  },
+  "productName": "Lumen",
+  "main": "electron/main.cjs"
+}

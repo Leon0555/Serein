@@ -1,0 +1,87 @@
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import '@astryxdesign/theme-neutral/theme.css';
+@import '@serein/tokens/styles.css';
+@import '@serein/motion/styles.css';
+@import './grid.css';
+
+:root, body, .sr-design-sample, [data-astryx-theme], .shell, .dialog-body {
+  --font-family-body:var(--font);--font-family-heading:var(--font);
+  --radius-element:var(--radius-control);--radius-inner:max(4px,calc(var(--radius-control) - 3px));
+  --radius-container:var(--radius-card);
+  --color-accent:var(--accent);--color-on-accent:var(--on-accent);--color-accent-muted:var(--wash);
+  --color-text-primary:var(--ink);--color-text-secondary:var(--muted);--color-text-accent:var(--accent);
+  --color-border:var(--hairline);--color-border-control:var(--field-stroke);
+  --color-background-body:var(--base);--color-background-muted:var(--fill);
+  --color-background-surface:var(--elevated);--color-background-card:var(--elevated);
+  --color-background-popover:var(--elevated);
+}
+*{box-sizing:border-box}
+body,.shell,.dialog-body{font:14px/1.5 var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button:not([disabled]),[role=combobox]:not([aria-disabled=true]){cursor:pointer}
+button:disabled{cursor:default}
+:where(button:not(.astryx-button)):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.shell svg,.dialog-body svg{flex-shrink:0}
+.astryx-button svg,.astryx-segmented-control svg,.astryx-segmented-control-item svg{width:16px;height:16px}
+.astryx-button:not(:disabled){transition:scale var(--soft-motion) var(--curve),background-color var(--soft-motion)}
+.astryx-button:not(:disabled):active,.shell .icon-button:active{scale:.97}
+.astryx-button{font-weight:550}
+.astryx-button.sr-auto-size{min-height:var(--button);height:auto;box-sizing:border-box}
+.astryx-dialog{border-radius:var(--radius-card)}
+.astryx-dialog .dialog-dismiss{
+  display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;
+  background:transparent;border:0;color:var(--muted);border-radius:var(--radius-control);cursor:pointer;
+}
+.dialog-dismiss:hover{background:var(--hovered);color:var(--ink)}
+.dialog-dismiss:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.astryx-dialog::backdrop{clip-path:inset(0 round var(--window-radius,0px));background:rgba(16,15,21,.32)}
+
+.surface,.stage{border:1px solid var(--hairline);border-radius:var(--radius-card);background:var(--panel)}
+.tuning-rows,.setting-list{padding:0 var(--scale-pad)}
+.row{min-height:calc(var(--row) + 10px);font-weight:450}
+.row+.row{border-top:1px solid var(--separator)}
+.row-label{gap:10px;white-space:nowrap;font-weight:500}
+.row-label svg,.sheet h3 svg{width:17px;height:17px;color:var(--muted);stroke-width:1.8}
+.choice,.range{width:clamp(170px,53%,226px);min-width:0}
+.range{display:grid;grid-template-columns:minmax(0,1fr) 53px;align-items:center;gap:11px}
+.range>span{display:flex;justify-content:center;align-items:baseline;gap:3px;color:var(--ink);background:var(--elevated);border-radius:8px;
+  font-size:13px;font-variant-numeric:tabular-nums;border:1px solid var(--hairline);padding:5px 0}
+.range small{font-size:12px;color:var(--muted)}
+@supports (corner-shape:superellipse(1.45)){
+  :where(aside,.nav,.surface,.stage,.sheet,.painting,.preset-hero,.icon-button,.astryx-dialog,.astryx-button,
+    .astryx-text-input,.astryx-selector,.astryx-segmented-control,.astryx-popover){corner-shape:superellipse(1.45)}
+}
+.subtle{font-size:13px;line-height:1.55;color:var(--muted)}
+.toast{position:fixed;bottom:24px;left:50%;z-index:10;max-width:calc(100vw - 40px);display:flex;align-items:center;gap:14px;
+  padding:10px 13px 10px 16px;translate:-50% 0;color:var(--base);background:var(--ink);border-radius:var(--radius-control);
+  box-shadow:var(--depth);animation:enter var(--motion) var(--curve);font-size:13px}
+.toast>span{overflow-wrap:anywhere}
+.toast button{display:grid;place-items:center;flex:none;font-size:13px;min-height:24px;min-width:24px;font-weight:600}
+.toast button:hover{text-decoration:underline}
+.toast button:focus-visible{outline-color:currentColor}
+.dialog-body{display:flex;flex-direction:column;gap:18px;padding:2px 16px 16px}
+.dialog-body .actions{padding-top:4px}
+.dialog-body .preset-hero{height:122px}
+.dialog-body p{color:var(--nav-ink)}
+
+.actions,.row,.row-label{display:flex;align-items:center}
+.actions{justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between;gap:12px}
+.dialog-body[hidden]{display:none}
+.dialog-body{min-width:0;overflow:auto}
+.toast button{border:none;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
+.sr-text-button.astryx-button{color:var(--accent);padding-inline:6px}
+.sr-text-button.astryx-button:hover{text-decoration:underline}
+.sr-state{min-height:210px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.sr-state-icon{display:grid;place-items:center;height:48px;width:48px;margin-bottom:8px;color:var(--accent);background:var(--wash);border-radius:var(--radius-card)}
+.sr-state h3{margin:0;color:var(--ink);font-size:16px}
+.sr-state p{max-width:45ch;color:var(--muted);margin:0;font-size:13px}
+.sr-state .actions{justify-content:center;margin-top:12px}
+.sr-state[data-status=error] .sr-state-icon{color:var(--negative);background:color-mix(in srgb,var(--negative) 9%,var(--base))}
+[role=alert]{overflow-wrap:anywhere}
+:where(.sr-link){border:0;background:transparent;color:var(--accent);padding:0;cursor:pointer}
+.sr-link:hover{text-decoration:underline}
+
+.sr-design-sample{min-width:0;color:var(--ink);font:14px/1.5 var(--font)}
+.sr-design-sample>[data-astryx-theme]{color:inherit}
