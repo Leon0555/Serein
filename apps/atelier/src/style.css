@@ -57,11 +57,18 @@ html,body,#root,#root>[data-astryx-theme]{background:transparent}
 @media(max-height:735px){
   :root{--gap:20px}.page{padding-top:5px;padding-bottom:18px}.section-heading{margin-bottom:9px}
   .painting{height:clamp(72px,13.6vh,96px)}.stage{padding-block:16px}.sheet{padding:16px;gap:11px}
+  /* Keep the standard spacing at short heights, but preserve all three density steps. */
+  .preview .sheet{
+    --density-offset:calc((var(--scale-pad) - 20px) / 2);
+    padding-block:calc(var(--small-padding,16px) + var(--density-offset));
+    row-gap:calc(var(--small-gap,11px) + var(--density-offset));
+  }
   .tuning-rows{grid-template-rows:repeat(5,minmax(50px,1fr))}.row{min-height:50px}
 }
 @media(max-height:635px){
   :root{--gap:14px}.page{padding-top:8px;padding-bottom:12px}.painting{height:66px}
   .shell .palette{gap:6px}.stage{padding-block:12px}.sheet{padding:14px;gap:8px}.export-form{gap:7px}
+  .preview .sheet{--small-padding:14px;--small-gap:8px}
   .section-heading{margin-bottom:7px}
 }
 .shell:not(.collapsed) .brand{min-width:0}

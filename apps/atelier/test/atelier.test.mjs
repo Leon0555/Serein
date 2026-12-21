@@ -100,14 +100,29 @@ test('Atelier · Windows Electron round trip',{skip:process.platform!=='win32',t
         const card=document.querySelector('.sheet')
         const control=card.querySelector('.astryx-button')
         return [getComputedStyle(card).borderRadius,getComputedStyle(control).borderRadius,
-          card.getBoundingClientRect().height,getComputedStyle(card).boxShadow]
+          card.offsetHeight,getComputedStyle(card).boxShadow]
       })
       const original=await sample()
-      await text('紧凑').click()
-      const compact=await sample()
-      await text('舒适').click()
-      const roomy=await sample()
-      assert.ok(compact[2]<original[2] && original[2]<roomy[2])
+      const initialSize=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getSize())
+      async function measure(label, density) {
+        await text(label).click()
+        await page.waitForFunction(value=>document.documentElement.dataset.density===value,density)
+        return (await sample())[2]
+      }
+      // Smaller screens use two separate height breakpoints. Exercise both even on large monitors.
+      for (const [width,height] of [[1200,800],[1024,728],[900,600]]) {
+        await setSize(width,height)
+        await page.waitForFunction(([w,h])=>Math.abs(innerWidth-w)<=1 && Math.abs(innerHeight-h)<=1,[width,height])
+        await page.evaluate(()=>document.fonts.ready.then(()=>true))
+        const standard=(await sample())[2]
+        const compact=await measure('紧凑','compact')
+        const roomy=await measure('舒适','relaxed')
+        assert.ok(standard-compact>=6 && roomy-standard>=6,JSON.stringify({width,height,compact,standard,roomy}))
+        await homeFits(page)
+        assert.equal(await measure('标准','standard'),standard)
+      }
+      await setSize(...initialSize)
+      await page.waitForFunction(([w,h])=>Math.abs(innerWidth-w)<=1 && Math.abs(innerHeight-h)<=1,initialSize)
       await page.getByRole('slider',{name:'卡片圆角'}).press('End')
       await page.getByRole('slider',{name:'控件圆角'}).press('End')
       assert.deepEqual((await sample()).slice(0,2),['24px','16px'])
