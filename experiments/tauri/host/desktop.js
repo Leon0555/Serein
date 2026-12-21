@@ -27,9 +27,9 @@
       button.setAttribute('aria-label', labels[i++])
     }
   }
-  async function sync() {
+  async function sync(reveal = false) {
     const id = ++sequence
-    const info = await core.invoke('frame', { edge, dark })
+    const info = await core.invoke('frame', { edge, dark, reveal })
     if (id === sequence) {
       document.documentElement.dataset.caption = dark ? 'dark' : 'light'
       updateButtons(info.maximized)
@@ -55,7 +55,17 @@
     host.saveText = (name, format, text) => core.invoke('save_text', { name, format, text })
   }
   Object.defineProperty(window, 'serein', { value: Object.freeze(host) })
-  window.addEventListener('resize', () => { if (innerWidth && innerHeight) sync() })
+  let resume
+  function refresh() {
+    clearTimeout(resume)
+    if (!innerWidth || !innerHeight || document.hidden) return
+    sync()
+    // Do not reveal the decorative window ahead of its parent on taskbar restore.
+    resume = setTimeout(() => { if (!document.hidden) sync(true) }, 180)
+  }
+  window.addEventListener('resize', refresh)
+  window.addEventListener('focus', refresh)
+  document.addEventListener('visibilitychange', refresh)
   document.addEventListener('mousedown', event => {
     if (event.button === 0 && event.target.closest('.title-bar, .brand') && !event.target.closest('button, input, a')) {
       event.preventDefault()
@@ -79,7 +89,7 @@
       if (shown) return
       if (!document.querySelector('.shell,.sr-preview-host')) return requestAnimationFrame(showWhenReady)
       shown = true
-      requestAnimationFrame(() => caption('ready'))
+      requestAnimationFrame(() => caption('ready').then(() => sync(true)))
     }
     requestAnimationFrame(showWhenReady)
   })

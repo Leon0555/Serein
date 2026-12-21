@@ -12,3 +12,4 @@
 #lab-caption button:active { background: #85858540 }
 #lab-caption button[data-action="close"]:hover { background: #c42b1c; color: white }
 #lab-caption button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px }
+html, body, #root { background: transparent !important }

@@ -54,7 +54,10 @@ jobs:
       - name: Build the private x64 executable
         working-directory: experiments/tauri/src-tauri
         run: |
-          if (!(Test-Path Cargo.lock)) {cargo generate-lockfile; if ($LASTEXITCODE) {exit $LASTEXITCODE}}
+          cargo fmt --all
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          cargo test --release --locked
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
           cargo build --release --locked
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           Get-FileHash -Algorithm SHA256 target/release/serein-tauri-lab.exe | Format-List
@@ -65,6 +68,7 @@ jobs:
           path: |
             experiments/tauri/src-tauri/target/release/serein-tauri-lab.exe
             experiments/tauri/src-tauri/Cargo.lock
+            experiments/tauri/src-tauri/src/*.rs
             experiments/tauri/inputs.json
           retention-days: 2
           if-no-files-found: error

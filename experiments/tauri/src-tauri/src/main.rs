@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod outline;
+
 use serde::Serialize;
 use tauri::{Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
@@ -15,17 +17,20 @@ struct Metrics {
 }
 
 #[tauri::command]
-fn frame(window: WebviewWindow, edge: &str, dark: bool) -> Result<Metrics, String> {
+fn frame(window: WebviewWindow, edge: &str, dark: bool, reveal: bool) -> Result<Metrics, String> {
     if !matches!(edge, "native" | "16" | "18" | "20") {
         return Err("Invalid window outline".into());
     }
     let scale = window.scale_factor().map_err(|e| e.to_string())?;
     let size = window.inner_size().map_err(|e| e.to_string())?.to_logical::<u32>(scale);
     let maximized = window.is_maximized().map_err(|e| e.to_string())?;
-    let _ = dark;
+    let radius = edge.parse::<i32>().unwrap_or(0);
+    let hwnd = window.hwnd().map_err(|e| e.to_string())?.0;
+    let mode = outline::apply(window.label(), hwnd, radius, dark, reveal);
+    if mode.native_changed { window.set_shadow(radius == 0).map_err(|e| e.to_string())?; }
     Ok(Metrics {
         width: size.width, height: size.height, scale, maximized,
-        snapped: false, shaped: false, shadow: !maximized,
+        snapped: mode.snapped, shaped: mode.shaped, shadow: mode.shadow,
     })
 }
 
@@ -55,7 +60,7 @@ async fn preview(window: WebviewWindow) -> Result<bool, String> {
     }
     WebviewWindowBuilder::new(app, "preview", WebviewUrl::App("index.html".into()))
         .title("Serein · Preview")
-        .visible(false).decorations(false).shadow(true).transparent(true)
+        .visible(false).decorations(false).shadow(false).transparent(true)
         .disable_drag_drop_handler().inner_size(720.0, 520.0).min_inner_size(560.0, 400.0)
         .center().build().map_err(|e| e.to_string())?;
     Ok(true)
@@ -88,6 +93,12 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![frame, caption, preview, save_text])
         .on_window_event(|window, event| {
+            match event {
+                WindowEvent::Destroyed => outline::changed(window.label(), true),
+                WindowEvent::Moved(_) | WindowEvent::Resized(_) | WindowEvent::Focused(_) |
+                    WindowEvent::ScaleFactorChanged { .. } => outline::changed(window.label(), false),
+                _ => {}
+            }
             if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
                 if let Some(w) = window.get_webview_window("preview") {
                     let _ = w.close();
