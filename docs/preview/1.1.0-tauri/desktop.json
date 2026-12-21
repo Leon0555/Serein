@@ -1,0 +1,46 @@
+{
+  "light": {
+    "full": {
+      "pixels": 1232384,
+      "over16": 1374,
+      "percent": 0.111
+    },
+    "caption": {
+      "pixels": 40800,
+      "over16": 108,
+      "percent": 0.265
+    },
+    "outer": {
+      "pixels": 272384,
+      "over16": 0,
+      "percent": 0
+    },
+    "workbench": {
+      "pixels": 919200,
+      "over16": 1266,
+      "percent": 0.138
+    }
+  },
+  "dark": {
+    "full": {
+      "pixels": 1232384,
+      "over16": 1294,
+      "percent": 0.105
+    },
+    "caption": {
+      "pixels": 40800,
+      "over16": 98,
+      "percent": 0.24
+    },
+    "outer": {
+      "pixels": 272384,
+      "over16": 0,
+      "percent": 0
+    },
+    "workbench": {
+      "pixels": 919200,
+      "over16": 1196,
+      "percent": 0.13
+    }
+  }
+}

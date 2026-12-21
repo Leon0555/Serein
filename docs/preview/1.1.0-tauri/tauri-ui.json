@@ -1,0 +1,409 @@
+{
+  "kind": "tauri",
+  "checks": [
+    "shared workbench and 18 px preference",
+    "five themes × light and dark",
+    "dialog containment, Esc, focus return",
+    "preset save and Ctrl+B",
+    "component, layout, motion, theme editor and back",
+    "16/20/system/18 px switching, maximize and restore through caption",
+    "Ctrl+K, single preview, live theme and language sync, Ctrl+,",
+    "reject invalid and oversized exports without writing files",
+    "clean restart and persisted preferences"
+  ],
+  "images": {
+    "light-sunset": {
+      "rects": {
+        ".shell": [
+          0,
+          0,
+          1200,
+          800
+        ],
+        ".shell aside": [
+          12,
+          12,
+          200,
+          776
+        ],
+        ".brand": [
+          22,
+          12,
+          180,
+          78
+        ],
+        "h1": [
+          246.08,
+          44.45,
+          79.2,
+          35.09
+        ],
+        ".themes": [
+          246.08,
+          161,
+          919.84,
+          146.14
+        ],
+        ".palette": [
+          248.08,
+          163,
+          168.94,
+          142.14
+        ],
+        ".tuning-rows": [
+          246.08,
+          383.14,
+          430,
+          353.95
+        ],
+        ".stage": [
+          700.08,
+          383.14,
+          465.84,
+          353.95
+        ],
+        ".sheet": [
+          757.58,
+          424.42,
+          350.83,
+          271.39
+        ]
+      },
+      "viewport": [
+        1200,
+        800,
+        1
+      ],
+      "accent": "#C04417",
+      "frame": "18px",
+      "theme": "sunset",
+      "mode": "light",
+      "overflow": 0
+    },
+    "light-ocean": {
+      "rects": {
+        ".shell": [
+          0,
+          0,
+          1200,
+          800
+        ],
+        ".shell aside": [
+          12,
+          12,
+          200,
+          776
+        ],
+        ".brand": [
+          22,
+          12,
+          180,
+          78
+        ],
+        "h1": [
+          246.08,
+          44.45,
+          79.2,
+          35.09
+        ],
+        ".themes": [
+          246.08,
+          161,
+          919.84,
+          146.14
+        ],
+        ".palette": [
+          248.08,
+          163,
+          168.94,
+          142.14
+        ],
+        ".tuning-rows": [
+          246.08,
+          383.14,
+          430,
+          353.95
+        ],
+        ".stage": [
+          700.08,
+          383.14,
+          465.84,
+          353.95
+        ],
+        ".sheet": [
+          757.58,
+          424.42,
+          350.83,
+          271.39
+        ]
+      },
+      "viewport": [
+        1200,
+        800,
+        1
+      ],
+      "accent": "#1A60BD",
+      "frame": "18px",
+      "theme": "ocean",
+      "mode": "light",
+      "overflow": 0
+    },
+    "dark-sunset": {
+      "rects": {
+        ".shell": [
+          0,
+          0,
+          1200,
+          800
+        ],
+        ".shell aside": [
+          12,
+          12,
+          200,
+          776
+        ],
+        ".brand": [
+          22,
+          12,
+          180,
+          78
+        ],
+        "h1": [
+          246.08,
+          44.45,
+          79.2,
+          35.09
+        ],
+        ".themes": [
+          246.08,
+          161,
+          919.84,
+          146.14
+        ],
+        ".palette": [
+          248.08,
+          163,
+          168.94,
+          142.14
+        ],
+        ".tuning-rows": [
+          246.08,
+          383.14,
+          430,
+          353.95
+        ],
+        ".stage": [
+          700.08,
+          383.14,
+          465.84,
+          353.95
+        ],
+        ".sheet": [
+          757.58,
+          424.42,
+          350.83,
+          271.39
+        ]
+      },
+      "viewport": [
+        1200,
+        800,
+        1
+      ],
+      "accent": "#FF9867",
+      "frame": "18px",
+      "theme": "sunset",
+      "mode": "dark",
+      "overflow": 0
+    },
+    "dark-ocean": {
+      "rects": {
+        ".shell": [
+          0,
+          0,
+          1200,
+          800
+        ],
+        ".shell aside": [
+          12,
+          12,
+          200,
+          776
+        ],
+        ".brand": [
+          22,
+          12,
+          180,
+          78
+        ],
+        "h1": [
+          246.08,
+          44.45,
+          79.2,
+          35.09
+        ],
+        ".themes": [
+          246.08,
+          161,
+          919.84,
+          146.14
+        ],
+        ".palette": [
+          248.08,
+          163,
+          168.94,
+          142.14
+        ],
+        ".tuning-rows": [
+          246.08,
+          383.14,
+          430,
+          353.95
+        ],
+        ".stage": [
+          700.08,
+          383.14,
+          465.84,
+          353.95
+        ],
+        ".sheet": [
+          757.58,
+          424.42,
+          350.83,
+          271.39
+        ]
+      },
+      "viewport": [
+        1200,
+        800,
+        1
+      ],
+      "accent": "#80B7FF",
+      "frame": "18px",
+      "theme": "ocean",
+      "mode": "dark",
+      "overflow": 0
+    },
+    "dialog": {
+      "rects": {
+        ".shell": [
+          0,
+          0,
+          1200,
+          800
+        ],
+        ".shell aside": [
+          12,
+          12,
+          200,
+          776
+        ],
+        ".brand": [
+          22,
+          12,
+          180,
+          78
+        ],
+        "h1": [
+          246.08,
+          44.45,
+          79.2,
+          35.09
+        ],
+        ".themes": [
+          246.08,
+          161,
+          919.84,
+          146.14
+        ],
+        ".palette": [
+          248.08,
+          163,
+          168.94,
+          142.14
+        ],
+        ".tuning-rows": [
+          246.08,
+          383.14,
+          430,
+          353.95
+        ],
+        ".stage": [
+          700.08,
+          383.14,
+          465.84,
+          353.95
+        ],
+        ".sheet": [
+          757.58,
+          424.42,
+          350.83,
+          271.39
+        ],
+        "dialog[open]": [
+          360,
+          223.5,
+          480,
+          353
+        ]
+      },
+      "viewport": [
+        1200,
+        800,
+        1
+      ],
+      "accent": "#80B7FF",
+      "frame": "18px",
+      "theme": "ocean",
+      "mode": "dark",
+      "overflow": 0
+    },
+    "window": {
+      "rects": {
+        ".shell": [
+          0,
+          0,
+          1200,
+          800
+        ],
+        ".shell aside": [
+          12,
+          12,
+          200,
+          776
+        ],
+        ".brand": [
+          22,
+          12,
+          180,
+          78
+        ],
+        "h1": [
+          246.08,
+          44.45,
+          105.61,
+          35.09
+        ]
+      },
+      "viewport": [
+        1200,
+        800,
+        1
+      ],
+      "accent": "#80B7FF",
+      "frame": "18px",
+      "theme": "ocean",
+      "mode": "dark",
+      "overflow": 0
+    }
+  },
+  "errors": [],
+  "webview": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "initial": [
+    "main",
+    "18",
+    "sunset"
+  ],
+  "window": "窗口外观\n独立预览\n窗口圆角\n系统原生\n16 px\n18 px\n20 px\n\n窗口最大化或贴靠时，圆角和阴影会自动收起。\n\n窗口尺寸\n1200 × 800\n显示缩放\n100%\n窗口状态\n普通窗口",
+  "finished": true
+}

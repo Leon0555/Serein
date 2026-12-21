@@ -1,6 +1,8 @@
 # Serein 开发路线图
 
-**03 / 03　·　1.0.1　·　Windows 私有交付**
+**1.0.x 已冻结　·　1.1.0 正在验证 Tauri**
+
+1.0.x 以 [v1.0.1](https://github.com/Leon0555/Serein/tree/v1.0.1) 为冻结基准。现有 Electron 工作台、模板、技能和私人授权保持不变。1.1.0 的实验仅在独立分支进行。
 
 [产品需求书](product.md)　·　[架构与设计规范](architecture.md)
 
@@ -15,6 +17,7 @@
 | 0.9.0 | 可调校、对照、导出并还原效果的 Atelier | 调整参数是否真正改变使用中的组件 |
 | 1.0.0 | 可独立使用的模板、组件包、Skill 和维护说明 | 无聊天历史能否复用，升级是否可控 |
 | [1.0.1](preview/1.0.1/README.md) | 原生图标、版本信息、Windows CI、可回退的打包升级、私人授权 | 能否把带自己品牌的产品交给用户 |
+| [1.1.0 验证](preview/1.1.0-tauri/README.md) | Tauri 实验程序、窗口对照、体积和性能实测 | 保留 Electron 默认选项时，是否值得提供独立的 Tauri 适配包 |
 
 版本表示阶段成果。每次提供可直接体验的运行入口，无需每次制作系统安装包。Windows 先交付，macOS 实测单列。[当前体验入口](../README.md)　·　[0.9.0 实测](preview/0.9.0/README.md)　·　[0.5.0 实测](preview/0.5.0/README.md)　·　[原型记录](preview/README.md)　·　[窗口外框对照](preview/compare.html)
 

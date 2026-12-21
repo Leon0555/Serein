@@ -1,0 +1,80 @@
+{
+  "light-sunset": {
+    "size": [
+      1200,
+      800,
+      1
+    ],
+    "rectCount": 9,
+    "maxShiftPx": 0,
+    "exactPercent": 97.717,
+    "above16Percent": 0.138,
+    "meanMaxDelta": 0.076,
+    "radius": "18px"
+  },
+  "light-ocean": {
+    "size": [
+      1200,
+      800,
+      1
+    ],
+    "rectCount": 9,
+    "maxShiftPx": 0,
+    "exactPercent": 97.548,
+    "above16Percent": 0.138,
+    "meanMaxDelta": 0.077,
+    "radius": "18px"
+  },
+  "dark-sunset": {
+    "size": [
+      1200,
+      800,
+      1
+    ],
+    "rectCount": 9,
+    "maxShiftPx": 0,
+    "exactPercent": 98.502,
+    "above16Percent": 0.13,
+    "meanMaxDelta": 0.063,
+    "radius": "18px"
+  },
+  "dark-ocean": {
+    "size": [
+      1200,
+      800,
+      1
+    ],
+    "rectCount": 9,
+    "maxShiftPx": 0,
+    "exactPercent": 98.348,
+    "above16Percent": 0.13,
+    "meanMaxDelta": 0.063,
+    "radius": "18px"
+  },
+  "dialog": {
+    "size": [
+      1200,
+      800,
+      1
+    ],
+    "rectCount": 10,
+    "maxShiftPx": 0,
+    "exactPercent": 81.151,
+    "above16Percent": 0.069,
+    "meanMaxDelta": 0.221,
+    "radius": "18px"
+  },
+  "window": {
+    "size": [
+      1200,
+      800,
+      1
+    ],
+    "rectCount": 4,
+    "maxShiftPx": 0,
+    "exactPercent": 98.517,
+    "above16Percent": 0.053,
+    "meanMaxDelta": 0.039,
+    "radius": "18px"
+  }
+}

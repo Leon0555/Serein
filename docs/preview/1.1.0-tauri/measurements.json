@@ -1,0 +1,490 @@
+[
+  {
+    "kind": "electron",
+    "round": 1,
+    "visibleMs": 661,
+    "probeMs": 752,
+    "themeMs": 752,
+    "visibleThemePoints": [
+      0,
+      5
+    ],
+    "initialShadow": [
+      136839200,
+      136839200
+    ],
+    "memory": [
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 145539072.0,
+        "privateBytes": 340766720.0
+      },
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 145539072.0,
+        "privateBytes": 280633344.0
+      },
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 142942208.0,
+        "privateBytes": 277782528.0
+      }
+    ],
+    "shadows": [
+      136839200,
+      0,
+      136839200
+    ],
+    "regions": [
+      3,
+      0,
+      3
+    ],
+    "restore": [
+      {
+        "visibleMs": 5,
+        "probeMs": 100,
+        "themeMs": 100,
+        "unpainted": 0,
+        "settled": 5
+      },
+      {
+        "visibleMs": 20,
+        "probeMs": 127,
+        "themeMs": 127,
+        "unpainted": 0,
+        "settled": 5
+      }
+    ]
+  },
+  {
+    "kind": "tauri",
+    "round": 1,
+    "visibleMs": 949,
+    "probeMs": 1035,
+    "themeMs": 1035,
+    "visibleThemePoints": [
+      5,
+      5
+    ],
+    "initialShadow": [
+      134742176,
+      134742176
+    ],
+    "memory": [
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 136859648.0,
+        "privateBytes": 285368320.0
+      },
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 136867840.0,
+        "privateBytes": 269631488.0
+      },
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 132395008.0,
+        "privateBytes": 264781824.0
+      }
+    ],
+    "shadows": [
+      134742176,
+      0,
+      134742176
+    ],
+    "regions": [
+      3,
+      0,
+      3
+    ],
+    "restore": [
+      {
+        "visibleMs": 17,
+        "probeMs": 101,
+        "themeMs": 101,
+        "unpainted": 0,
+        "settled": 5
+      },
+      {
+        "visibleMs": 16,
+        "probeMs": 94,
+        "themeMs": 94,
+        "unpainted": 0,
+        "settled": 5
+      }
+    ]
+  },
+  {
+    "kind": "tauri",
+    "round": 2,
+    "visibleMs": 846,
+    "probeMs": 932,
+    "themeMs": 932,
+    "visibleThemePoints": [
+      5,
+      5
+    ],
+    "initialShadow": [
+      134742176,
+      134742176
+    ],
+    "memory": [
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 142340096.0,
+        "privateBytes": 304316416.0
+      },
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 142352384.0,
+        "privateBytes": 295415808.0
+      },
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 138711040.0,
+        "privateBytes": 290934784.0
+      }
+    ],
+    "shadows": [
+      134742176,
+      0,
+      134742176
+    ],
+    "regions": [
+      3,
+      0,
+      3
+    ],
+    "restore": [
+      {
+        "visibleMs": 16,
+        "probeMs": 100,
+        "themeMs": 100,
+        "unpainted": 0,
+        "settled": 5
+      },
+      {
+        "visibleMs": 16,
+        "probeMs": 99,
+        "themeMs": 99,
+        "unpainted": 0,
+        "settled": 5
+      }
+    ]
+  },
+  {
+    "kind": "electron",
+    "round": 2,
+    "visibleMs": 716,
+    "probeMs": 799,
+    "themeMs": 799,
+    "visibleThemePoints": [
+      0,
+      5
+    ],
+    "initialShadow": [
+      136839200,
+      136839200
+    ],
+    "memory": [
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 149925888.0,
+        "privateBytes": 340824064.0
+      },
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 149925888.0,
+        "privateBytes": 286547968.0
+      },
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 147230720.0,
+        "privateBytes": 283578368.0
+      }
+    ],
+    "shadows": [
+      136839200,
+      0,
+      136839200
+    ],
+    "regions": [
+      3,
+      0,
+      3
+    ],
+    "restore": [
+      {
+        "visibleMs": 16,
+        "probeMs": 97,
+        "themeMs": 97,
+        "unpainted": 0,
+        "settled": 5
+      },
+      {
+        "visibleMs": 15,
+        "probeMs": 93,
+        "themeMs": 93,
+        "unpainted": 0,
+        "settled": 5
+      }
+    ]
+  },
+  {
+    "kind": "electron",
+    "round": 3,
+    "visibleMs": 690,
+    "probeMs": 774,
+    "themeMs": 774,
+    "visibleThemePoints": [
+      0,
+      5
+    ],
+    "initialShadow": [
+      136839200,
+      136839200
+    ],
+    "memory": [
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 148893696.0,
+        "privateBytes": 341512192.0
+      },
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 148312064.0,
+        "privateBytes": 288145408.0
+      },
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 144248832.0,
+        "privateBytes": 283705344.0
+      }
+    ],
+    "shadows": [
+      136839200,
+      0,
+      136839200
+    ],
+    "regions": [
+      3,
+      0,
+      3
+    ],
+    "restore": [
+      {
+        "visibleMs": 15,
+        "probeMs": 94,
+        "themeMs": 94,
+        "unpainted": 0,
+        "settled": 5
+      },
+      {
+        "visibleMs": 0,
+        "probeMs": 93,
+        "themeMs": 93,
+        "unpainted": 0,
+        "settled": 5
+      }
+    ]
+  },
+  {
+    "kind": "tauri",
+    "round": 3,
+    "visibleMs": 965,
+    "probeMs": 1056,
+    "themeMs": 1056,
+    "visibleThemePoints": [
+      5,
+      5
+    ],
+    "initialShadow": [
+      134742176,
+      134742176
+    ],
+    "memory": [
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 140177408.0,
+        "privateBytes": 299884544.0
+      },
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 139796480.0,
+        "privateBytes": 290422784.0
+      },
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 136052736.0,
+        "privateBytes": 286400512.0
+      }
+    ],
+    "shadows": [
+      134742176,
+      0,
+      134742176
+    ],
+    "regions": [
+      3,
+      0,
+      3
+    ],
+    "restore": [
+      {
+        "visibleMs": 14,
+        "probeMs": 101,
+        "themeMs": 101,
+        "unpainted": 0,
+        "settled": 5
+      },
+      {
+        "visibleMs": 0,
+        "probeMs": 98,
+        "themeMs": 98,
+        "unpainted": 0,
+        "settled": 5
+      }
+    ]
+  },
+  {
+    "kind": "tauri",
+    "round": 4,
+    "visibleMs": 939,
+    "probeMs": 1011,
+    "themeMs": 1011,
+    "visibleThemePoints": [
+      5,
+      5
+    ],
+    "initialShadow": [
+      134742176,
+      134742176
+    ],
+    "memory": [
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 140062720.0,
+        "privateBytes": 310312960.0
+      },
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 139931648.0,
+        "privateBytes": 297656320.0
+      },
+      {
+        "processes": 7,
+        "webview": 6,
+        "privateWorkingSet": 135892992.0,
+        "privateBytes": 293343232.0
+      }
+    ],
+    "shadows": [
+      134742176,
+      0,
+      134742176
+    ],
+    "regions": [
+      3,
+      0,
+      3
+    ],
+    "restore": [
+      {
+        "visibleMs": 15,
+        "probeMs": 98,
+        "themeMs": 98,
+        "unpainted": 0,
+        "settled": 5
+      },
+      {
+        "visibleMs": 1,
+        "probeMs": 96,
+        "themeMs": 96,
+        "unpainted": 0,
+        "settled": 5
+      }
+    ]
+  },
+  {
+    "kind": "electron",
+    "round": 4,
+    "visibleMs": 702,
+    "probeMs": 780,
+    "themeMs": 780,
+    "visibleThemePoints": [
+      0,
+      5
+    ],
+    "initialShadow": [
+      136839200,
+      136839200
+    ],
+    "memory": [
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 148320256.0,
+        "privateBytes": 333676544.0
+      },
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 147677184.0,
+        "privateBytes": 282464256.0
+      },
+      {
+        "processes": 4,
+        "webview": 0,
+        "privateWorkingSet": 144748544.0,
+        "privateBytes": 279236608.0
+      }
+    ],
+    "shadows": [
+      136839200,
+      0,
+      136839200
+    ],
+    "regions": [
+      3,
+      0,
+      3
+    ],
+    "restore": [
+      {
+        "visibleMs": 0,
+        "probeMs": 92,
+        "themeMs": 92,
+        "unpainted": 0,
+        "settled": 5
+      },
+      {
+        "visibleMs": 16,
+        "probeMs": 85,
+        "themeMs": 85,
+        "unpainted": 0,
+        "settled": 5
+      }
+    ]
+  }
+]

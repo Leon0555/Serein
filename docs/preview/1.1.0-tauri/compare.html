@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Serein Atelier · Windows 实机对照</title>
+<style>
+*{box-sizing:border-box}
+:root{background:#faf9f7;color:#242127;--ink:#27232c;--soft:#615d65;--accent:#ad411e;--line:#dfdfe5;--surface:#fff;--track:#eeeae7}
+body{margin:0;font:15px/1.6 'Segoe UI Variable','Microsoft YaHei UI',sans-serif}
+main{margin:0 auto;max-width:1392px;padding:26px 32px}
+header,.tools,nav{display:flex;align-items:center;flex-wrap:wrap;gap:14px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:8px;letter-spacing:-.5px;font-weight:650;font-size:19px}
+.brand img{width:29px}
+.eyebrow,small{font-size:13px;color:var(--soft)}
+h1{margin:.8em 0 .35em;font-size:clamp(24px,2.6vw,32px);font-weight:660;letter-spacing:-.03em}
+.tools{margin:14px 0 16px}
+nav{justify-content:flex-start;background:var(--track);border-radius:12px;gap:3px;padding:4px}
+button{font:inherit;font-size:14px;cursor:pointer;padding:6px 14px;min-height:34px;background:none;color:var(--soft);border:none;border-radius:9px}
+button[aria-pressed=true]{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px #16142314;font-weight:600}
+button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.frame{position:relative;isolation:isolate;aspect-ratio:1328/928;overflow:hidden;background:#e8e8ec;border-radius:18px;border:1px solid #17171c0b}
+.frame img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+#left{clip-path:inset(0 calc(100% - var(--edge,50%)) 0 0)}
+.split{position:absolute;top:0;bottom:0;left:var(--edge,50%);width:2px;transform:translateX(-1px);background:#903c24c9;box-shadow:0 0 0 1px #ffffffb0;pointer-events:none}
+.split:after{content:'↔';position:absolute;top:50%;display:grid;place-items:center;width:34px;height:34px;transform:translate(-16px,-50%);border-radius:50%;background:#fff;color:#a34120;font:650 20px 'Segoe UI',sans-serif;box-shadow:0 2px 12px #0003}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0;touch-action:pan-y}
+.frame:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+.frame.single :is(.split,input){display:none}
+.note{margin:8px 0 0;color:var(--soft);font-size:14px}
+.legend{color:#303039;font:600 clamp(11px,1.2vw,14px)/1.6 'Segoe UI',sans-serif;position:absolute;top:1.5%;pointer-events:none}
+.legend.e{left:5%}.legend.t{right:5%}
+footer{padding:10px 0 16px;font-size:13px;color:var(--soft)}
+a{color:var(--accent)}
+@media(max-width:760px){main{padding:16px}button{padding:4px 10px}.legend{font-size:10px}.frame{border-radius:10px}.split:after{width:26px;height:26px;transform:translate(-12px,-50%)}}
+@media(prefers-color-scheme:dark){:root{background:#181719;color:#faf8f6;--surface:#3d393d;--soft:#c9c5ca;--ink:white;--track:#29262b;--accent:#ffa278}}
+</style>
+<main>
+<header><div class="brand"><img src="mark.svg" alt="">Serein Atelier</div><span class="eyebrow">WINDOWS 11　/　1.1.0 实验</span></header>
+<h1>同一套工作台，两种桌面窗口</h1>
+<div class="tools">
+<nav id="mode" aria-label="界面明暗"><button data-mode="light" aria-pressed="true">浅色</button><button data-mode="dark" aria-pressed="false">深色</button></nav>
+<nav id="view" aria-label="对照方式"><button data-view="left" aria-pressed="false">Electron</button><button data-view="split" aria-pressed="true">拖动对照</button><button data-view="right" aria-pressed="false">Tauri</button></nav>
+<small>1200 × 800　·　100% 缩放　·　18 px 圆角</small>
+</div>
+<div class="frame">
+<img id="right" src="tauri-light.png" alt="Tauri 实验版原生窗口" draggable="false">
+<img id="left" src="electron-light.png" alt="Electron 稳定版原生窗口" draggable="false">
+<div class="split" aria-hidden="true"></div>
+<input type="range" min="0" max="100" value="50" step="1" aria-label="左侧 Electron 所占百分比">
+<span class="legend e">Electron 1.0.1</span><span class="legend t">Tauri 1.1.0-lab.2</span>
+</div>
+<p class="note">拖动分隔线或用方向键对照，重点看四角、阴影、标题栏按钮和文字。两侧均为最小化后还原的真实窗口截图，使用相同的纯色背景。</p>
+<footer>本机用临时配置启动 Electron 时曾采到灰色遮挡。还原后内容恢复可见。该现象单独记录在<a href="README.md">验证报告</a>，不能据此推断其他设备的表现。</footer>
+</main>
+<script>
+const frame=document.querySelector('.frame'), slider=document.querySelector('input')
+let view='split'
+function redraw(){
+  const edge=view==='left'?100:view==='right'?0:Number(slider.value)
+  frame.style.setProperty('--edge',edge+'%')
+  frame.classList.toggle('single',view!=='split')
+  document.querySelector('.legend.e').hidden=edge===0
+  document.querySelector('.legend.t').hidden=edge===100
+  slider.setAttribute('aria-valuetext','Electron '+edge+'%，Tauri '+(100-edge)+'%')
+}
+for(const b of document.querySelectorAll('button')){
+  b.addEventListener('click',()=>{
+    for(const sibling of b.parentNode.querySelectorAll('button')) sibling.setAttribute('aria-pressed',String(sibling===b))
+    if(b.dataset.mode){
+      document.querySelector('#left').src='electron-'+b.dataset.mode+'.png'
+      document.querySelector('#right').src='tauri-'+b.dataset.mode+'.png'
+    }else{
+      view=b.dataset.view
+      if(view==='split'&&['0','100'].includes(slider.value))slider.value='50'
+    }
+    redraw()
+  })
+}
+slider.addEventListener('input',redraw)
+redraw()
+</script>
+</html>
