@@ -1,10 +1,12 @@
 # Serein
 
-**1.0.0　/　Windows 11 x64　/　Electron · React · Astryx**
+**1.0.1　/　Windows 11 x64　/　Electron · React · Astryx**
 
 Serein 是自用桌面界面框架。用 Atelier 调好外观与交互，再用 `$serein` 创建独立应用。新应用拥有自己的名字、图标、依赖和版本，开发与运行都可以脱离 Atelier。
 
-[下载与恢复](docs/backup.md)　·　[开始体验](#在这台电脑上打开)　·　[创建自己的应用](docs/reuse.md)　·　[复用组件](docs/components.md)　·　[本轮验证](docs/preview/1.0.0/README.md)　·　[开发路线图](docs/roadmap.md)
+[下载与恢复](docs/backup.md)　·　[开始体验](#在这台电脑上打开)　·　[创建自己的应用](docs/reuse.md)　·　[复用组件](docs/components.md)　·　[本轮验证](docs/preview/1.0.1/README.md)　·　[开发路线图](docs/roadmap.md)
+
+[私人使用与商业开发授权](LICENSE.md)　·　[术语表](GLOSSARY.md)　·　[架构决策](docs/adr/README.md)　·　[Windows 自动检查](https://github.com/Leon0555/Serein/actions/workflows/windows.yml)
 
 ![落日主题下的 Serein Atelier 工作台](docs/preview/1.0.0/atelier.png)
 
@@ -12,7 +14,7 @@ Serein 是自用桌面界面框架。用 Atelier 调好外观与交互，再用 
 
 从 GitHub 下载时，先看[私有备份与恢复指南](docs/backup.md)。源码与大体积的 Windows 程序分开保存。
 
-本机交付目录为 `release/1.0.0/`。双击 `Atelier/Serein Atelier.exe` 即可打开，复制到别处时保留完整的 Atelier 文件夹。开发构建可通过根目录的 [Atelier.cmd](Atelier.cmd) 打开。默认使用「落日」，明暗跟随系统。窗口默认 18 px 圆角，支持缩放、最大化和还原。品牌标志采用[落霞](docs/brand/README.md)，切换主题时保持不变。
+本机交付目录为 `release/1.0.1/`。双击 `Atelier/Serein Atelier.exe` 即可打开，复制到别处时保留完整的 Atelier 文件夹。开发构建可通过根目录的 [Atelier.cmd](Atelier.cmd) 打开。默认使用「落日」，明暗跟随系统。窗口默认 18 px 圆角，支持缩放、最大化和还原。品牌标志采用[落霞](docs/brand/README.md)，切换主题时保持不变。
 
 **建议先试「主题编辑」**。选「落日」作为起点，切到浅色，把强调色改为 `#225C82`，再试试右侧的收藏和开关。原稿和草稿会同步响应，方便对比。用撤销和重做找回喜欢的颜色，再保存到「我的预设」。可以只存一份，或同时应用到工作台。
 
@@ -38,6 +40,11 @@ Serein 是自用桌面界面框架。用 Atelier 调好外观与交互，再用 
 - 外观、预设、语言、列偏好与窗口位置保存在本机。主题草稿可在同一窗口的页面间保留。关闭窗口或切换原生外框前，请先保存或导出。离开动效实验室前，请先导出要保留的参数。模拟线路和临时留言供当次操作体验，关闭对应页面或窗口后可能清空。
 - 本机交付的是 Windows x64 便携目录。macOS 尚未实测。开发仓库不跟踪便携程序和个人配置。
 
+## 分享前先选对文件
+
+- **让朋友体验工作台**　发送 `Serein-Atelier-1.0.1-win-x64-Share.zip`。解压后直接运行，保留整个目录。
+- **授权朋友开发自己的产品**　使用[授权说明末尾的记录示例](LICENSE.md)明确使用人和版本，再提供开发套件。获得授权的个人可销售自己的成品，框架及开发工具需另行许可才能转交。
+
 ## 在另一个项目里用
 
 将新对话的工作目录设为目标工程。安装过技能后，可以直接说下面这句话。
@@ -62,6 +69,8 @@ pnpm start
 
 修改渲染页面后重新构建。执行 `pnpm test` 检查应用，也可单独执行 `pnpm test:desktop` 或 `pnpm test:browser`。桌面交互测试会短暂打开真实窗口，使用临时配置。Windows 浏览器检查使用本机 Edge。
 
-`pnpm kit` 生成可独立安装的技能与两个模板。`pnpm test:kit` 检查创建、锁定和异常输入。`pnpm portable` 生成 Windows 便携版，已有同版本目录会保留。需要重新构建时先把旧目录另存。
+`pnpm kit` 生成可独立安装的技能与两个模板。`pnpm test:kit` 检查创建、锁定和异常输入。`pnpm portable` 生成 Windows 便携版，已有同版本目录会保留。需要重新构建时先把旧目录另存。运行 `pnpm test:portable` 读取文件属性并实际启动成品。
+
+[Windows CI](.github/workflows/windows.yml) 使用锁文件重建并验证应用、浏览器、独立套件与成品。跨版本检查从 Git 取回固定的 1.0.0 提交。浅克隆若缺该提交，先执行 `git fetch origin tag v1.0.0`。CI 不发布版本。
 
 [产品需求书](docs/product.md)　·　[架构与设计规范](docs/architecture.md)　·　[共享包](packages/)　·　[Atelier 源码](apps/atelier/)　·　[普通 React 示例](tests/browser/)

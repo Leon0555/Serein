@@ -5,13 +5,13 @@
 ## 升级或回退
 
 1. 先看工作树与现有定制，执行 `node "$tool" inspect .` 和 `node "$tool" version`。应用版本、框架版本和导出格式独立维护。检查目标版本的兼容性后再升级。安装新版 Skill 不会替已有应用升级。
-2. 在使用者的项目根目录执行 `node "$tool" upgrade .`。它替换五个桌面包或四个网页包的引用，保留先前归档，记录上一次切换的依赖快照。它不合并新模板里的业务文件。切换前可另存源码快照。
+2. 在使用者的项目根目录执行 `node "$tool" upgrade .`。它替换五个桌面包或四个网页包的引用，保留先前归档，记录上一次切换的依赖快照。从 1.0.0 升到 1.0.1 时，同时更新未改动的 `vite.config.mjs` 和桌面端 `tools/portable.mjs`，补入两项打包开发依赖。若看到 `Preserved customized build`，对照技能内对应的 `assets/desktop` 或 `assets/react` 手工合并提示的文件及所需依赖。未合并前，自定义脚本可能沿用旧的图标或许可处理。工具不合并新模板里的业务文件。切换前可另存源码快照。
 3. 执行 `pnpm install --frozen-lockfile` 和 `pnpm build`，检查关键操作与旧偏好。依赖锁失配时先查原因。工具保留额外的常规 npm 依赖，必要时在独立目录离线解析它们。定制的工作区策略、本地路径依赖和不兼容的框架版本需要单独迁移。
-4. 需要退回刚才的版本时执行 `node "$tool" rollback .`，再冻结安装、构建和验证。恢复依赖清单和锁文件，不处理业务数据。升级后若依赖清单被手工改动，先比较 `.serein/rollback.json` 中的记录，避免丢失改动。该目录仅保存本地还原点，不随成品分发。
+4. 需要退回刚才的版本时执行 `node "$tool" rollback .`，再冻结安装、构建和验证。恢复依赖清单、锁文件及本次升级变更的原版构建文件，不处理业务数据。升级后若依赖清单被手工改动，先比较 `.serein/rollback.json` 中的记录，避免丢失改动。该目录仅保存本地还原点，不随成品分发。
 
 ## 运行和交付
 
 - Windows x64 桌面模板用 `pnpm start` 打开，首次需要 Electron 运行时。本机备齐锁文件所需的包和仓库元数据时可用 `pnpm install --offline --frozen-lockfile`。第一次构建通常需要联网下载公共依赖和 Electron 运行时。不同磁盘可能使用不同 pnpm 存储，测试时可用 `--store-dir` 显式指定现有存储。已知 Electron 下载缓存可在当前进程设置 `electron_config_cache`，保留完整性验证。不要把本机路径提交到项目。
 - 桌面测试使用临时数据目录，可在项目里执行 `pnpm exec electron --user-data-dir="<临时目录>" .`。关闭测试窗口，保留用户正在使用的实例。
-- Windows x64 用 `pnpm portable` 生成 `release/` 下的完整目录。移动整个目录，在仓库外直接运行项目同名的 exe。它包含 Electron、构建结果、所需的主进程代码与第三方声明，不需要 Node、pnpm 或私库登录。目录同名时先保留旧版或调高应用版本。当前未做安装向导、系统签名、原生 exe 图标替换或 macOS 验收。
+- Windows x64 用 `pnpm portable` 生成 `release/` 下的完整目录。移动整个目录，在仓库外直接运行项目同名的 exe。它包含 Electron、构建结果、所需的主进程代码与第三方声明，不需要 Node、pnpm 或私库登录。目录同名时先保留旧版或调高应用版本。1.0.1 的 exe 使用 `public/app.png` 生成多尺寸图标，产品名、说明和版本来自 `package.json` 的 `productName`、`description` 和 `version`。每段版本号需在 0 至 65535 之间。当前未提供安装向导、代码签名或 macOS 验收。
 - 在公开代码或发包前单独确认素材、框架代码、第三方声明及许可范围。技能只处理本地工程操作。

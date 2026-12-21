@@ -1,0 +1,44 @@
+name: Windows checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Includes the pinned 1.0.0 commit for the upgrade tests.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build Atelier and browser example
+        run: pnpm build
+      - name: Build the independent kit
+        run: pnpm kit
+      - name: Verify desktop and React templates, upgrade and rollback
+        run: pnpm test:kit
+      - name: Test Electron and Edge
+        run: pnpm test
+      - name: Package the Windows app
+        run: node tools/atelier-windows.mjs
+      - name: Check the EXE, notices and actual startup
+        run: pnpm test:portable

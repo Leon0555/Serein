@@ -50,8 +50,34 @@ function swap(path,data){
   writeFileSync(tmp,data,{flag:'wx'})
   renameSync(tmp,path)
 }
+// The 1.0.0 generator copied these two build files into the user's project.
+// Only migrate pristine copies. Never merge changes into product code.
+const stock100 = {
+  'vite.config.mjs': '2beee00590c8035998a57fe8d122f5683c23b665b44becb83f91e8a0a489f652',
+  'tools/portable.mjs': '99d5db2997c5ff806e4d896005c405cd897706902e61d1de467d4b7e2e36858b',
+}
+const original = (name,body) => digest(body.replaceAll('\r\n','\n')) === stock100[name]
+function migrateBuild(dir, pkg, files, next, kit) {
+  if (pkg.serein.version !== '1.0.0' || kit.pkg.serein.version !== '1.0.1') return
+  for (const name of Object.keys(stock100)) {
+    if (!kit.map.has(name)) continue
+    const desktop = name === 'tools/portable.mjs'
+    if (desktop) under(dir, 'tools')
+    const before = existsSync(join(dir,name)) ? text(dir,name) : ''
+    const deps = ['png-to-ico','resedit']
+    if (!original(name,before) || (desktop && (!pkg.devDependencies || deps.some(dep =>
+      pkg.dependencies[dep] || (pkg.devDependencies[dep] && pkg.devDependencies[dep] !== kit.pkg.devDependencies[dep]))))) {
+      console.warn('Preserved customized build. Review and merge manually: '+name)
+      continue
+    }
+    if (desktop) for (const dep of deps) pkg.devDependencies[dep] = kit.pkg.devDependencies[dep]
+    files[name] = before
+    next[name] = kit.map.get(name).toString()
+  }
+}
+
 function commit(dir,before,after){
-  const changes=names.filter(name=>before[name]!==after[name])
+  const changes=Object.keys(before).filter(name=>before[name]!==after[name])
   const done=[]
   try{
     for(const name of changes) {
@@ -123,6 +149,7 @@ export function upgrade({dir,pkg,files},kit){
     pkg.dependencies[key]=kit.pkg.dependencies[key]
     next[names[1]]=next[names[1]].replace(spec(part,current),spec(part,version))
   }
+  migrateBuild(dir,pkg,files,next,kit)
   pkg.serein.version=version
   next[names[0]]=json(pkg)
   const store=under(dir,'.serein')
@@ -143,7 +170,7 @@ export function upgrade({dir,pkg,files},kit){
     else writeFileSync(dest,data,{flag:'wx'})
   }
   verify(dir,next)
-  const backup={before:files,expected:Object.fromEntries(names.map(n=>[n,digest(next[n])]))}
+  const backup={before:files,expected:Object.fromEntries(Object.keys(next).map(n=>[n,digest(next[n])]))}
   const backupPath=join(store,'rollback.json')
   if(existsSync(backupPath)){
     const previous=JSON.parse(text(store,'rollback.json'))
@@ -157,7 +184,13 @@ export function upgrade({dir,pkg,files},kit){
 export function rollback(dir){
   const files=state(dir)
   const {before,expected}=JSON.parse(text(under(dir,'.serein'),'rollback.json'))
-  for(const name of names){
+  for (const name of Object.keys(stock100)) {
+    if (!Object.hasOwn(before,name)) continue
+    check(original(name,before[name]),'Invalid stock build restore point: '+name)
+    if (name.startsWith('tools/')) under(dir,'tools')
+    files[name]=text(dir,name)
+  }
+  for(const name of Object.keys(files)){
     check(files[name]===before[name]||digest(files[name])===expected[name],
       name+' has changed since upgrade. Review it before restoring.')
   }

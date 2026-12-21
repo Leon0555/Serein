@@ -10,4 +10,4 @@ Serein 的需求、开发任务与缺陷统一记录在 Leon0555/Serein 的 GitH
 
 ### Domain docs
 
-单一领域，使用根目录 GLOSSARY.md 和 docs/adr/。按需查阅 [domain.md](docs/agents/domain.md)。
+单一领域，查阅[术语表](GLOSSARY.md)与[架构决策](docs/adr/README.md)。按需查阅 [domain.md](docs/agents/domain.md)。

@@ -1,6 +1,6 @@
 # 用 Serein 开始下一个项目
 
-[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[1.0.0 验证](preview/1.0.0/README.md)
+[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[1.0.1 验证](preview/1.0.1/README.md)　·　[私人授权](../LICENSE.md)
 
 ## 选一个入口
 
@@ -21,7 +21,7 @@
 
 ## 安装或迁移技能
 
-首次设置时，从[私有备份](backup.md)下载 `Serein-Skill-1.0.0.zip`，或从原开发机复制 `release/1.0.0/Serein-1.0.0.zip`。在目标机将包解压到 Codex 的 `skills` 目录，得到 `serein/SKILL.md`、`agents`、`assets`、`references` 和 `scripts`。若目录已有版本，先留存旧版并检查本地改动。只复制源码树内的 `skills/serein` 会缺少随包构建的模板和组件。
+首次设置时，从[私有备份](backup.md)下载 `Serein-Skill-1.0.1.zip`，或从原开发机复制 `release/1.0.1/Serein-Skill-1.0.1.zip`。在目标机将包解压到 Codex 的 `skills` 目录，得到 `serein/SKILL.md`、`agents`、`assets`、`references` 和 `scripts`。若目录已有版本，先留存旧版并检查本地改动。只复制源码树内的 `skills/serein` 会缺少随包构建的模板和组件。
 
 在 PowerShell 中，下面两行可确认默认目录里的版本。使用自定义 Codex 目录时，换成实际安装位置。
 
@@ -63,9 +63,9 @@ pnpm install --frozen-lockfile
 pnpm build
 ~~~
 
-重新打开应用，检查数据、偏好与关键操作。需要回到上次切换前的依赖时执行 `node "$tool" rollback .`，再执行上面的安装和构建两行。保留 `.serein/` 中的还原点和旧归档。回退不撤销业务代码，也不能恢复业务数据。定制的工作区配置、本地路径依赖和手动接入的页面请按[维护指南](../skills/serein/references/maintenance.md)单独处理。
+重新打开应用，检查数据、偏好与关键操作。需要回到上次切换前的依赖时执行 `node "$tool" rollback .`，再执行上面的安装和构建两行。保留 `.serein/` 中的还原点和旧归档。1.0.0 的原版构建脚本随升级更新，定制文件保留并提示手动合并。回退不撤销业务代码，也不能恢复业务数据。定制的工作区配置、本地路径依赖和手动接入的页面请按[维护指南](../skills/serein/references/maintenance.md)单独处理。
 
-Windows x64 桌面工程用 `pnpm portable` 生成 `release/` 下的版本目录。同名输出不会被覆盖。整个目录需一起携带。窗口和界面使用项目图标，未签名的原生 exe 保留 Electron 默认图标。通用模板默认使用 Windows 用户目录保存偏好。「拾光」为了随身携带，单独改用程序旁边的 `profile/`，请放在可写目录。自己用过的配置、测试数据与浏览缓存不随软件分发。
+Windows x64 桌面工程用 `pnpm portable` 生成 `release/` 下的版本目录。同名输出不会被覆盖。整个目录需一起携带。1.0.1 桌面模板把 `public/app.png` 写入 exe。产品名、应用版本和说明分别取自 `productName`、`version` 和 `description`，程序未签名。通用模板默认使用 Windows 用户目录保存偏好。「拾光」为了随身携带，单独改用程序旁边的 `profile/`，请放在可写目录。自己用过的配置、测试数据与浏览缓存不随软件分发。
 
 ## 维护框架
 

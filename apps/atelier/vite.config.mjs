@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite'
+import { sereinNotices } from '@serein/ui/notices'
 
 export default defineConfig({
   base: './',
+  plugins: [sereinNotices()],
   build: {
     license: { fileName: 'THIRD-PARTY.md' },
     target: 'chrome140',

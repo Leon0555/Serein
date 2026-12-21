@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
+import { sereinNotices } from '@serein/ui/notices'
 
 export default defineConfig({
   base: './',
   esbuild: { jsx: 'automatic' },
   resolve: { dedupe: ['react', 'react-dom'] },
-  plugins: [{
+  plugins: [sereinNotices(), {
     name: 'local-dev-websocket',
     apply: 'serve',
     transformIndexHtml: html => html.replace("connect-src 'none'", "connect-src 'self' ws://127.0.0.1:*"),

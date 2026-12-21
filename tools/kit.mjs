@@ -7,14 +7,11 @@ import { parseArgs } from 'node:util'
 import { createHash } from 'node:crypto'
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const {values:options}=parseArgs({options:{'refresh-locks':{type:'boolean'},offline:{type:'boolean'},
-  'test-baseline':{type:'string'}}})
+const {values:options}=parseArgs({options:{'refresh-locks':{type:'boolean'},offline:{type:'boolean'}}})
 const read=p=>JSON.parse(readFileSync(p,'utf8'))
 const write=(p,data)=>writeFileSync(p,JSON.stringify(data,null,2)+'\n')
 const digest=file=>createHash('sha256').update(readFileSync(file)).digest('hex')
-const version=read(join(root,'package.json')).version
-const baseline=options['test-baseline']
-const release=baseline?'0.9.0':version
+const release=read(join(root,'package.json')).version
 const meta=process.env.npm_execpath
 if (!meta || !/\bpnpm\.(cjs|mjs|js)$/i.test(meta)) throw Error('Run with pnpm kit')
 const pnpm=(cwd,args)=>execFileSync(process.execPath,[meta,...args],{cwd,stdio:'inherit',windowsHide:true})
@@ -22,11 +19,9 @@ const area=join(root,'.cache','kits')
 mkdirSync(area,{recursive:true})
 const run=mkdtempSync(join(area,release+'-'))
 const output=join(run,'serein')
-const archives=baseline?resolve(baseline):join(run,'packed')
-if(!baseline){
-  mkdirSync(archives)
-  pnpm(root,['--filter','./packages/**','pack','--pack-destination',archives])
-}
+const archives=join(run,'packed')
+mkdirSync(archives)
+pnpm(root,['--filter','./packages/**','pack','--pack-destination',archives])
 // Copy only the versioned source tree. Exclude local installs, tests, saved designs and hidden files.
 function mirror(src,dest) {
   mkdirSync(dest,{recursive:true})
@@ -40,11 +35,13 @@ function mirror(src,dest) {
   }
 }
 mirror(join(root,'skills','serein'),output)
+copyFileSync(join(root,'LICENSE.md'),join(output,'references','private-use.md'))
 const asset=join(output,'assets')
 for(const target of ['desktop','react']){
   const dest=join(asset,target)
   mirror(join(root,'templates','common'),dest)
   mirror(join(root,'templates',target==='desktop'?'starter':target),dest)
+  copyFileSync(join(root,'LICENSE.md'),join(dest,'SEREIN-LICENSE.md'))
   const spec=read(join(dest,'package.json'))
   const names=['tokens','motion','ui','layouts',...(target==='desktop'?['electron']:[])]
   const overrides=[]
@@ -66,7 +63,7 @@ for(const target of ['desktop','react']){
     'overrides:',...overrides,''].join('\n'))
   const lock=join(root,'templates','locks',target+'.yaml')
   const src=join(dest,'pnpm-lock.yaml')
-  const refresh=baseline||options['refresh-locks']
+  const refresh=options['refresh-locks']
   if(!refresh && !existsSync(lock)) throw Error('First run: pnpm kit --refresh-locks')
   if(!refresh)copyFileSync(lock,src)
   pnpm(dest,['install','--ignore-scripts','--lockfile-only',refresh?'--no-frozen-lockfile':'--frozen-lockfile',
@@ -79,7 +76,7 @@ for(const target of ['desktop','react']){
     if(!lockText.includes('integrity: sha512-'+expected+', tarball: file:vendor/'+file+'}'))
       throw Error('Archive has changed since the last lock: '+file+'. Review the change, then pnpm kit --refresh-locks')
   }
-  if(!baseline && refresh){
+  if(refresh){
     mkdirSync(dirname(lock),{recursive:true})
     copyFileSync(src,lock)
   }
@@ -95,6 +92,6 @@ function index(dir){
 }
 index(asset)
 write(join(asset,'index.json'),{version:release,files})
-write(join(root,'.cache',baseline?'serein-test-kit.json':'serein-kit.json'),
+write(join(root,'.cache','serein-kit.json'),
   {version:release,folder:relative(root,output).split('\\').join('/')})
 console.log('KIT',output,release,Object.keys(files).length,'files')

@@ -32,6 +32,7 @@ function fileHashes(directory){
 test('skill works without its repository, exact inputs and hashes travel with it',()=>{
   assert.equal(good('version').trim(),json(root,'package.json').version)
   const manifest=json(kit,'assets/index.json')
+  assert.equal(from(kit,'references/private-use.md'),from(root,'LICENSE.md'))
   for(const [file,digest] of Object.entries(manifest.files)){
     assert.equal(sha(readFileSync(join(kit,'assets',file))),digest,file)
   }
@@ -47,6 +48,7 @@ for(const target of ['desktop','react']) test(target+' · independent manifest, 
   const p=json(dir,'package.json'),config=json(dir,'project.json')
   assert.equal(p.serein.version,build.version)
   assert.equal(p.version,'0.1.0')
+  assert.equal(from(dir,'SEREIN-LICENSE.md'),from(root,'LICENSE.md'))
   assert.equal(p.name,'autumn-'+target)
   assert.equal(config.locale,'en')
   assert.equal(config.theme,'nocturne')
@@ -89,8 +91,9 @@ test('kit integrity checked before writing a destination',()=>{
   assert.match(runner(join(broken,'scripts/serein.mjs'),false,'create','empty'),/Kit file changed/)
   assert.equal(existsSync(join(scratch,'empty')),false)
 })
-test('older project · application edits preserved, manual dependency edits protected', {skip: !existsSync(join(root,'.cache/serein-test-kit.json'))}, ()=>{
+test('older project · application edits preserved, manual dependency edits protected', ()=>{
   const previous=json(root,'.cache/serein-test-kit.json')
+  assert.equal(previous.version,'1.0.0')
   const oldTool=join(root,previous.folder,'scripts','serein.mjs')
   const dir=join(scratch,'upgrade')
   runner(oldTool,true,'create',dir,'--target','react','--theme','turquoise','--name','独立项目')
@@ -111,4 +114,31 @@ test('older project · application edits preserved, manual dependency edits prot
   for(const [name,value] of Object.entries(before))assert.equal(sha(readFileSync(join(dir,name))),value,name)
   good('upgrade',dir)
   assert.equal(JSON.parse(good('inspect',dir)).version,build.version)
+})
+
+test('desktop upgrade · stock packaging follows the kit, custom builds and edits survive',()=>{
+  const oldTool=join(root,json(root,'.cache/serein-test-kit.json').folder,'scripts/serein.mjs')
+  const dir=join(scratch,'packaging')
+  runner(oldTool,true,'create',dir,'--name','拾光')
+  const file='tools/portable.mjs'
+  const vite='vite.config.mjs'
+  const original=fileHashes(dir)
+  good('upgrade',dir)
+  for (const name of [file,vite]) assert.equal(from(dir,name),from(kit,'assets/desktop/'+name))
+  const updated=from(dir,file)
+  assert.equal(json(dir,'package.json').devDependencies.resedit,json(kit,'assets/desktop/package.json').devDependencies.resedit)
+  appendFileSync(join(dir,file),'\n// edited after upgrade\n')
+  assert.match(bad('rollback',dir),/portable\.mjs has changed/)
+  writeFileSync(join(dir,file),updated)
+  good('rollback',dir)
+  for(const [name,value] of Object.entries(original))assert.equal(sha(readFileSync(join(dir,name))),value,name)
+
+  const custom=join(scratch,'custom build')
+  runner(oldTool,true,'create',custom)
+  appendFileSync(join(custom,vite),'\n// custom config\n')
+  const saved=from(custom,vite)
+  good('upgrade',custom)
+  assert.equal(from(custom,vite),saved)
+  good('rollback',custom)
+  assert.equal(from(custom,vite),saved)
 })

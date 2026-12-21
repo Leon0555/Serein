@@ -1,11 +1,12 @@
 {
   "name": "@serein/ui",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./notices": "./src/notices.mjs"
   },
   "dependencies": {
     "@serein/tokens": "workspace:*",

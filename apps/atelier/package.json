@@ -2,7 +2,7 @@
   "name": "@serein/atelier",
   "productName": "Serein Atelier",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -27,6 +27,10 @@
     "electron": "45.8.2",
     "playwright": "1.62.1",
     "typescript": "5.9.3",
-    "vite": "7.3.8"
-  }
+    "vite": "7.3.8",
+    "resedit": "3.1.1",
+    "png-to-ico": "3.0.2"
+  },
+  "description": "Serein Atelier · 桌面设计工作台",
+  "author": "Leon0555"
 }
