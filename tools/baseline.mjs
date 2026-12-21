@@ -25,7 +25,9 @@ if (prior?.commit !== commit || !existsSync(join(root, prior.folder, 'assets/ind
   const pnpm = process.env.npm_execpath
   if (!pnpm) throw Error('Run via pnpm test:kit')
   run(process.execPath, [pnpm, 'install', '--ignore-scripts', '--frozen-lockfile', '--prefer-offline'])
-  run(process.execPath, [pnpm, 'kit', '--offline'])
+  // A fresh runner has no registry metadata for the original lockfile.
+  // Keep the frozen lock and pnpm supply-chain checks, with normal cache fallback.
+  run(process.execPath, [pnpm, 'kit'])
   const old = read(join(dir, '.cache/serein-kit.json'))
   if (old.version !== '1.0.0') throw Error('Unexpected kit baseline')
   const folder = relative(root, join(dir, old.folder)).replaceAll('\\', '/')
