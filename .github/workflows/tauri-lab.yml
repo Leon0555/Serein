@@ -1,0 +1,79 @@
+name: Serein Tauri Windows lab
+
+on:
+  push:
+    branches: [codex/serein-1.1-tauri-lab]
+    paths:
+      - .github/workflows/tauri-lab.yml
+      - experiments/tauri/host/**
+      - experiments/tauri/prepare.mjs
+      - experiments/tauri/src-tauri/**
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Build the unchanged Atelier UI
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          pnpm --filter @serein/atelier build
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node experiments/tauri/prepare.mjs
+      - name: Identify the compiler
+        id: rust
+        run: |
+          rustc -vV
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          "version=$(rustc -V | ForEach-Object { ($_ -split ' ')[1] })" >> $env:GITHUB_OUTPUT
+      - name: Restore lab dependencies
+        id: cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          key: sre-lab-msvc-${{ steps.rust.outputs.version }}-${{ hashFiles('experiments/tauri/src-tauri/Cargo.toml') }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            experiments/tauri/src-tauri/target/release
+      - name: Build the private x64 executable
+        working-directory: experiments/tauri/src-tauri
+        run: |
+          if (!(Test-Path Cargo.lock)) {cargo generate-lockfile; if ($LASTEXITCODE) {exit $LASTEXITCODE}}
+          cargo build --release --locked
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          Get-FileHash -Algorithm SHA256 target/release/serein-tauri-lab.exe | Format-List
+      - name: Return the executable and its exact dependencies
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: serein-lab-win-x64
+          path: |
+            experiments/tauri/src-tauri/target/release/serein-tauri-lab.exe
+            experiments/tauri/src-tauri/Cargo.lock
+            experiments/tauri/inputs.json
+          retention-days: 2
+          if-no-files-found: error
+      - name: Cache Rust dependencies for the next build
+        if: ${{ !cancelled() && steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            experiments/tauri/src-tauri/target/release

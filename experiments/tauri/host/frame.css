@@ -1,0 +1,14 @@
+#lab-caption {
+  position: fixed; z-index: 30; top: 0; right: 0; display: flex;
+  border-top-right-radius: var(--window-radius, 0); overflow: clip;
+}
+#lab-caption button {
+  appearance: none; width: 46px; height: 34px; border: 0; padding: 0; margin: 0;
+  font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets"; background: transparent;
+  color: #26262c; user-select: none; cursor: default;
+}
+[data-caption="dark"] #lab-caption button { color: #efeff2 }
+#lab-caption button:hover { background: #85858526 }
+#lab-caption button:active { background: #85858540 }
+#lab-caption button[data-action="close"]:hover { background: #c42b1c; color: white }
+#lab-caption button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px }
