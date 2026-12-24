@@ -58,6 +58,8 @@ node "$tool" version
 
 ## 手动创建桌面项目
 
+命令未指定宿主时使用 Electron。需要 Rust 后端时用 `--target tauri`，参阅 [Tauri 环境和调用示例](../skills/serein/references/tauri.md)。以下是 Electron 的步骤。
+
 已验证 Node.js 24、pnpm 11.25.0。首次构建通常需要联网下载公共依赖与 Electron 运行时。从个人开发目录运行，避开其他应用的工作区。指定不存在或空的目标目录。
 
 ~~~powershell
@@ -89,7 +91,7 @@ pnpm build
 
 重新打开应用，检查数据、偏好与关键操作。需要回到上次切换前的依赖时执行 `node "$tool" rollback .`，再执行上面的安装和构建两行。保留 `.serein/` 中的还原点和旧归档。1.0.0 的原版构建脚本随升级更新，定制文件保留并提示手动合并。回退不撤销业务代码，也不能恢复业务数据。定制的工作区配置、本地路径依赖和手动接入的页面请按[维护指南](../skills/serein/references/maintenance.md)单独处理。
 
-Windows x64 桌面工程用 `pnpm portable` 生成 `release/` 下的版本目录。同名输出不会被覆盖。整个目录需一起携带。1.0.1 桌面模板把 `public/app.png` 写入 exe。产品名、应用版本和说明分别取自 `productName`、`version` 和 `description`，程序未签名。通用模板默认使用 Windows 用户目录保存偏好。「拾光」为了随身携带，单独改用程序旁边的 `profile/`，请放在可写目录。自己用过的配置、测试数据与浏览缓存不随软件分发。
+Windows x64 桌面工程用 `pnpm portable` 生成 `release/` 下的版本目录。同名输出不会被覆盖。整个目录需一起携带。从 1.0.1 起，Electron 模板把 `public/app.png` 写入 exe。产品名、应用版本和说明分别取自 `productName`、`version` 和 `description`，程序未签名。Tauri 模板使用系统 WebView2，产品名取自 `tauri.conf.json`，产品版本取自 `package.json`。通用模板默认使用 Windows 用户目录保存偏好。「拾光」为了随身携带，单独改用程序旁边的 `profile/`，请放在可写目录。自己用过的配置、测试数据与浏览缓存不随软件分发。
 
 ## 维护框架
 

@@ -1,6 +1,6 @@
 # 在 React 项目中复用 Serein
 
-**1.0.0　·　组件与工作区接入**
+**1.1.0　·　组件与工作区接入**
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
@@ -12,7 +12,8 @@
 | 动效、系统偏好 | [@serein/motion](../packages/motion/src/index.ts) | 切换时机与业务反馈 |
 | 控件、表格与反馈 | [@serein/ui](../packages/ui/src/index.ts) | 组成表单、校验输入、写入数据 |
 | 页面结构 | [@serein/layouts](../packages/layouts/src/index.ts) | 品牌、导航、内容、操作和快捷键 |
-| Windows 桌面能力 | [@serein/electron](../packages/electron/src/index.cjs) | 应用标识、图标、入口、可用功能 |
+| Electron 桌面宿主 | [@serein/electron](../packages/electron/src/index.cjs) | 应用标识、图标、入口、可用功能 |
+| Tauri 桌面宿主 | [@serein/tauri](../packages/tauri/src/index.ts) | Rust 命令、窗口、托盘与[原生入口](../templates/tauri/src-tauri/src/main.rs) |
 
 ## 先跑通一个页面
 

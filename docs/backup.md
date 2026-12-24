@@ -39,6 +39,6 @@ pnpm kit
 | 通用 Agent Skill | 完整的 `serein/`，根目录包含 `LICENSE.md` 和 `TRADEMARKS.md`。Codex 界面信息位于 `agents/openai.yaml`。 |
 | 模板生成的项目 | 项目根目录的 `SEREIN-LICENSE.md`、依赖归档和锁文件。自有业务代码可以单独选择许可。 |
 | 新模板的桌面产品或网站 | 检查便携目录或网页 `dist/` 内的 `SEREIN-LICENSE.md` 和 `THIRD-PARTY.md`。旧版或自定义构建需要单独核对。 |
-| 单独取用组件 | 工作区的五个组件包随附 `LICENSE.md`。项目所用第三方组件仍需逐项核对，见[第三方说明](../THIRD-PARTY.md)。 |
+| 单独取用组件 | 工作区内的组件包与宿主适配包均随附 `LICENSE.md`。项目所用第三方组件仍需逐项核对，见[第三方说明](../THIRD-PARTY.md)。 |
 
 对外分发前，检查自己的应用名称、图标、个人设置、日志与本地路径。使用不同版本的套件升级应用后，按来源逐项核对许可。旧版备份、草稿附件和既有独立授权各自适用当时的条件。

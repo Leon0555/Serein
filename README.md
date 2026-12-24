@@ -104,7 +104,7 @@ pnpm dev
 
 </details>
 
-两个模板都带有清单示例。把 [`src/workspace.tsx`](templates/common/src/workspace.tsx) 换成自己的页面，在 `project.json` 里设置默认外观。生成的项目独立运行，无需启动 Atelier。
+三个模板共用一份清单示例。把 [`src/workspace.tsx`](templates/common/src/workspace.tsx) 换成自己的页面，在 `project.json` 里设置默认外观。生成的项目独立运行，无需启动 Atelier。
 
 已有 React 项目可以[按需接入组件](skills/serein/references/react.md)，保留现有路由和构建方式。
 
@@ -128,13 +128,13 @@ pnpm dev
 
 [设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)
 
-[构建与交付](docs/backup.md)　·　[验证记录](docs/preview/1.0.1/README.md)　·　[开发路线](docs/roadmap.md)
+[构建与交付](docs/backup.md)　·　[1.1.0 验收记录](docs/preview/1.1.0/README.md)　·　[开发路线](docs/roadmap.md)
 
-桌面端已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
+Electron 与 Tauri 桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
 
 ## 许可与品牌
 
-五个共享包、Serein Atelier、官方项目模板、通用 Agent Skill 及配套自有文档采用 [Apache License 2.0](LICENSE.md)。允许个人和商业使用，独立业务代码可以保持闭源。再分发时请遵守许可第 4 条，随附许可副本、标明文件修改并保留适用声明。
+Serein 共享包、Serein Atelier、官方项目模板、通用 Agent Skill 及配套自有文档采用 [Apache License 2.0](LICENSE.md)。允许个人和商业使用，独立业务代码可以保持闭源。再分发时请遵守许可第 4 条，随附许可副本、标明文件修改并保留适用声明。
 
 权利人保留 Serein 和 Serein Atelier 名称、三滴雨标志及落霞图标的[品牌权益](TRADEMARKS.md)。第三方组件和素材遵循[各自的许可](THIRD-PARTY.md)。
 

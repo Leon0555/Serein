@@ -11,7 +11,7 @@
 | 阶段 | 交付目标 | 如何判断有用 |
 | --- | --- | --- |
 | 1.0.2 · 已发布 | [开源版工作台和通用 Skill](https://github.com/Leon0555/Serein/releases/tag/v1.0.2) | 可按需下载，创建 Electron 或 Web 项目 |
-| 1.1.0 · 开发中 | 可选的 [Tauri 2 + Rust 模板](../skills/serein/references/tauri.md) | 在 Windows 11 x64 上独立创建、构建、运行和维护桌面应用 |
+| [1.1.0 · 待验收](preview/1.1.0/README.md) | 可选的 [Tauri 2 + Rust 模板](../skills/serein/references/tauri.md) | 在 Windows 11 x64 上独立创建、构建、运行和维护桌面应用 |
 | 1.2.0 · 规划 | 跨技术栈设计系统 | 一次修改主题，在 React 和 Rust 两端得到同一套设计值 |
 | 2.0.0 · 探索 | Rust 原生 GUI | 在不启动 WebView 的条件下完成一个真实桌面任务，再决定支持范围 |
 
