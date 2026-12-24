@@ -46,9 +46,13 @@
 
 ## 快速开始
 
-准备好 **Node.js 24** 和 **pnpm 11.25.0**，在仓库根目录打开 PowerShell。首次运行需要联网下载依赖和 Electron 运行时。
+**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.0.2/Serein-Atelier-1.0.2-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
 
-### 打开工作台
+**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.0.2/Serein-Agent-Skill-1.0.2.zip)**　内含桌面和网页模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
+
+### 从源码打开工作台
+
+准备好 **Node.js 24** 和 **pnpm 11.25.0**，在仓库根目录打开 PowerShell。首次运行需要联网下载依赖和 Electron 运行时。
 
 ```powershell
 pnpm install --frozen-lockfile --ignore-scripts

@@ -12,3 +12,4 @@ await packageWindows({
   executable:'Serein Atelier', icon:'assets/brand/app.ico', framework:version, required:brand, extra:brand,
 })
 copyFileSync(join(root, 'LICENSE.md'), join(out, 'SEREIN-LICENSE.md'))
+copyFileSync(join(root, 'TRADEMARKS.md'), join(out, 'TRADEMARKS.md'))

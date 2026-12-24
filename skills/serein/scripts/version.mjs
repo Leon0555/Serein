@@ -58,7 +58,7 @@ const stock100 = {
 }
 const original = (name,body) => digest(body.replaceAll('\r\n','\n')) === stock100[name]
 function migrateBuild(dir, pkg, files, next, kit) {
-  if (pkg.serein.version !== '1.0.0' || kit.pkg.serein.version !== '1.0.1') return
+  if (pkg.serein.version !== '1.0.0') return
   for (const name of Object.keys(stock100)) {
     if (!kit.map.has(name)) continue
     const desktop = name === 'tools/portable.mjs'

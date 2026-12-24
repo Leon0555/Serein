@@ -25,7 +25,9 @@
 
 ### 取得完整套件
 
-从源码构建时，在 Serein 仓库根目录运行 `pnpm kit`。从下列命令输出的路径取得整个 `serein/` 文件夹。已经拿到成品套件时直接使用它，无需仓库。
+**直接下载**　[通用 Agent Skill 1.0.2](https://github.com/Leon0555/Serein/releases/download/v1.0.2/Serein-Agent-Skill-1.0.2.zip) 包含独立脚本、两套模板和本地组件归档。解压后可直接执行 `node ./serein/scripts/serein.mjs version`，应显示 `1.0.2`。生成和构建项目建议使用 Node.js 24 与 pnpm 11.25.0，无需安装 Atelier。
+
+**从源码构建**　在 Serein 仓库根目录运行 `pnpm kit`。从下列命令输出的路径取得整个 `serein/` 文件夹。
 
 ~~~sh
 node -p "require('node:path').resolve(require('./.cache/serein-kit.json').folder)"

@@ -48,6 +48,7 @@ test('Atelier notices · preserve original licenses and only fill missing review
   }
   assert.throws(() => completeNotices('## @stylexjs/stylex - 2.0.0 (MIT)\n\n'), /Review/)
   assert.equal(read('SEREIN-LICENSE.md'),readFileSync(join(root, 'LICENSE.md'),'utf8'))
+  assert.equal(read('TRADEMARKS.md'),readFileSync(join(root, 'TRADEMARKS.md'),'utf8'))
   assert.match(read('LICENSE'), /Electron contributors/)
   assert.ok(existsSync(join(out,'LICENSES.chromium.html')))
 })

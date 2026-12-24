@@ -33,7 +33,7 @@ pnpm kit
 | 交付物 | 随附文件 |
 | --- | --- |
 | Serein 源码 | 根目录 `LICENSE.md`、`TRADEMARKS.md` 与 `THIRD-PARTY.md`，及相关上游版权声明。 |
-| Atelier 便携目录 | `SEREIN-LICENSE.md`、`THIRD-PARTY.md`、Electron 的 `LICENSE` 和 `LICENSES.chromium.html`。保留整个目录。 |
+| Atelier 便携目录 | `SEREIN-LICENSE.md`、`TRADEMARKS.md`、`THIRD-PARTY.md`、Electron 的 `LICENSE` 和 `LICENSES.chromium.html`。保留整个目录。 |
 | 通用 Agent Skill | 完整的 `serein/`，根目录包含 `LICENSE.md` 和 `TRADEMARKS.md`。Codex 界面信息位于 `agents/openai.yaml`。 |
 | 模板生成的项目 | 项目根目录的 `SEREIN-LICENSE.md`、依赖归档和锁文件。自有业务代码可以单独选择许可。 |
 | 新模板的桌面产品或网站 | 检查便携目录或网页 `dist/` 内的 `SEREIN-LICENSE.md` 和 `THIRD-PARTY.md`。旧版或自定义构建需要单独核对。 |
