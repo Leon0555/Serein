@@ -1,4 +1,4 @@
-// Build a self-contained Codex skill. Source copies and tarballs stay outside the packaged applications.
+// Build a portable Agent Skill. Source copies and tarballs stay outside the packaged applications.
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, lstatSync, existsSync } from 'node:fs'
 import { join, relative, resolve, dirname } from 'node:path'
@@ -35,7 +35,8 @@ function mirror(src,dest) {
   }
 }
 mirror(join(root,'skills','serein'),output)
-copyFileSync(join(root,'LICENSE.md'),join(output,'references','private-use.md'))
+copyFileSync(join(root,'LICENSE.md'),join(output,'LICENSE.md'))
+copyFileSync(join(root,'TRADEMARKS.md'),join(output,'TRADEMARKS.md'))
 const asset=join(output,'assets')
 for(const target of ['desktop','react']){
   const dest=join(asset,target)

@@ -373,25 +373,25 @@ packages:
     os: [win32]
 
   '@serein/layouts@file:vendor/serein-layouts-1.0.1.tgz':
-    resolution: {integrity: sha512-/ZRqjcAAJ2s4iHiqJbOcE3RQumnoAeRTWof0Uof+FVixEQsWy0UNva86eZ5T6ZKZvkTSSdjMUr3HECFaeXTNNg==, tarball: file:vendor/serein-layouts-1.0.1.tgz}
+    resolution: {integrity: sha512-Tgg8eQSkwG1lTqYOamHbbAJYG8cUMS1yuP+UGBjhC4YLbTgHnCrz4tIjma3JeBr1wmaDYcQafVCC/4J3vcQInQ==, tarball: file:vendor/serein-layouts-1.0.1.tgz}
     version: 1.0.1
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
 
   '@serein/motion@file:vendor/serein-motion-1.0.1.tgz':
-    resolution: {integrity: sha512-jdczeT/PzRtfxHfahmaKF5XKGjpYUUOb/ETn5QR1HmDeLgeBjumSfAiDl5OeTol8U4XlDze+fe9Ue+JuYYzmUg==, tarball: file:vendor/serein-motion-1.0.1.tgz}
+    resolution: {integrity: sha512-WGZaXBNzv27ps/NVg8MT/DjwhrQ1S2A1vgvfkm/4TgTcFWui8dq8Vxd2Cy4papLLLmkvBvt8GrLLA9W+3u5MBA==, tarball: file:vendor/serein-motion-1.0.1.tgz}
     version: 1.0.1
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
 
   '@serein/tokens@file:vendor/serein-tokens-1.0.1.tgz':
-    resolution: {integrity: sha512-kOBVV8av16I0ZGYjzMqhrxLtRt/z9Dw+W2Ep1ermJMGgX9Qob931KXUs+ZbYbsYMMavvCvW2sjvtrHHSyBlIbg==, tarball: file:vendor/serein-tokens-1.0.1.tgz}
+    resolution: {integrity: sha512-5OionaqWMa6/Ul4til8nbtFZmMSRzPX8jUkv074BXqX8vA5CkXFfjsR3DbbL3CjHoun4RvBzm/Cu7pLhYth2ew==, tarball: file:vendor/serein-tokens-1.0.1.tgz}
     version: 1.0.1
 
   '@serein/ui@file:vendor/serein-ui-1.0.1.tgz':
-    resolution: {integrity: sha512-3C1lSGIAimyqEDGj/8ER8B6KlPJcn/QzSF2sd+fk0C6WPHHK33Dj+vnWPcDodGegChCFC4aWimrqI689LfxXIQ==, tarball: file:vendor/serein-ui-1.0.1.tgz}
+    resolution: {integrity: sha512-JTgejpGcfRnXjLpxTbEf7uta+X9MeZKvgQjLaHJG5PCUpp8LZ72Bl80tyKSS5TJyiwNCXbfvyhsPMyA02sDh0w==, tarball: file:vendor/serein-ui-1.0.1.tgz}
     version: 1.0.1
     peerDependencies:
       react: 19.3.1

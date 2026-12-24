@@ -1,13 +1,13 @@
 # 用 Serein 开始下一个项目
 
-[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[1.0.1 验证](preview/1.0.1/README.md)　·　[私人授权](../LICENSE.md)
+[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[1.0.1 验证](preview/1.0.1/README.md)　·　[使用许可](../LICENSE.md)
 
 ## 选一个入口
 
 | 我想做的事 | 最少需要什么 |
 | --- | --- |
 | 看控件、调整外观、比较两种方案 | 打开 Serein Atelier。可以导出设计参数、复制代码。 |
-| 在 Codex 新建桌面项目 | 本机安装的 `$serein`、Node.js 和 pnpm。工作目录选新产品目录。 |
+| 新建桌面或网页项目 | 完整的 Serein 套件、Node.js 和 pnpm。可以使用支持 Agent Skills 的工具，也能直接运行脚本。 |
 | 在现有 React 页面使用控件 | 参考[三个包的接入示例](../skills/serein/references/react.md)。保留原路由、脚本和依赖，按需添加布局。 |
 | 把成品带到另一台 Windows 电脑 | 复制完整程序目录，保留运行时和第三方声明。无需携带技能、私库凭据和开发环境。 |
 
@@ -15,22 +15,43 @@
 
 打开目标工程的新对话，给出名称、用户要完成的动作和关键限制。界面细节可以留给框架。下面是一句可直接使用的请求。
 
-> 用 $serein 做一个「阅读记录」桌面应用。用海洋主题、侧栏布局。能录入书名、按阅读状态筛选，重启后保留记录。先做本地版，保留设置，关闭托盘。
+> 用 Serein 做一个「阅读记录」桌面应用。用海洋主题、侧栏布局。能录入书名、按阅读状态筛选，重启后保留记录。先做本地版，保留设置，关闭托盘。
 
-模板提供窗口、主题、布局、偏好和清单示例。后续由开发者或 Codex 写入这个应用的业务逻辑。Atelier 不需要一起运行。
+模板提供窗口、主题、布局、偏好和清单示例。后续由开发者或编程助手写入这个应用的业务逻辑。Atelier 不需要一起运行。
 
 ## 安装或迁移技能
 
-首次设置时，从[私有备份](backup.md)下载 `Serein-Skill-1.0.1.zip`，或从原开发机复制 `release/1.0.1/Serein-Skill-1.0.1.zip`。在目标机将包解压到 Codex 的 `skills` 目录，得到 `serein/SKILL.md`、`agents`、`assets`、`references` 和 `scripts`。若目录已有版本，先留存旧版并检查本地改动。只复制源码树内的 `skills/serein` 会缺少随包构建的模板和组件。
+**维护者政策**　禁止直接或间接使用 Claude Code 读取或处理 Serein 材料。这项政策与 [Apache 2.0](../LICENSE.md) 分开，不增加许可条件。
 
-在 PowerShell 中，下面两行可确认默认目录里的版本。使用自定义 Codex 目录时，换成实际安装位置。
+### 取得完整套件
+
+从源码构建时，在 Serein 仓库根目录运行 `pnpm kit`。从下列命令输出的路径取得整个 `serein/` 文件夹。已经拿到成品套件时直接使用它，无需仓库。
+
+~~~sh
+node -p "require('node:path').resolve(require('./.cache/serein-kit.json').folder)"
+~~~
+
+请保留 `SKILL.md`、`scripts/`、`assets/`、`references/`、许可和品牌说明。源码目录 `skills/serein/` 本身没有打包后的模板和组件。安装前检查是否已有同名技能，保留本地改动，不要覆盖旧套件。
+
+### 选择使用方式
+
+| 入口 | 如何开始 |
+| --- | --- |
+| 支持 [Agent Skills](https://agentskills.io/specification) 的工具 | 按工具文档导入整个 `serein/`，或放进其技能搜索目录。选择 `serein`，用自然语言说明目标。工具须能读取本地资源并调用 Node.js 才能直接创建项目。 |
+| [Codex](https://developers.openai.com/codex/skills/) | 个人安装可用 `$HOME/.agents/skills/serein/`，项目安装可用 `.agents/skills/serein/`。输入 `$serein` 调用。已有安装能用就保留原路径，避免重复注册。 |
+| 只用命令行 | 使用绝对路径执行 `node "<套件目录>/scripts/serein.mjs" version`。不需要安装任何 AI 工具。 |
+
+`agents/openai.yaml` 仅提供 Codex 的显示名称、简述与示例提示。公共流程不依赖它。其他工具如何发现和调用技能，以各自的说明为准。
+
+在 PowerShell 中，下面的 `$tool` 指向套件内的命令行入口。将第一行换成实际路径，再切换到新产品的父目录。
 
 ~~~powershell
-$tool = Join-Path $HOME '.codex/skills/serein/scripts/serein.mjs'
+$kit = '<完整 serein 目录的绝对路径>'
+$tool = (Resolve-Path (Join-Path $kit 'scripts/serein.mjs')).Path
 node "$tool" version
 ~~~
 
-新开对话可通过 `$serein` 调用。选择应用标识时使用稳定的小写英文名，后续展示名称可以变更。桌面模板按标识分隔偏好和单实例。两个独立产品应使用不同标识。
+选择稳定的小写英文标识，后续可以更改展示名称。桌面模板按标识分隔偏好和单实例。两个独立产品应使用不同标识。
 
 ## 手动创建桌面项目
 

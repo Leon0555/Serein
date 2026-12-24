@@ -65,6 +65,7 @@ function build(dir,expected){
   for(const name of pkgs)assert.equal(json(join(modules,name,'package.json')).version,expected)
   invoke(dir,pnpm,'run','build')
   assert.ok(existsSync(join(dir,'dist','THIRD-PARTY.md')))
+  if (existsSync(join(dir,'SEREIN-LICENSE.md'))) assert.equal(read(join(dir,'dist','SEREIN-LICENSE.md')),read(join(dir,'SEREIN-LICENSE.md')))
   assert.ok(existsSync(join(dir,'dist','app.png')))
   const content=readdirSync(join(dir,'dist/assets')).filter(n=>n.endsWith('.js')).map(n=>read(join(dir,'dist/assets',n))).join('')
   for(const key of [root.split('\\').join('/'),root,area,'Serein Atelier','Winflux','workbench.atelier','动效实验室'])assert.ok(!content.includes(key),key)

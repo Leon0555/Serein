@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { sereinNotices } from '@serein/ui/notices'
 
@@ -6,6 +7,14 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   resolve: { dedupe: ['react', 'react-dom'] },
   plugins: [sereinNotices(), {
+    name: 'serein:license',
+    apply: 'build',
+    generateBundle() {
+      // Older independent apps can predate the bundled license file.
+      const file = new URL('./SEREIN-LICENSE.md', import.meta.url)
+      if (existsSync(file)) this.emitFile({ type: 'asset', fileName: 'SEREIN-LICENSE.md', source: readFileSync(file) })
+    },
+  }, {
     name: 'local-dev-websocket',
     apply: 'serve',
     transformIndexHtml: html => html.replace("connect-src 'none'", "connect-src 'self' ws://127.0.0.1:*"),

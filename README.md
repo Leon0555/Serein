@@ -1,76 +1,134 @@
-# Serein
+<h1 align="center">
+  <img src="apps/atelier/assets/brand/mark.svg" width="42" alt=""> Serein
+</h1>
 
-**1.0.1　/　Windows 11 x64　/　Electron · React · Astryx**
+<p align="center">
+  <strong>Beautiful by default.</strong>　生来精致。
+</p>
 
-Serein 是自用桌面界面框架。用 Atelier 调好外观与交互，再用 `$serein` 创建独立应用。新应用拥有自己的名字、图标、依赖和版本，开发与运行都可以脱离 Atelier。
+<p align="center">
+  <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
+  <a href="docs/preview/1.0.1/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+</p>
 
-[下载与恢复](docs/backup.md)　·　[开始体验](#在这台电脑上打开)　·　[创建自己的应用](docs/reuse.md)　·　[复用组件](docs/components.md)　·　[本轮验证](docs/preview/1.0.1/README.md)　·　[开发路线图](docs/roadmap.md)
+<p align="center">
+  <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
+  <a href="docs/components.md">组件手册</a> &nbsp;·&nbsp;
+  <a href="#agent-skill">Agent Skill</a>
+</p>
 
-[私人使用与商业开发授权](LICENSE.md)　·　[术语表](GLOSSARY.md)　·　[架构决策](docs/adr/README.md)　·　[Windows 自动检查](https://github.com/Leon0555/Serein/actions/workflows/windows.yml)
+<p align="center">
+  <strong>用一套 React 设计系统构建桌面应用和网站。</strong>
+</p>
 
-![落日主题下的 Serein Atelier 工作台](docs/preview/1.0.0/atelier.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/preview/1.0.1/atelier-dark.png">
+    <img src="docs/preview/1.0.1/atelier-light.png" width="1200" alt="Serein Atelier 工作台。上方是五套主题，左侧调节密度、圆角与动效，右侧实时预览导出表单。">
+  </picture>
+</p>
 
-## 在这台电脑上打开
+<p align="center"><strong>Looks good. Feels right.</strong>　悦目，亦顺手。</p>
 
-从 GitHub 下载时，先看[私有备份与恢复指南](docs/backup.md)。源码与大体积的 Windows 程序分开保存。
+同一套组件，既能组成轻巧的文件工具，也能搭出多栏的数据看板。每个产品都可以有自己的配色、布局和品牌，键盘导航、焦点管理和动效偏好则由框架统一处理。
 
-本机交付目录为 `release/1.0.1/`。双击 `Atelier/Serein Atelier.exe` 即可打开，复制到别处时保留完整的 Atelier 文件夹。开发构建可通过根目录的 [Atelier.cmd](Atelier.cmd) 打开。默认使用「落日」，明暗跟随系统。窗口默认 18 px 圆角，支持缩放、最大化和还原。品牌标志采用[落霞](docs/brand/README.md)，切换主题时保持不变。
+**Serein Atelier** 是配套的可视化设计工作台。你可以用真实组件验证设计，再用官方模板或 **Agent Skill** 创建独立应用。已有的 React 项目也能按需引入组件，保留原有的代码与构建方式。
 
-**建议先试「主题编辑」**。选「落日」作为起点，切到浅色，把强调色改为 `#225C82`，再试试右侧的收藏和开关。原稿和草稿会同步响应，方便对比。用撤销和重做找回喜欢的颜色，再保存到「我的预设」。可以只存一份，或同时应用到工作台。
+<details>
+<summary>应用示例 · 拾光</summary>
 
-[试用主题文件](docs/preview/0.9.0/theme.json)　·　[试用动效文件](docs/preview/0.9.0/motion.json)
+「拾光」用松石主题和极简布局，把批量重命名放进一个小窗口。输入名称，逐行核对新旧文件名，再确认更改。这个示例只操作演示数据，不会修改本地文件。
 
-![同一份旅行相册在原稿与蓝色草稿下的表现](docs/preview/0.9.0/theme.png)
+![拾光使用松石主题，在同一个窗口里预览五个文件的新名称](docs/preview/1.0.0/shiguang.png)
 
-| 想体验什么 | 从这里开始 |
-| --- | --- |
-| 视觉与密度 | **工作台** 切换五套主题、明暗、密度与圆角，保存为预设。右侧可复制或导出 CSS 变量和 JSON。 |
-| 编辑与迁移 | **主题编辑** 分别调校浅深色，检查文字对比度。导入或导出 JSON，之前的版本 1 主题文件也能读取。 |
-| 常用控件 | **组件库** 试用六种按钮、表单、弹窗与八种页面状态。对照两种外观，调整参数后复制 TSX 示例。 |
-| 模拟工具 | **布局示例 → 多栏工作区** 载入线路并启动模拟。模拟保存失败、重试、应用更改后，到操作记录里回看过程。所有线路都只存在于内存中。 |
-| 布局与表格 | **布局示例** 选择侧边导航、多栏工作区、对话、仪表盘或极简工具。仪表盘含 1,200 条模拟事件，支持筛选、多选、调整列宽与排序。 |
-| 窗口与托盘 | **窗口外观** 打开独立预览，再回到主窗更换主题。**设置** 可切换语言、开启托盘并决定关闭窗口时的行为。 |
-| 动效与快捷键 | **动效实验室** 慢放和重播徽标、按钮、开关、导航与页面切换，导出动效 JSON。按 Ctrl+K 搜索命令，Ctrl+B 收起侧栏，Ctrl+, 打开设置。 |
+</details>
 
-[明暗对照](docs/preview/0.9.0/components.png)　·　[动效实验室](docs/preview/0.9.0/motion.png)　·　[紧凑窗口](docs/preview/0.9.0/compact.png)　·　[操作记录](docs/preview/0.9.0/events.png)　·　[0.9.0 体验](docs/preview/0.9.0/README.md)　·　[原型外框对照](docs/preview/compare.html)
+## 快速开始
 
-### 关闭后会留下什么
+准备好 **Node.js 24** 和 **pnpm 11.25.0**，在仓库根目录打开 PowerShell。首次运行需要联网下载依赖和 Electron 运行时。
 
-- 默认关闭即退出。开启托盘并选择「收至托盘」后，关闭会释放窗口和网页内容，点击托盘图标重新打开。需要彻底退出时使用托盘菜单。
-- 外观、预设、语言、列偏好与窗口位置保存在本机。主题草稿可在同一窗口的页面间保留。关闭窗口或切换原生外框前，请先保存或导出。离开动效实验室前，请先导出要保留的参数。模拟线路和临时留言供当次操作体验，关闭对应页面或窗口后可能清空。
-- 本机交付的是 Windows x64 便携目录。macOS 尚未实测。开发仓库不跟踪便携程序和个人配置。
+### 打开工作台
 
-## 分享前先选对文件
+```powershell
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm build
+pnpm start
+```
 
-- **让朋友体验工作台**　发送 `Serein-Atelier-1.0.1-win-x64-Share.zip`。解压后直接运行，保留整个目录。
-- **授权朋友开发自己的产品**　使用[授权说明末尾的记录示例](LICENSE.md)明确使用人和版本，再提供开发套件。获得授权的个人可销售自己的成品，框架及开发工具需另行许可才能转交。
+从「工作台」试用落日、海洋、松石、鸢尾和夜幕五套主题。在「组件库」复制 TSX 示例，或到「动效实验室」慢放一次过渡，比较不同节奏。
 
-## 在另一个项目里用
+### 创建项目
 
-将新对话的工作目录设为目标工程。安装过技能后，可以直接说下面这句话。
+在仓库根目录生成一次本地套件，再任选一个模板。目标目录须为空或尚未创建。
 
-> 用 $serein 创建「拾光」，一个批量重命名桌面工具。用极简布局、松石主题，保留设置，关闭托盘。可以预览、逐行修改、确认和撤销。只操作内存样本。
+```powershell
+pnpm kit
+```
 
-![拾光使用松石主题和极简布局](docs/preview/1.0.0/shiguang.png)
+**桌面应用**　用海洋主题和侧栏布局创建「阅读记录」。
 
-「拾光」在没有设计访谈记录的独立会话中创建。模板负责窗口、外观设置和基础布局，重命名规则由示例实现。只有 5 个内存样本，试用时不会改动本地文件。
-
-[从零开始](docs/reuse.md)　·　[只接入 React 组件](skills/serein/references/react.md)　·　[手动升级与回退](skills/serein/references/maintenance.md)
-
-## 在开发环境构建
-
-本机使用 Node.js 24 和 pnpm 11.25.0。首次准备 Electron 运行时需要联网。进入仓库根目录后执行下列命令。
-
-~~~powershell
+```powershell
+pnpm serein create ../Reading --name "阅读记录" --id reading-list --theme ocean
+Set-Location -LiteralPath ../Reading
 pnpm install --frozen-lockfile
 pnpm build
 pnpm start
-~~~
+```
 
-修改渲染页面后重新构建。执行 `pnpm test` 检查应用，也可单独执行 `pnpm test:desktop` 或 `pnpm test:browser`。桌面交互测试会短暂打开真实窗口，使用临时配置。Windows 浏览器检查使用本机 Edge。
+<details>
+<summary><strong>Web 应用</strong>　用海洋主题创建一个 React 看板</summary>
 
-`pnpm kit` 生成可独立安装的技能与两个模板。`pnpm test:kit` 检查创建、锁定和异常输入。`pnpm portable` 生成 Windows 便携版，已有同版本目录会保留。需要重新构建时先把旧目录另存。运行 `pnpm test:portable` 读取文件属性并实际启动成品。
+在 Serein 仓库根目录执行。网页模板无需 Electron。
 
-[Windows CI](.github/workflows/windows.yml) 使用锁文件重建并验证应用、浏览器、独立套件与成品。跨版本检查从 Git 取回固定的 1.0.0 提交。浅克隆若缺该提交，先执行 `git fetch origin tag v1.0.0`。CI 不发布版本。
+```powershell
+pnpm serein create ../ReadingWeb --target react --theme ocean --layout dashboard
+Set-Location -LiteralPath ../ReadingWeb
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-[产品需求书](docs/product.md)　·　[架构与设计规范](docs/architecture.md)　·　[共享包](packages/)　·　[Atelier 源码](apps/atelier/)　·　[普通 React 示例](tests/browser/)
+</details>
+
+两个模板都带有清单示例。把 [`src/workspace.tsx`](templates/common/src/workspace.tsx) 换成自己的页面，在 `project.json` 里设置默认外观。生成的项目独立运行，无需启动 Atelier。
+
+已有 React 项目可以[按需接入组件](skills/serein/references/react.md)，保留现有路由和构建方式。
+
+## Agent Skill
+
+[安装完整的 Serein 技能套件](docs/reuse.md)，让支持 Agent Skills 的编程助手使用同一套模板、组件示例和版本管理脚本。在 Codex 中输入 `$serein` 即可调用。
+
+> 用 Serein 做一个阅读记录应用。左边按阅读状态筛选，右边展示书名和作者。沿用海洋主题，重启后保留书单。
+
+## 技术与文档
+
+`React`　`Astryx`　`Electron`　`TypeScript`
+
+| 模块 | 在项目中使用 |
+| --- | --- |
+| [Tokens](packages/tokens/) · [Motion](packages/motion/) | 主题色、间距、圆角与动效偏好 |
+| [UI](packages/ui/) · [Layouts](packages/layouts/) | 表单、对话框、表格，以及侧栏、分栏、看板、对话和极简布局 |
+| [Electron](packages/electron/) | 桌面窗口、托盘和系统集成 |
+| [Atelier](apps/atelier/) | 调整外观、试用组件、管理预设与导出样式 |
+
+[设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)
+
+[构建与交付](docs/backup.md)　·　[验证记录](docs/preview/1.0.1/README.md)　·　[开发路线](docs/roadmap.md)
+
+桌面端已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
+
+## 许可与品牌
+
+五个共享包、Serein Atelier、官方项目模板、通用 Agent Skill 及配套自有文档采用 [Apache License 2.0](LICENSE.md)。允许个人和商业使用，独立业务代码可以保持闭源。再分发时请遵守许可第 4 条，随附许可副本、标明文件修改并保留适用声明。
+
+权利人保留 Serein 和 Serein Atelier 名称、三滴雨标志及落霞图标的[品牌权益](TRADEMARKS.md)。第三方组件和素材遵循[各自的许可](THIRD-PARTY.md)。
+
+Copyright © 2026 Leon0555 and Serein contributors.
+
+> **维护者政策 · No Claude Code**
+>
+> 严禁直接或间接使用 Claude Code 读取、索引、分析、修改、生成、测试或以其他方式处理 Serein 的代码、文档、设计资源、模板、技能及含有这些材料的衍生部分。请勿通过插件、代理、脚本或自动化流程将这些材料作为输入或上下文提供给 Claude Code。
+>
+> The maintainers prohibit direct or indirect use of Claude Code with Serein materials. This policy does not modify the Apache License 2.0 or add conditions to it.
+>
+> 本声明表达维护者的项目政策，不改变 [Apache 2.0](LICENSE.md) 授予的权利，也不增加许可条件。

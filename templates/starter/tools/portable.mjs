@@ -86,6 +86,8 @@ export async function packageWindows({base,out,name,executable=name,required,ext
   for (const file of ['package.json','src/index.cjs','src/preload.cjs','src/window.cjs','src/shadow.cjs'])
     copyFileSync(join(host,file),join(target,file))
   copyFileSync(join(base,'dist','THIRD-PARTY.md'),join(out,'THIRD-PARTY.md'))
+  const license = join(base,'SEREIN-LICENSE.md')
+  if (existsSync(license)) copyFileSync(license,join(out,'SEREIN-LICENSE.md'))
   const digest = createHash('sha256').update(binary).digest('hex')
   console.log('Portable folder:',out)
   console.log('Executable SHA-256:',digest)

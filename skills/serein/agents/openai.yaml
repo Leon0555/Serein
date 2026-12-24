@@ -1,4 +1,4 @@
 interface:
   display_name: "Serein"
-  short_description: "用 Serein 创建桌面应用、接入 React 组件或切换框架版本"
-  default_prompt: "用 $serein 创建一个可以独立运行的桌面应用。"
+  short_description: "用 Serein 创建桌面应用与网页、接入 React 组件或维护项目版本"
+  default_prompt: "用 $serein 在新目录创建一个海洋主题的阅读记录桌面应用，并验证构建。"
