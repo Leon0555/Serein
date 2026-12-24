@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useState, useCallback, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { defaults, type Design } from '@serein/tokens'
 import { useMatch, useModeChange } from '@serein/motion'
@@ -11,7 +11,6 @@ import { loadState, storage, type Page, type State } from './state'
 import { ThemePicker, Tuning, LivePreview } from './controls'
 import { SavePreset, Presets, WindowPage } from './pages'
 import { MotionLab } from './motion-lab'
-import { Library } from './library'
 import { ThemeEditor, StudioActions } from './theme-editor'
 import { useStudio } from './studio'
 import { Preferences } from './settings'
@@ -22,6 +21,7 @@ import '@serein/ui/styles.css'
 import '@serein/layouts/styles.css'
 import './style.css'
 
+const Library=lazy(()=>import('./library').then(m=>({default:m.Library})))
 const host=window.serein
 const start=loadState()
 const supportSettings=host?.settings??true
@@ -129,7 +129,7 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Partial<State>)=>v
       <div className="two-col"><Tuning design={d} update={update}/><LivePreview design={d} notify={notify}/></div>
     </>}
     {editing&&<ThemeEditor studio={studio}/>}
-    {page==='library'&&<Library notify={notify}/>}
+    {page==='library'&&<Suspense fallback={<div role="status" aria-busy="true"/>}><Library notify={notify}/></Suspense>}
     {page==='layouts'&&<Examples model={examples}/>}
     {page==='motion'&&<MotionLab notify={notify}/>}
     {page==='window'&&<WindowPage edge={edge} onEdge={value=>patch({edge:value})} info={info}/>}

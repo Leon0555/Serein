@@ -3,7 +3,7 @@ import { Copy, Download, Upload } from 'lucide-react'
 import { fileLimit, type FileIssue, type Decode } from '@serein/tokens'
 import { Button, useSerein, type Notice, type Translate } from '@serein/ui'
 
-export async function saveText(name:string,format:'json'|'css',source:string,t:Translate,notify:Notice){
+export async function saveText(name:string,format:'json'|'css'|'ts'|'rs',source:string,t:Translate,notify:Notice){
   try{
     if(window.serein){
       if(!window.serein.saveText)throw Error('Not available')
@@ -12,7 +12,7 @@ export async function saveText(name:string,format:'json'|'css',source:string,t:T
       if(result!=='ok')throw Error('Could not save')
     }else{
       const link=document.createElement('a')
-      link.href=URL.createObjectURL(new Blob([source],{type:format==='css'?'text/css':'application/json'}))
+      link.href=URL.createObjectURL(new Blob([source],{type:format==='css'?'text/css':format==='json'?'application/json':'text/plain'}))
       link.download=name+'.'+format
       link.click()
       setTimeout(()=>URL.revokeObjectURL(link.href),1500)

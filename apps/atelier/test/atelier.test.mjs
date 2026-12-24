@@ -227,7 +227,7 @@ test('Atelier · Windows Electron round trip',{skip:process.platform!=='win32',t
       await button('导出').click()
       await text('已导出 CSS 文件').waitFor()
       assert.match(await readFile(css,'utf8'),/serein-.*radius/)
-      await text('CSS 变量').click();await text('JSON').click()
+      await text('CSS 变量').click();await text('主题预设 JSON').click()
       const json=join(dir,'testing.json')
       await installDialog(json);await button('导出').click()
       await text('已导出 JSON 文件').waitFor()

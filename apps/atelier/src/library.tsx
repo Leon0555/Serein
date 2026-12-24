@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react'
-import { Button, DesignPreview, Modal, Range, Row, Segments, Selector, Switch, TextInput, useSerein, type Notice } from '@serein/ui'
+import { Button, DesignPreview, Modal, Range, Row, Segments, Selector, Switch, Tab, TabList, TextInput, useSerein, type Notice } from '@serein/ui'
 import { themes, type Design, type ThemeID, type Scheme } from '@serein/tokens'
 import { useNames } from './locale'
+import { Recipe, isRecipe } from './recipe'
 import { StateSample } from './states'
 import { Usage, q, sample, uiImport, useStateImport, iconImport } from './usage'
 
@@ -30,8 +31,9 @@ export function Library({notify}:{notify:Notice}){
   const [level,setLevel]=useState(60)
   const [checked,setChecked]=useState(true)
   const [choice,choose]=useState('mine')
+  const group=useId()
   const [example,select]=useState('button')
-  const samples={button:t('按钮','Button'),fields:t('表单','Form'),dialog:t('弹窗','Dialog'),states:t('页面状态','Page states')}
+  const samples={button:t('按钮','Button'),fields:t('表单','Form'),backup:t('设置卡片','Settings'),choice:t('选择','Choices'),progress:t('进度反馈','Progress'),menu:t('操作菜单','Actions'),dialog:t('弹窗','Dialog'),states:t('页面状态','Page states')}
   const [revision,restart]=useState(0)
   const reset=()=>{
     if(example==='button'){
@@ -115,10 +117,18 @@ export function Library({notify}:{notify:Notice}){
   const inputLabel=solo?t('无障碍名称','Accessible name'):t('按钮文字','Button label')
   return <div className="content-block library">
     <div className="studio-bar">
-      <div className="sample-options"><Segments label={t('组件类型','Component')} value={example} values={samples} onChange={select}/></div>
+      <div className="library-tabs">
+        <TabList role="tablist" aria-label={t('组件类型','Component')} overflow="scroll" value={example} onChange={select}>
+          {Object.entries(samples).map(([value,label])=><Tab key={value} id={group+'-tab-'+value}
+            panelId={group+'-panel-'+value} value={value} label={label}/>)}
+        </TabList>
+      </div>
       {example!=='dialog'&&<Button variant="ghost" label={t('重置参数','Reset controls')} icon={<RotateCcw/>} onClick={reset}/>}
     </div>
-    {example==='states'?<StateSample key={revision} notify={notify}/>:example==='button'?<>
+    {Object.keys(samples).filter(key=>key!==example).map(key=>
+      <div key={key} role="tabpanel" id={group+'-panel-'+key} aria-labelledby={group+'-tab-'+key} hidden/>)}
+    <div role="tabpanel" className="content-block" id={group+'-panel-'+example} aria-labelledby={group+'-tab-'+example}>
+    {isRecipe(example)?<Recipe key={example+revision} name={example} notify={notify}/>:example==='states'?<StateSample key={revision} notify={notify}/>:example==='button'?<>
       <div className="specimens" data-paired={view!=='single'}>{previews.map((p,i)=>
         <DesignPreview key={i} design={p.design} scheme={p.scheme} className="button-preview">
           <div className="stage button-stage">
@@ -164,6 +174,7 @@ export function Library({notify}:{notify:Notice}){
       <div className="stage demo-stage"><Button label={open} icon={<ArrowUpRight/>} onClick={()=>setShow(true)} variant="primary"/></div>
       <Usage code={dialog} tip={t('按 Esc 关闭弹窗，按 Tab 在弹窗内移动焦点。','Esc closes the dialog. Tab moves focus within it.')} notify={notify}/>
     </>}
+    </div>
     {show&&<Modal title={title} close={()=>setShow(false)}>
       <p>{copy}</p>
       <div className="actions"><Button label={cancel} onClick={()=>setShow(false)}/><Button label={ok} variant="primary" onClick={()=>{setShow(false);notify(t('已确认','Confirmed'))}}/></div>

@@ -8,6 +8,6 @@ createDesktop({
   html:path.join(__dirname,'..','dist','index.html'),
   icon:brand(process.platform==='win32'?'app.ico':'app.png'),
   trayIcons:{light:brand('tray-white.ico'),dark:brand('tray-ink.ico')},
-  formats:['json','css'],
+  formats:['json','css','ts','rs'],maxText:32*1024,
   features:{settings:full,commands:full,tray:full,preview:full},
 })

@@ -22,7 +22,7 @@
 .about{display:flex;align-items:center;padding:20px;gap:16px}
 .about img{width:54px;height:54px}
 .about p{margin-top:3px!important}
-.sample-options{width:min(100%,414px)}
+.library-tabs{flex:1;min-width:0}
 .state-sample{min-height:292px}
 .state-card{width:min(100%,408px)}
 .state-card>.row{padding:0 20px}

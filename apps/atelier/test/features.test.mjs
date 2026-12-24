@@ -242,7 +242,11 @@ await scenario('Components · eight view states, recovery and isolated data load
   const dashboardLoaded=()=>modules.length>0
   eq(dashboardLoaded(),false)
   await nav('组件库')
-  await page.getByRole('radio',{name:'页面状态',exact:true}).click()
+  const tabs=page.getByRole('tablist',{name:'组件类型'})
+  await tabs.getByRole('tab',{name:'按钮',exact:true}).focus()
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await page.getByRole('tabpanel',{name:'页面状态',exact:true}).waitFor()
   const select=page.getByRole('combobox',{name:'页面状态'})
   const choose=async name=>{
     await select.click()

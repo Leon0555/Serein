@@ -51,7 +51,7 @@ export const english = {
 } as const
 export const scales = {
   window:18, sidebar:16, tag:6, icon:16,
-  compact:{row:42,button:30,pad:16}, standard:{row:50,button:34,pad:20}, relaxed:{row:58,button:38,pad:24},
+  compact:{row:42,button:30,pad:16,gap:26}, standard:{row:50,button:34,pad:20,gap:32}, relaxed:{row:58,button:38,pad:24,gap:36},
 } as const
 export const timings = { instant:80, fast:150, normal:220, smooth:320, expressive:450 } as const
 export type Brand = { light:string; dark:string; onLight?:string; onDark?:string }
@@ -93,35 +93,4 @@ export function contrast(a:string,b:string){
   }
   const x=light(a),y=light(b)
   return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)
-}
-
-export function variables(d:Design,dark:boolean,reduce=false,brand?:Brand) {
-  const scheme=dark?'dark':'light'
-  const palette=themeColors({...d,colors:undefined})[scheme]
-  const color=d.colors?.[scheme]??palette
-  const scale=scales[d.density],ms=reduce?0:durations[d.motion]
-  // Recompute derived colors only when one of their source swatches changes.
-  // Editing a control outline must not recolor its fill or the other scheme.
-  const changed=(key:Swatch)=>palette[key]!==color[key].toUpperCase()
-  const wash=!dark&&!brand&&!changed('accent')&&!changed('base')&&d.theme==='sunset'?'#ffeadd':
-    'color-mix(in srgb,var(--accent) '+(dark?16:10)+'%,var(--base))'
-  return {
-    '--accent':(dark?brand?.dark:brand?.light)??color.accent,
-    '--on-accent':brand?(dark?brand.onDark??'#1c181b':brand.onLight??'#fff'):color.onAccent,
-    '--base':color.base,'--panel':color.panel,'--hairline':color.stroke,
-    '--ink':color.ink,'--muted':color.muted,'--field-stroke':color.field,
-    '--separator':changed('stroke')?color.stroke:dark?'#38383e':'#e7e7ea',
-    '--nav-ink':changed('ink')||changed('rail')?'color-mix(in srgb,var(--ink) 82%,var(--rail-bg))':dark?'#d2d2db':'#494b53',
-    '--elevated':changed('panel')?color.panel:dark?'#2a2a2e':'#fff',
-    '--soft':changed('ink')||changed('base')?'color-mix(in srgb,var(--ink) 6%,var(--base))':dark?'#303034':'#f1f1f3',
-    '--fill':changed('ink')||changed('panel')?'color-mix(in srgb,var(--ink) 9%,var(--panel))':dark?'#343438':'#ededf0',
-    '--wash':wash,'--hovered':dark?'#ffffff0e':'#1515210d',
-    '--positive':dark?'#75d3b0':'#116951','--negative':dark?'#ff989e':'#b52e36','--warning':dark?'#ffcf80':'#8f5400',
-    '--depth':dark?'0 10px 24px #0002,0 2px 6px #0002':'0 8px 24px #1717250c,0 2px 5px #17172508',
-    '--rail-bg':color.rail,'--motion':ms+'ms','--soft-motion':ms*.55+'ms',
-    '--radius-card':d.card+'px','--radius-control':d.control+'px','--radius-sidebar':scales.sidebar+'px',
-    '--radius-tag':scales.tag+'px','--icon':scales.icon+'px',
-    '--row':scale.row+'px','--button':scale.button+'px','--scale-pad':scale.pad+'px',
-    '--card-depth':d.shadows?'var(--depth)':'none',
-  }
 }

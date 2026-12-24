@@ -11,11 +11,20 @@
 - 要使用 Atelier 导出的主题，从 `@serein/tokens` 导入 `decodeTheme`，传入 JSON 文本，在 `result.ok` 后把 `result.value` 作为初始设计。单份文件上限 32 KB。动效文件使用 `@serein/motion` 的 `decodeMotion` 和 `motionSettings`。
 - 桌面功能通过 `src/platform.tsx` 访问。预加载仅提供有限能力。新增文件操作时，主进程验证窗口、参数及授权的目标。保留渲染器沙箱、上下文隔离和本地内容策略。普通 React 入口为 `src/platform.ts`。
 
+## 复用一份设计
+
+- 接着在 Atelier 编辑时用「主题预设 JSON」。`decodeTheme` 接受旧 v1 和当前 v2。给独立程序读取时可导出「设计值 JSON」，检查 `kind === 'serein.design'` 与 `version === 1`。两种 JSON 不能互换。
+- 项目已有 `@serein/tokens` 时可用 `designTokens(design)` 取得两套配色、排版、密度、间距、圆角、阴影和动效。使用 `exportDesign(design, format)` 输出文本。格式为 `json`（预设）、`tokens`（设计值）、`css`、`ts` 或 `rs`。先用 `inspect` 确认项目已使用 1.2.0 或更高的兼容版本。
+- CSS 使用 `--serein-accent`、`--serein-card-radius` 等带前缀变量。独立 TypeScript 用 `resolveDesign(systemDark, reduceMotion)`。独立 Rust 模块用 `DESIGN.resolve(system_dark, reduce_motion)`，颜色通过 `.to_be_bytes()` 获得 RGBA，尺寸为逻辑像素。跨端共享设计值不改变现有宿主和渲染方式。
+
 ## 选组件
 
 | 从哪里取 | 常用 API |
 | --- | --- |
 | `@serein/ui` | `Button` 用 `label`、`variant`、`onClick`。输入用 `TextInput`，开关用 `Switch`，受控字段都用 `value`、`onChange(value)`。保持 label 可访问。 |
+| `@serein/ui` | 设置组用 `SettingsCard` 的 `title`、`icon`、`action`、内容与 `footer`。数字用 `NumberInput`，多行用 `TextArea`，多选用 `MultiSelector`，单选用 `RadioList` 和 `RadioListItem`。 |
+| `@serein/ui` | 选择同页内容用 `TabList` 配 `role="tablist"`、`Tab` 和关联面板。菜单用 `DropdownMenu`，辅助提示用 `Tooltip`、`Kbd`。 |
+| `@serein/ui` | 加载用 `Skeleton` 或 `Spinner`，进度可量化时用 `ProgressBar`。状态用 `Badge`、`StatusDot`，需处理的问题用 `Banner` 给出恢复动作。 |
 | `@serein/ui` | `Modal` 用 `title`、`close`、`dirty`、`size`。有未提交输入时让用户决定是否放弃。轻操作用 `notify(内容, 撤销回调)`。错误就近展示。 |
 | `@serein/ui` | `DataGrid` 使用稳定的 `id`、`rowKey`、`columns`。列用 `key`、`label`、`width`。普通文本默认 100 行起虚拟化。使用 `render` 的列按常规方式显示。 |
 | `@serein/layouts` | `SidebarLayout` 接收导航、品牌和侧栏偏好。列表和详情用 `SplitLayout`，摘要和表格用 `DashboardLayout`，小工具用 `CompactLayout`。 |

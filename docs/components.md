@@ -1,6 +1,6 @@
 # 在 React 项目中复用 Serein
 
-**1.1.0　·　组件与工作区接入**
+**1.2.0 开发版　·　组件与工作区接入**　[跨技术栈设计值](design.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
@@ -49,6 +49,25 @@ createRoot(document.getElementById('root')!).render(
 
 `design` 控制页面，`brand` 可覆盖浅深模式的强调色与前景色。标志资源由应用独立提供。`useSerein().t(中文, 英文)` 根据 `locale` 选择内置文案，项目可用 `labels` 按英文原文补充翻译。桌面菜单和内置语言目前覆盖简体中文和英文。
 
+## 组件库里可以直接试什么
+
+进入「组件库」，用左右方向键切换标签，按 Home 或 End 到首尾。四个新示例直接显示了运行中的 TSX 源文件。在页面根部挂载 `SereinProvider` 并引入样式后，复制到独立的 `.tsx` 文件即可。示例用 `lucide-react` 提供图标，默认模板已包含该依赖。
+
+| 示例 | 可以亲自试的操作 | 主要组件 |
+| --- | --- | --- |
+| 按钮 | 调整尺寸、语义、载入、禁用，对照明暗或两种主题 | `Button`、`DesignPreview` |
+| 表单 | 编辑名称、选择位置、收藏、键盘调节数值 | `TextInput`、`Selector`、`Switch`、`Range` |
+| [设置卡片](../apps/atelier/src/recipes/backup.tsx) | 暂停后恢复输入，检查空白名称，再预览计划 | `SettingsCard`、`NumberInput` |
+| [选择](../apps/atelier/src/recipes/sync.tsx) | 多选目录，单选同步时机，填写备注 | `MultiSelector`、`RadioList`、`RadioListItem`、`TextArea` |
+| [进度反馈](../apps/atelier/src/recipes/progress.tsx) | 预览载入、进度、失败和重试 | `Badge`、`ProgressBar`、`Spinner`、`Skeleton`、`Banner` |
+| [操作菜单](../apps/atelier/src/recipes/menu.tsx) | 用键盘打开菜单、标为完成，按 Esc 返回 | `DropdownMenu`、`StatusDot`、`Tooltip`、`Kbd` |
+| 弹窗 | 关闭并回到触发按钮 | `Modal` |
+| 页面状态 | 切换八种状态，尝试从错误中恢复 | `StatusPanel` |
+
+组件页本身复用 `TabList` 与 `Tab`。同页切换要指定 `role="tablist"`，通过 `panelId` 将每一项关联到对应的 `role="tabpanel"`。这些组件都从 `@serein/ui` 导入。
+
+`SettingsCard` 提供标题、可选说明、图标、操作区、内容与底栏。用 `action` 放总开关，在应用层将 `isDisabled` 传给需要停用的字段。这样键盘仍可操作总开关，填写到一半的内容也可以保留。示例只操作页面状态，实际保存与错误恢复由项目负责。
+
 ## 组合布局
 
 | 布局 | 常用方式 | 可运行参考 |
@@ -74,7 +93,7 @@ createRoot(document.getElementById('root')!).render(
 1. 在「主题编辑」导出 JSON。使用 [`decodeTheme`](../packages/tokens/src/codec.ts) 检查文件。仅在 `result.ok` 时将 `result.value` 传给 `SereinProvider`。若只需对照局部效果，在已有根提供器中使用 `DesignPreview`，传入 `design` 和 `scheme`。新主题文件带有 `serein.theme` 标识和格式版本 2。旧版本 1 文件会从主题标识与尺寸重建，忽略冗余的 CSS 变量表。
 2. 在「组件库」调整控件并复制示例。复制内容是带导入的 TSX 函数组件。按钮示例带当前预览用的配色和参数，已有全局主题的页面可直接复用其中的 `Button`。表单会带上示例输入值。接入业务时把演示回调替换成真实动作。
 3. 从「动效实验室」导出版本 1 的 `serein.motion`。使用 [`decodeMotion` 和 `motionSettings`](../packages/motion/src/recipe.ts) 生成适用于 Motion 的过渡、初始缩放和位移比例。传入系统减弱动态效果或项目关闭动效的状态。灵动模式按基准时长和速度同时调节刚度与阻尼，实际稳定时间受二者影响。轻盈模式使用缓动，位移与缩放变化减半。
-4. 两类文件上限均为 32 KB。选取文件后先检查字节数，校验成功再替换当前参数。读取失败时保留旧数据。工作台的 CSS 导出供样式表引用，Atelier 只从 JSON 还原设计。
+4. 两类文件上限均为 32 KB。选取文件后先检查字节数，校验成功再替换当前参数。读取失败时保留旧数据。工作台可导出 CSS、TypeScript、Rust 和设计值 JSON。再次调色时选择原来的主题预设 JSON。
 
 [独立使用示例](../tests/browser/src/main.tsx) 的 **Load design** 可以依次载入主题、动效，再点 **Replay**。示例对笔记应用自己的图标与文字执行同一套参数，未打包 Atelier 的图片或调校页面。
 

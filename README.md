@@ -50,6 +50,12 @@
 
 **[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.1.0/Serein-Agent-Skill-1.1.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
 
+### 1.2.0 开发预览
+
+将同一份主题导出为 CSS、TypeScript 或 Rust，也可以读取完整的设计值 JSON。「组件库」增加设置卡片、选择、进度反馈和操作菜单，示例可以直接复制到项目。上面的下载链接仍指向稳定版 1.1.0。
+
+[跨技术栈设计值](docs/design.md)　·　[组件与示例](docs/components.md)
+
 ### 从源码打开工作台
 
 准备好 **Node.js 24** 和 **pnpm 11.25.0**，在仓库根目录打开 PowerShell。首次运行需要联网下载依赖和 Electron 运行时。

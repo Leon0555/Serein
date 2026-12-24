@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button, Modal, Range, Row, Segments, Selector, Switch, TextInput, type Notice } from '@serein/ui'
-import { themes, type ThemeID, type Design, type Mode } from '@serein/tokens'
+import { themes, exportDesign, type ThemeID, type Design, type Mode, type DesignFormat } from '@serein/tokens'
 import { Check, Copy, Download, FileCode2, Monitor, Sun, Moon, Maximize2, SlidersHorizontal, Radius,
   SquareRoundCorner, Layers2, Zap } from 'lucide-react'
 import { saveText } from './exchange'
-import { styleFile } from './state'
 import { useNames, scenes } from './locale'
 
 export type Patch = (changes: Partial<Design>) => void
@@ -70,13 +69,23 @@ export function LivePreview({design,notify}:{design:Design;notify:Notice}) {
   const {t}=useNames()
   const [open,setOpen]=useState(false)
   const [customName,rename]=useState<string>()
-  const [format,change]=useState<'css'|'json'>('css')
+  const [format,change]=useState<DesignFormat>('css')
   const [saving,setSaving]=useState(false)
   const [copied,setCopied]=useState(false)
   const timeout=useRef<number>(0)
-  const label=customName ?? 'serein-'+design.theme
-  const source=styleFile(design,format)
-  const invalid=!label.trim() || label.length>64 || /[\\/:*?"<>|]/.test(label)
+  const label=customName ?? (format==='rs'?'serein_':'serein-')+design.theme
+  const ext=format==='tokens'?'json':format
+  const stem=label.trim().replace(/(?:\.tokens)?\.(css|json|ts|rs)$/i,'').replace(/[. ]+$/,'')
+  const name=stem+(format==='tokens'?'.tokens':'')
+  const options=[
+    {label:t('CSS 变量','CSS variables'),value:'css'},
+    {label:t('主题预设 JSON','Theme preset JSON'),value:'json'},
+    {label:t('设计值 JSON','Design tokens JSON'),value:'tokens'},
+    {label:'TypeScript',value:'ts'},
+    {label:'Rust',value:'rs'},
+  ] satisfies {label:string;value:DesignFormat}[]
+  const source=exportDesign(design,format)
+  const invalid=!stem || name.length>64 || label.length>64 || /[\\/:*?"<>|]/.test(label)
   useEffect(()=>()=>window.clearTimeout(timeout.current),[])
   useEffect(()=>setCopied(false),[source])
   const copy=async()=>{
@@ -91,16 +100,15 @@ export function LivePreview({design,notify}:{design:Design;notify:Notice}) {
     if(saving||invalid)return
     setSaving(true)
     try {
-      const name=label.trim().replace(/\.(css|json)$/i,'')
-      await saveText(name,format,source,t,notify)
+      await saveText(name,ext,source,t,notify)
     } finally {setSaving(false)}
   }
   const sheet=<>
     <div className="export-form">
       <TextInput label={t('文件名',"File name")} value={label} onChange={rename} placeholder={t('输入文件名',"Enter a file name")}
         status={invalid?{type:'error',message:t('请填写有效的文件名（最多 64 个字符）',"Enter a valid name of up to 64 characters.")}:undefined}/>
-      <Selector label={t('格式',"Format")} options={[{label:t('CSS 变量',"CSS variables"),value:'css'},{label:'JSON',value:'json'}]}
-        value={format} onChange={v=>change(v==='css'?'css':'json')}/>
+      <Selector label={t('格式',"Format")} options={options}
+        value={format} onChange={v=>change(options.find(o=>o.value===v)?.value??'css')}/>
     </div>
     <div className="actions">
       <Button label={copied?t('已复制',"Copied"):t('复制',"Copy")} icon={copied?<Check/>:<Copy/>} onClick={copy} />

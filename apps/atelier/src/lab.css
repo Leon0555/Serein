@@ -1,4 +1,5 @@
 .library.content-block{gap:17px}
+.library>[role=tabpanel]:not([hidden]){gap:inherit}
 .specimens{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .specimens[data-paired="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stage.button-stage{min-height:clamp(138px,21vh,210px);position:relative;overflow:hidden;isolation:isolate}
@@ -93,4 +94,12 @@
 .demo-toggles:lang(en){width:min(100%,515px)}
 @container body-area (width < 812px){
   .motion-knobs:lang(en) .choice,.motion-knobs:lang(en) .range{width:68%}
+}
+
+.library .sr-recipe{align-items:stretch}
+.library .sr-recipe>.stage>.sr-settings-card{width:min(100%,360px)}
+.library .sr-recipe>.stage{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-width:0;padding:clamp(14px,2cqw,24px);background:var(--panel)}
+.library .sr-recipe .usage .code{max-height:clamp(240px,35vh,385px);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;scrollbar-width:thin}
+@container body-area (width<805px){
+  .library .sr-recipe>.stage>.sr-settings-card{max-width:440px;margin:auto}
 }

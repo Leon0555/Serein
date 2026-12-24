@@ -11,6 +11,7 @@
     "start": "pnpm --filter @serein/atelier start",
     "test": "pnpm --filter @serein/atelier test && pnpm --filter @serein/browser-check test",
     "test:desktop": "pnpm --filter @serein/atelier test",
+    "test:design": "node --test tests/browser/design.test.mjs",
     "test:browser": "pnpm --filter @serein/browser-check test",
     "kit": "node tools/kit.mjs",
     "test:kit": "node tools/baseline.mjs && node --test --test-concurrency=1 tests/kit/*.test.mjs",
@@ -19,5 +20,5 @@
     "portable": "pnpm --filter @serein/atelier build && node tools/atelier-windows.mjs",
     "test:portable": "node --test tests/portable.test.mjs"
   },
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

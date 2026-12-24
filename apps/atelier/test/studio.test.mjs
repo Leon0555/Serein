@@ -238,7 +238,11 @@ await scenario('Library · real controls, previews, copy and TypeScript compilat
     await page.getByRole('option',{name,exact:true}).click()
     examples.push(await code())
   }
-  eq(examples.length,18)
+  for(const group of ['设置卡片','选择','进度反馈','操作菜单']){
+    await page.getByRole('tab',{name:group,exact:true}).click()
+    examples.push(await code())
+  }
+  eq(examples.length,22)
   await compile(examples)
 })
 
