@@ -1,14 +1,14 @@
 # 用 Serein 开始下一个项目
 
-[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[1.1.0 验证](preview/1.1.0/README.md)　·　[使用许可](../LICENSE.md)
+[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[1.2.0 验证](preview/1.2.0/README.md)　·　[使用许可](../LICENSE.md)
 
 ## 选一个入口
 
 | 我想做的事 | 最少需要什么 |
 | --- | --- |
-| 看控件、调整外观、比较两种方案 | 打开 Serein Atelier。可以导出设计参数、复制代码。 |
+| 看控件、调整外观、比较两种方案 | 打开 Serein Atelier。可以[导出设计参数](design.md)、复制代码。 |
 | 新建桌面或网页项目 | 完整的 Serein 套件、Node.js 和 pnpm。可以使用支持 Agent Skills 的工具，也能直接运行脚本。 |
-| 新建带 Rust 后端的桌面应用 | 使用 1.1.0 的 [Tauri 模板](../skills/serein/references/tauri.md)，准备 Windows x64 开发环境。 |
+| 新建带 Rust 后端的桌面应用 | 使用 [Tauri 模板](../skills/serein/references/tauri.md)，准备 Windows x64 开发环境。 |
 | 在现有 React 页面使用控件 | 参考[三个包的接入示例](../skills/serein/references/react.md)。保留原路由、脚本和依赖，按需添加布局。 |
 | 把成品带到另一台 Windows 电脑 | 复制完整程序目录，保留运行时和第三方声明。无需携带技能、私库凭据和开发环境。 |
 
@@ -26,9 +26,9 @@
 
 ### 取得完整套件
 
-**[下载通用 Agent Skill 1.1.0](https://github.com/Leon0555/Serein/releases/download/v1.1.0/Serein-Agent-Skill-1.1.0.zip)**　包含独立脚本、Electron、Tauri + Rust 和 React 网页三套模板，以及本地组件归档。无需安装 Atelier。
+**[下载通用 Agent Skill 1.2.0](https://github.com/Leon0555/Serein/releases/download/v1.2.0/Serein-Agent-Skill-1.2.0.zip)**　包含独立脚本、Electron、Tauri + Rust 和 React 网页三套模板，以及本地组件归档。无需安装 Atelier。
 
-建议使用 Node.js 24 和 pnpm 11.25.0。完整解压后，在能看到 `serein/` 文件夹的位置运行 `node ./serein/scripts/serein.mjs version`，应显示 `1.1.0`。要构建 Tauri 应用，请先准备 [Rust 与 Windows 构建工具](../skills/serein/references/tauri.md)。
+建议使用 Node.js 24 和 pnpm 11.25.0。完整解压后，在能看到 `serein/` 文件夹的位置运行 `node ./serein/scripts/serein.mjs version`，应显示 `1.2.0`。要构建 Tauri 应用，请先准备 [Rust 与 Windows 构建工具](../skills/serein/references/tauri.md)。
 
 **从源码构建**　在 Serein 仓库根目录运行 `pnpm kit`。从下列命令输出的路径取得整个 `serein/` 文件夹。
 

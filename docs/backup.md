@@ -21,6 +21,7 @@ pnpm kit
 
 ## 验证
 
+- `pnpm test:design` 验证预设兼容、CSS 和独立的 TypeScript、Rust 模块。本地缺少 Rust 编译器时会跳过编译项，Windows CI 完整执行。
 - `pnpm test` 用临时配置运行桌面和浏览器测试。浏览器测试使用 Edge。
 - `pnpm test:kit` 检查模板、升级和回退。跨版本测试需要完整的 Git 历史或本地已有 `v1.0.0` 对应的提交。
 - `pnpm test:portable` 检查已生成的程序图标、文件属性、许可声明及启动行为。

@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
-  <a href="docs/preview/1.1.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  <a href="docs/preview/1.2.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
 </p>
 
 <p align="center">
@@ -46,13 +46,15 @@
 
 ## 快速开始
 
-**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.1.0/Serein-Atelier-1.1.0-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
+**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.2.0/Serein-Atelier-1.2.0-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
 
-**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.1.0/Serein-Agent-Skill-1.1.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
+**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.2.0/Serein-Agent-Skill-1.2.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
 
-### 1.2.0 开发预览
+### 1.2.0 · 一份主题，多种界面
 
-将同一份主题导出为 CSS、TypeScript 或 Rust，也可以读取完整的设计值 JSON。「组件库」增加设置卡片、选择、进度反馈和操作菜单，示例可以直接复制到项目。上面的下载链接仍指向稳定版 1.1.0。
+在 Atelier 里调好主题，导出 CSS、TypeScript 或 Rust，网页和桌面应用就能共享同一套配色、排版、圆角与动效。想继续编辑，请保留主题预设 JSON。需要接入其他渲染器时，可以直接读取设计值 JSON。
+
+打开「组件库」，试用设置卡片、选择、进度反馈和操作菜单。右侧显示的就是示例正在运行的源码。
 
 [跨技术栈设计值](docs/design.md)　·　[组件与示例](docs/components.md)
 
@@ -134,7 +136,7 @@ pnpm dev
 
 [设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)
 
-[构建与交付](docs/backup.md)　·　[1.1.0 验收记录](docs/preview/1.1.0/README.md)　·　[开发路线](docs/roadmap.md)
+[构建与交付](docs/backup.md)　·　[1.2.0 验收记录](docs/preview/1.2.0/README.md)　·　[开发路线](docs/roadmap.md)
 
 Electron 与 Tauri 桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
 

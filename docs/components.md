@@ -1,6 +1,6 @@
 # 在 React 项目中复用 Serein
 
-**1.2.0 开发版　·　组件与工作区接入**　[跨技术栈设计值](design.md)
+**Serein 1.2.0　·　组件与工作区接入**　[跨技术栈设计值](design.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
