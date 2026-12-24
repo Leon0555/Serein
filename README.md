@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
-  <a href="docs/preview/1.0.1/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  <a href="docs/preview/1.1.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
 </p>
 
 <p align="center">
@@ -46,9 +46,9 @@
 
 ## 快速开始
 
-**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.0.2/Serein-Atelier-1.0.2-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
+**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.1.0/Serein-Atelier-1.1.0-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
 
-**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.0.2/Serein-Agent-Skill-1.0.2.zip)**　内含桌面和网页模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
+**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.1.0/Serein-Agent-Skill-1.1.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
 
 ### 从源码打开工作台
 
@@ -64,7 +64,7 @@ pnpm start
 
 ### 创建项目
 
-在仓库根目录生成一次本地套件，再任选一个模板。目标目录须为空或尚未创建。
+下面的命令适用于源码仓库。在仓库根目录生成一次套件，再任选一个模板。目标目录须为空或尚未创建。已下载 Skill 的用户可以[直接从解压目录创建项目](docs/reuse.md#选择使用方式)。
 
 ```powershell
 pnpm kit
@@ -80,7 +80,7 @@ pnpm build
 pnpm start
 ```
 
-**Tauri + Rust 桌面应用**　1.1.0 开发分支提供的新模板。使用系统 WebView2 渲染同一套界面，窗口和托盘由 Rust 管理。先按[开发环境指南](skills/serein/references/tauri.md)准备好工具链。上方 1.0.2 下载包仍保留原有两套模板。
+**Tauri + Rust 桌面应用**　在 Windows 11 x64 上，用 Rust 管理窗口、托盘和应用命令，React 界面由系统 WebView2 渲染。先按[开发环境指南](skills/serein/references/tauri.md)准备工具链。
 
 ```powershell
 pnpm serein create ../Lumen --target tauri --name "Lumen" --id lumen --tray

@@ -1,6 +1,6 @@
 # 用 Serein 开始下一个项目
 
-[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[1.0.1 验证](preview/1.0.1/README.md)　·　[使用许可](../LICENSE.md)
+[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[1.1.0 验证](preview/1.1.0/README.md)　·　[使用许可](../LICENSE.md)
 
 ## 选一个入口
 
@@ -26,7 +26,9 @@
 
 ### 取得完整套件
 
-**已发布版本**　[通用 Agent Skill 1.0.2](https://github.com/Leon0555/Serein/releases/download/v1.0.2/Serein-Agent-Skill-1.0.2.zip) 包含独立脚本、两套模板和本地组件归档。解压后可直接执行 `node ./serein/scripts/serein.mjs version`，应显示 `1.0.2`。生成和构建项目建议使用 Node.js 24 与 pnpm 11.25.0，无需安装 Atelier。使用 Tauri 时请从 1.1.0 开发分支构建完整套件。
+**[下载通用 Agent Skill 1.1.0](https://github.com/Leon0555/Serein/releases/download/v1.1.0/Serein-Agent-Skill-1.1.0.zip)**　包含独立脚本、Electron、Tauri + Rust 和 React 网页三套模板，以及本地组件归档。无需安装 Atelier。
+
+建议使用 Node.js 24 和 pnpm 11.25.0。完整解压后，在能看到 `serein/` 文件夹的位置运行 `node ./serein/scripts/serein.mjs version`，应显示 `1.1.0`。要构建 Tauri 应用，请先准备 [Rust 与 Windows 构建工具](../skills/serein/references/tauri.md)。
 
 **从源码构建**　在 Serein 仓库根目录运行 `pnpm kit`。从下列命令输出的路径取得整个 `serein/` 文件夹。
 
