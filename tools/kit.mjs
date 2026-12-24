@@ -5,6 +5,7 @@ import { join, relative, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { createHash } from 'node:crypto'
+import { parts } from '../skills/serein/scripts/version.mjs'
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const {values:options}=parseArgs({options:{'refresh-locks':{type:'boolean'},offline:{type:'boolean'}}})
@@ -28,23 +29,23 @@ function mirror(src,dest) {
   for(const entry of readdirSync(src,{withFileTypes:true})){
     if(entry.isSymbolicLink()) throw Error('Refusing linked kit input: '+entry.name)
     if((entry.name.startsWith('.') && entry.name!=='.gitignore')||
-       ['node_modules','dist','vendor','release','assets','test-results'].includes(entry.name)) continue
+       ['node_modules','dist','vendor','release','assets','test-results','target','gen'].includes(entry.name)) continue
     const from=join(src,entry.name), to=join(dest,entry.name)
     if(entry.isDirectory())mirror(from,to)
-    else if(entry.isFile()&&/(\.(cjs|mjs|ts|tsx|html|css|json|md|yaml|gitignore|png))$/.test(entry.name))copyFileSync(from,to)
+    else if(entry.isFile()&&/(\.(cjs|mjs|ts|tsx|html|css|json|md|yaml|gitignore|png|rs|toml|lock))$/.test(entry.name))copyFileSync(from,to)
   }
 }
 mirror(join(root,'skills','serein'),output)
 copyFileSync(join(root,'LICENSE.md'),join(output,'LICENSE.md'))
 copyFileSync(join(root,'TRADEMARKS.md'),join(output,'TRADEMARKS.md'))
 const asset=join(output,'assets')
-for(const target of ['desktop','react']){
+for(const target of ['desktop','tauri','react']){
   const dest=join(asset,target)
   mirror(join(root,'templates','common'),dest)
   mirror(join(root,'templates',target==='desktop'?'starter':target),dest)
   copyFileSync(join(root,'LICENSE.md'),join(dest,'SEREIN-LICENSE.md'))
   const spec=read(join(dest,'package.json'))
-  const names=['tokens','motion','ui','layouts',...(target==='desktop'?['electron']:[])]
+  const names=parts(target)
   const overrides=[]
   mkdirSync(join(dest,'vendor'))
   for(const part of names){

@@ -8,7 +8,7 @@ import { upgrade, rollback, readProject } from './version.mjs'
 
 const help = [
   'Serein · Node 22.12+ · pnpm 11.25.0',
-  '  create <empty-directory> [--name Lumen] [--id lumen] [--target desktop|react]',
+  '  create <empty-directory> [--name Lumen] [--id lumen] [--target desktop|tauri|react]',
   '         [--layout sidebar|split|compact|dashboard|conversation] [--locale zh-CN|en]',
   '         [--theme sunset|ocean|turquoise|iris|nocturne] [--icon path/to/square.png]',
   '         [--no-settings] [--no-commands] [--tray]',
@@ -37,7 +37,7 @@ function assets() {
   const {version,files}=JSON.parse(readFileSync(join(root,'index.json'),'utf8'))
   check(/^\d+\.\d+\.\d+$/.test(version),'Invalid kit version')
   function load(target) {
-    check(['desktop','react'].includes(target),'Expected --target desktop or react.')
+    check(['desktop','tauri','react'].includes(target),'Expected --target desktop, tauri or react.')
     const map=new Map()
     for(const [name,hash] of Object.entries(files)){
       if(!name.startsWith(target+'/'))continue
@@ -59,7 +59,7 @@ function assets() {
 
 function install(project,options) {
   const release=assets()
-  const target=options.target??'desktop', desktop=target==='desktop'
+  const target=options.target??'desktop', desktop=target!=='react'
   const {map,pkg}=release.load(target)
   const name=(options.name??'Lumen').trim()
   const derived=basename(project).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
@@ -82,6 +82,20 @@ function install(project,options) {
   const title=name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
   map.set('index.html',map.get('index.html').toString().replace('<title>Lumen</title>',()=>'<title>'+title+'</title>')
     .replace('lang="zh-CN"','lang="'+locale+'"'))
+  if (target === 'tauri') {
+    const file = 'src-tauri/tauri.conf.json'
+    const config = JSON.parse(map.get(file))
+    const presets = new Map([
+      ['compact', [720,520,560,400]], ['split', [1440,900,1080,680]], ['conversation', [1280,820,900,600]],
+    ])
+    const [width,height,minWidth,minHeight] = presets.get(layout) ?? [1200,800,900,600]
+    config.productName = name
+    config.identifier = 'local.serein.' + id
+    Object.assign(config.app.windows[0], { title: name, width, height, minWidth, minHeight })
+    map.set(file, json(config))
+    map.set('index.html', map.get('index.html').replace("connect-src 'none'", "connect-src ipc: http://ipc.localhost"))
+    map.set('.gitignore', map.get('.gitignore').toString().trimEnd() + '\nsrc-tauri/target/\nsrc-tauri/gen/\nsrc-tauri/icons/app.ico\n')
+  }
   if(options.icon){
     const stat=lstatSync(options.icon)
     check(stat.isFile() && stat.size<=4*1024*1024,'Use a local PNG smaller than 4 MiB.')

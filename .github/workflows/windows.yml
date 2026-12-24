@@ -2,7 +2,7 @@ name: Windows checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/serein-1.1-tauri]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
         run: pnpm build
       - name: Build the independent kit
         run: pnpm kit
-      - name: Verify desktop and React templates, upgrade and rollback
+      - name: Verify all three templates, upgrades and rollbacks
         run: pnpm test:kit
       - name: Test Electron and Edge
         run: pnpm test
@@ -42,3 +42,90 @@ jobs:
         run: node tools/atelier-windows.mjs
       - name: Check the EXE, notices and actual startup
         run: pnpm test:portable
+
+  tauri:
+    name: Generated Tauri app · Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Create Lumen from the packaged Skill
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          pnpm kit
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          $skill = (Get-Content .cache/serein-kit.json -Raw | ConvertFrom-Json).folder
+          node "$skill/scripts/serein.mjs" create .cache/lumen --target tauri --name Lumen --id serein-lumen --tray
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node "$skill/scripts/serein.mjs" inspect .cache/lumen
+      - name: Verify the MSVC toolchain
+        id: rust
+        run: |
+          rustc -vV
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          "version=$(rustc -V | ForEach-Object { ($_ -split ' ')[1] })" >> $env:GITHUB_OUTPUT
+      - name: Restore Rust build cache
+        id: cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          key: serein-tauri-x64-${{ steps.rust.outputs.version }}-${{ hashFiles('templates/tauri/src-tauri/Cargo.*') }}
+          restore-keys: |
+            serein-tauri-x64-${{ steps.rust.outputs.version }}-
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            .cache/lumen/src-tauri/target
+      - name: Bootstrap the app lock for maintainer review
+        working-directory: .cache/lumen/src-tauri
+        run: |
+          cargo generate-lockfile
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          New-Item -ItemType Directory -Path ../../rust-review | Out-Null
+          Copy-Item -Path Cargo.lock,src/main.rs -Destination ../../rust-review
+          Copy-Item -Path ../../../packages/tauri/native/*.rs -Destination ../../rust-review
+          rustfmt --edition 2021 --config skip_children=true ../../rust-review/main.rs ../../rust-review/mod.rs ../../rust-review/outline.rs
+      - name: Return stamps for lock review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rust-inputs
+          path: .cache/rust-review/*
+          retention-days: 2
+          if-no-files-found: error
+      - name: Build a standalone executable from locked inputs
+        working-directory: .cache/lumen
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          pnpm portable
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          cargo test --release --locked --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          Get-FileHash -Algorithm SHA256 release/*/*.exe | Format-List
+      - name: Save reusable Rust dependencies
+        if: ${{ !cancelled() && steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            .cache/lumen/src-tauri/target
+      - name: Return the portable sample for desktop checks
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lumen-tauri-win-x64
+          path: .cache/lumen/release/serein-lumen-0.1.0-win-x64/*
+          if-no-files-found: error
+          retention-days: 5

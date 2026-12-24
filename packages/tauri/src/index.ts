@@ -1,0 +1,133 @@
+// Local application only. The generated Tauri configuration grants no guest plugins.
+export type WindowMetrics = {
+  width: number
+  height: number
+  scale: number
+  shaped: boolean
+  shadow: boolean
+  snapped: boolean
+  maximized: boolean
+}
+type CloseAction = 'quit' | 'tray' | 'ask'
+type Outline = 'native' | '16' | '18' | '20'
+type Tray = { enabled: boolean; action: CloseAction }
+type Core = { invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> }
+
+export function invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  const host = (window as Window & { __TAURI__?: { core: Core } }).__TAURI__
+  if (!host) return Promise.reject(Error('Launch this app with pnpm start inside Tauri.'))
+  return host.core.invoke<T>(command, args)
+}
+
+function readTray(key: string): Tray {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || 'null')
+    if (saved?.enabled === true && ['tray', 'quit', 'ask'].includes(saved.action)) {
+      return { enabled: true, action: saved.action }
+    }
+  } catch { /* Invalid preferences must never strand the app in the tray. */ }
+  return { enabled: false, action: 'quit' }
+}
+
+export async function createDesktop(options: { id: string; tray: boolean; locale: string; edge?: Outline }) {
+  const key = options.id + '.window.v1'
+  let language = options.locale
+  let prefs: Tray = { enabled: false, action: 'quit' }
+  const apply = (value: Tray) => invoke<Tray>('tray_preferences', { ...value, language })
+  if (options.tray) prefs = await apply(readTray(key)).catch(() => prefs)
+  async function save(next: Tray) {
+    const actual = await apply(next)
+    try {
+      localStorage.setItem(key, JSON.stringify(actual))
+    } catch (error) {
+      await apply(prefs)
+      throw error
+    }
+    prefs = actual
+    return prefs
+  }
+
+  const listeners = new Set<(metrics: WindowMetrics) => void>()
+  let dark = false
+  let edge: Outline = options.edge ?? '18'
+  let serial = 0
+  let ready = false
+  let resume: number | undefined
+  const caption = (action: string) => invoke<void>('caption', { action })
+  const bar = document.createElement('div')
+  bar.id = 'sr-native-caption'
+  const buttons = ['minimize', 'maximize', 'close'].map(action => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.dataset.action = action
+    button.addEventListener('click', () => void caption(action))
+    bar.append(button)
+    return button
+  })
+  function update(maximized: boolean) {
+    const labels = language === 'zh-CN' ? ['最小化', maximized ? '还原' : '最大化', '关闭']
+      : ['Minimize', maximized ? 'Restore' : 'Maximize', 'Close']
+    const glyphs = ['\uE921', maximized ? '\uE923' : '\uE922', '\uE8BB']
+    buttons.forEach((button, index) => {
+      button.textContent = glyphs[index]
+      button.setAttribute('aria-label', labels[index])
+      button.title = labels[index]
+    })
+  }
+  update(false)
+  document.body.append(bar)
+  async function sync(reveal = false) {
+    const sequence = ++serial
+    const metrics = await invoke<WindowMetrics>('frame', { edge, dark, reveal })
+    if (sequence === serial) {
+      document.documentElement.dataset.caption = dark ? 'dark' : 'light'
+      update(metrics.maximized)
+      for (const fn of listeners) fn(metrics)
+    }
+    return metrics
+  }
+  function refresh() {
+    window.clearTimeout(resume)
+    if (!ready || document.hidden || !innerWidth || !innerHeight) return
+    void sync()
+    // The shadow follows the page after a restore. Never draw a floating frame first.
+    resume = window.setTimeout(() => { if (!document.hidden) void sync(true) }, 180)
+  }
+  window.addEventListener('resize', refresh)
+  window.addEventListener('focus', refresh)
+  document.addEventListener('visibilitychange', refresh)
+  document.addEventListener('mousedown', event => {
+    if (event.button !== 0 || !(event.target instanceof Element)) return
+    if (event.target.closest('.title-bar, .brand') && !event.target.closest('button, input, a, [role=button]')) {
+      event.preventDefault()
+      void caption(event.detail === 2 ? 'maximize' : 'drag')
+    }
+  })
+  return {
+    edge, tray: prefs.enabled ? 'shown' as const : 'hidden' as const, closeAction: prefs.action,
+    ...(options.tray ? {
+      setTray: async (enabled: boolean) => (await save({ enabled, action: 'quit' })).enabled,
+      setCloseAction: async (action: CloseAction) => (await save({ enabled: prefs.enabled, action })).action,
+    } : {}),
+    async style(isDark: boolean, outline: Outline, locale: string) {
+      const changed = language !== locale
+      language = locale
+      dark = isDark
+      edge = outline
+      if (changed && prefs.enabled) await apply(prefs)
+      const result = await sync()
+      if (!ready) {
+        ready = true
+        requestAnimationFrame(() => requestAnimationFrame(async () => {
+          await caption('ready')
+          await sync(true)
+        }))
+      }
+      return result
+    },
+    listen(fn: (next: WindowMetrics) => void) {
+      listeners.add(fn)
+      return () => { listeners.delete(fn) }
+    },
+  }
+}

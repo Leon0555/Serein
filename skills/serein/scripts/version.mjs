@@ -7,7 +7,7 @@ const names=['package.json','pnpm-workspace.yaml','pnpm-lock.yaml']
 const json=data=>JSON.stringify(data,null,2)+'\n'
 const digest=(data,algo='sha256',enc='hex')=>createHash(algo).update(data).digest(enc)
 const check=(v,msg)=>{if(!v)throw Error(msg)}
-const parts=target=>['tokens','motion','ui','layouts',...(target==='desktop'?['electron']:[])]
+export const parts=target=>['tokens','motion','ui','layouts',...(target==='desktop'?['electron']:target==='tauri'?['tauri']:[])]
 const spec=(part,version)=>'file:vendor/serein-'+part+'-'+version+'.tgz'
 const under=(dir,name)=>{
   const path=join(dir,name)
@@ -27,7 +27,11 @@ function state(dir) {
 function verify(dir,files){
   const pkg=JSON.parse(files[names[0]])
   const {target,version}=pkg.serein??{}
-  check(['desktop','react'].includes(target)&&/^\d+\.\d+\.\d+$/.test(version),'Expected an independent Serein project.')
+  check(['desktop','tauri','react'].includes(target)&&/^\d+\.\d+\.\d+$/.test(version),'Expected an independent Serein project.')
+  for (const adapter of ['electron','tauri']) {
+    check(Object.hasOwn(pkg.dependencies ?? {}, '@serein/'+adapter) === parts(target).includes(adapter),
+      'Project host and framework dependencies differ. Restore the original project target.')
+  }
   const vendor=under(dir,'vendor')
   for(const name of parts(target)){
     const ref=spec(name,version)
@@ -195,6 +199,8 @@ export function rollback(dir){
       name+' has changed since upgrade. Review it before restoring.')
   }
   const old=verify(dir,before)
+  check(JSON.parse(files[names[0]]).serein?.target === old.serein.target,
+    'Restore point belongs to another host. No changes made.')
   commit(dir,files,before)
   console.log('Restored Serein',old.serein.version,'· run pnpm install --frozen-lockfile and pnpm build.')
 }

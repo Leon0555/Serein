@@ -45,12 +45,12 @@ test('skill works without its repository, exact inputs and hashes travel with it
     for(const [,link] of from(kit,path).matchAll(/\]\(([^)]+)\)/g))assert.ok(existsSync(join(kit,link)),link)
   }
 })
-test('portable Agent Skill creates both targets without Codex metadata or a repository',()=>{
+test('portable Agent Skill creates all targets without Codex metadata or a repository',()=>{
   const plain=join(scratch,'通用 Agent Skill','serein')
   cpSync(kit,plain,{recursive:true,filter:src=>src!==join(kit,'agents')})
   assert.ok(!existsSync(join(plain,'agents')))
   const cli=join(plain,'scripts/serein.mjs')
-  for(const target of ['desktop','react']){
+  for(const target of ['desktop','tauri','react']){
     const dir=join(scratch,'standalone '+target)
     runner(cli,true,'create',dir,'--target',target,'--id','demo-'+target)
     assert.equal(JSON.parse(runner(cli,true,'inspect',dir)).version,build.version)
