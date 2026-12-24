@@ -99,10 +99,26 @@ async function quit(button, child, label = '关闭') {
   await until(() => child.exitCode != null, 'app exit')
   assert.equal(child.exitCode, 0)
 }
-function native(child, action='inspect') {
+function native(child, action='inspect', points) {
   const command = join(import.meta.dirname,'lumen-window.ps1')
   return JSON.parse(execFileSync('pwsh', ['-NoProfile', '-File', command, '-AppPid', String(child.pid),
-    '-Executable', exe, '-Action', action], { windowsHide:true, encoding:'utf8', timeout:15000 }))
+    '-Executable', exe, '-Action', action, ...(points ? ['-HitPoints', JSON.stringify(points)] : [])], { windowsHide:true, encoding:'utf8', timeout:15000 }))
+}
+async function checkCaption(page, child) {
+  const points = await page.locator('#sr-native-caption').evaluate(bar => {
+    const pixel = value => Math.round(value * window.devicePixelRatio)
+    const { left, height, top } = bar.getBoundingClientRect()
+    const centers = { title: [pixel(left - 24), pixel(top + height / 2)] }
+    for (const button of bar.querySelectorAll('button')) {
+      const rect = button.getBoundingClientRect()
+      centers[button.dataset.action] = [pixel(rect.x + rect.width / 2), pixel(rect.y + rect.height / 2)]
+    }
+    return centers
+  })
+  const HTCLIENT = 1, HTCAPTION = 2
+  assert.deepEqual(native(child, 'inspect', points).hits,
+    { title:HTCAPTION, minimize:HTCLIENT, maximize:HTCLIENT, close:HTCLIENT },
+    'Window controls must receive the pointer while the adjacent title area stays draggable')
 }
 const tray = page => page.getByRole('switch', { name:'显示托盘图标' })
 const choice = (page, name) => page.getByRole('radio', { name, exact:true })
@@ -121,6 +137,7 @@ await open(async ({ page, button, child, env, shot }) => {
   assert.equal(await page.title(), 'Lumen')
   assert.equal(await page.evaluate(() => document.documentElement.dataset.palette), 'sunset')
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--window-radius')), '18px')
+  await checkCaption(page, child)
   await shot('home')
   pass('Rust identity, rejected invalid requests, visible shadow, rounded window and default theme')
 
@@ -128,6 +145,7 @@ await open(async ({ page, button, child, env, shot }) => {
   await button('还原').waitFor()
   const max = native(child)
   assert.ok(max.maximized && !max.shadow)
+  await checkCaption(page, child)
   await button('还原').click()
   await button('最大化').waitFor()
   await until(() => visibleFrame(child), 'unmaximize')
@@ -140,7 +158,8 @@ await open(async ({ page, button, child, env, shot }) => {
   await until(() => visibleFrame(child), 'taskbar restore')
   const restored = native(child)
   assert.ok(restored.visible && !restored.iconic && restored.shadow)
-  pass('Maximize, restore, resize, minimize and restore with native window state')
+  await checkCaption(page, child)
+  pass('Native caption hit tests, maximize, restore, resize and minimize')
 
   await button('添加').click()
   const dialog = page.getByRole('dialog')

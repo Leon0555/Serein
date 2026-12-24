@@ -1,5 +1,7 @@
 #sr-native-caption {
   position: fixed; z-index: 30; top: 0; right: 0; display: flex;
+  /* Exclude the controls from the draggable title bar beneath them in WebView2. */
+  app-region: no-drag;
   border-top-right-radius: var(--window-radius, 0); overflow: clip;
 }
 #sr-native-caption button {

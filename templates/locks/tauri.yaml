@@ -394,7 +394,7 @@ packages:
       react-dom: 19.3.1
 
   '@serein/tauri@file:vendor/serein-tauri-1.1.0.tgz':
-    resolution: {integrity: sha512-bSdUZwb5kAjwD7GN1vtKJlRTOtgX1+IVCgCcwSHHGNLxcpgt1K3PtTt6ivjQ6FKo+b1yiw7UiFlighRTdJAang==, tarball: file:vendor/serein-tauri-1.1.0.tgz}
+    resolution: {integrity: sha512-3SP8aOHx+Sf5pNJ+YJbrwe8Z7fIhf5QcUxl8dMEkezszn1Weg6GYL/pqh22yXuS2djkPhrT7S+OG/eKavGFDbQ==, tarball: file:vendor/serein-tauri-1.1.0.tgz}
     version: 1.1.0
 
   '@serein/tokens@file:vendor/serein-tokens-1.1.0.tgz':
