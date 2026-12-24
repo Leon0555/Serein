@@ -21,6 +21,8 @@ export default defineConfig({
           // touch sheets and other feature-specific widgets only on demand.
           if (id.includes('/@astryxdesign/')) {
             if (id.includes('/Table/')) return
+            // Let Vite keep helpers used only by library examples in their lazy chunk.
+            if (/\/(utils|i18n|keyboard|motion)\/[^/]*(date|time|calendar|tree|animatedLayout|file|pagination)/i.test(id)) return
             if (/\/(theme|i18n|locales|gestures|motion|keyboard|utils|icons)\//.test(id)) return 'astryx-base'
           }
           if (id.includes('/react-dom/') || id.includes('/react/') || id.includes('/scheduler/')) return 'react'

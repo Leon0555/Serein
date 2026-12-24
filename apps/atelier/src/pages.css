@@ -22,7 +22,13 @@
 .about{display:flex;align-items:center;padding:20px;gap:16px}
 .about img{width:54px;height:54px}
 .about p{margin-top:3px!important}
-.library-tabs{flex:1;min-width:0}
+/* Keep the tab label, focus ring and indicator on the same Astryx inset. */
+.library-tabs{min-width:0;--spacing-3:clamp(6px,4cqw - 27px,12px)}
+@container body-area (width < 815px){
+  .library-tabs{--spacing-3:5px}
+  .library-tabs [role=tablist]{column-gap:1px}
+  .library-tabs [role=tab]{font-size:.8125rem}
+}
 .state-sample{min-height:292px}
 .state-card{width:min(100%,408px)}
 .state-card>.row{padding:0 20px}

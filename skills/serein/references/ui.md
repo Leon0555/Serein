@@ -24,6 +24,9 @@
 | `@serein/ui` | `Button` 用 `label`、`variant`、`onClick`。输入用 `TextInput`，开关用 `Switch`，受控字段都用 `value`、`onChange(value)`。保持 label 可访问。 |
 | `@serein/ui` | 设置组用 `SettingsCard` 的 `title`、`icon`、`action`、内容与 `footer`。数字用 `NumberInput`，多行用 `TextArea`，多选用 `MultiSelector`，单选用 `RadioList` 和 `RadioListItem`。 |
 | `@serein/ui` | 选择同页内容用 `TabList` 配 `role="tablist"`、`Tab` 和关联面板。菜单用 `DropdownMenu`，辅助提示用 `Tooltip`、`Kbd`。 |
+| `@serein/ui` | 从 1.3.0 起，日期和时间用 `DateInput`、`TimeInput`。按对应 Props 的 `value` 类型保存值，通过 `onEntryErrorChange` 判断当前文本是否有效。 |
+| `@serein/ui` | 从 1.3.0 起，选文件用 `FileInput`。多选用 `isMultiple`，数量和单文件字节上限用 `maxFiles`、`maxSize`。在选择前明确告诉用户限制，读取与上传另行处理。 |
+| `@serein/ui` | 从 1.3.0 起，分页用 `Pagination`，`page` 从 1 开始，传入 `pageSize`、`totalItems` 和 `onChange`。树形导航用 `TreeList` 配 `TreeListItemData[]`，每项提供稳定的 `id`。 |
 | `@serein/ui` | 加载用 `Skeleton` 或 `Spinner`，进度可量化时用 `ProgressBar`。状态用 `Badge`、`StatusDot`，需处理的问题用 `Banner` 给出恢复动作。 |
 | `@serein/ui` | `Modal` 用 `title`、`close`、`dirty`、`size`。有未提交输入时让用户决定是否放弃。轻操作用 `notify(内容, 撤销回调)`。错误就近展示。 |
 | `@serein/ui` | `DataGrid` 使用稳定的 `id`、`rowKey`、`columns`。列用 `key`、`label`、`width`。普通文本默认 100 行起虚拟化。使用 `render` 的列按常规方式显示。 |

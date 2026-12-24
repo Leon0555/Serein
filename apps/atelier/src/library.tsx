@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react'
 import { Button, DesignPreview, Modal, Range, Row, Segments, Selector, Switch, Tab, TabList, TextInput, useSerein, type Notice } from '@serein/ui'
 import { themes, type Design, type ThemeID, type Scheme } from '@serein/tokens'
@@ -11,7 +12,7 @@ type View='single'|'scheme'|'theme'
 type Sample={design:Design;scheme:Scheme}
 type Size='sm'|'md'|'lg'
 
-export function Library({notify}:{notify:Notice}){
+export function Library({notify,actions}:{notify:Notice;actions:HTMLDivElement|null}){
   const {t,theme,en}=useNames()
   const {design,dark}=useSerein()
   const variants={primary:t('主要','Primary'),secondary:t('次要','Secondary'),ghost:t('透明','Ghost'),
@@ -33,7 +34,12 @@ export function Library({notify}:{notify:Notice}){
   const [choice,choose]=useState('mine')
   const group=useId()
   const [example,select]=useState('button')
-  const samples={button:t('按钮','Button'),fields:t('表单','Form'),backup:t('设置卡片','Settings'),choice:t('选择','Choices'),progress:t('进度反馈','Progress'),menu:t('操作菜单','Actions'),dialog:t('弹窗','Dialog'),states:t('页面状态','Page states')}
+  const samples={
+    button:t('按钮','Button'),fields:t('表单','Form'),backup:t('设置卡片','Settings'),
+    choice:t('选择','Choices'),schedule:t('日期时间','Date & time'),attachments:t('文件选择','Files'),
+    progress:t('进度反馈','Progress'),menu:t('操作菜单','Actions'),paging:t('分页','Pagination'),
+    tree:t('树形列表','Tree'),dialog:t('弹窗','Dialog'),states:t('页面状态','Page states'),
+  }
   const [revision,restart]=useState(0)
   const reset=()=>{
     if(example==='button'){
@@ -116,14 +122,13 @@ export function Library({notify}:{notify:Notice}){
   const btnTitle=t('按钮样式','Button style')
   const inputLabel=solo?t('无障碍名称','Accessible name'):t('按钮文字','Button label')
   return <div className="content-block library">
-    <div className="studio-bar">
-      <div className="library-tabs">
-        <TabList role="tablist" aria-label={t('组件类型','Component')} overflow="scroll" value={example} onChange={select}>
-          {Object.entries(samples).map(([value,label])=><Tab key={value} id={group+'-tab-'+value}
-            panelId={group+'-panel-'+value} value={value} label={label}/>)}
-        </TabList>
-      </div>
-      {example!=='dialog'&&<Button variant="ghost" label={t('重置参数','Reset controls')} icon={<RotateCcw/>} onClick={reset}/>}
+    {actions&&example!=='dialog'&&createPortal(
+      <Button variant="ghost" label={t('重置参数','Reset controls')} icon={<RotateCcw/>} onClick={reset}/>,actions)}
+    <div className="library-tabs">
+      <TabList role="tablist" aria-label={t('组件类型','Component')} overflow="scroll" value={example} onChange={select}>
+        {Object.entries(samples).map(([value,label])=><Tab key={value} id={group+'-tab-'+value}
+          panelId={group+'-panel-'+value} value={value} label={label}/>)}
+      </TabList>
     </div>
     {Object.keys(samples).filter(key=>key!==example).map(key=>
       <div key={key} role="tabpanel" id={group+'-panel-'+key} aria-labelledby={group+'-tab-'+key} hidden/>)}

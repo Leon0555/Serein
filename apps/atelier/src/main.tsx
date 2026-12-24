@@ -41,6 +41,7 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Partial<State>)=>v
   const [persistence,setPersistence]=useState<'read'|'write'|'ok'>(start.issue?'read':'ok')
   const [popup,modal]=useState(false)
   const [toast,setToast]=useState<ToastMessage|null>(null)
+  const [libraryActions,setLibraryActions]=useState<HTMLDivElement|null>(null)
   const [dragging,setDragging]=useState(false)
   const {t,dark}=useSerein()
   const editing=page==='theme'
@@ -107,7 +108,7 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Partial<State>)=>v
   commands.push({id:'save',label:saveTitle,icon:<BookmarkPlus/>,run:promptSave})
   if(host?.preview)commands.push({id:'preview',label:previewTitle,icon:<AppWindow/>,run:()=>void openPreview()})
   const saveButton=<Button variant="primary" icon={<BookmarkPlus/>} label={saveTitle} onClick={promptSave} size="lg"/>
-  const actions=editing?<StudioActions studio={studio} notify={notify} save={promptSave}/>:page==='home'?<div className="actions top">
+  const actions=page==='library'?<div ref={setLibraryActions}/>:editing?<StudioActions studio={studio} notify={notify} save={promptSave}/>:page==='home'?<div className="actions top">
       <Button label={t('恢复默认','Reset')} icon={<RotateCcw/>} variant="ghost" onClick={reset}/>{saveButton}
     </div>:page==='presets'&&presets.length>0?saveButton:page==='window'&&host?.preview?
     <Button label={previewTitle} icon={<AppWindow/>} onClick={openPreview}/>:page==='layouts'&&supportCommands?
@@ -129,7 +130,7 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Partial<State>)=>v
       <div className="two-col"><Tuning design={d} update={update}/><LivePreview design={d} notify={notify}/></div>
     </>}
     {editing&&<ThemeEditor studio={studio}/>}
-    {page==='library'&&<Suspense fallback={<div role="status" aria-busy="true"/>}><Library notify={notify}/></Suspense>}
+    {page==='library'&&<Suspense fallback={<div role="status" aria-busy="true"/>}><Library notify={notify} actions={libraryActions}/></Suspense>}
     {page==='layouts'&&<Examples model={examples}/>}
     {page==='motion'&&<MotionLab notify={notify}/>}
     {page==='window'&&<WindowPage edge={edge} onEdge={value=>patch({edge:value})} info={info}/>}

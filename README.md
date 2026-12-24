@@ -50,6 +50,10 @@
 
 **[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.2.0/Serein-Agent-Skill-1.2.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
 
+### 1.3.0 · 组件库开发预览
+
+当前分支新增[日期时间、文件选择、分页和树形列表](docs/components.md#组件库里可以直接试什么)。在 Atelier 中试用，再把同一份 TSX 复制到自己的项目里。上方两个下载链接指向已发布的 1.2.0。试用新组件请从本分支构建工作台和 Skill。
+
 ### 1.2.0 · 一份主题，多种界面
 
 在 Atelier 里调好主题，导出 CSS、TypeScript 或 Rust，网页和桌面应用就能共享同一套配色、排版、圆角与动效。想继续编辑，请保留主题预设 JSON。需要接入其他渲染器时，可以直接读取设计值 JSON。

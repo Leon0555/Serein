@@ -2,7 +2,7 @@ name: Windows checks
 
 on:
   push:
-    branches: [main, codex/serein-1.2-design]
+    branches: [main, codex/serein-1.3-components]
   pull_request:
     branches: [main]
   workflow_dispatch:

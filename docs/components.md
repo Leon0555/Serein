@@ -1,6 +1,6 @@
 # 在 React 项目中复用 Serein
 
-**Serein 1.2.0　·　组件与工作区接入**　[跨技术栈设计值](design.md)
+**Serein 1.3.0 开发预览　·　组件与工作区接入**　[跨技术栈设计值](design.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
@@ -51,7 +51,7 @@ createRoot(document.getElementById('root')!).render(
 
 ## 组件库里可以直接试什么
 
-进入「组件库」，用左右方向键切换标签，按 Home 或 End 到首尾。四个新示例直接显示了运行中的 TSX 源文件。在页面根部挂载 `SereinProvider` 并引入样式后，复制到独立的 `.tsx` 文件即可。示例用 `lucide-react` 提供图标，默认模板已包含该依赖。
+进入「组件库」，用左右方向键切换标签，按 Home 或 End 到首尾。表中带链接的示例直接展示运行中的 TSX 源文件。在页面根部挂载 `SereinProvider` 并引入样式后，复制到独立的 `.tsx` 文件即可。示例用 `lucide-react` 提供图标，默认模板已包含该依赖。
 
 | 示例 | 可以亲自试的操作 | 主要组件 |
 | --- | --- | --- |
@@ -59,10 +59,20 @@ createRoot(document.getElementById('root')!).render(
 | 表单 | 编辑名称、选择位置、收藏、键盘调节数值 | `TextInput`、`Selector`、`Switch`、`Range` |
 | [设置卡片](../apps/atelier/src/recipes/backup.tsx) | 暂停后恢复输入，检查空白名称，再预览计划 | `SettingsCard`、`NumberInput` |
 | [选择](../apps/atelier/src/recipes/sync.tsx) | 多选目录，单选同步时机，填写备注 | `MultiSelector`、`RadioList`、`RadioListItem`、`TextArea` |
+| [日期时间](../apps/atelier/src/recipes/schedule.tsx) | 从日历选日期或手动输入，检查闰日和 24 小时制时间 | `DateInput`、`TimeInput` |
+| [文件选择](../apps/atelier/src/recipes/attachments.tsx) | 点选或拖入图片，查看类型错误、数量和总大小，清空重选 | `FileInput` |
 | [进度反馈](../apps/atelier/src/recipes/progress.tsx) | 预览载入、进度、失败和重试 | `Badge`、`ProgressBar`、`Spinner`、`Skeleton`、`Banner` |
 | [操作菜单](../apps/atelier/src/recipes/menu.tsx) | 用键盘打开菜单、标为完成，按 Esc 返回 | `DropdownMenu`、`StatusDot`、`Tooltip`、`Kbd` |
+| [分页](../apps/atelier/src/recipes/paging.tsx) | 用页码或箭头翻阅最近文件，在首尾页检查按钮边界 | `Pagination` |
+| [树形列表](../apps/atelier/src/recipes/tree.tsx) | 用方向键展开、收起和移动，按 Enter 选中文件并查看路径 | `TreeList` |
 | 弹窗 | 关闭并回到触发按钮 | `Modal` |
 | 页面状态 | 切换八种状态，尝试从错误中恢复 | `StatusPanel` |
+
+1.3.0 新增的四组示例都从 `@serein/ui` 导入。使用 1.2.0 的项目，请先检查版本并在独立副本中试用本分支生成的 Skill。
+
+- 日期时间按本地日历与时钟展示。输入无效时收起上一次的结果，修正后恢复预览。示例不会安排系统提醒。
+- 文件选择支持 PNG、JPG 和 WebP，每次最多 3 张，每张最多 5 MB。示例只显示文件名、数量和大小，不读取或上传图片内容。
+- 分页与树形列表使用示例数据。接入业务时由项目提供数据和稳定的条目标识。树形列表不会扫描本机目录。
 
 组件页本身复用 `TabList` 与 `Tab`。同页切换要指定 `role="tablist"`，通过 `panelId` 将每一项关联到对应的 `role="tabpanel"`。这些组件都从 `@serein/ui` 导入。
 
