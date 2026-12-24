@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
-  <a href="docs/preview/1.2.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  <a href="docs/preview/1.3.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
 </p>
 
 <p align="center">
@@ -46,19 +46,22 @@
 
 ## 快速开始
 
-**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.2.0/Serein-Atelier-1.2.0-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
+**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.3.0/Serein-Atelier-1.3.0-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
 
-**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.2.0/Serein-Agent-Skill-1.2.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
+**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.3.0/Serein-Agent-Skill-1.3.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
 
-### 1.3.0 · 组件库开发预览
+### 1.3.0 · 在工作台试用，在项目里复用
 
-当前分支新增[日期时间、文件选择、分页和树形列表](docs/components.md#组件库里可以直接试什么)。在 Atelier 中试用，再把同一份 TSX 复制到自己的项目里。上方两个下载链接指向已发布的 1.2.0。试用新组件请从本分支构建工作台和 Skill。
+「组件库」新增[日期时间、文件选择、分页和树形列表](docs/components.md#组件库里可以直接试什么)。从日历里选一天，用键盘展开目录，或拖入一张图片。右侧显示的就是示例正在运行的 TSX 源码，复制后即可放进使用 Serein 的项目。
 
-### 1.2.0 · 一份主题，多种界面
+<details>
+<summary>查看四个示例在独立 React 项目中的效果</summary>
 
-在 Atelier 里调好主题，导出 CSS、TypeScript 或 Rust，网页和桌面应用就能共享同一套配色、排版、圆角与动效。想继续编辑，请保留主题预设 JSON。需要接入其他渲染器时，可以直接读取设计值 JSON。
+![使用 Serein 组件搭建的阅读提醒、图片附件、最近文件和项目目录](docs/preview/1.3.0/four-examples.png)
 
-打开「组件库」，试用设置卡片、选择、进度反馈和操作菜单。右侧显示的就是示例正在运行的源码。
+</details>
+
+在 Atelier 调好主题后，导出 CSS、TypeScript 或 Rust，让网页和桌面应用共享配色、排版、圆角与动效。保留主题预设 JSON 可以继续编辑，其他渲染器也可以直接读取设计值 JSON。
 
 [跨技术栈设计值](docs/design.md)　·　[组件与示例](docs/components.md)
 
@@ -140,7 +143,7 @@ pnpm dev
 
 [设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)
 
-[构建与交付](docs/backup.md)　·　[1.2.0 验收记录](docs/preview/1.2.0/README.md)　·　[开发路线](docs/roadmap.md)
+[构建与交付](docs/backup.md)　·　[1.3.0 验收记录](docs/preview/1.3.0/README.md)　·　[开发路线](docs/roadmap.md)
 
 Electron 与 Tauri 桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
 

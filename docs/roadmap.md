@@ -13,10 +13,10 @@
 | 1.0.2 · 已发布 | [开源版工作台和通用 Skill](https://github.com/Leon0555/Serein/releases/tag/v1.0.2) | 可按需下载，创建 Electron 或 Web 项目 |
 | [1.1.0 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v1.1.0) | 可选的 [Tauri 2 + Rust 模板](../skills/serein/references/tauri.md) | 在 Windows 11 x64 上独立创建、构建、运行和维护桌面应用 |
 | [1.2.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.2.0) | [跨技术栈设计系统](design.md) | 一次修改主题，在 React 和 Rust 两端得到同一套设计值 |
-| 1.3.0 · 开发预览 | 常用组件与可复制示例 | 在工作台完成日期时间输入、选择文件、分页浏览和树形导航 |
+| [1.3.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.3.0) | 常用组件与可复制示例 | 在工作台完成日期时间输入、选择文件、分页浏览和树形导航 |
 | 2.0.0 · 探索 | Rust 原生 GUI | 在不启动 WebView 的条件下完成一个真实桌面任务，再决定支持范围 |
 
-[1.2.0 验收记录](preview/1.2.0/README.md)涵盖旧预设、跨端设计值与三个模板。2.0.0 的技术路线仍待验证。
+[1.3.0 验收记录](preview/1.3.0/README.md)涵盖组件操作、代码复用与三个模板的版本切换。跨端设计值见 [1.2.0 验收记录](preview/1.2.0/README.md)。2.0.0 的技术路线仍待验证。
 
 ### 1.1.0 · 让 Rust 负责桌面能力
 

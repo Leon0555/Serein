@@ -1,6 +1,6 @@
 # Serein 技术架构与设计规范
 
-**02 / 03　·　1.2.0 运行结构与约定　·　适用于 Serein 与 Serein Atelier**
+**02 / 03　·　1.3.0 运行结构与约定　·　适用于 Serein 与 Serein Atelier**
 
 [产品需求书](product.md)　·　[开发路线图](roadmap.md)
 
