@@ -24,6 +24,7 @@ pnpm kit
 - `pnpm test` 用临时配置运行桌面和浏览器测试。浏览器测试使用 Edge。
 - `pnpm test:kit` 检查模板、升级和回退。跨版本测试需要完整的 Git 历史或本地已有 `v1.0.0` 对应的提交。
 - `pnpm test:portable` 检查已生成的程序图标、文件属性、许可声明及启动行为。
+- [Tauri 桌面模板](../skills/serein/references/tauri.md)在单独的 Windows 作业中生成 Lumen，按随套件提供的锁文件编译 EXE 并运行原生测试。Windows 11 x64 桌面实测可用 `node tests/kit/tauri-win.mjs "<解压目录>/serein-lumen.exe"`，需要 PowerShell 7 和 WebView2。测试使用临时配置，检查窗口、托盘、单实例和重启后的偏好。
 - [Windows 工作流](../.github/workflows/windows.yml)只执行检查，不自动创建 Release。
 
 ## 分发时保留什么
@@ -33,6 +34,7 @@ pnpm kit
 | 交付物 | 随附文件 |
 | --- | --- |
 | Serein 源码 | 根目录 `LICENSE.md`、`TRADEMARKS.md` 与 `THIRD-PARTY.md`，及相关上游版权声明。 |
+| Tauri 应用目录 | 应用 EXE、`SEREIN-LICENSE.md`、`THIRD-PARTY.md` 和 `RUST-NOTICES.txt`。 |
 | Atelier 便携目录 | `SEREIN-LICENSE.md`、`TRADEMARKS.md`、`THIRD-PARTY.md`、Electron 的 `LICENSE` 和 `LICENSES.chromium.html`。保留整个目录。 |
 | 通用 Agent Skill | 完整的 `serein/`，根目录包含 `LICENSE.md` 和 `TRADEMARKS.md`。Codex 界面信息位于 `agents/openai.yaml`。 |
 | 模板生成的项目 | 项目根目录的 `SEREIN-LICENSE.md`、依赖归档和锁文件。自有业务代码可以单独选择许可。 |

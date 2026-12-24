@@ -46,11 +46,17 @@ struct Desktop {
 
 fn restore(app: &AppHandle) {
     if let Some(main) = app.get_webview_window("main") {
+        let was_hidden = !main.is_visible().unwrap_or(true);
         let _ = main.show();
         if main.is_minimized().unwrap_or(false) {
             let _ = main.unminimize();
         }
         let _ = main.set_focus();
+        // Hiding a WebView to the tray need not fire a second DOM visibility
+        // event on return. Reconcile the companion HWND on its owner thread.
+        if was_hidden {
+            let _ = main.run_on_main_thread(|| outline::changed("main", false));
+        }
     }
 }
 
@@ -62,7 +68,11 @@ fn configure_tray(app: &AppHandle, enabled: bool, english: bool) -> tauri::Resul
         }
         return Ok(());
     }
-    let (open, quit) = if english { ("Show window", "Quit") } else { ("显示窗口", "退出") };
+    let (open, quit) = if english {
+        ("Show window", "Quit")
+    } else {
+        ("显示窗口", "退出")
+    };
     let show = MenuItem::with_id(app, "serein.show", open, true, None::<&str>)?;
     let exit = MenuItem::with_id(app, "serein.exit", quit, true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show, &exit])?;
@@ -113,13 +123,61 @@ fn confirm(window: &tauri::Window, english: bool) -> Option<Action> {
     } else {
         windows_sys::core::w!("是否继续在托盘运行？\n选择“是”收至托盘，选择“否”退出应用。")
     };
-    let title: Vec<u16> = window.app_handle().package_info().name.encode_utf16().chain([0]).collect();
+    let title: Vec<u16> = window
+        .app_handle()
+        .package_info()
+        .name
+        .encode_utf16()
+        .chain([0])
+        .collect();
     // SAFETY: HWND belongs to this live window. Both strings are NUL-terminated for the call.
     match unsafe { MessageBoxW(hwnd, text, title.as_ptr(), MB_YESNOCANCEL | MB_ICONQUESTION) } {
         IDYES => Some(Action::Tray),
         IDNO => Some(Action::Quit),
         _ => None,
     }
+}
+
+// Apply the last normal size before showing the first frame. Use the current
+// work area, not the full display bounds (which would cover the taskbar).
+#[tauri::command]
+pub(crate) fn initial_size(
+    window: WebviewWindow,
+    width: Option<u32>,
+    height: Option<u32>,
+) -> Result<(), String> {
+    if window.label() != "main" || window.is_visible().map_err(|e| e.to_string())? {
+        return Ok(());
+    }
+    let Some(monitor) = window.current_monitor().map_err(|e| e.to_string())? else {
+        return Ok(());
+    };
+    let Some(cfg) = window.config().app.windows.iter().find(|w| w.label == "main") else {
+        return Ok(());
+    };
+    let area = monitor.work_area();
+    let size = area.size.to_logical::<f64>(monitor.scale_factor());
+    let min_w = cfg.min_width.unwrap_or(1.0).min(size.width);
+    let min_h = cfg.min_height.unwrap_or(1.0).min(size.height);
+    let w = width
+        .map(f64::from)
+        .unwrap_or(cfg.width)
+        .clamp(min_w, size.width);
+    let h = height
+        .map(f64::from)
+        .unwrap_or(cfg.height)
+        .clamp(min_h, size.height);
+    window
+        .set_min_size(Some(tauri::LogicalSize::new(min_w, min_h)))
+        .map_err(|e| e.to_string())?;
+    window
+        .set_size(tauri::LogicalSize::new(w, h))
+        .map_err(|e| e.to_string())?;
+    let left = area.position.x + ((size.width - w) * monitor.scale_factor() / 2.0).round() as i32;
+    let top = area.position.y + ((size.height - h) * monitor.scale_factor() / 2.0).round() as i32;
+    window
+        .set_position(tauri::PhysicalPosition::new(left, top))
+        .map_err(|e| e.to_string())
 }
 
 #[derive(Serialize)]
@@ -134,7 +192,12 @@ pub(crate) struct Metrics {
 }
 
 #[tauri::command]
-pub(crate) fn frame(window: WebviewWindow, edge: &str, dark: bool, reveal: bool) -> Result<Metrics, String> {
+pub(crate) fn frame(
+    window: WebviewWindow,
+    edge: &str,
+    dark: bool,
+    reveal: bool,
+) -> Result<Metrics, String> {
     if !matches!(edge, "native" | "16" | "18" | "20") {
         return Err("Invalid window outline".into());
     }
@@ -178,16 +241,25 @@ pub(crate) fn caption(window: WebviewWindow, action: &str) -> Result<(), String>
 pub(crate) fn builder(tray_allowed: bool) -> tauri::Builder<Wry> {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| restore(app)))
-        .manage(Desktop { tray_allowed, ..Default::default() })
+        .manage(Desktop {
+            tray_allowed,
+            ..Default::default()
+        })
         .on_menu_event(|app, event| match event.id().as_ref() {
             "serein.show" => restore(app),
             "serein.exit" => app.exit(0),
             _ => {}
         })
         .on_tray_icon_event(|app, event| {
-            if matches!(event, TrayIconEvent::Click {
-                button: MouseButton::Left, button_state: MouseButtonState::Up, ..
-            }) && event.id() == &tauri::tray::TrayIconId::new(TRAY_ID) {
+            if matches!(
+                event,
+                TrayIconEvent::Click {
+                    button: MouseButton::Left,
+                    button_state: MouseButtonState::Up,
+                    ..
+                }
+            ) && event.id() == &tauri::tray::TrayIconId::new(TRAY_ID)
+            {
                 restore(app);
             }
         })
@@ -236,8 +308,17 @@ mod tests {
 
     #[test]
     fn hiding_a_tray_icon_cancels_background_close() {
-        assert_eq!(Preferences::effective(false, Action::Tray).action, Action::Quit);
-        assert_eq!(Preferences::effective(false, Action::Ask).action, Action::Quit);
-        assert_eq!(Preferences::effective(true, Action::Tray).action, Action::Tray);
+        assert_eq!(
+            Preferences::effective(false, Action::Tray).action,
+            Action::Quit
+        );
+        assert_eq!(
+            Preferences::effective(false, Action::Ask).action,
+            Action::Quit
+        );
+        assert_eq!(
+            Preferences::effective(true, Action::Tray).action,
+            Action::Tray
+        );
     }
 }

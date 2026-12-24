@@ -1,10 +1,10 @@
 # Serein 技术架构与设计规范
 
-**02 / 03　·　1.0.1 运行结构与约定　·　适用于 Serein 与 Serein Atelier**
+**02 / 03　·　1.1.0 运行结构与约定　·　适用于 Serein 与 Serein Atelier**
 
 [产品需求书](product.md)　·　[开发路线图](roadmap.md)
 
-Electron + React + Astryx。工作区包含五个共享包、Atelier 桌面应用、桌面与网页两类模板、独立 React 示例和本机技能。详见[组件接入](components.md)、[项目复用](reuse.md)及 [1.0.0 验证](preview/1.0.0/README.md)。
+React 和 Astryx 构成共用界面。工作区包含四个界面包、两个可选桌面适配包、Atelier 工作台、三类模板、独立 React 示例和通用 Skill。[桌面宿主的选择与维护](adr/0003-hosts.md)。详见[组件接入](components.md)、[项目复用](reuse.md)及 [1.0.0 验证](preview/1.0.0/README.md)。
 
 ## 1. 谁依赖谁
 
@@ -17,9 +17,10 @@ Electron + React + Astryx。工作区包含五个共享包、Atelier 桌面应�
 | `packages/ui` | React 与 Astryx 控件、反馈和无障碍行为 | 使用 tokens 和 motion，可在普通 React 项目展示 |
 | `packages/layouts` | 五种布局、设置中心、命令面板 | 组合 UI，以插槽和操作注册接入业务 |
 | `packages/electron` | 主进程、预加载桥、平台适配、窗口、托盘、生命周期 | 向界面提供受限能力，普通组件无需 Electron 环境 |
+| `packages/tauri` | Rust 命令、单实例、窗口、托盘与 TypeScript 接口 | 只打入 Tauri 项目，使用系统 WebView2 |
 | `apps/atelier` | 组件展示、动效实验室、主题编辑、示例与文档 | 使用真实包，独占调校工具和模拟数据 |
 | `tests/browser` | 独立 React 示例及 Edge 检查 | 构建中禁止导入 Atelier 与 Electron 运行时代码 |
-| `templates/common`、`templates/starter`、`templates/react` | 项目入口、品牌配置、功能选择、启动与构建说明 | 不引用 Atelier 内部文件或开发机绝对路径 |
+| `templates/common`、`templates/starter`、`templates/tauri`、`templates/react` | 项目入口、品牌配置、功能选择、启动与构建说明 | 不引用 Atelier 内部文件或开发机绝对路径 |
 | `skills/serein` | 引导支持 Agent Skills 的工具选版本、选模板、查组件、运行与验收 | 仅供开发使用，不装入终端用户应用 |
 | `docs`、`tests` | 跨模块约定和复用验证 | 局部测试随模块维护，跨项目测试独立运行 |
 
@@ -79,7 +80,7 @@ Electron + React + Astryx。工作区包含五个共享包、Atelier 桌面应�
 
 Windows 版使用 [窗口区域](https://www.electronjs.org/docs/latest/api/base-window#winsetshaperects-windows-linux-experimental)配合透明边缘实现大圆角，保留系统标题栏按钮与边缘缩放。系统原生外框由 Windows 绘制。两者的区别见[实机对照](preview/compare.html)。
 
-投影由主进程中的[独立绘图模块](../packages/electron/src/shadow.cjs)管理。透明子窗口不接收焦点或鼠标事件，四个角和四条边使用 [ImageView](https://www.electronjs.org/docs/latest/api/image-view) 绘制。该接口仍为实验性接口，升级 Electron 时需复测显示和释放行为。位置以可见内容区为准。一般移动只同步坐标，缩放时复用已有边缘图像。最大化、贴靠或全屏时收起自定义轮廓与投影，关闭时释放子窗口。若绘制失败，保留可操作的主窗口和圆角。这个实现限于 Windows 桌面层，普通 React 页面不用加载 Electron。
+Tauri 的[原生投影](../packages/tauri/native/outline.rs)由独立 Win32 窗口绘制，不接收焦点或鼠标操作，不创建第二个 WebView。Electron 的投影由主进程中的[独立绘图模块](../packages/electron/src/shadow.cjs)管理。透明子窗口不接收焦点或鼠标事件，四个角和四条边使用 [ImageView](https://www.electronjs.org/docs/latest/api/image-view) 绘制。该接口仍为实验性接口，升级 Electron 时需复测显示和释放行为。位置以可见内容区为准。一般移动只同步坐标，缩放时复用已有边缘图像。最大化、贴靠或全屏时收起自定义轮廓与投影，关闭时释放子窗口。若绘制失败，保留可操作的主窗口和圆角。这个实现限于 Windows 桌面层，普通 React 页面不用加载 Electron。
 
 ## 3. 布局和系统行为
 

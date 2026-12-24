@@ -60,3 +60,18 @@ test('an upgrade preserves the selected host and app code, even on a mismatched 
     assert.equal(read(dir, 'package.json'), JSON.stringify(pkg))
   }
 })
+
+test('Tauri ships a pinned native app without enabling the tray or network plugins by default', () => {
+  const dir = join(scratch, 'compact')
+  cli(true, 'create', dir, '--target', 'tauri', '--layout', 'compact', '--no-settings')
+  assert.equal(json(dir, 'project.json').features.tray, false)
+  const { windows, security } = json(dir, 'src-tauri/tauri.conf.json').app
+  assert.equal(windows[0].width, 720)
+  assert.equal(windows[0].height, 520)
+  assert.deepEqual(security.capabilities, [])
+  assert.match(read(dir, 'index.html'), /connect-src ipc: http:\/\/ipc\.localhost;/)
+  assert.ok(existsSync(join(dir, 'src-tauri/Cargo.lock')), 'A new app must include a reviewed Cargo.lock')
+  assert.ok(existsSync(join(dir, 'tools/tauri.mjs')))
+  assert.ok(!existsSync(join(dir, 'src-tauri/target')))
+  assert.match(cli(false, 'create', join(scratch, 'invalid-tray'), '--target', 'tauri', '--no-settings', '--tray'), /settings/)
+})

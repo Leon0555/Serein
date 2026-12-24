@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { join, resolve, relative } from 'node:path'
+import { join, resolve, relative, dirname, sep } from 'node:path'
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, cpSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
@@ -41,8 +41,12 @@ test('skill works without its repository, exact inputs and hashes travel with it
   for(const [file,digest] of Object.entries(manifest.files)){
     assert.equal(sha(readFileSync(join(kit,'assets',file))),digest,file)
   }
-  for (const path of ['SKILL.md','references/react.md','references/ui.md','references/maintenance.md']){
-    for(const [,link] of from(kit,path).matchAll(/\]\(([^)]+)\)/g))assert.ok(existsSync(join(kit,link)),link)
+  for (const path of ['SKILL.md','references/react.md','references/ui.md','references/maintenance.md','references/tauri.md']){
+    for(const [,link] of from(kit,path).matchAll(/\]\(([^)]+)\)/g)){
+      if (link.startsWith('https://') || link.startsWith('#')) continue
+      const location=resolve(kit,dirname(path),link.split('#')[0])
+      assert.ok(location.startsWith(kit+sep) && existsSync(location),path+' → '+link)
+    }
   }
 })
 test('portable Agent Skill creates all targets without Codex metadata or a repository',()=>{

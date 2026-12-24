@@ -13,7 +13,8 @@
 
 ## 运行和交付
 
-- Windows x64 桌面模板用 `pnpm start` 打开，首次需要 Electron 运行时。本机备齐锁文件所需的包和仓库元数据时可用 `pnpm install --offline --frozen-lockfile`。第一次构建通常需要联网下载公共依赖和 Electron 运行时。不同磁盘可能使用不同 pnpm 存储，测试时可用 `--store-dir` 显式指定现有存储。已知 Electron 下载缓存可在当前进程设置 `electron_config_cache`，保留完整性验证。不要把本机路径提交到项目。
+- Tauri 模板请使用 [Rust 构建和维护说明](tauri.md)。切换套件版本保留原宿主与原生业务文件。
+- Electron 桌面模板用 `pnpm start` 打开，首次需要 Electron 运行时。本机备齐锁文件所需的包和仓库元数据时可用 `pnpm install --offline --frozen-lockfile`。第一次构建通常需要联网下载公共依赖和 Electron 运行时。不同磁盘可能使用不同 pnpm 存储，测试时可用 `--store-dir` 显式指定现有存储。已知 Electron 下载缓存可在当前进程设置 `electron_config_cache`，保留完整性验证。不要把本机路径提交到项目。
 - 桌面测试使用临时数据目录，可在项目里执行 `pnpm exec electron --user-data-dir="<临时目录>" .`。关闭测试窗口，保留用户正在使用的实例。
-- Windows x64 用 `pnpm portable` 生成 `release/` 下的完整目录。移动整个目录，在仓库外直接运行项目同名的 exe。它包含 Electron、构建结果、所需的主进程代码与第三方声明，不需要 Node、pnpm 或私库登录。目录同名时先保留旧版或调高应用版本。自 1.0.1 起，exe 使用 `public/app.png` 生成多尺寸图标，产品名、说明和版本来自 `package.json` 的 `productName`、`description` 和 `version`。每段版本号需在 0 至 65535 之间。当前未提供安装向导、代码签名或 macOS 验收。
+- Electron 的 Windows x64 版本用 `pnpm portable` 生成 `release/` 下的完整目录。移动整个目录，在仓库外直接运行项目同名的 exe。它包含 Electron、构建结果、所需的主进程代码与第三方声明，不需要 Node、pnpm 或私库登录。目录同名时先保留旧版或调高应用版本。自 1.0.1 起，exe 使用 `public/app.png` 生成多尺寸图标，产品名、说明和版本来自 `package.json` 的 `productName`、`description` 和 `version`。每段版本号需在 0 至 65535 之间。当前未提供安装向导、代码签名或 macOS 验收。
 - 升级依赖后逐项核对版本及许可。当前套件随附 Apache 2.0 和品牌说明。分发时保留适用的声明，核对旧模板、业务代码和第三方材料的许可。维护者政策不增加 Apache 2.0 的许可条件。

@@ -19,12 +19,13 @@ struct AppInfo {
 }
 
 fn main() {
-    let project: serde_json::Value = serde_json::from_str(include_str!("../../project.json"))
-        .expect("Invalid project.json");
+    let project: serde_json::Value =
+        serde_json::from_str(include_str!("../../project.json")).expect("Invalid project.json");
     let tray = project["features"]["tray"] == true && project["features"]["settings"] == true;
     desktop::builder(tray)
         .invoke_handler(tauri::generate_handler![
             app_info,
+            desktop::initial_size,
             desktop::frame,
             desktop::caption,
             desktop::tray_preferences,

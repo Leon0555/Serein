@@ -87,22 +87,9 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             .cache/lumen/src-tauri/target
-      - name: Bootstrap the app lock for maintainer review
-        working-directory: .cache/lumen/src-tauri
+      - name: Check the shipped Cargo lockfile
         run: |
-          cargo generate-lockfile
-          if ($LASTEXITCODE) {exit $LASTEXITCODE}
-          New-Item -ItemType Directory -Path ../../rust-review | Out-Null
-          Copy-Item -Path Cargo.lock,src/main.rs -Destination ../../rust-review
-          Copy-Item -Path ../../../packages/tauri/native/*.rs -Destination ../../rust-review
-          rustfmt --edition 2021 --config skip_children=true ../../rust-review/main.rs ../../rust-review/mod.rs ../../rust-review/outline.rs
-      - name: Return stamps for lock review
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: rust-inputs
-          path: .cache/rust-review/*
-          retention-days: 2
-          if-no-files-found: error
+          git diff --no-index --exit-code templates/tauri/src-tauri/Cargo.lock .cache/lumen/src-tauri/Cargo.lock
       - name: Build a standalone executable from locked inputs
         working-directory: .cache/lumen
         run: |

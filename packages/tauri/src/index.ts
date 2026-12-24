@@ -30,6 +30,16 @@ function readTray(key: string): Tray {
 }
 
 export async function createDesktop(options: { id: string; tray: boolean; locale: string; edge?: Outline }) {
+  const boundsKey = options.id + '.size.v1'
+  let saved: { width?: number; height?: number } = {}
+  try {
+    const size = JSON.parse(localStorage.getItem(boundsKey) || 'null')
+    if (size && [size.width, size.height].every(n => Number.isInteger(n) && n > 0 && n < 65536)) {
+      saved = { width:size.width, height:size.height }
+    }
+  } catch { /* A bad size never prevents opening the window. */ }
+  await invoke('initial_size', { width:saved.width ?? null, height:saved.height ?? null })
+    .catch(() => {}) // Keep the preset if a display disappeared during startup.
   const key = options.id + '.window.v1'
   let language = options.locale
   let prefs: Tray = { enabled: false, action: 'quit' }
@@ -50,6 +60,7 @@ export async function createDesktop(options: { id: string; tray: boolean; locale
   const listeners = new Set<(metrics: WindowMetrics) => void>()
   let dark = false
   let edge: Outline = options.edge ?? '18'
+  let saveSize: number | undefined
   let serial = 0
   let ready = false
   let resume: number | undefined
@@ -83,6 +94,15 @@ export async function createDesktop(options: { id: string; tray: boolean; locale
       document.documentElement.dataset.caption = dark ? 'dark' : 'light'
       update(metrics.maximized)
       for (const fn of listeners) fn(metrics)
+      const { width, height, maximized, snapped, shaped } = metrics
+      if (ready && !document.hidden && !maximized && !snapped && width > 0 && height > 0 &&
+        (shaped || edge === 'native') && (width !== saved.width || height !== saved.height)) {
+        window.clearTimeout(saveSize)
+        saveSize = window.setTimeout(() => {
+          saved = { width, height }
+          try { localStorage.setItem(boundsKey, JSON.stringify(saved)) } catch { /* Session only. */ }
+        }, 180)
+      }
     }
     return metrics
   }

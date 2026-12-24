@@ -70,7 +70,7 @@ function build(dir,expected){
   const content=readdirSync(join(dir,'dist/assets')).filter(n=>n.endsWith('.js')).map(n=>read(join(dir,'dist/assets',n))).join('')
   for(const key of [root.split('\\').join('/'),root,area,'Serein Atelier','Winflux','workbench.atelier','动效实验室'])assert.ok(!content.includes(key),key)
   assert.ok(!/github\.com\/Leon0555|_authToken|workspace:|[A-Z]:\\/.test(read(join(dir,'pnpm-lock.yaml'))))
-  if(values.react)assert.ok(!content.includes('window.serein'))
+  if(values.react)assert.ok(!content.includes('window.serein') && !content.includes('__TAURI__'))
   console.log('Build',expected,pkgs.length,'local packages. Frozen lock. Offline:',!values.online)
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -198,19 +198,37 @@ const manifests=['package.json','pnpm-workspace.yaml','pnpm-lock.yaml','project.
 const fingerprints=()=>manifests.map(key=>sha(join(project,key)))
 const pinned=fingerprints()
 if(values.react){
-  build(project,version)
-  const {preview}=await import(pathToFileURL(join(project,'node_modules/vite/dist/node/index.js')).href)
-  const server=await preview({root:project,preview:{host:'127.0.0.1',port:0,open:false}})
-  try{
-    const browser=await chromium.launch({channel:'msedge',headless:true})
-    try {
-      const page=await browser.newPage({viewport:{width:1060,height:720}})
-      await page.goto(server.resolvedUrls.local[0])
-      await action(page,true,'react')
-      await page.reload()
-      await action(page,false,'react-reload')
-    } finally {await browser.close()}
-  }finally{await server.close()}
+  const browser = await chromium.launch({ channel:'msedge', headless:true })
+  try {
+    const page = await browser.newPage({ viewport:{ width:1060, height:720 } })
+    let port = 0
+    async function open(edition, first, label) {
+      build(project, edition)
+      const { preview } = await import(pathToFileURL(join(project,'node_modules/vite/dist/node/index.js')).href)
+      // Keep the origin and browser context stable across rebuilds, as on a real site.
+      const server = await preview({ root:project, preview:{ host:'127.0.0.1', port, strictPort:true, open:false } })
+      try {
+        port = server.httpServer.address().port
+        await page.goto('http://127.0.0.1:' + port + '/')
+        await action(page, first, label)
+        assert.equal(sha(source), originalSource)
+        assert.equal(json(join(project,'package.json')).serein.target, 'react')
+        if (first) {
+          await page.reload()
+          await action(page, false, 'react-reload')
+        }
+      } finally { await server.close() }
+    }
+    const initial = old ? json(join(original,'assets/index.json')).version : version
+    await open(initial, true, 'react')
+    if (old) {
+      assert.deepEqual(fingerprints(), pinned)
+      console.log(invoke(project,scripts,'upgrade',project).trim())
+      await open(version, false, 'react-upgraded')
+      console.log(invoke(project,scripts,'rollback',project).trim())
+      await open(initial, false, 'react-restored')
+    }
+  } finally { await browser.close() }
 }else{
   const session=join(area,'test-profile')
   const requireApp=createRequire(join(project,'package.json'))

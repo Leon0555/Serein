@@ -70,11 +70,21 @@ pnpm start
 pnpm kit
 ```
 
-**桌面应用**　用海洋主题和侧栏布局创建「阅读记录」。
+**Electron 桌面应用**　用海洋主题和侧栏布局创建「阅读记录」。
 
 ```powershell
 pnpm serein create ../Reading --name "阅读记录" --id reading-list --theme ocean
 Set-Location -LiteralPath ../Reading
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start
+```
+
+**Tauri + Rust 桌面应用**　1.1.0 开发分支提供的新模板。使用系统 WebView2 渲染同一套界面，窗口和托盘由 Rust 管理。先按[开发环境指南](skills/serein/references/tauri.md)准备好工具链。上方 1.0.2 下载包仍保留原有两套模板。
+
+```powershell
+pnpm serein create ../Lumen --target tauri --name "Lumen" --id lumen --tray
+Set-Location -LiteralPath ../Lumen
 pnpm install --frozen-lockfile
 pnpm build
 pnpm start
@@ -106,13 +116,14 @@ pnpm dev
 
 ## 技术与文档
 
-`React`　`Astryx`　`Electron`　`TypeScript`
+`React`　`Astryx`　`Electron`　`Tauri`　`Rust`　`TypeScript`
 
 | 模块 | 在项目中使用 |
 | --- | --- |
 | [Tokens](packages/tokens/) · [Motion](packages/motion/) | 主题色、间距、圆角与动效偏好 |
 | [UI](packages/ui/) · [Layouts](packages/layouts/) | 表单、对话框、表格，以及侧栏、分栏、看板、对话和极简布局 |
 | [Electron](packages/electron/) | 桌面窗口、托盘和系统集成 |
+| [Tauri](packages/tauri/) | Windows 桌面宿主、Rust 命令与托盘 |
 | [Atelier](apps/atelier/) | 调整外观、试用组件、管理预设与导出样式 |
 
 [设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)

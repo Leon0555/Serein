@@ -64,8 +64,10 @@ if (action === 'build') {
     throw Error('Check package.json name and version.')
   }
   const folder = join(root, 'release', pkg.name + '-' + pkg.version + '-win-x64')
+  if (existsSync(folder)) throw Error('Keep your previous build safe. Move the output folder or change the product version.')
   const notices = rustNotices()
-  mkdirSync(folder, { recursive: true })
+  mkdirSync(dirname(folder), { recursive: true })
+  mkdirSync(folder)
   for (const name of ['SEREIN-LICENSE.md', 'THIRD-PARTY.md']) copyFileSync(join(root, 'dist', name), join(folder, name))
   writeFileSync(join(folder, 'RUST-NOTICES.txt'), notices)
   copyFileSync(exe, join(folder, pkg.name + '.exe'))

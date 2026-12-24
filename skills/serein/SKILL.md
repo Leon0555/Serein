@@ -1,6 +1,6 @@
 ---
 name: serein
-description: Create an Electron desktop app or React website with Serein, integrate its UI into an existing React project, or inspect, upgrade and roll back Serein kits. 用于明确指定 Serein 或已使用 Serein 的项目，支持桌面应用、网页、组件接入和版本维护。
+description: Create an Electron or Tauri + Rust desktop app or a React website with Serein, integrate its UI into an existing React project, or inspect, upgrade and roll back Serein kits. 用于明确指定 Serein 或已使用 Serein 的项目，支持桌面应用、网页、组件接入和版本维护。
 license: Apache-2.0
 ---
 
@@ -12,7 +12,7 @@ license: Apache-2.0
 
 先确认目标目录、项目约定与现有 `package.json`。仅讨论设计时无需创建文件。没有指定 Serein 且项目未使用它时，不主动迁移。
 
-- **新建项目**　选择桌面或浏览器。目标目录须为空或尚不存在。已提供名称、目标平台和路径时直接沿用，不覆盖现有文件。
+- **新建项目**　桌面默认 Electron。明确要求 Tauri 或 Rust 桌面后端时，使用 [Tauri 模板](references/tauri.md)。如用户要求 Rust 原生 GUI，说明当前 Tauri 仍用 WebView2 渲染 React。网页用 react。目标目录须为空或尚不存在。已提供名称、目标平台和路径时直接沿用，不覆盖现有文件。
 - **已有 React 工程**　按[组件接入](references/react.md)按需合并组件，保留路由、构建方式和包管理器，无需引入 Electron。
 - **已有 Serein 工程**　若 `package.json` 含 `serein` 字段，先执行 `inspect`，沿用当前版本、业务代码和品牌。仅在明确要求切换版本时按[版本维护](references/maintenance.md)升级或回退。
 - **主题和页面**　查阅[布局与组件](references/ui.md)，优先沿用现有入口、主题和偏好。
@@ -26,14 +26,15 @@ node "<tool>" version
 node "<tool>" inspect "<已有项目目录>"
 ```
 
-独立套件应带有 `assets/index.json`、两份模板与组件归档。若拿到的是源码目录，请在 Serein 仓库根目录运行 `pnpm kit`，按 `.cache/serein-kit.json` 的 `folder` 获取完整目录。无法执行命令时，说明所需步骤，勿把未运行的任务报为成功。
+独立套件应带有 `assets/index.json`、三份模板与组件归档。若拿到的是源码目录，请在 Serein 仓库根目录运行 `pnpm kit`，按 `.cache/serein-kit.json` 的 `folder` 获取完整目录。无法执行命令时，说明所需步骤，勿把未运行的任务报为成功。
 
 ## 创建项目
 
-以下两行按目标选一行。将示例目录、名称和稳定的小写英文标识换成目标产品。桌面偏好与单实例按标识隔离。
+以下三行按目标选一行。将示例目录、名称和稳定的小写英文标识换成目标产品。桌面偏好与单实例按标识隔离。
 
 ```text
 node "<tool>" create "./Lumen" --target desktop --name "Lumen" --id lumen --layout sidebar --theme sunset
+node "<tool>" create "./LumenRust" --target tauri --name "Lumen" --id lumen-rust --tray
 node "<tool>" create "./LumenWeb" --target react --name "Lumen Web" --id lumen-web --layout dashboard --theme ocean
 ```
 
@@ -44,7 +45,7 @@ node "<tool>" create "./LumenWeb" --target react --name "Lumen Web" --id lumen-w
 | 可选 | `--no-settings`、`--no-commands`、`--locale en`、`--icon "<方形 PNG>"` |
 | Windows 桌面 | 仅在需要时加 `--tray`，使设置页提供托盘开关，初始关闭。 |
 
-使用 Node.js 22.12+ 和 pnpm 11.25.0。进入新项目目录，执行 `pnpm install --frozen-lockfile` 和 `pnpm build`。首次构建可能需要下载依赖。桌面用 `pnpm start`，网页用 `pnpm dev`。按实际需求替换 `src/workspace.tsx` 的示例，外观初值在 `project.json`。
+使用 Node.js 22.12+ 和 pnpm 11.25.0。进入新项目目录，执行 `pnpm install --frozen-lockfile` 和 `pnpm build`。首次构建可能需要下载依赖。Tauri 目标另需 Windows x64 的 Rust MSVC 工具链、C++ 构建工具、Windows SDK 和 WebView2。桌面用 `pnpm start`，网页用 `pnpm dev`。按实际需求替换 `src/workspace.tsx` 的示例，外观初值在 `project.json`。
 
 ## 验证与交付
 
