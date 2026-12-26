@@ -413,7 +413,9 @@ impl Paint<'_> {
                         self.button(ui, "撤销", Control::Undo);
                     });
                 }
-                if let Some(error) = self.list.error() {
+                if self.list.screen() == Screen::List
+                    && let Some(error) = self.list.error()
+                {
                     ui.colored_label(color(a.negative), error);
                 }
                 if items.is_empty() {

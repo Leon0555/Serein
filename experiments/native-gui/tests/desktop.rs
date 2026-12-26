@@ -254,14 +254,24 @@ fn native_item_field_paints_one_rounded_frame() {
         frame(&mut app, &ctx, vec![]);
         let output = paint(&mut app, &ctx, vec![]);
         let tree = output.platform_output.accesskit_update.unwrap();
-        let field = tree
+        let (_, input) = tree
             .nodes
             .iter()
             .find(|(_, n)| n.role() == Role::TextInput)
-            .unwrap()
-            .1
-            .bounds()
             .unwrap();
+        if stroke == style.negative {
+            let message = input.description().unwrap();
+            let copies = output
+                .shapes
+                .iter()
+                .filter(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == message))
+                .count();
+            assert_eq!(
+                copies, 1,
+                "Editor errors must not also shift the list behind it"
+            );
+        }
+        let field = input.bounds().unwrap();
         let outlines: Vec<_> = output
             .shapes
             .iter()
