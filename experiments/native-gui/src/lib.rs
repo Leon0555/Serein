@@ -64,6 +64,9 @@ pub enum Key {
     Settings,
     New,
     Undo,
+    Up,
+    Down,
+    Rename,
 }
 
 #[derive(Default, Deserialize, Serialize)]
@@ -75,6 +78,7 @@ pub struct Workspace {
     preferences: Preferences,
     composing: bool,
     resume_focus: Control,
+    editor_origin: Control,
     editing: Option<usize>,
     profile: PathBuf,
     items: Vec<Item>,
@@ -110,6 +114,7 @@ impl Workspace {
             preferences,
             composing: false,
             resume_focus: Control::Name,
+            editor_origin: Control::Add,
             editing: None,
             profile: profile.to_owned(),
             items,
@@ -175,6 +180,7 @@ impl Workspace {
                 let step = if key == Key::Tab { 1 } else { order.len() - 1 };
                 self.focus = order[(index + step) % order.len()].clone();
             }
+            Key::Up | Key::Down | Key::Rename => self.row_key(key),
             Key::Undo => self.activate(Control::Undo),
             Key::Settings => self.activate(Control::Settings),
             Key::New => self.activate(Control::Add),
@@ -185,6 +191,39 @@ impl Workspace {
                 Screen::List => {}
             },
         }
+    }
+
+    fn row_key(&mut self, key: Key) {
+        if self.screen != Screen::List || self.items.is_empty() {
+            return;
+        }
+        use Control::{Delete, Edit, Toggle};
+        let (Toggle(id) | Edit(id) | Delete(id)) = &self.focus else {
+            if key == Key::Down {
+                self.focus = Toggle(self.items[0].id.clone());
+            }
+            return;
+        };
+        if key == Key::Rename {
+            let origin = self.focus.clone();
+            self.activate(Edit(id.clone()));
+            self.editor_origin = origin;
+            return;
+        }
+        let Some(index) = self.items.iter().position(|item| &item.id == id) else {
+            return;
+        };
+        let next = if key == Key::Up {
+            index.saturating_sub(1)
+        } else {
+            (index + 1).min(self.items.len() - 1)
+        };
+        let id = self.items[next].id.clone();
+        self.focus = match self.focus {
+            Edit(_) => Edit(id),
+            Delete(_) => Delete(id),
+            _ => Toggle(id),
+        };
     }
 
     fn controls(&self) -> Vec<Control> {
@@ -212,11 +251,8 @@ impl Workspace {
 
     fn close_editor(&mut self) {
         self.screen = Screen::List;
-        self.focus = self
-            .editing
-            .take()
-            .map(|i| Control::Edit(self.items[i].id.clone()))
-            .unwrap_or(Control::Add);
+        self.editing = None;
+        self.focus = std::mem::replace(&mut self.editor_origin, Control::Add);
         self.draft.clear();
         self.error = None;
         self.composing = false;
@@ -335,6 +371,7 @@ impl Workspace {
                     return;
                 };
                 self.editing = Some(index);
+                self.editor_origin = Control::Edit(id);
                 self.draft = self.items[index].title.clone();
                 self.screen = Screen::Edit;
                 self.focus = Control::Name;

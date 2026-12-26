@@ -347,3 +347,374 @@ fn native_action_rows_center_text_and_buttons_in_both_densities() {
         }
     }
 }
+
+#[test]
+fn undo_does_not_move_the_list_or_the_add_button() {
+    for theme in ["sunset", "ocean"] {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("preferences.json"),
+            format!(r#"{{"theme":"{theme}"}}"#),
+        )
+        .unwrap();
+        std::fs::write(dir.path().join("items.json"),
+            r#"[{"id":"r1","title":"保留位置","done":false},{"id":"r2","title":"移除","done":false}]"#).unwrap();
+        let mut app = Desktop::open(dir.path(), false).unwrap();
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let position = |tree: &TreeUpdate, name: &str| {
+            tree.nodes
+                .iter()
+                .find(|(_, node)| node.label() == Some(name))
+                .unwrap()
+                .1
+                .bounds()
+                .unwrap()
+        };
+        frame(&mut app, &ctx, vec![]);
+        let before = frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![click(&before, "删除 移除")]);
+        let during = frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![click(&during, "撤销")]);
+        let after = frame(&mut app, &ctx, vec![]);
+        for name in ["保留位置", "添加", "设置"] {
+            assert_eq!(
+                position(&before, name),
+                position(&during, name),
+                "{theme} {name} moved on delete"
+            );
+            assert_eq!(
+                position(&before, name),
+                position(&after, name),
+                "{theme} {name} moved on undo"
+            );
+        }
+    }
+}
+
+#[test]
+fn mouse_clicks_keep_focus_without_a_keyboard_ring_then_tab_shows_one() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("items.json"),
+        r#"[{"id":"r1","title":"核对配色","done":false}]"#,
+    )
+    .unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&mut app, &ctx, vec![]);
+    let tree = frame(&mut app, &ctx, vec![]);
+    let bounds = tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.label() == Some("核对配色"))
+        .unwrap()
+        .1
+        .bounds()
+        .unwrap();
+    let pos = egui::pos2(
+        (bounds.x0 + bounds.x1) as f32 * 0.5,
+        (bounds.y0 + bounds.y1) as f32 * 0.5,
+    );
+    for pressed in [true, false] {
+        frame(
+            &mut app,
+            &ctx,
+            vec![
+                Event::PointerMoved(pos),
+                Event::PointerButton {
+                    pos,
+                    pressed,
+                    button: egui::PointerButton::Primary,
+                    modifiers: Modifiers::NONE,
+                },
+            ],
+        );
+    }
+    let has_ring = |output: &egui::FullOutput| {
+        output.shapes.iter().any(|s|
+        matches!(&s.shape,egui::Shape::Rect(r) if r.stroke_kind==egui::StrokeKind::Outside && r.stroke.width>=1.5))
+    };
+    let mouse = paint(&mut app, &ctx, vec![]);
+    assert_eq!(
+        focused_label(mouse.platform_output.accesskit_update.as_ref().unwrap()),
+        Some("核对配色")
+    );
+    assert!(
+        !has_ring(&mouse),
+        "Pointer clicks should not leave a keyboard outline"
+    );
+    frame(&mut app, &ctx, vec![press(Key::Tab)]);
+    let keyboard = paint(&mut app, &ctx, vec![]);
+    assert_eq!(
+        focused_label(keyboard.platform_output.accesskit_update.as_ref().unwrap()),
+        Some("编辑 核对配色")
+    );
+    assert!(
+        has_ring(&keyboard),
+        "Tab must restore a visible focus indicator"
+    );
+    let hovered = paint(
+        &mut app,
+        &ctx,
+        vec![Event::PointerMoved(pos + egui::vec2(1.0, 0.0))],
+    );
+    assert!(
+        has_ring(&hovered),
+        "A mouse drift cannot cancel keyboard focus"
+    );
+}
+
+#[test]
+fn arrows_keep_the_column_and_f2_returns_to_the_original_cell() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("items.json"),
+        r#"[{"id":"a","title":"第一项","done":false},{"id":"b","title":"第二项","done":true}]"#,
+    )
+    .unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&mut app, &ctx, vec![]);
+    let mut step = |key| {
+        frame(&mut app, &ctx, vec![press(key)]);
+        frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![])
+    };
+    use Key::*;
+    for (key, label) in [
+        (ArrowDown, "第一项"),
+        (ArrowUp, "第一项"),
+        (ArrowDown, "第二项"),
+        (ArrowDown, "第二项"),
+        (F2, "事项名称"),
+        (ArrowUp, "事项名称"),
+        (Escape, "第二项"),
+        (Tab, "编辑 第二项"),
+        (ArrowUp, "编辑 第一项"),
+        (Tab, "删除 第一项"),
+        (ArrowDown, "删除 第二项"),
+    ] {
+        let tree = step(key);
+        assert_eq!(focused_label(&tree), Some(label), "{key:?}");
+    }
+    let list = serein_native_lab::Workspace::open(dir.path()).unwrap();
+    assert_eq!(list.items().len(), 2);
+    assert!(list.items()[1].done);
+}
+
+#[test]
+fn long_titles_end_in_an_ellipsis_and_keep_the_full_accessible_name() {
+    let dir = tempfile::tempdir().unwrap();
+    let title = "确认新版桌面体验".repeat(10);
+    let list = serde_json::json!([{"id":"long","title":title,"done":true}]);
+    std::fs::write(dir.path().join("items.json"), list.to_string()).unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&mut app, &ctx, vec![]);
+    let output = paint(&mut app, &ctx, vec![]);
+    let tree = output.platform_output.accesskit_update.unwrap();
+    let label = tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.label() == Some(&title) && n.role() == Role::CheckBox)
+        .unwrap();
+    let text = output
+        .shapes
+        .iter()
+        .find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text() == title => Some(t),
+            _ => None,
+        })
+        .unwrap();
+    assert!(text.galley.elided);
+    assert_eq!(text.galley.rows.len(), 1);
+    assert!(text.pos.x + text.galley.size().x <= label.1.bounds().unwrap().x1 as f32 + 0.5);
+}
+
+#[test]
+fn preset_cards_name_the_density_and_expose_the_saved_selection() {
+    use egui::accesskit::Toggled;
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let home = frame(&mut app, &ctx, vec![]);
+    frame(&mut app, &ctx, vec![click(&home, "设置")]);
+    let settings = frame(&mut app, &ctx, vec![]);
+    let selected = |tree: &TreeUpdate, label: &str| {
+        tree.nodes
+            .iter()
+            .find(|(_, n)| n.role() == Role::RadioButton && n.label() == Some(label))
+            .unwrap_or_else(|| panic!("Missing choice {label}"))
+            .1
+            .toggled()
+            == Some(Toggled::True)
+    };
+    assert!(selected(&settings, "落日 · 标准"));
+    assert!(!selected(&settings, "海洋 · 紧凑"));
+    frame(&mut app, &ctx, vec![click(&settings, "海洋 · 紧凑")]);
+    let ocean = frame(&mut app, &ctx, vec![]);
+    assert!(!selected(&ocean, "落日 · 标准"));
+    assert!(selected(&ocean, "海洋 · 紧凑"));
+    assert_eq!(focused_label(&ocean), Some("海洋 · 紧凑"));
+    let list = serein_native_lab::Workspace::open(dir.path()).unwrap();
+    assert_eq!(list.appearance(false, false).theme, "ocean");
+}
+
+#[test]
+fn discard_dialog_keeps_the_action_row_close_to_its_bottom_edge() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    ctx.all_styles_mut(|style| style.animation_time = 0.0);
+    frame(&mut app, &ctx, vec![]);
+    for events in [
+        vec![press(Key::Enter)],
+        vec![Event::Text("草稿".into())],
+        vec![press(Key::Escape)],
+    ] {
+        frame(&mut app, &ctx, events);
+        frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![]);
+    }
+    let output = paint(&mut app, &ctx, vec![]);
+    let tree = output.platform_output.accesskit_update.unwrap();
+    let keep = tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.label() == Some("继续编辑"))
+        .expect("Keep editing")
+        .1
+        .bounds()
+        .expect("Button bounds");
+    let dialog = output
+        .shapes
+        .iter()
+        .flat_map(|s| match &s.shape {
+            egui::Shape::Vec(children) => children.as_slice(),
+            single => std::slice::from_ref(single),
+        })
+        .find_map(|shape| match shape {
+            egui::Shape::Rect(r)
+                if r.rect.width() > 360.0 && r.rect.width() < 420.0 && r.stroke.width > 0.0 =>
+            {
+                Some(r.rect)
+            }
+            _ => None,
+        })
+        .expect("Visible modal frame");
+    let gap = dialog.bottom() - keep.y1 as f32;
+    assert!(
+        (14.0..=23.0).contains(&gap),
+        "Unexpected gap under actions: {gap}, {dialog:?}, {keep:?}"
+    );
+    assert_eq!(focused_label(&tree), Some("继续编辑"));
+}
+
+#[test]
+fn f2_replaces_the_name_once_and_discard_preserves_the_new_draft() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("items.json"),
+        r#"[{"id":"r1","title":"原始事项","done":false}]"#,
+    )
+    .unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&mut app, &ctx, vec![]);
+    for events in [
+        vec![press(Key::ArrowDown), press(Key::F2)],
+        vec![Event::Text("新名称".into())],
+        vec![press(Key::Escape)],
+        vec![press(Key::Escape)],
+        vec![Event::Text(" A".into())],
+        vec![press(Key::Enter)],
+    ] {
+        frame(&mut app, &ctx, events);
+        frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![]);
+    }
+    let list = serein_native_lab::Workspace::open(dir.path()).unwrap();
+    assert_eq!(list.items()[0].title, "新名称 A");
+    assert_eq!(
+        focused_label(&frame(&mut app, &ctx, vec![])),
+        Some("新名称 A")
+    );
+}
+
+#[test]
+fn window_icon_uses_the_active_preset_and_is_only_sent_when_it_changes() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let icon = |frame: &egui::FullOutput| {
+        frame.viewport_output[&egui::ViewportId::ROOT]
+            .commands
+            .iter()
+            .find_map(|command| match command {
+                egui::ViewportCommand::Icon(Some(icon)) => Some(icon.clone()),
+                _ => None,
+            })
+    };
+    let initial_accent = serein_native_lab::Workspace::open(dir.path())
+        .unwrap()
+        .appearance(false, false)
+        .accent;
+    let mut initial = ctx.run_ui(RawInput::default(), |ui| app.show(ui));
+    let sunset = icon(&initial).expect("Native window icon");
+    let texture = initial
+        .textures_delta
+        .set
+        .iter()
+        .flat_map(|(_, deltas)| deltas.iter())
+        .find_map(|delta| {
+            let egui::ImageData::Color(image) = &delta.image;
+            (image.resolution() == [sunset.width as usize, sunset.height as usize])
+                .then_some(image.pixels()[0])
+        });
+    initial.textures_delta.clear();
+    assert_eq!(
+        texture.expect("Header texture matches native icon"),
+        egui::Color32::TRANSPARENT,
+        "No additive square at rounded corners"
+    );
+    assert_eq!(sunset.rgba[3], 0);
+    assert_eq!(sunset.width, sunset.height);
+    let home = paint(&mut app, &ctx, vec![]);
+    assert!(icon(&home).is_none());
+    frame(
+        &mut app,
+        &ctx,
+        vec![click(
+            &home.platform_output.accesskit_update.unwrap(),
+            "设置",
+        )],
+    );
+    let settings = frame(&mut app, &ctx, vec![]);
+    frame(&mut app, &ctx, vec![click(&settings, "海洋 · 紧凑")]);
+    let ocean = icon(&paint(&mut app, &ctx, vec![])).expect("Updated window icon");
+    assert_ne!(sunset.rgba, ocean.rgba);
+    for (icon, accent) in [
+        (sunset, initial_accent),
+        (
+            ocean,
+            serein_native_lab::Workspace::open(dir.path())
+                .unwrap()
+                .appearance(false, false)
+                .accent,
+        ),
+    ] {
+        assert!(
+            icon.rgba
+                .chunks_exact(4)
+                .any(|px| px == accent.to_be_bytes())
+        );
+    }
+}

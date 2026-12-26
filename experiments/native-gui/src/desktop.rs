@@ -21,6 +21,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = Desktop::open(&dir, probe)?;
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
+            .with_icon(app.window_icon())
             .with_inner_size([720.0, 520.0])
             .with_min_inner_size([560.0, 400.0]),
         renderer: eframe::Renderer::Glow,

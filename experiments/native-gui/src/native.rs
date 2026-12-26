@@ -1,7 +1,8 @@
+mod symbols;
 use crate::{Appearance, Control, Item, Key, Screen, Workspace};
 use eframe::egui::{
-    self, Align, Button, Color32, Event, FontId, Frame, Id, ImeEvent, Layout, Margin, RawInput,
-    Rect, Response, RichText, ScrollArea, Sense, Stroke, TextEdit, Ui, ViewportCommand, WidgetInfo,
+    self, Align, Color32, Event, FontId, Frame, Id, ImeEvent, Layout, Margin, RawInput, Rect,
+    Response, RichText, ScrollArea, Sense, Stroke, TextEdit, Ui, ViewportCommand, WidgetInfo,
     accesskit, pos2, vec2,
 };
 use std::{
@@ -14,6 +15,8 @@ pub struct Desktop {
     input: String,
     keys: Vec<Key>,
     restore_focus: bool,
+    emblem: Option<(u32, egui::TextureHandle)>,
+    show_focus: bool,
     exiting: bool,
     probe: Option<PathBuf>,
     last_report: serde_json::Value,
@@ -53,6 +56,32 @@ fn card(a: Appearance) -> Frame {
     frame
 }
 
+fn mark(p: &egui::Painter, center: egui::Pos2, a: Appearance, checked: bool, hovered: bool) {
+    if checked {
+        p.circle_filled(center, 8.5, color(a.accent));
+        p.add(egui::Shape::line(
+            vec![
+                center + vec2(-4.0, 0.0),
+                center + vec2(-1.3, 2.8),
+                center + vec2(4.0, -3.1),
+            ],
+            (1.6, color(a.on_accent)),
+        ));
+    } else {
+        p.circle_stroke(
+            center,
+            7.7,
+            (1.4, color(if hovered { a.accent } else { a.muted })),
+        );
+    }
+}
+
+fn rule(ui: &mut Ui, a: Appearance) {
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
+    ui.painter()
+        .hline(rect.x_range(), rect.center().y, (1.0, color(a.separator)));
+}
+
 fn title(ui: &mut Ui, a: Appearance, label: &str) {
     ui.label(
         RichText::new(label)
@@ -69,12 +98,40 @@ impl Desktop {
             input: String::new(),
             keys: vec![],
             restore_focus: true,
+            emblem: None,
+            show_focus: false,
             exiting: false,
             probe: probe.then(|| profile.to_owned()),
             last_report: serde_json::Value::Null,
             saves: 0,
             settings_opens: 0,
         })
+    }
+
+    pub fn window_icon(&self) -> egui::IconData {
+        symbols::sunrise(self.list.appearance(false, false))
+    }
+
+    fn emblem(&mut self, ctx: &egui::Context, a: Appearance) -> egui::TextureId {
+        if let Some((color, texture)) = &self.emblem
+            && *color == a.accent
+        {
+            return texture.id();
+        }
+        let icon = symbols::sunrise(a);
+        let texture = ctx.load_texture(
+            "sunrise",
+            // Window icons store straight alpha. The texture renderer needs premultiplied pixels.
+            egui::ColorImage::from_rgba_unmultiplied(
+                [icon.width as usize, icon.height as usize],
+                &icon.rgba,
+            ),
+            egui::TextureOptions::LINEAR,
+        );
+        let id = texture.id();
+        self.emblem = Some((a.accent, texture));
+        ctx.send_viewport_cmd(ViewportCommand::Icon(Some(icon.into())));
+        id
     }
 
     /// Route dialog shortcuts once, before egui also interprets Enter/Space as clicks.
@@ -84,6 +141,8 @@ impl Desktop {
         let mut ime = self.list.composing();
         input.events.retain(|event| {
             match event {
+                Event::PointerButton { pressed: true, .. } => self.show_focus = false,
+                Event::AccessKitActionRequest(_) => self.show_focus = true,
                 Event::Ime(ImeEvent::Preedit { text, .. }) => {
                     ime = true;
                     self.list.composition(!text.is_empty());
@@ -102,6 +161,7 @@ impl Desktop {
                     if modifiers.alt || modifiers.mac_cmd {
                         return true;
                     }
+                    let in_list = self.list.screen() == Screen::List && !modifiers.shift;
                     let action = match key {
                         K::Z if modifiers.ctrl
                             && !modifiers.shift
@@ -112,6 +172,9 @@ impl Desktop {
                         K::Comma if modifiers.ctrl && !modifiers.shift => Key::Settings,
                         K::N if modifiers.ctrl && !modifiers.shift => Key::New,
                         _ if modifiers.ctrl => return true,
+                        K::ArrowUp if in_list => Key::Up,
+                        K::ArrowDown if in_list => Key::Down,
+                        K::F2 if in_list => Key::Rename,
                         K::Tab if modifiers.shift => Key::BackTab,
                         K::Tab => Key::Tab,
                         K::Enter => Key::Enter,
@@ -119,7 +182,8 @@ impl Desktop {
                         K::Space if self.list.focus() != &Control::Name => Key::Space,
                         _ => return true,
                     };
-                    if !ime && !repeat {
+                    if !ime && (!repeat || matches!(action, Key::Up | Key::Down)) {
+                        self.show_focus = true;
                         self.keys.push(action);
                     }
                     return false;
@@ -141,9 +205,11 @@ impl Desktop {
         let mut input_focused = false;
         let mut selected = None;
         let mut paint = Paint {
+            emblem: self.emblem(&ctx, a),
             list: &self.list,
             a,
             restore: self.restore_focus,
+            show_focus: self.show_focus,
             click: &mut click,
             selected: &mut selected,
         };
@@ -173,10 +239,15 @@ impl Desktop {
                         title(ui, a, "放弃未保存的修改？");
                         ui.colored_label(color(a.muted), "关闭后会丢失刚才的输入。");
                         ui.add_space(8.0);
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            paint.button(ui, "放弃修改", Control::Discard);
-                            paint.button(ui, "继续编辑", Control::Keep);
-                        });
+                        // A full-height child would inherit the previous editor's cached height.
+                        ui.allocate_ui_with_layout(
+                            vec2(ui.available_width(), a.button as f32),
+                            Layout::right_to_left(Align::Center),
+                            |ui| {
+                                paint.button(ui, "放弃修改", Control::Discard);
+                                paint.button(ui, "继续编辑", Control::Keep);
+                            },
+                        );
                     } else {
                         input_focused = paint.editor(ui, &mut self.input);
                     }
@@ -214,6 +285,7 @@ impl Desktop {
             || (self.keys.contains(&Key::Enter) && matches!(before, Control::Name | Control::Save))
             || (self.keys.contains(&Key::Space) && before == Control::Save);
         let acted = click.is_some() || !self.keys.is_empty();
+        let rename = self.keys.contains(&Key::Rename);
         if let Some(control) = click {
             self.list.activate(control);
         }
@@ -236,6 +308,18 @@ impl Desktop {
         }
         if after != screen {
             self.input = self.list.draft().to_owned();
+            if screen == Screen::List && after.editing() {
+                // Don't share the previous item's undo stack. Returning from Discard retains it.
+                let mut state = egui::text_edit::TextEditState::default();
+                if rename && after == Screen::Edit {
+                    use egui::text::{CCursor, CCursorRange};
+                    state.cursor.set_char_range(Some(CCursorRange::two(
+                        CCursor::new(0),
+                        CCursor::new(self.input.chars().count()),
+                    )));
+                }
+                state.store(&ctx, Id::unique("item-name"));
+            }
         }
         let input_selected =
             after.editing() && ctx.memory(|m| m.has_focus(Id::unique("item-name")));
@@ -288,8 +372,10 @@ impl Desktop {
 
 struct Paint<'a> {
     list: &'a Workspace,
+    emblem: egui::TextureId,
     a: Appearance,
     restore: bool,
+    show_focus: bool,
     click: &'a mut Option<Control>,
     selected: &'a mut Option<Control>,
 }
@@ -298,44 +384,69 @@ impl Paint<'_> {
     fn button(&mut self, ui: &mut Ui, label: &str, id: Control) {
         let a = self.a;
         let primary = matches!(id, Control::Add | Control::Save | Control::Discard);
-        let selected = matches!(
-            (&id, a.theme),
-            (Control::Sunset, "sunset") | (Control::Ocean, "ocean")
+        let icon = matches!(
+            id,
+            Control::Add | Control::Settings | Control::Back | Control::Undo
         );
-        let accent = if id == Control::Discard {
+        let accent = color(if id == Control::Discard {
             a.negative
         } else {
             a.accent
-        };
-        let fill = if primary {
-            accent
-        } else if selected {
-            a.wash
-        } else {
-            a.elevated
-        };
-        let text = if primary {
+        });
+        let font = FontId::proportional(a.body as f32);
+        let text = ui
+            .painter()
+            .layout_no_wrap(label.to_owned(), font, Color32::PLACEHOLDER);
+        let lead = if icon { 22.0 } else { 0.0 };
+        let width = (text.size().x + lead + 26.0).max(64.0);
+        let (rect, response) = ui.allocate_exact_size(vec2(width, a.button as f32), Sense::click());
+        response
+            .widget_info(|| WidgetInfo::labeled(accesskit::Role::Button, ui.is_enabled(), label));
+        let pressed = response.is_pointer_button_down_on();
+        let hot = response.hovered() || pressed;
+        let ink = color(if primary {
             a.on_accent
-        } else if selected {
+        } else if id == Control::Undo || hot {
             a.accent
         } else {
             a.ink
+        });
+        let p = ui.painter();
+        let radius = a.control_radius as u8;
+        if primary {
+            let t = if pressed {
+                0.18
+            } else if hot {
+                0.09
+            } else {
+                0.0
+            };
+            p.rect_filled(rect, radius, accent.lerp_to_gamma(color(a.ink), t));
+        } else if hot {
+            p.rect_filled(
+                rect,
+                radius,
+                color(if pressed { a.fill } else { a.hovered }),
+            );
+        } else if !icon {
+            p.rect_filled(rect, radius, color(a.fill));
+        }
+        let start = rect.center() - vec2((text.size().x + lead) * 0.5, 0.0);
+        if icon {
+            symbols::action(p, start + vec2(7.0, 0.0), &id, ink);
+        }
+        p.galley_with_override_text_color(start + vec2(lead, -text.size().y * 0.5), text, ink);
+        let hint = match id {
+            Control::Add => Some("添加事项    Ctrl+N"),
+            Control::Settings => Some("打开设置    Ctrl+,"),
+            Control::Undo => Some("撤销上次删除    Ctrl+Z"),
+            Control::Back => Some("返回清单    Esc"),
+            _ => None,
         };
-        let stroke = if primary || selected {
-            accent
-        } else {
-            a.stroke
-        };
-        let response = ui.add(
-            Button::new(RichText::new(label).size(a.body as f32).color(color(text)))
-                .min_size(vec2(64.0, a.button as f32))
-                .corner_radius(a.control_radius as u8)
-                .fill(color(fill))
-                .stroke((1.0, color(stroke))),
-        );
-        ui.ctx()
-            .accesskit_node_builder(response.id, |node| node.set_label(label));
         self.action(ui, &response, id);
+        if let Some(hint) = hint {
+            response.on_hover_text(hint);
+        }
     }
 
     fn action(&mut self, ui: &Ui, response: &Response, id: Control) {
@@ -349,20 +460,118 @@ impl Paint<'_> {
                 response.scroll_to_me(None);
             }
         }
-        if response.has_focus() {
+        if response.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        }
+        if self.show_focus && response.has_focus() {
             ui.painter().rect_stroke(
                 response.rect.expand(2.0),
                 a.control_radius as u8,
                 Stroke::new(1.5, color(a.accent)),
                 egui::StrokeKind::Outside,
             );
-            if !self.restore {
-                *self.selected = Some(id.clone());
-            }
+        }
+        if !self.restore && response.has_focus() {
+            *self.selected = Some(id.clone());
         }
         if response.clicked() {
             *self.click = Some(id);
         }
+    }
+
+    fn appearance(&mut self, ui: &mut Ui) {
+        let a = self.a;
+        ui.horizontal(|ui| {
+            title(ui, a, "外观");
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.colored_label(color(a.muted), "明暗跟随系统");
+            });
+        });
+        ui.add_space(4.0);
+        let width = (ui.available_width() - ui.spacing().item_spacing.x) * 0.5;
+        ui.horizontal(|ui| {
+            self.preset(
+                ui,
+                width,
+                crate::Preset::Sunset,
+                "落日 · 标准",
+                Control::Sunset,
+            );
+            self.preset(
+                ui,
+                width,
+                crate::Preset::Ocean,
+                "海洋 · 紧凑",
+                Control::Ocean,
+            );
+        });
+    }
+
+    fn preset(&mut self, ui: &mut Ui, width: f32, preset: crate::Preset, label: &str, id: Control) {
+        let sample = preset.resolve(self.a.dark, false);
+        let active = sample.theme == self.a.theme;
+        let (rect, response) = ui.allocate_exact_size(vec2(width, 140.0), Sense::click());
+        response.widget_info(|| {
+            WidgetInfo::selected(accesskit::Role::RadioButton, ui.is_enabled(), active, label)
+        });
+        let p = ui.painter();
+        let accent = color(sample.accent);
+        let border = if active || response.hovered() {
+            accent
+        } else {
+            color(self.a.stroke)
+        };
+        p.rect_filled(
+            rect,
+            sample.control_radius as u8,
+            color(if active { sample.wash } else { sample.rail }),
+        );
+        p.rect_stroke(
+            rect,
+            sample.control_radius as u8,
+            (if active { 1.5 } else { 1.0 }, border),
+            egui::StrokeKind::Inside,
+        );
+
+        // A miniature list uses the sampled row heights, not the active preset's density.
+        let preview = Rect::from_min_max(rect.min + vec2(14.0, 14.0), rect.max - vec2(14.0, 46.0));
+        p.rect_filled(preview, 7, color(sample.elevated));
+        let step = sample.row as f32 * 0.42;
+        for (i, width) in [0.55, 0.82, 0.40, 0.66].iter().enumerate() {
+            let y = preview.top() + 17.0 + i as f32 * step;
+            if y > preview.bottom() - 10.0 {
+                break;
+            }
+            let center = pos2(preview.left() + 16.0, y);
+            let ink = if i == 0 { accent } else { color(sample.field) };
+            if i == 0 {
+                p.circle_filled(center, 4.0, ink);
+            } else {
+                p.circle_stroke(center, 3.5, (1.0, ink));
+            }
+            let start = center + vec2(12.0, 0.0);
+            p.line_segment(
+                [start, start + vec2((preview.width() - 42.0) * width, 0.0)],
+                (4.0, ink),
+            );
+        }
+
+        let mid = rect.bottom() - 23.0;
+        p.text(
+            pos2(rect.left() + 16.0, mid),
+            egui::Align2::LEFT_CENTER,
+            label,
+            FontId::proportional(sample.body as f32),
+            color(if active { sample.accent } else { self.a.ink }),
+        );
+        mark(
+            p,
+            pos2(rect.right() - 23.0, mid),
+            sample,
+            active,
+            response.hovered(),
+        );
+        self.action(ui, &response, id);
     }
 
     fn home(&mut self, ui: &mut Ui) {
@@ -371,12 +580,22 @@ impl Paint<'_> {
         // Horizontal layouts place the leading label before they see the taller button.
         ui.spacing_mut().interact_size.y = a.button as f32;
         ui.horizontal(|ui| {
+            ui.image((self.emblem, vec2(26.0, 26.0)));
             title(ui, a, "拾光");
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if settings {
                     self.button(ui, "返回", Control::Back);
                 } else {
                     self.button(ui, "设置", Control::Settings);
+                    // Keep the undo action in the existing toolbar so the list stays put.
+                    if self.list.undo_count() > 0 {
+                        ui.add_space(6.0);
+                        self.button(ui, "撤销", Control::Undo);
+                        ui.colored_label(
+                            color(a.muted),
+                            format!("已删除 {} 条事项", self.list.undo_count()),
+                        );
+                    }
                 }
             });
         });
@@ -384,16 +603,13 @@ impl Paint<'_> {
         card(a).show(ui, |ui| {
             ui.set_width(ui.available_width());
             if settings {
-                title(ui, a, "外观");
-                ui.colored_label(color(a.muted), "显示模式跟随系统");
-                ui.horizontal(|ui| {
-                    self.button(ui, "落日 · 标准", Control::Sunset);
-                    self.button(ui, "海洋 · 紧凑", Control::Ocean);
-                });
+                self.appearance(ui);
             } else {
                 let items = self.list.items();
                 let done = items.iter().filter(|i| i.done).count();
                 ui.horizontal(|ui| {
+                    let (icon, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
+                    symbols::checklist(ui.painter(), icon.center(), color(a.accent));
                     title(ui, a, "清单");
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         self.button(ui, "添加", Control::Add);
@@ -403,36 +619,43 @@ impl Paint<'_> {
                         );
                     });
                 });
-                ui.add_space(6.0);
-                if self.list.undo_count() > 0 {
-                    ui.horizontal(|ui| {
-                        ui.colored_label(
-                            color(a.muted),
-                            format!("已删除 {} 条事项", self.list.undo_count()),
-                        );
-                        self.button(ui, "撤销", Control::Undo);
-                    });
-                }
+                rule(ui, a);
                 if self.list.screen() == Screen::List
                     && let Some(error) = self.list.error()
                 {
                     ui.colored_label(color(a.negative), error);
                 }
                 if items.is_empty() {
-                    ui.allocate_ui_with_layout(
-                        vec2(ui.available_width(), 160.0),
-                        Layout::centered_and_justified(egui::Direction::LeftToRight),
-                        |ui| {
-                            ui.colored_label(color(a.muted), "添加第一条事项");
-                        },
+                    let h = ui.available_height().clamp(120.0, 232.0);
+                    let (empty, _) =
+                        ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
+                    let center = empty.center() - vec2(0.0, 24.0);
+                    let p = ui.painter();
+                    p.circle_filled(center, 23.0, color(a.wash));
+                    symbols::checklist(p, center, color(a.accent));
+                    p.text(
+                        center + vec2(0.0, 48.0),
+                        egui::Align2::CENTER_CENTER,
+                        "清单还是空的",
+                        FontId::proportional(a.heading as f32),
+                        color(a.ink),
+                    );
+                    p.text(
+                        center + vec2(0.0, 75.0),
+                        egui::Align2::CENTER_CENTER,
+                        "点击「添加」或按 Ctrl+N，记下第一件事",
+                        FontId::proportional(a.caption as f32),
+                        color(a.muted),
                     );
                 } else {
+                    ui.spacing_mut().scroll.fade.strength = 0.0;
                     ScrollArea::vertical()
                         .id_salt("items")
                         .auto_shrink([false, true])
                         .show(ui, |ui| {
-                            for item in items {
-                                self.item(ui, item);
+                            ui.spacing_mut().item_spacing.y = 0.0;
+                            for (i, item) in items.iter().enumerate() {
+                                self.item(ui, item, i + 1 < items.len());
                             }
                         });
                 }
@@ -445,7 +668,7 @@ impl Paint<'_> {
         });
     }
 
-    fn item(&mut self, ui: &mut Ui, item: &Item) {
+    fn item(&mut self, ui: &mut Ui, item: &Item, divider: bool) {
         let a = self.a;
         let (rect, _) =
             ui.allocate_exact_size(vec2(ui.available_width(), a.row as f32), Sense::hover());
@@ -482,92 +705,80 @@ impl Paint<'_> {
                 format!("删除 {}", item.title),
             )
         });
+        let edit_id = Control::Edit(item.id.clone());
+        let delete_id = Control::Delete(item.id.clone());
         if ui.is_rect_visible(rect) {
             let p = ui.painter();
-            p.rect_filled(rect, a.control_radius as u8, color(a.base));
-            p.rect_stroke(
-                rect,
-                a.control_radius as u8,
-                (1.0, color(a.stroke)),
-                egui::StrokeKind::Inside,
-            );
-            for response in [&check, &rename, &delete] {
+            if divider {
+                p.hline(
+                    rect.left() + 44.0..=rect.right() - 8.0,
+                    rect.bottom(),
+                    (1.0, color(a.separator)),
+                );
+            }
+            if check.hovered() || rename.hovered() || delete.hovered() {
+                p.rect_filled(
+                    rect.shrink2(vec2(0.0, 2.0)),
+                    a.control_radius as u8,
+                    color(a.hovered),
+                );
+            }
+            for response in [&rename, &delete] {
                 if response.hovered() || response.is_pointer_button_down_on() {
                     let bg = if response.is_pointer_button_down_on() {
                         a.fill
                     } else {
-                        a.hovered
+                        a.elevated
                     };
                     p.rect_filled(response.rect, a.control_radius as u8, color(bg));
                 }
             }
             let tick = pos2(rect.left() + 25.0, mid);
-            let mark = Stroke::new(
-                1.35,
-                color(if item.done || check.hovered() {
-                    a.accent
-                } else {
-                    a.muted
-                }),
-            );
-            p.circle_stroke(tick, 7.5, mark);
-            if item.done {
-                p.line_segment([tick + vec2(-3.0, 0.0), tick + vec2(-0.5, 2.2)], mark);
-                p.line_segment([tick + vec2(-0.5, 2.2), tick + vec2(3.5, -2.2)], mark);
-            }
+            mark(p, tick, a, item.done, check.hovered());
             let ink = color(if item.done { a.muted } else { a.ink });
             let text_rect = Rect::from_min_max(pos2(rect.left() + 44.0, toggle.top()), toggle.max);
-            let bounds = p.with_clip_rect(text_rect.intersect(ui.clip_rect())).text(
-                text_rect.left_center(),
-                egui::Align2::LEFT_CENTER,
-                &item.title,
+            let mut job = egui::text::LayoutJob::simple_singleline(
+                item.title.clone(),
                 FontId::proportional(a.body as f32),
                 ink,
             );
+            job.wrap = egui::text::TextWrapping::truncate_at_width(text_rect.width());
+            let text = p.layout_job(job);
+            if text.elided {
+                check.clone().on_hover_text(&item.title);
+            }
             if item.done {
                 p.line_segment(
                     [
                         text_rect.left_center(),
-                        pos2(bounds.right().min(text_rect.right()), mid),
+                        text_rect.left_center() + vec2(text.size().x, 0.0),
                     ],
                     (1.0, ink),
                 );
             }
-            let pen = Stroke::new(
-                1.35,
+            let position = text_rect.left_center() - vec2(0.0, text.size().y * 0.5);
+            p.galley(position, text, ink);
+            symbols::action(
+                p,
+                edit.center(),
+                &edit_id,
                 color(if rename.hovered() { a.accent } else { a.muted }),
             );
-            let point = edit.center();
-            p.line_segment([point + vec2(-5.0, 4.0), point + vec2(4.0, -5.0)], pen);
-            p.line_segment([point + vec2(-3.0, 6.0), point + vec2(6.0, -3.0)], pen);
-            p.line_segment([point + vec2(4.0, -5.0), point + vec2(6.0, -3.0)], pen);
-            p.line_segment([point + vec2(-5.0, 4.0), point + vec2(-5.0, 6.0)], pen);
-            p.line_segment([point + vec2(-5.0, 6.0), point + vec2(-3.0, 6.0)], pen);
-            let bin = remove.center();
-            let line = Stroke::new(
-                1.25,
+            symbols::action(
+                p,
+                remove.center(),
+                &delete_id,
                 color(if delete.hovered() {
                     a.negative
                 } else {
                     a.muted
                 }),
             );
-            p.rect_stroke(
-                Rect::from_center_size(bin + vec2(0.0, 1.0), vec2(9.0, 11.0)),
-                2,
-                line,
-                egui::StrokeKind::Middle,
-            );
-            p.line_segment([bin + vec2(-6.5, -4.5), bin + vec2(6.5, -4.5)], line);
-            p.line_segment([bin + vec2(-2.0, -6.5), bin + vec2(2.0, -6.5)], line);
-            for x in [-1.5, 1.5] {
-                p.line_segment([bin + vec2(x, -2.0), bin + vec2(x, 4.0)], line);
-            }
         }
         self.action(ui, &check, Control::Toggle(item.id.clone()));
-        self.action(ui, &rename, Control::Edit(item.id.clone()));
-        self.action(ui, &delete, Control::Delete(item.id.clone()));
-        rename.on_hover_text("编辑");
+        self.action(ui, &rename, edit_id);
+        self.action(ui, &delete, delete_id);
+        rename.on_hover_text("编辑    F2");
         delete.on_hover_text("删除");
     }
 
@@ -585,6 +796,8 @@ impl Paint<'_> {
         );
         ui.add_space(4.0);
         ui.label("事项名称");
+        ui.visuals_mut().selection.bg_fill = color(a.accent).gamma_multiply(0.32);
+        ui.visuals_mut().text_cursor.stroke.color = color(a.accent);
         let id = Id::unique("item-name");
         if self.restore && self.list.focus() == &Control::Name {
             ui.memory_mut(|m| m.request_focus(id));
@@ -624,10 +837,14 @@ impl Paint<'_> {
             }
         });
         ui.colored_label(color(a.negative), error.unwrap_or(" "));
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            self.button(ui, if editing { "保存" } else { "添加" }, Control::Save);
-            self.button(ui, "取消", Control::Cancel);
-        });
+        ui.allocate_ui_with_layout(
+            vec2(ui.available_width(), a.button as f32),
+            Layout::right_to_left(Align::Center),
+            |ui| {
+                self.button(ui, if editing { "保存" } else { "添加" }, Control::Save);
+                self.button(ui, "取消", Control::Cancel);
+            },
+        );
         focused
     }
 }
