@@ -14,7 +14,17 @@ fn frame(app: &mut Desktop, ctx: &egui::Context, events: Vec<Event>) -> TreeUpda
 }
 
 fn paint(app: &mut Desktop, ctx: &egui::Context, events: Vec<Event>) -> egui::FullOutput {
+    paint_at(app, ctx, events, None)
+}
+
+fn paint_at(
+    app: &mut Desktop,
+    ctx: &egui::Context,
+    events: Vec<Event>,
+    time: Option<f64>,
+) -> egui::FullOutput {
     let mut input = RawInput {
+        time,
         screen_rect: Some(egui::Rect::from_min_size(
             egui::Pos2::ZERO,
             egui::vec2(720.0, 520.0),
@@ -335,9 +345,8 @@ fn native_action_rows_center_text_and_buttons_in_both_densities() {
         };
         for (text, action) in [
             ("已删除 1 条事项", "撤销"),
-            ("清单", "添加"),
+            ("清单", "设置"),
             ("0 待办", "添加"),
-            ("拾光", "设置"),
         ] {
             let dy = (center(text) - center(action)).abs();
             assert!(
@@ -681,7 +690,7 @@ fn window_icon_uses_the_active_preset_and_is_only_sent_when_it_changes() {
         });
     initial.textures_delta.clear();
     assert_eq!(
-        texture.expect("Header texture matches native icon"),
+        texture.expect("Appearance texture matches native icon"),
         egui::Color32::TRANSPARENT,
         "No additive square at rounded corners"
     );
@@ -717,4 +726,221 @@ fn window_icon_uses_the_active_preset_and_is_only_sent_when_it_changes() {
                 .any(|px| px == accent.to_be_bytes())
         );
     }
+}
+
+#[test]
+fn list_and_settings_have_one_clear_page_title_below_the_native_caption() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let mut output = paint(&mut app, &ctx, vec![]);
+    for heading in ["清单", "外观"] {
+        let labels = output
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) => Some((
+                    t.galley.text(),
+                    t.galley.job.sections[0].format.font_id.size,
+                )),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert!(
+            !labels.iter().any(|(s, _)| *s == "拾光"),
+            "The title bar already names the app"
+        );
+        let titles: Vec<_> = labels
+            .iter()
+            .filter(|(_, size)| *size >= 22.0)
+            .map(|(s, _)| *s)
+            .collect();
+        assert_eq!(titles, [heading]);
+        if heading == "清单" {
+            let settings = click(
+                output.platform_output.accesskit_update.as_ref().unwrap(),
+                "设置",
+            );
+            frame(&mut app, &ctx, vec![settings]);
+            output = paint(&mut app, &ctx, vec![]);
+        }
+    }
+}
+
+#[test]
+fn the_app_uses_distinct_type_for_titles_body_and_secondary_text() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("items.json"),
+        r#"[{"id":"a","title":"复核 Serein 12:45","done":false}]"#,
+    )
+    .unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    app.configure(&ctx);
+    let home = paint(&mut app, &ctx, vec![]);
+    let font = |label: &str| {
+        home.shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text().starts_with(label) => {
+                    Some(t.galley.job.sections[0].format.font_id.clone())
+                }
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("No text for {label}"))
+    };
+    let title = font("清单");
+    let body = font("复核 Serein");
+    let count = font("1 待办");
+    assert_ne!(title.family, body.family);
+    assert_eq!([title.size, body.size, count.size], [27.0, 14.0, 13.0]);
+}
+
+#[test]
+fn completing_a_row_animates_only_the_paint_and_respects_reduced_motion() {
+    for reduced in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("items.json"),
+            r#"[{"id":"a","title":"归档本周所有设计记录","done":false}]"#,
+        )
+        .unwrap();
+        let mut app = Desktop::open(dir.path(), false).unwrap();
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        if reduced {
+            ctx.all_styles_mut(|s| s.animation_time = 0.0);
+        }
+        let mut render = |t, events| paint_at(&mut app, &ctx, events, Some(t));
+        let measure = |out: &egui::FullOutput| {
+            let label = out
+                .shapes
+                .iter()
+                .find_map(|s| match &s.shape {
+                    egui::Shape::Text(t) if t.galley.text() == "归档本周所有设计记录" => {
+                        Some(t)
+                    }
+                    _ => None,
+                })
+                .unwrap();
+            let start = label.pos + egui::vec2(0.0, label.galley.size().y / 2.0);
+            let length = out
+                .shapes
+                .iter()
+                .find_map(|s| match &s.shape {
+                    egui::Shape::LineSegment { points, .. }
+                        if (points[0] - start).length() < 1.0
+                            && (points[1].y - start.y).abs() < 1.0 =>
+                    {
+                        Some(points[1].x - points[0].x)
+                    }
+                    _ => None,
+                })
+                .unwrap_or(0.0);
+            (label.pos, length)
+        };
+        let before = render(0.0, vec![]);
+        let activate = click(
+            before.platform_output.accesskit_update.as_ref().unwrap(),
+            "归档本周所有设计记录",
+        );
+        render(1.0, vec![activate]);
+        let first = render(1.01, vec![]);
+        let middle = render(1.06, vec![]);
+        let last = render(1.21, vec![]);
+        let (origin, zero) = measure(&before);
+        let (_, start) = measure(&first);
+        let (pos, part) = measure(&middle);
+        let (end, full) = measure(&last);
+        assert_eq!(zero, 0.0);
+        assert_eq!((origin, origin), (pos, end));
+        assert!(full > 0.0);
+        if reduced {
+            assert_eq!((start, part), (full, full));
+        } else {
+            assert!(
+                start < part && part < full,
+                "Expected an intermediate strike: {start} {part} {full}"
+            );
+        }
+    }
+}
+
+#[test]
+fn pointer_feedback_reverses_without_jumping_or_moving_the_add_target() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let mut render = |t, ev| paint_at(&mut app, &ctx, ev, Some(t));
+    let home = render(0.0, vec![]);
+    let bounds = |out: &egui::FullOutput| {
+        out.platform_output
+            .accesskit_update
+            .as_ref()
+            .unwrap()
+            .nodes
+            .iter()
+            .find(|(_, n)| n.role() == Role::Button && n.label() == Some("添加"))
+            .unwrap()
+            .1
+            .bounds()
+            .unwrap()
+    };
+    let target = bounds(&home);
+    let mid = egui::pos2(
+        (target.x0 + target.x1) as f32 / 2.0,
+        (target.y0 + target.y1) as f32 / 2.0,
+    );
+    let face = |out: &egui::FullOutput| {
+        assert_eq!(bounds(out), target);
+        out.shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Rect(r) if r.rect.center().distance(mid) < 1.0 => {
+                    Some((r.rect.width(), r.fill))
+                }
+                _ => None,
+            })
+            .unwrap()
+    };
+    let rest = face(&home);
+    render(1.0, vec![Event::PointerMoved(mid)]);
+    let part = face(&render(1.03, vec![]));
+    let reverse = face(&render(
+        1.03,
+        vec![Event::PointerMoved(egui::pos2(1.0, 1.0))],
+    ));
+    assert_ne!(part, rest);
+    assert_eq!(part, reverse);
+    assert_eq!(face(&render(1.3, vec![])), rest);
+    render(1.4, vec![Event::PointerMoved(mid)]);
+    let open = click(
+        home.platform_output.accesskit_update.as_ref().unwrap(),
+        "设置",
+    );
+    render(1.6, vec![open]);
+    render(1.7, vec![Event::PointerMoved(egui::pos2(1.0, 1.0))]);
+    render(1.8, vec![press(Key::Escape)]);
+    assert_eq!(
+        face(&render(1.9, vec![])),
+        rest,
+        "Hidden buttons must not replay their former hover on return"
+    );
+    render(
+        2.0,
+        vec![
+            Event::PointerMoved(mid),
+            Event::PointerButton {
+                pos: mid,
+                pressed: true,
+                button: egui::PointerButton::Primary,
+                modifiers: Modifiers::NONE,
+            },
+        ],
+    );
+    let down = face(&render(2.1, vec![]));
+    assert!(down.0 < rest.0);
 }

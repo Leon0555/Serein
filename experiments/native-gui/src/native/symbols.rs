@@ -2,7 +2,7 @@
 use super::{Appearance, Control, color};
 use eframe::egui::{self, Color32, Painter, Pos2, Rect, Shape, Stroke, StrokeKind, Vec2, vec2};
 
-/// The title bar and the page header use the same artwork. Sample it once per palette.
+/// The title bar and the appearance panel use the same artwork. Sample it once per palette.
 pub(super) fn sunrise(a: Appearance) -> egui::IconData {
     const SIZE: u32 = 64;
     let mut rgba = Vec::with_capacity((SIZE * SIZE * 4) as usize);
@@ -130,5 +130,23 @@ pub(super) fn action(p: &Painter, c: Pos2, id: &Control, ink: Color32) {
             }
         }
         _ => {}
+    }
+}
+
+pub(super) fn progress(p: &Painter, center: Pos2, a: Appearance, fraction: f32) {
+    use std::f32::consts::{FRAC_PI_2, TAU};
+    p.circle_stroke(
+        center,
+        7.5,
+        (2.5, color(a.stroke).lerp_to_gamma(color(a.muted), 0.34)),
+    );
+    if fraction > 0.0 {
+        let count = (fraction * 40.0).ceil() as usize;
+        let points = (0..=count)
+            .map(|i| {
+                center + Vec2::angled(fraction * TAU * i as f32 / count as f32 - FRAC_PI_2) * 7.5
+            })
+            .collect();
+        p.add(Shape::line(points, (2.5, color(a.accent))));
     }
 }

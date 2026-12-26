@@ -31,7 +31,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     eframe::run_native(
         "拾光 · Serein Native Lab",
         options,
-        Box::new(move |_| Ok(Box::new(app))),
+        Box::new(move |cc| {
+            app.configure(&cc.egui_ctx);
+            Ok(Box::new(app))
+        }),
     )?;
     Ok(())
 }

@@ -37,8 +37,11 @@ pub struct Appearance {
     pub wash: u32,
     pub fill: u32,
     pub hovered: u32,
+    pub latin_font: &'static str,
     pub font: &'static str,
+    pub heading_weight: u16,
     pub body: u16,
+    pub title: u16,
     pub heading: u16,
     pub caption: u16,
     pub line_height: f32,
@@ -49,6 +52,7 @@ pub struct Appearance {
     pub control_radius: u16,
     pub duration_ms: u16,
     pub soft_ms: u16,
+    pub easing: [f32; 4],
     pub shadow: Option<(u32, u16, u16)>,
 }
 
@@ -77,8 +81,11 @@ impl Preset {
                     wash: c.wash,
                     fill: c.fill,
                     hovered: c.hovered,
+                    latin_font: d.typography.fonts[1],
                     font: d.typography.fonts[2],
+                    heading_weight: d.typography.heading_weight,
                     body: d.typography.body_px,
+                    title: d.typography.title_px,
                     heading: d.typography.heading_px,
                     caption: d.typography.caption_px,
                     line_height: d.typography.body_line_height,
@@ -89,6 +96,7 @@ impl Preset {
                     control_radius: d.radius.control_px,
                     duration_ms: a.motion.duration_ms,
                     soft_ms: a.motion.soft_ms,
+                    easing: a.motion.easing,
                     shadow: a.shadow.first().map(|s| (s.color, s.y_px, s.blur_px)),
                 }
             }};

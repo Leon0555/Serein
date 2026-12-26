@@ -1,4 +1,8 @@
+mod motion;
 mod symbols;
+mod typography;
+#[cfg(windows)]
+mod window;
 use crate::{Appearance, Control, Item, Key, Screen, Workspace};
 use eframe::egui::{
     self, Align, Color32, Event, FontId, Frame, Id, ImeEvent, Layout, Margin, RawInput, Rect,
@@ -18,6 +22,9 @@ pub struct Desktop {
     emblem: Option<(u32, egui::TextureHandle)>,
     show_focus: bool,
     exiting: bool,
+    reduced_motion: bool,
+    #[cfg(windows)]
+    window: window::Window,
     probe: Option<PathBuf>,
     last_report: serde_json::Value,
     saves: usize,
@@ -29,7 +36,24 @@ impl eframe::App for Desktop {
         self.prepare_input(input);
     }
 
-    fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
+    fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
+        color(self.list.appearance(visuals.dark_mode, false).rail).to_normalized_gamma_f32()
+    }
+
+    fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        #[cfg(windows)]
+        {
+            let dark = ui.ctx().system_theme() == Some(egui::Theme::Dark);
+            let reduced = self.window.sync(
+                _frame,
+                self.list.appearance(dark, false),
+                ui.input(|i| i.focused),
+            );
+            if reduced != self.reduced_motion {
+                self.reduced_motion = reduced;
+                motion::setup(ui.ctx(), self.list.appearance(dark, reduced));
+            }
+        }
         self.show(ui);
     }
 }
@@ -56,23 +80,26 @@ fn card(a: Appearance) -> Frame {
     frame
 }
 
-fn mark(p: &egui::Painter, center: egui::Pos2, a: Appearance, checked: bool, hovered: bool) {
-    if checked {
-        p.circle_filled(center, 8.5, color(a.accent));
-        p.add(egui::Shape::line(
-            vec![
-                center + vec2(-4.0, 0.0),
-                center + vec2(-1.3, 2.8),
-                center + vec2(4.0, -3.1),
-            ],
-            (1.6, color(a.on_accent)),
-        ));
-    } else {
-        p.circle_stroke(
-            center,
-            7.7,
-            (1.4, color(if hovered { a.accent } else { a.muted })),
-        );
+fn mark(p: &egui::Painter, center: egui::Pos2, a: Appearance, fraction: f32, hot: f32) {
+    let accent = color(a.accent);
+    if fraction < 1.0 {
+        let ink = color(a.muted).lerp_to_gamma(accent, hot.max(fraction));
+        p.circle_stroke(center, 7.7, (1.4, ink));
+    }
+    if fraction > 0.0 {
+        p.circle_filled(center, 8.5 * fraction, accent);
+    }
+    let tick = ((fraction - 0.34) / 0.66).clamp(0.0, 1.0);
+    if tick > 0.0 {
+        let start = center + vec2(-4.0, 0.0);
+        let elbow = center + vec2(-1.3, 2.8);
+        let end = center + vec2(4.0, -3.1);
+        let path = if tick <= 0.33 {
+            vec![start, start.lerp(elbow, tick / 0.33)]
+        } else {
+            vec![start, elbow, elbow.lerp(end, (tick - 0.33) / 0.67)]
+        };
+        p.add(egui::Shape::line(path, (1.6, color(a.on_accent))));
     }
 }
 
@@ -85,8 +112,7 @@ fn rule(ui: &mut Ui, a: Appearance) {
 fn title(ui: &mut Ui, a: Appearance, label: &str) {
     ui.label(
         RichText::new(label)
-            .size(a.heading as f32)
-            .strong()
+            .font(egui::TextStyle::Heading.resolve(ui.style()))
             .color(color(a.ink)),
     );
 }
@@ -101,11 +127,21 @@ impl Desktop {
             emblem: None,
             show_focus: false,
             exiting: false,
+            reduced_motion: false,
+            #[cfg(windows)]
+            window: window::Window::default(),
             probe: probe.then(|| profile.to_owned()),
             last_report: serde_json::Value::Null,
             saves: 0,
             settings_opens: 0,
         })
+    }
+
+    /// Install type roles once before the first layout pass.
+    pub fn configure(&self, ctx: &egui::Context) {
+        let a = self.list.appearance(false, self.reduced_motion);
+        typography::install(ctx, a);
+        motion::setup(ctx, a);
     }
 
     pub fn window_icon(&self) -> egui::IconData {
@@ -196,9 +232,10 @@ impl Desktop {
 
     pub fn show(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
-        let a = self
-            .list
-            .appearance(ctx.system_theme() == Some(egui::Theme::Dark), false);
+        let a = self.list.appearance(
+            ctx.system_theme() == Some(egui::Theme::Dark),
+            self.reduced_motion || ui.style().animation_time <= 0.0,
+        );
         let screen = self.list.screen();
         let modal = screen.editing() || screen == Screen::Discard;
         let mut click = None;
@@ -215,10 +252,13 @@ impl Desktop {
         };
         ui.style_mut().visuals.override_text_color = Some(color(a.ink));
         ui.style_mut().animation_time = a.soft_ms as f32 / 1000.0;
+        if a.soft_ms == 0 {
+            ui.style_mut().scroll_animation = egui::style::ScrollAnimation::none();
+        }
         ui.spacing_mut().item_spacing = vec2(10.0, 8.0);
         Frame::new()
             .fill(color(a.rail))
-            .inner_margin(Margin::symmetric(20, 14))
+            .inner_margin(Margin::symmetric(20, 12))
             .show(ui, |ui| {
                 ui.set_min_size(ui.available_size());
                 if modal {
@@ -402,34 +442,29 @@ impl Paint<'_> {
         let (rect, response) = ui.allocate_exact_size(vec2(width, a.button as f32), Sense::click());
         response
             .widget_info(|| WidgetInfo::labeled(accesskit::Role::Button, ui.is_enabled(), label));
-        let pressed = response.is_pointer_button_down_on();
-        let hot = response.hovered() || pressed;
-        let ink = color(if primary {
-            a.on_accent
-        } else if id == Control::Undo || hot {
-            a.accent
+        let state = motion::feedback(ui, a, ui.scope_id().with(&id), &response);
+        let ink = if primary {
+            color(a.on_accent)
+        } else if id == Control::Undo {
+            accent
         } else {
-            a.ink
-        });
+            color(a.ink).lerp_to_gamma(accent, state.hot)
+        };
         let p = ui.painter();
         let radius = a.control_radius as u8;
+        let face = rect.shrink(state.down);
         if primary {
-            let t = if pressed {
-                0.18
-            } else if hot {
-                0.09
-            } else {
-                0.0
-            };
-            p.rect_filled(rect, radius, accent.lerp_to_gamma(color(a.ink), t));
-        } else if hot {
+            let t = 0.09 * (state.hot + state.down);
+            p.rect_filled(face, radius, accent.lerp_to_gamma(color(a.ink), t));
+        } else if icon {
+            let fill = color(a.hovered).lerp_to_gamma(color(a.fill), state.down);
+            p.rect_filled(face, radius, fill.gamma_multiply(state.hot));
+        } else {
             p.rect_filled(
-                rect,
+                face,
                 radius,
-                color(if pressed { a.fill } else { a.hovered }),
+                color(a.fill).lerp_to_gamma(color(a.ink), 0.05 * (state.hot + state.down)),
             );
-        } else if !icon {
-            p.rect_filled(rect, radius, color(a.fill));
         }
         let start = rect.center() - vec2((text.size().x + lead) * 0.5, 0.0);
         if icon {
@@ -482,9 +517,13 @@ impl Paint<'_> {
     fn appearance(&mut self, ui: &mut Ui) {
         let a = self.a;
         ui.horizontal(|ui| {
-            title(ui, a, "外观");
+            ui.image((self.emblem, vec2(23.0, 23.0)));
+            title(ui, a, "主题与密度");
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.colored_label(color(a.muted), "明暗跟随系统");
+                ui.colored_label(
+                    color(a.muted),
+                    RichText::new("明暗跟随系统").size(a.caption as f32),
+                );
             });
         });
         ui.add_space(4.0);
@@ -516,20 +555,24 @@ impl Paint<'_> {
         });
         let p = ui.painter();
         let accent = color(sample.accent);
-        let border = if active || response.hovered() {
-            accent
-        } else {
-            color(self.a.stroke)
-        };
+        let state = motion::feedback(ui, self.a, response.id, &response);
+        let selected = motion::towards(
+            ui,
+            self.a,
+            response.id.with("selected"),
+            f32::from(active),
+            1.0,
+        );
+        let border = color(self.a.stroke).lerp_to_gamma(accent, selected.max(state.hot));
         p.rect_filled(
             rect,
             sample.control_radius as u8,
-            color(if active { sample.wash } else { sample.rail }),
+            color(sample.rail).lerp_to_gamma(color(sample.wash), selected.max(0.25 * state.down)),
         );
         p.rect_stroke(
             rect,
             sample.control_radius as u8,
-            (if active { 1.5 } else { 1.0 }, border),
+            (1.0 + 0.5 * selected, border),
             egui::StrokeKind::Inside,
         );
 
@@ -562,14 +605,14 @@ impl Paint<'_> {
             egui::Align2::LEFT_CENTER,
             label,
             FontId::proportional(sample.body as f32),
-            color(if active { sample.accent } else { self.a.ink }),
+            color(self.a.ink).lerp_to_gamma(accent, selected),
         );
         mark(
             p,
             pos2(rect.right() - 23.0, mid),
             sample,
-            active,
-            response.hovered(),
+            selected,
+            state.hot,
         );
         self.action(ui, &response, id);
     }
@@ -580,8 +623,15 @@ impl Paint<'_> {
         // Horizontal layouts place the leading label before they see the taller button.
         ui.spacing_mut().interact_size.y = a.button as f32;
         ui.horizontal(|ui| {
-            ui.image((self.emblem, vec2(26.0, 26.0)));
-            title(ui, a, "拾光");
+            ui.spacing_mut().interact_size.y = (a.title as f32 * a.line_height).ceil();
+            ui.label(
+                RichText::new(if settings { "外观" } else { "清单" })
+                    .font(FontId::new(
+                        a.title as f32,
+                        egui::TextStyle::Heading.resolve(ui.style()).family,
+                    ))
+                    .color(color(a.ink)),
+            );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if settings {
                     self.button(ui, "返回", Control::Back);
@@ -593,7 +643,8 @@ impl Paint<'_> {
                         self.button(ui, "撤销", Control::Undo);
                         ui.colored_label(
                             color(a.muted),
-                            format!("已删除 {} 条事项", self.list.undo_count()),
+                            RichText::new(format!("已删除 {} 条事项", self.list.undo_count()))
+                                .size(a.caption as f32),
                         );
                     }
                 }
@@ -608,15 +659,28 @@ impl Paint<'_> {
                 let items = self.list.items();
                 let done = items.iter().filter(|i| i.done).count();
                 ui.horizontal(|ui| {
+                    // Align the meter and count with the checks and text beneath them.
+                    ui.add_space(16.0);
                     let (icon, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
-                    symbols::checklist(ui.painter(), icon.center(), color(a.accent));
-                    title(ui, a, "清单");
+                    symbols::progress(
+                        ui.painter(),
+                        icon.center(),
+                        a,
+                        motion::towards(
+                            ui,
+                            a,
+                            ui.scope_id().with("completed-fraction"),
+                            done as f32 / items.len().max(1) as f32,
+                            1.0,
+                        ),
+                    );
+                    ui.label(
+                        RichText::new(format!("{} 待办　·　{} 已完成", items.len() - done, done))
+                            .size(a.caption as f32)
+                            .color(color(a.muted)),
+                    );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         self.button(ui, "添加", Control::Add);
-                        ui.colored_label(
-                            color(a.muted),
-                            format!("{} 待办　·　{} 已完成", items.len() - done, done),
-                        );
                     });
                 });
                 rule(ui, a);
@@ -637,7 +701,7 @@ impl Paint<'_> {
                         center + vec2(0.0, 48.0),
                         egui::Align2::CENTER_CENTER,
                         "清单还是空的",
-                        FontId::proportional(a.heading as f32),
+                        egui::TextStyle::Heading.resolve(ui.style()),
                         color(a.ink),
                     );
                     p.text(
@@ -648,8 +712,15 @@ impl Paint<'_> {
                         color(a.muted),
                     );
                 } else {
-                    ui.spacing_mut().scroll.fade.strength = 0.0;
+                    // Start and end on complete rows. Let the wheel scroll freely in between.
+                    let step = a.row as f32;
+                    let height = ui.available_height();
+                    let rows = (height / step).floor().max(1.0);
+                    let viewport = (rows * step).min(height);
+                    ui.spacing_mut().scroll.fade.strength = 0.8;
+                    ui.spacing_mut().scroll.fade.size = 8.0;
                     ScrollArea::vertical()
+                        .max_height(viewport)
                         .id_salt("items")
                         .auto_shrink([false, true])
                         .show(ui, |ui| {
@@ -716,26 +787,32 @@ impl Paint<'_> {
                     (1.0, color(a.separator)),
                 );
             }
-            if check.hovered() || rename.hovered() || delete.hovered() {
+            let edit_state = motion::feedback(ui, a, rename.id, &rename);
+            let delete_state = motion::feedback(ui, a, delete.id, &delete);
+            let hot = motion::towards(ui, a, id.with("hover"), f32::from(check.hovered()), 0.75);
+            let hovered = hot.max(edit_state.hot).max(delete_state.hot);
+            if hovered > 0.0 {
                 p.rect_filled(
                     rect.shrink2(vec2(0.0, 2.0)),
                     a.control_radius as u8,
-                    color(a.hovered),
+                    color(a.hovered).gamma_multiply(hovered),
                 );
             }
-            for response in [&rename, &delete] {
-                if response.hovered() || response.is_pointer_button_down_on() {
-                    let bg = if response.is_pointer_button_down_on() {
-                        a.fill
-                    } else {
-                        a.elevated
-                    };
-                    p.rect_filled(response.rect, a.control_radius as u8, color(bg));
+            for (response, state) in [(&rename, &edit_state), (&delete, &delete_state)] {
+                if state.hot > 0.0 {
+                    let bg = color(a.elevated).lerp_to_gamma(color(a.fill), state.down);
+                    p.rect_filled(
+                        response.rect.shrink(state.down),
+                        a.control_radius as u8,
+                        bg.gamma_multiply(state.hot),
+                    );
                 }
             }
             let tick = pos2(rect.left() + 25.0, mid);
-            mark(p, tick, a, item.done, check.hovered());
-            let ink = color(if item.done { a.muted } else { a.ink });
+            let completion =
+                motion::towards(ui, a, id.with("completed"), f32::from(item.done), 1.0);
+            mark(p, tick, a, completion, hot);
+            let ink = color(a.ink).lerp_to_gamma(color(a.muted), completion);
             let text_rect = Rect::from_min_max(pos2(rect.left() + 44.0, toggle.top()), toggle.max);
             let mut job = egui::text::LayoutJob::simple_singleline(
                 item.title.clone(),
@@ -747,11 +824,11 @@ impl Paint<'_> {
             if text.elided {
                 check.clone().on_hover_text(&item.title);
             }
-            if item.done {
+            if completion > 0.0 {
                 p.line_segment(
                     [
                         text_rect.left_center(),
-                        text_rect.left_center() + vec2(text.size().x, 0.0),
+                        text_rect.left_center() + vec2(text.size().x * completion, 0.0),
                     ],
                     (1.0, ink),
                 );
@@ -762,17 +839,13 @@ impl Paint<'_> {
                 p,
                 edit.center(),
                 &edit_id,
-                color(if rename.hovered() { a.accent } else { a.muted }),
+                color(a.muted).lerp_to_gamma(color(a.accent), edit_state.hot),
             );
             symbols::action(
                 p,
                 remove.center(),
                 &delete_id,
-                color(if delete.hovered() {
-                    a.negative
-                } else {
-                    a.muted
-                }),
+                color(a.muted).lerp_to_gamma(color(a.negative), delete_state.hot),
             );
         }
         self.action(ui, &check, Control::Toggle(item.id.clone()));
@@ -795,7 +868,11 @@ impl Paint<'_> {
             },
         );
         ui.add_space(4.0);
-        ui.label("事项名称");
+        ui.label(
+            RichText::new("事项名称")
+                .size(a.caption as f32)
+                .color(color(a.muted)),
+        );
         ui.visuals_mut().selection.bg_fill = color(a.accent).gamma_multiply(0.32);
         ui.visuals_mut().text_cursor.stroke.color = color(a.accent);
         let id = Id::unique("item-name");
@@ -819,6 +896,7 @@ impl Paint<'_> {
         let response = ui.add(
             TextEdit::singleline(input)
                 .id(id)
+                .font(FontId::proportional(a.body as f32))
                 .return_key(None)
                 .desired_width(f32::INFINITY)
                 .frame(field)
