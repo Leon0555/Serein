@@ -1,13 +1,13 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowLeft, ListChecks, SlidersHorizontal, Settings2, Layers, BookOpenCheck } from 'lucide-react'
 import { defaults, isDesign, themes, type Design } from '@serein/tokens'
-import { SereinProvider, Toast, useSerein, type Notice, type ToastMessage } from '@serein/ui'
+import { SereinProvider, Toast, useSerein, useNotices } from '@serein/ui'
 import { CommandMenu, SidebarLayout, useAppKeys, type NavItem } from '@serein/layouts'
 import project from '../project.json'
 import { usePlatform } from './platform'
 import { Preferences } from './preferences'
-import { Workspace } from './workspace'
+import { Workspace, useItems } from './workspace'
 import '@serein/ui/styles.css'
 import '@serein/layouts/styles.css'
 import './app.css'
@@ -51,8 +51,8 @@ function Shell({ options, update, failed }: {
 }) {
   const { t } = useSerein()
   const [page, navigate] = useState<Page>('home')
-  const [toast, show] = useState<ToastMessage | null>(null)
-  const notify = useCallback<Notice>((text, undo) => show({ text, undo }), [])
+  const {toast, notify, dismiss, pending} = useNotices()
+  const records = useItems()
   const { desktop, tray } = usePlatform(notify)
   const { settings, commands } = project.features
   const compact = project.layout === 'compact'
@@ -71,7 +71,7 @@ function Shell({ options, update, failed }: {
   const overlays = <>
     {palette.open && <CommandMenu close={() => palette.show(false)}
       commands={items.map(({ id, label, icon }) => ({ id, label, icon, run: () => navigate(id) }))} />}
-    {toast && <Toast value={toast} dismiss={() => show(null)} />}
+    {toast && <Toast value={toast} dismiss={dismiss} pending={pending} />}
     {failed && <div className="write-failure" role="alert">{t('偏好尚未保存','Preferences not saved')}
       <button onClick={() => update({})}>{t('重试','Retry')}</button></div>}
   </>
@@ -79,7 +79,7 @@ function Shell({ options, update, failed }: {
     <span title={project.name}>{project.name}</span></>
   const content = page === 'settings' ?
     <Preferences update={update} tray={tray} /> :
-    <Workspace layout={project.layout} notify={notify} />
+    <Workspace layout={project.layout} notify={notify} records={records} />
   if (compact) return <CompactWindow {...{ brand, desktop, page, navigate }}>{content}{overlays}</CompactWindow>
   return <SidebarLayout<Page> desktop={desktop} items={items} current={page} onNavigate={navigate}
     brand={brand} rail={options.rail} collapsed={options.collapsed} onRail={rail => update({ rail })}

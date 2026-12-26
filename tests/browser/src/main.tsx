@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BookOpen } from 'lucide-react'
 import { decodeTheme, defaults, fileLimit, type Design } from '@serein/tokens'
 import { decodeMotion, motion, motionSettings, type MotionRecipe } from '@serein/motion'
-import { SereinProvider, Button, Modal, TextInput, useAutosave, useSerein } from '@serein/ui'
+import { SereinProvider, Button, Modal, TextInput, type ButtonProps, type ButtonVariant, useAutosave, useSerein } from '@serein/ui'
 import { CompactLayout, SplitLayout, useAppKeys, CommandMenu } from '@serein/layouts'
 import '@serein/ui/styles.css'
 import '@serein/layouts/styles.css'
@@ -23,6 +23,8 @@ function Notebook(){
     if(!attempts.current++)throw Error('simulated')
     record(s=>[...s,value])
   },80)
+  const variant: ButtonVariant = 'text'
+  const shortcut: ButtonProps = {variant, label:commands?'Disable shortcuts':'Enable shortcuts'}
   const item=<>
     <TextInput label="Title" value={form.draft} onChange={v=>form.edit(v)}/>
     <output>{form.phase}</output>
@@ -37,7 +39,7 @@ function Notebook(){
     {split?<SplitLayout label="Notes" detailLabel="Edit" list={<h2>Notes</h2>}>{item}</SplitLayout>
       :<CompactLayout label={t('笔记','Field notes')} icon={<BookOpen/>}>{item}</CompactLayout>}
     <div className="actions">
-      <Button variant="text" label={commands?'Disable shortcuts':'Enable shortcuts'} onClick={()=>toggle(!commands)}/>
+      <Button {...shortcut} onClick={()=>toggle(!commands)}/>
       <Button label="Print" onClick={async()=>{await new Promise(r=>setTimeout(r,220));save(n=>n+1)}}/>
       <span id="printed">{count}</span>
     </div>

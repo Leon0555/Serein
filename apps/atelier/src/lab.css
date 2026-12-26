@@ -103,3 +103,11 @@
 @container body-area (width<805px){
   .library .sr-recipe>.stage>.sr-settings-card{max-width:440px;margin:auto}
 }
+
+.library .sr-recipe[data-example="records"]{grid-template-columns:minmax(0,1fr)}
+.library .sr-recipe[data-example="records"]>.stage{place-items:stretch}
+
+@media (max-height: 680px) {
+  .library .sr-recipe[data-example="filters"]>.stage{padding:12px}
+  .library .sr-recipe[data-example="filters"] .sr-settings-card{gap:10px;padding:14px}
+}

@@ -1,0 +1,3 @@
+.astryx-form-layout,.astryx-form-layout>*,.astryx-input-group{min-width:0}
+.astryx-form-layout[data-direction="vertical"]{gap:calc(var(--scale-pad) * .7)}
+.astryx-input-group>.astryx-input-group-text{font-size:var(--caption-size,13px);color:var(--muted)}

@@ -92,18 +92,20 @@ function AddRoute({model,close}:{model:Model;close:()=>void}){
     close()
   }
   return <Modal title={t('新增线路','New route')} close={close} dirty={!!(draft.name||draft.host)}>
-    <div ref={form} className="route-fields" onCompositionStart={()=>{composing.current=true}} onCompositionEnd={()=>{composing.current=false}}>
-      <TextInput label={t('线路名称','Route name')} hasAutoFocus placeholder={t('例如，工作室','e.g. Studio')}
-        value={draft.name} onChange={name=>set({...draft,name})}
-        status={attempted&&errors.name?{type:'error',message:errors.name}:undefined}/>
-      <TextInput label={t('目标地址','Destination')} value={draft.host} placeholder="studio.example.test"
-        onChange={host=>set({...draft,host})} onEnter={submit}
-        status={attempted&&errors.host?{type:'error',message:errors.host}:undefined}/>
-    </div>
-    <div className="actions">
-      <Button label={t('取消','Cancel')} onClick={close}/>
-      <Button variant="primary" label={t('添加','Add')} onClick={submit}/>
-    </div>
+    {cancel => <>
+      <div ref={form} className="route-fields" onCompositionStart={()=>{composing.current=true}} onCompositionEnd={()=>{composing.current=false}}>
+        <TextInput label={t('线路名称','Route name')} hasAutoFocus placeholder={t('例如，工作室','e.g. Studio')}
+          value={draft.name} onChange={name=>set({...draft,name})}
+          status={attempted&&errors.name?{type:'error',message:errors.name}:undefined}/>
+        <TextInput label={t('目标地址','Destination')} value={draft.host} placeholder="studio.example.test"
+          onChange={host=>set({...draft,host})} onEnter={submit}
+          status={attempted&&errors.host?{type:'error',message:errors.host}:undefined}/>
+      </div>
+      <div className="actions">
+        <Button label={t('取消','Cancel')} onClick={cancel}/>
+        <Button variant="primary" label={t('添加','Add')} onClick={submit}/>
+      </div>
+    </>}
   </Modal>
 }
 

@@ -39,7 +39,7 @@ button:disabled{cursor:default}
 }
 .dialog-dismiss:hover{background:var(--hovered);color:var(--ink)}
 .dialog-dismiss:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.astryx-dialog::backdrop{clip-path:inset(0 round var(--window-radius,0px));background:rgba(16,15,21,.32)}
+.astryx-dialog::backdrop,.astryx-drawer::backdrop{clip-path:inset(0 round var(--window-radius,0px));background:rgba(16,15,21,.32)}
 
 .surface,.stage{border:1px solid var(--hairline);border-radius:var(--radius-card);background:var(--panel)}
 .tuning-rows,.setting-list{padding:0 var(--scale-pad)}
@@ -61,6 +61,7 @@ button:disabled{cursor:default}
   padding:10px 13px 10px 16px;translate:-50% 0;color:var(--base);background:var(--ink);border-radius:var(--radius-control);
   box-shadow:var(--depth);animation:enter var(--motion) var(--curve);font-size:var(--caption-size,13px)}
 .toast>span{overflow-wrap:anywhere}
+.toast small{display:block;font-size:var(--caption-size,13px);opacity:.85}
 .toast button{display:grid;place-items:center;flex:none;font-size:var(--caption-size,13px);min-height:24px;min-width:24px;font-weight:600}
 .toast button:hover{text-decoration:underline}
 .toast button:focus-visible{outline-color:currentColor}

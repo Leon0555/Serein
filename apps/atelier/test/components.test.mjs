@@ -116,7 +116,7 @@ await scenario('Library · all example tabs fit the default and compact windows 
     const start = tabs.getByRole('tab',{name:first,exact:true})
     const end = tabs.getByRole('tab',{name:last,exact:true})
     await start.waitFor()
-    eq(await tabs.getByRole('tab').count(),12)
+    eq(await tabs.getByRole('tab').count(),16)
     eq(await tabs.evaluate(el => el.scrollWidth - el.clientWidth),0)
     await start.press('End')
     eq(await end.evaluate(el => el === document.activeElement),true)

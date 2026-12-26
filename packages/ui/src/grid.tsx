@@ -6,6 +6,9 @@ import { Columns3, RotateCcw } from 'lucide-react'
 import { scales } from '@serein/tokens'
 import { Button, CheckboxInput, Modal, Range } from './controls'
 import { useSerein } from './provider'
+import { actionWidth, rowActionPlugin, type GridRowActions } from './row-actions'
+
+export type { GridAction, GridRowActions } from './row-actions'
 
 export type GridColumn<T> = {
   key:string; label:string; width?:number; required?:boolean; sortable?:boolean
@@ -36,13 +39,15 @@ export type GridProps<T extends Record<string,unknown>>={
   toolbar?:ReactNode;empty?:ReactNode;pinFirst?:boolean;virtualAfter?:number;height?:number|string
   /** Change only for an explicit filter, not each time rows stream in. */
   filterKey?:string|number
+  /** A compact actions column that keeps plain, fixed-height rows virtualized. */
+  rowActions?:GridRowActions<T>
   selection?:{keys:ReadonlySet<string>;change:(keys:Set<string>)=>void;describe:(row:T)=>string}
 }
 export function DataGrid<T extends Record<string,unknown>>(props:GridProps<T>){
   return <GridBody key={props.id} {...props}/>
 }
 function GridBody<T extends Record<string,unknown>>({id,label,rows,columns,rowKey,toolbar,empty,pinFirst,
-  virtualAfter=100,height=360,filterKey,selection}:GridProps<T>){
+  virtualAfter=100,height=360,filterKey,selection,rowActions}:GridProps<T>){
   const {design,t,locale}=useSerein()
   const key='serein.grid.v1.'+id
   const [prefs,configure]=useState(()=>read(key,columns))
@@ -53,9 +58,15 @@ function GridBody<T extends Record<string,unknown>>({id,label,rows,columns,rowKe
     try{localStorage.setItem(key,JSON.stringify(next));fail(false)}catch{fail(true)}
   }
   const visible=columns.filter(c=>!prefs.hidden.includes(c.key))
+  // Astryx owns vertical scrolling for virtual rows. Shorter lists scroll
+  // inside the surrounding frame. Custom renderers retain their natural height.
+  const windowed=rows.length>=virtualAfter&&visible.every(c=>!c.render)
+  const viewport=useRef<HTMLDivElement>(null)
+  const frame=useRef<HTMLDivElement>(null)
+  const actions=rowActions&&rows.length?rowActionPlugin(rowActions,t,windowed?viewport:frame):null
   const tableColumns:TableColumn<T>[]=visible.map((c,i)=>({
     key:c.key,header:c.label,renderCell:c.render,align:c.align,sortable:c.sortable!==false,
-    width:i===visible.length-1?proportional(1,{minWidth:min}):pixel(bound(prefs.widths[c.key]??c.width??160)),
+    width:i===visible.length-1?proportional(1,{minWidth:min+(actions?actionWidth:0)}):pixel(bound(prefs.widths[c.key]??c.width??160)),
   }))
   const collator=useMemo(()=>new Intl.Collator(locale,{numeric:true,sensitivity:'base'}),[locale])
   const comparators=useMemo(()=>Object.fromEntries(columns.map(c=>[c.key,c.compare??
@@ -89,19 +100,16 @@ function GridBody<T extends Record<string,unknown>>({id,label,rows,columns,rowKe
     },
   })
   const virtual=useTableRowsVirtualization({rowHeight:scales[design.density].row,initialViewportHeight:typeof height==='number'?height:350})
-  // Astryx can guarantee a fixed pitch only for plain cells. Per-cell class
-  // names let products style value/status columns without replacing their markup.
-  const windowed=rows.length>=virtualAfter&&visible.every(c=>!c.render)
   // Astryx anchors live updates to the first visible item. A deliberate
   // sort/filter starts at the first result instead, without losing header focus.
   const scope=JSON.stringify([prefs.sort,filterKey])
   const itemId=useCallback((item:T)=>scope+rowKey(item),[scope,rowKey])
-  const viewport=useRef<HTMLDivElement>(null)
   const capture:TablePlugin<T>={rowModel:'flat',transformScrollWrapper(props){
     return {...props,htmlProps:{...props.htmlProps,ref:viewport}}
   }}
   useLayoutEffect(()=>{
     if(viewport.current)viewport.current.scrollTop=0
+    if(frame.current)frame.current.scrollTop=0
   },[scope])
   const style:TablePlugin<T>={rowModel:'flat',transformBodyCell(props,column,row){
     const cls=visible.find(c=>c.key===column.key)?.cellClass?.(row)
@@ -118,11 +126,12 @@ function GridBody<T extends Record<string,unknown>>({id,label,rows,columns,rowKe
       <Button label={t('列设置','Columns')} icon={<Columns3/>} onClick={()=>open(prefs)}/>
     </div>
     {failed&&<div role="alert">{t('列偏好未保存','Column preferences were not saved')} <button className="sr-link" onClick={()=>persist(prefs)}>{t('重试','Retry')}</button></div>}
-    <div className="sr-table-frame" style={{height:windowed?height:undefined,maxHeight:height}}>
+    <div className="sr-table-frame" ref={frame} tabIndex={actions&&!windowed?-1:undefined}
+      style={{height:windowed?height:undefined,maxHeight:height}}>
       <Table aria-label={label} data={sortedData} columns={tableColumns} idKey={itemId}
         density={design.density==='standard'?'balanced':design.density==='relaxed'?'spacious':'compact'}
         textOverflow="truncate" emptyState={empty} hasHover dividers="rows"
-        plugins={{style,...(selection?{select}:{}),order,resize,...(pinFirst?{pin}:{}),capture}}
+        plugins={{style,...(selection?{select}:{}),order,resize,...(pinFirst?{pin}:{}),...(actions?{actions}:{}),capture}}
         virtualization={windowed?virtual:undefined}/>
     </div>
     {options&&<Modal title={t('列设置','Columns')} close={()=>open(null)}>

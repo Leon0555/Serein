@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, useCallback, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { defaults, type Design } from '@serein/tokens'
 import { useMatch, useModeChange } from '@serein/motion'
-import { Button, SereinProvider, Toast, useSerein, type Notice, type ToastMessage } from '@serein/ui'
+import { Button, SereinProvider, Toast, useSerein, useNotices } from '@serein/ui'
 import { CommandMenu, SidebarLayout, useAppKeys, type Command, type NavItem } from '@serein/layouts'
 import { LayoutGrid, Shapes, PanelsTopLeft, Bookmark, Settings2, PanelsLeftBottom,
   RotateCcw, Paintbrush, BookmarkPlus, Spline, AppWindow, Search } from 'lucide-react'
@@ -29,18 +29,19 @@ const supportCommands=host?.commands??true
 
 function Atelier(){
   const [state,set]=useState<State>({...start.state,edge:host?.edge??start.state.edge})
-  const patch=useCallback((values:Partial<State>)=>set(old=>({...old,...values})),[])
+  const patch=useCallback((values:Patch)=>set(old=>({...old,...(typeof values==='function'?values(old):values)})),[])
   const update=useCallback((values:Partial<Design>)=>set(old=>({...old,design:{...old.design,...values}})),[])
   return <SereinProvider design={state.design} locale={state.language}>
     <Workbench state={state} patch={patch} update={update}/>
   </SereinProvider>
 }
 
-function Workbench({state,patch,update}:{state:State;patch:(s:Partial<State>)=>void;update:(d:Partial<Design>)=>void}){
+type Patch = Partial<State> | ((previous: State) => Partial<State>)
+function Workbench({state,patch,update}:{state:State;patch:(s:Patch)=>void;update:(d:Partial<Design>)=>void}){
   const [page,setPage]=useState<Page>(host?.comparing?'window':'home')
   const [persistence,setPersistence]=useState<'read'|'write'|'ok'>(start.issue?'read':'ok')
   const [popup,modal]=useState(false)
-  const [toast,setToast]=useState<ToastMessage|null>(null)
+  const {toast,notify,dismiss,pending}=useNotices()
   const [libraryActions,setLibraryActions]=useState<HTMLDivElement|null>(null)
   const [dragging,setDragging]=useState(false)
   const {t,dark}=useSerein()
@@ -48,7 +49,6 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Partial<State>)=>v
   const studio=useStudio(state.design,dark)
   const narrow=useMatch('(max-width:960px)')
   const {design:d,rail,edge,presets}=state
-  const notify:Notice=useCallback((text,undo)=>setToast({text,undo}),[])
   const examples=useExamples(notify)
   const info=useFrame(edge,notify)
   const chooseMode=useModeChange(d,mode=>update({mode}))
@@ -123,7 +123,7 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Partial<State>)=>v
         {persistence==='read'?t('未能读取偏好，原数据已保留','Cannot read preferences. Original data preserved.'):t('偏好未保存','Could not save preferences')}
         <button onClick={()=>{if(persistence==='write')setPersistence('ok')
           else {const v=loadState();if(!v.issue){patch(v.state);setPersistence('ok')}}}}>{t('重试','Retry')}</button>
-      </div>:toast&&<Toast value={toast} dismiss={()=>setToast(null)}/>}
+      </div>:toast&&<Toast value={toast} dismiss={dismiss} pending={pending}/>}
     </>}>
     {page==='home'&&<>
       <ThemePicker design={d} update={update} chooseMode={chooseMode}/>
@@ -139,7 +139,16 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Partial<State>)=>v
       remove={p=>{
         const kept=presets.filter(entry=>entry!==p)
         patch({presets:kept})
-        notify(t('已删除「'+p.name+'」','Deleted “'+p.name+'”'),()=>patch({presets}))
+        const next = presets[presets.indexOf(p)+1]
+        notify(t('已删除「'+p.name+'」','Deleted “'+p.name+'”'),()=>patch(state=>{
+          const restored = [...state.presets]
+          const index = restored.indexOf(next)
+          let name = p.name
+          for (let i=2; restored.some(item=>item.name===name); i++)
+            name = p.name.slice(0, 31-String(i).length)+' '+i
+          restored.splice(index < 0 ? restored.length : index, 0, name===p.name?p:{...p,name})
+          return {presets:restored}
+        }))
       }}/>}
     {page==='settings'&&supportSettings&&<Preferences state={state} patch={patch} chooseMode={chooseMode} reset={reset}
       commands={supportCommands?()=>menu.show(true):undefined}/>}

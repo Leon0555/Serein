@@ -35,10 +35,10 @@ export function Library({notify,actions}:{notify:Notice;actions:HTMLDivElement|n
   const group=useId()
   const [example,select]=useState('button')
   const samples={
-    button:t('按钮','Button'),fields:t('表单','Form'),backup:t('设置卡片','Settings'),
-    choice:t('选择','Choices'),schedule:t('日期时间','Date & time'),attachments:t('文件选择','Files'),
-    progress:t('进度反馈','Progress'),menu:t('操作菜单','Actions'),paging:t('分页','Pagination'),
-    tree:t('树形列表','Tree'),dialog:t('弹窗','Dialog'),states:t('页面状态','Page states'),
+    button:t('按钮','Button'), fields:t('表单','Form'), choice:t('选择','Choices'), backup:t('设置卡片','Settings'),
+    recordFields:t('组合表单','Field groups'), schedule:t('日期时间','Date & time'), attachments:t('文件选择','Files'), filters:t('筛选记录','Filters'),
+    records:t('管理记录','Manage records'), tree:t('树形列表','Tree'), paging:t('分页','Pagination'), menu:t('操作菜单','Actions'),
+    dialog:t('弹窗','Dialog'), decisions:t('确认与撤销','Confirm & undo'), progress:t('进度反馈','Progress'), states:t('页面状态','Page states'),
   }
   const [revision,restart]=useState(0)
   const reset=()=>{
@@ -125,7 +125,7 @@ export function Library({notify,actions}:{notify:Notice;actions:HTMLDivElement|n
     {actions&&example!=='dialog'&&createPortal(
       <Button variant="ghost" label={t('重置参数','Reset controls')} icon={<RotateCcw/>} onClick={reset}/>,actions)}
     <div className="library-tabs">
-      <TabList role="tablist" aria-label={t('组件类型','Component')} overflow="scroll" value={example} onChange={select}>
+      <TabList role="tablist" aria-label={t('组件类型','Component')} overflow="visible" value={example} onChange={select}>
         {Object.entries(samples).map(([value,label])=><Tab key={value} id={group+'-tab-'+value}
           panelId={group+'-panel-'+value} value={value} label={label}/>)}
       </TabList>

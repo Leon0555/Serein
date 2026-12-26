@@ -77,9 +77,9 @@ export function themeColors(d:Design):ThemeColors {
   const p=selected(d.theme)
   return {
     light:{accent:p.accent,onAccent:'#FFFFFF',base:'#FFFFFF',panel:'#F8F8F9',rail:p.light,
-      stroke:'#E7E7EB',ink:'#1F2025',muted:'#67686F',field:'#B4B5BD'},
+      stroke:'#E7E7EB',ink:'#1F2025',muted:'#67686F',field:'#868791'},
     dark:{accent:p.night,onAccent:'#1C181B',base:'#19191B',panel:'#222225',rail:p.dark,
-      stroke:'#36363B',ink:'#F3F3F5',muted:'#B2B2BD',field:'#666671'},
+      stroke:'#36363B',ink:'#F3F3F5',muted:'#B2B2BD',field:'#7D7E87'},
   }
 }
 

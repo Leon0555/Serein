@@ -201,6 +201,7 @@ test('Atelier · Windows Electron round trip',{skip:process.platform!=='win32',t
       await page.getByRole('dialog').locator('input').fill('夏日海风')
       assert.ok(await button('保存').isDisabled())
       await button('取消').click()
+      await button('放弃修改').click()
       await radio('落日').click();await nav('我的预设')
       await button('删除预设 夏日海风').click()
       await button('撤销').click()

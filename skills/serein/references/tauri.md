@@ -1,6 +1,6 @@
 # 在 Windows 上创建 Tauri + Rust 应用
 
-适用于 Serein 1.1.0 至 1.3.0 和 Windows 11 x64。React 和 Astryx 负责页面，Rust 负责命令、窗口和托盘，系统 WebView2 负责渲染。Atelier 可继续独立使用。
+适用于 Serein 1.1.0 至 1.4.0 和 Windows 11 x64。React 和 Astryx 负责页面，Rust 负责命令、窗口和托盘，系统 WebView2 负责渲染。Atelier 可继续独立使用。
 
 ## 建立工程
 

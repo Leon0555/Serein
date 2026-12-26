@@ -16,9 +16,10 @@
     "kit": "node tools/kit.mjs",
     "test:kit": "node tools/baseline.mjs && node --test --test-concurrency=1 tests/kit/*.test.mjs",
     "serein": "node skills/serein/scripts/serein.mjs",
+    "test:examples": "node tests/kit/examples.mjs",
     "test:standalone": "node tests/kit/standalone.mjs",
     "portable": "pnpm --filter @serein/atelier build && node tools/atelier-windows.mjs",
     "test:portable": "node --test tests/portable.test.mjs"
   },
-  "version": "1.3.0"
+  "version": "1.4.0"
 }

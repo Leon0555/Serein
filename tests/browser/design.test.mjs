@@ -15,7 +15,7 @@ function compile(...files) {
     { cwd: import.meta.dirname, windowsHide: true, stdio: 'inherit' })
 }
 compile('../../packages/tokens/src/index.ts')
-const { designTokens, decodeTheme, defaults, variables, themeColors, exportDesign } = require(join(out, 'index.js'))
+const { designTokens, decodeTheme, defaults, variables, themeColors, exportDesign, themes, contrast } = require(join(out, 'index.js'))
 
 const old = { theme: 'ocean', mode: 'system', density: 'compact', card: 17, control: 8, motion: 'soft', shadows: false }
 function read(file) {
@@ -38,6 +38,17 @@ test('Atelier legacy presets resolve to typed design values without trusting sto
   assert.equal(variables(d, true, true)['--motion'], '0ms')
   assert.equal(variables(d, false)['--card-depth'], 'none')
   assert.equal(variables(d, false)['--radius-card'], '17px')
+})
+
+test('Unfocused field edges stay visible on default surfaces in every palette', () => {
+  for (const {id} of themes) {
+    for (const [scheme, colors] of Object.entries(designTokens({...defaults, theme:id}).colors)) {
+      for (const surface of ['base', 'panel', 'rail', 'elevated', 'fill']) {
+        const ratio = contrast(colors.field, colors[surface])
+        assert.ok(ratio >= 3, [id, scheme, surface, ratio.toFixed(2)].join(' '))
+      }
+    }
+  }
 })
 
 const custom = themeColors(defaults)

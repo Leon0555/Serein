@@ -5,7 +5,7 @@
   --font: "Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;
   --ink: #1f2025; --muted: #67686f; --nav-ink: #494b53;
   --base: #fff; --elevated: #fff; --panel: #f8f8f9; --hairline: #e7e7eb;
-  --separator: #e7e7ea; --field-stroke: #b4b5bd; --fill: #ededf0;
+  --separator: #e7e7ea; --field-stroke: #868791; --fill: #ededf0;
   --soft: #f1f1f3; --hovered: #1515210d; --on-accent: white;
   --wash: color-mix(in srgb,var(--accent) 10%,var(--base));
   --depth: 0 8px 24px #1717250c,0 2px 5px #17172508;
@@ -16,7 +16,7 @@
   --positive:#75d3b0;--negative:#ff989e;--warning:#ffcf80;
   --ink:#f3f3f5; --muted:#b2b2bd; --nav-ink:#d2d2db;
   --base:#19191b; --elevated:#2a2a2e; --panel:#222225; --hairline:#36363b;
-  --separator:#38383e; --field-stroke:#666671; --fill:#343438;
+  --separator:#38383e; --field-stroke:#7d7e87; --fill:#343438;
   --soft:#303034; --hovered:#ffffff0e; --on-accent:#1c181b;
   --wash:color-mix(in srgb,var(--accent) 16%,var(--base));
   --depth:0 10px 24px #0002,0 2px 6px #0002;

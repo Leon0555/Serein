@@ -30,19 +30,21 @@ export function SavePreset({presets,design,close,save,editing,warnings}:{
   const message= !input ? t('请输入预设名称',"Enter a preset name.") : input.length>32 ? t('名称最多 32 个字符',"Use up to 32 characters.") :
     presets.some(p=>p.name===input)?t('名称已存在，请换一个名称',"This name is taken. Choose another."):''
   const submit=()=>{if(!message&&!save(input,apply))fail(true)}
-  return <Modal title={editing?t('保存主题','Save theme'):t('保存预设',"Save preset")} close={close}>
-    <Cover design={design}/>
-    <TextInput label={t('预设名称',"Preset name")} value={value} onChange={setValue} hasAutoFocus
-      status={message?{type:'error',message}:undefined} onEnter={submit}/>
-    {editing&&<>
-      {warnings>0&&<p role="status" className="promote-warn">{t(warnings+' 组文字对比度偏低。建议先保留为预设。',warnings+' contrast checks need attention. Consider saving without applying.')}</p>}
-      <Switch value={apply} onChange={choose} label={t('同时应用到工作台','Apply to workbench')}/>
+  return <Modal title={editing?t('保存主题','Save theme'):t('保存预设',"Save preset")} close={close} dirty={value !== free || apply !== !warnings}>
+    {cancel => <>
+      <Cover design={design}/>
+      <TextInput label={t('预设名称',"Preset name")} value={value} onChange={setValue} hasAutoFocus
+        status={message?{type:'error',message}:undefined} onEnter={submit}/>
+      {editing&&<>
+        {warnings>0&&<p role="status" className="promote-warn">{t(warnings+' 组文字对比度偏低。建议先保留为预设。',warnings+' contrast checks need attention. Consider saving without applying.')}</p>}
+        <Switch value={apply} onChange={choose} label={t('同时应用到工作台','Apply to workbench')}/>
+      </>}
+      {failed&&<div role="alert" className="editor-error">{t('未能保存到本机。已保留输入，请检查存储空间后重试。','Could not save locally. Your input is intact. Check local storage and try again.')}</div>}
+      <div className="actions">
+        <Button label={t('取消',"Cancel")} onClick={cancel}/>
+        <Button label={t('保存',"Save")} isDisabled={!!message} variant="primary" onClick={submit}/>
+      </div>
     </>}
-    {failed&&<div role="alert" className="editor-error">{t('未能保存到本机。已保留输入，请检查存储空间后重试。','Could not save locally. Your input is intact. Check local storage and try again.')}</div>}
-    <div className="actions">
-      <Button label={t('取消',"Cancel")} onClick={close}/>
-      <Button label={t('保存',"Save")} isDisabled={!!message} variant="primary" onClick={submit}/>
-    </div>
   </Modal>
 }
 

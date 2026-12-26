@@ -6,31 +6,22 @@ import { CompactLayout, ConversationLayout, DashboardLayout, SplitLayout } from 
 
 type Item = { id: string; title: string; done: boolean }
 const store = 'app.items.v1'
-function load(): Item[] {
+function load(): Item[] | undefined {
   try {
-    const records = JSON.parse(localStorage.getItem(store) ?? 'null')
+    const records = JSON.parse(localStorage.getItem(store) ?? '[]')
     if (Array.isArray(records) && records.every(row => row && typeof row.id === 'string'
         && typeof row.title === 'string' && typeof row.done === 'boolean')) return records
-  } catch { /* Invalid example data does not block preferences. */ }
-  return []
+  } catch { /* Never replace unreadable data with an empty list. */ }
+  return undefined
 }
 
-export function Workspace({ layout, notify }: { layout: string; notify: Notice }) {
-  const { t } = useSerein()
+// Keep the current model alive across page changes, including pending undo actions.
+export function useItems() {
   const [items, set] = useState(load)
   const [failed, fail] = useState(false)
-  const [selected, select] = useState('')
-  const [draft, edit] = useState('')
-  const [open, show] = useState(false)
-  const [error, problem] = useState('')
-  const active = items.find(row => row.id === selected) ?? items[0]
-  const count = items.filter(row => row.done).length
-  const addLabel = t('添加','Add')
-  const label = t('事项名称','Item name')
-  const completed = t('已完成','Completed'), pending = t('待办','Open')
-  const close = () => { show(false); edit(''); problem('') }
   function save(next: Item[]) {
     try {
+      if (!load()) { fail(true); return false }
       localStorage.setItem(store, JSON.stringify(next))
       set(next)
       fail(false)
@@ -40,6 +31,27 @@ export function Workspace({ layout, notify }: { layout: string; notify: Notice }
       return false
     }
   }
+  return { items: items ?? [], unreadable: !items, reload: () => set(load()), failed, save }
+}
+
+export function Workspace({ layout, notify, records }: {
+  layout: string; notify: Notice; records: ReturnType<typeof useItems>
+}) {
+  const { t } = useSerein()
+  const { items, save, failed } = records
+  const [selected, select] = useState('')
+  const [draft, edit] = useState('')
+  const [open, show] = useState(false)
+  const [error, problem] = useState('')
+  if (records.unreadable) return <StatusPanel status="error"
+    title={t('暂时无法读取本机清单', 'Could not read the local list')}
+    action={<Button label={t('重试', 'Retry')} onClick={records.reload} />} />
+  const active = items.find(row => row.id === selected) ?? items[0]
+  const count = items.filter(row => row.done).length
+  const addLabel = t('添加','Add')
+  const label = t('事项名称','Item name')
+  const completed = t('已完成','Completed'), pending = t('待办','Open')
+  const close = () => { show(false); edit(''); problem('') }
   function add() {
     const title = draft.trim()
     if (!title || title.length > 80) return problem(t('请输入 1 至 80 个字符','Enter 1–80 characters'))
@@ -51,16 +63,19 @@ export function Workspace({ layout, notify }: { layout: string; notify: Notice }
     save(items.map(item => item.id === row.id ? { ...item, done: !item.done } : item))
   }
   function remove(row: Item) {
-    const index = items.indexOf(row)
+    const nextId = items[items.findIndex(item => item.id === row.id) + 1]?.id
     if (save(items.filter(item => item.id !== row.id))) {
       notify(t('已删除','Removed') + ' · ' + row.title, () => {
         const current = load()
-        if (current.some(item => item.id === row.id || item.title === row.title)) {
-          notify(t('已存在同名事项','This item already exists'))
-          return
+        if (!current) return false
+        if (current.some(item => item.id === row.id)) return true
+        if (current.some(item => item.title === row.title)) {
+          notify(t('已有同名事项，请先移除冲突项','An item with this name already exists'))
+          return false
         }
-        current.splice(index, 0, row)
-        save(current)
+        const next = current.findIndex(item => item.id === nextId)
+        current.splice(next === -1 ? current.length : next, 0, row)
+        return save(current)
       })
     }
   }
@@ -109,14 +124,18 @@ export function Workspace({ layout, notify }: { layout: string; notify: Notice }
     if (layout === 'dashboard') return <DashboardLayout label={t('进度','Progress')} metrics={
       [pending,completed].map((label,i) => <div className="surface metric" key={label}>
         <span>{label}</span><strong>{i ? count : items.length-count}</strong></div>)}>
-      <DataGrid id="items" label={t('事项表','Items table')} rows={items} rowKey={row => row.id}
-        toolbar={start} empty={empty} height={290} columns={[
-          { key:'title', label, width:290 },
-          { key:'done', label: t('状态','Status'), render:row =>
-            <Button label={row.done ? completed : pending} variant="text" onClick={() => toggle(row)} /> },
-          { key:'remove', label:t('操作','Action'), sortable:false, render:row =>
-            <Button label={t('删除','Remove')} variant="ghost" onClick={() => remove(row)} /> },
-        ]} />
+      <DataGrid id="items" label={t('事项表','Items table')}
+        rows={items.map(item => ({item, title:item.title, status:item.done ? completed : pending}))}
+        rowKey={row => row.item.id} toolbar={start} empty={empty} height={290}
+        columns={[{key:'title', label, width:290}, {key:'status', label:t('状态','Status')}]}
+        rowActions={{
+          describe:row => row.title,
+          items:({item}) => [
+            {label:item.done ? t('重新打开','Reopen') : t('完成','Complete'), onClick:() => toggle(item)},
+            {type:'divider'},
+            {label:t('删除','Remove'), variant:'destructive', onClick:() => remove(item)},
+          ],
+        }} />
     </DashboardLayout>
     if (layout === 'conversation') return <ConversationLayout label={t('记录','Journal')}
       composer={<>{field}<Button label={t('记下','Save')} icon={<BookOpen />} variant="primary" onClick={add} /></>}>
@@ -128,11 +147,13 @@ export function Workspace({ layout, notify }: { layout: string; notify: Notice }
     {view()}
     {!open && message}
     {open && <Modal title={t('添加事项','Add item')} close={close} dirty={!!draft} size="sm">
-      {field}{message}
-      <div className="actions">
-        <Button label={t('取消','Cancel')} onClick={close} />
-        <Button label={addLabel} variant="primary" onClick={add} />
-      </div>
+      {cancel => <>
+        {field}{message}
+        <div className="actions">
+          <Button label={t('取消','Cancel')} onClick={cancel} />
+          <Button label={addLabel} variant="primary" onClick={add} />
+        </div>
+      </>}
     </Modal>}
   </div>
 }

@@ -1,6 +1,6 @@
 # 在 React 项目中复用 Serein
 
-**Serein 1.3.0　·　组件与工作区接入**　[跨技术栈设计值](design.md)
+**Serein 1.4.0 预览　·　组件与工作区接入**　[跨技术栈设计值](design.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
@@ -51,6 +51,8 @@ createRoot(document.getElementById('root')!).render(
 
 ## 组件库里可以直接试什么
 
+本页预览的新增组合需要 1.4.0 开发版。已发布的 1.3.0 下载包保持原样，示例不会自动覆盖已有应用的源码。
+
 进入「组件库」，用左右方向键切换标签，按 Home 或 End 到首尾。表中带链接的示例直接展示运行中的 TSX 源文件。在页面根部挂载 `SereinProvider` 并引入样式后，复制到独立的 `.tsx` 文件即可。示例用 `lucide-react` 提供图标，默认模板已包含该依赖。
 
 | 示例 | 可以亲自试的操作 | 主要组件 |
@@ -65,10 +67,14 @@ createRoot(document.getElementById('root')!).render(
 | [操作菜单](../apps/atelier/src/recipes/menu.tsx) | 用键盘打开菜单、标为完成，按 Esc 返回 | `DropdownMenu`、`StatusDot`、`Tooltip`、`Kbd` |
 | [分页](../apps/atelier/src/recipes/paging.tsx) | 用页码或箭头翻阅最近文件，在首尾页检查按钮边界 | `Pagination` |
 | [树形列表](../apps/atelier/src/recipes/tree.tsx) | 用方向键展开、收起和移动，按 Enter 选中文件并查看路径 | `TreeList` |
-| 弹窗 | 关闭并回到触发按钮 | `Modal` |
+| [组合表单](../apps/atelier/src/recipes/fields.tsx) | 输入归档名称和保留天数，尝试错误、禁用和失败重试 | `FormLayout`、`InputGroup`、`InputGroupText` |
+| [筛选记录](../apps/atelier/src/recipes/filters.tsx) | 试闰日、单边区间、倒序日期，搜索分类并清除 | `DateRangeField`、`Selector` |
+| [管理记录](../apps/atelier/src/recipes/records.tsx) | 右键或 Shift+F10 打开行菜单，查看详情，批量归档和撤销 | `DataGrid`、`Drawer`、`DrawerHeader` |
+| [确认与撤销](../apps/atelier/src/recipes/decisions.tsx) | 连续移入回收站，逐项撤销。清空前先确认，失败可以重试 | `ConfirmDialog`、`Toast`、`useNotices` |
+| 弹窗 | 关闭并回到触发按钮。在布局示例中试用草稿保护 | `Modal` |
 | 页面状态 | 切换八种状态，尝试从错误中恢复 | `StatusPanel` |
 
-1.3.0 新增的四组示例都从 `@serein/ui` 导入。项目仍使用旧版本时，请先[核对版本并升级](reuse.md#升级回退与交付)。
+四个新增场景和原有示例都从 `@serein/ui` 导入。项目仍使用旧版本时，请先[核对版本并升级](reuse.md#升级回退与交付)。
 
 - 日期时间按本地日历与时钟展示。输入无效时收起上一次的结果，修正后恢复预览。示例不会安排系统提醒。
 - 文件选择支持 PNG、JPG 和 WebP，每次最多 3 张，每张最多 5 MB。示例只显示文件名、数量和大小，不读取或上传图片内容。
@@ -111,6 +117,8 @@ createRoot(document.getElementById('root')!).render(
 
 [DataGrid](../packages/ui/src/grid.tsx) 基于 Astryx Table。`id` 决定列偏好的存储键，`rowKey` 使用稳定记录标识，不能用当前排序后的下标。列名可随语言变更，列 `key` 保持稳定。首列保留，最后一列使用剩余宽度。可调整列宽、显隐、排序和多选，按需固定首列。
 
+1.4.0 的 `rowActions` 只需提供可读的 `describe(row)` 和 `items(row)`。行尾按钮、右键与 Shift+F10 共用这组操作。选中文字时保留系统菜单。查看详情只保存记录 ID，使抽屉始终从当前数据读取。批量处理用当前筛选结果和选择集的交集，筛选范围改变时清空旧选择。详见[管理记录](../apps/atelier/src/recipes/records.tsx)。
+
 普通文本表格默认从 100 行启用虚拟滚动。用 `cellClass` 着色，使用 `compare` 为带单位的显示值提供数值排序。包含 `render` 的自定义列使用常规渲染。超大数据若必须使用自定义内容，先分批提供数据。
 
 仅在用户改变筛选条件时更新 `filterKey`。主动排序和筛选会回到首条结果。数据源持续刷新时保持键值不变，保留可见位置。列设置存于 `serein.grid.v1.<id>`，不在该键保存业务内容。
@@ -126,6 +134,6 @@ createRoot(document.getElementById('root')!).render(
 
 ## 如何检查
 
-在仓库根目录先执行 `pnpm build`。`pnpm test:browser` 检查普通页面及独立构建，`pnpm test:desktop` 检查桌面交互和窗口。浏览器示例的构建过程会拒绝引入 Atelier 或 Electron 的运行时代码。
+在仓库根目录执行 `pnpm kit` 后，`pnpm test:examples` 会将这些 TSX 示例放入独立生成的项目，检查公开类型和实际页面。运行以下回归前先执行 `pnpm build`。`pnpm test:browser` 检查普通页面及独立构建，`pnpm test:desktop` 检查桌面交互和窗口。浏览器示例的构建过程会拒绝引入 Atelier 或 Electron 的运行时代码。
 
 独立模板、既有页面与版本切换的检查见 [1.0.0 实测](preview/1.0.0/README.md)。

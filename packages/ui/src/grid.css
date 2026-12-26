@@ -6,3 +6,5 @@
 .sr-table-frame :where(tr:not([aria-hidden="true"])>td:not([colspan])){height:var(--row);font-size:13px}
 .sr-col-settings .range{width:min(55%,250px)}
 .sr-grid [role=alert]{color:var(--negative)}
+.sr-table-frame .sr-action-cell{padding:0;text-align:center;overflow:visible}
+.sr-table-frame tbody tr:has(>.sr-action-cell){user-select:text}

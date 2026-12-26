@@ -22,11 +22,12 @@
 .about{display:flex;align-items:center;padding:20px;gap:16px}
 .about img{width:54px;height:54px}
 .about p{margin-top:3px!important}
-/* Keep the tab label, focus ring and indicator on the same Astryx inset. */
-.library-tabs{min-width:0;--spacing-3:clamp(6px,4cqw - 27px,12px)}
-@container body-area (width < 815px){
-  .library-tabs{--spacing-3:5px}
-  .library-tabs [role=tablist]{column-gap:1px}
+/* Keep all examples discoverable at the minimum window size. */
+.library-tabs{min-width:0;--spacing-3:6px}
+.library-tabs [role=tablist]{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px 3px}
+.library-tabs [role=tab]{min-width:0;justify-content:center;min-height:34px}
+@container body-area (width < 900px){
+  .library-tabs{--spacing-3:3px}
   .library-tabs [role=tab]{font-size:.8125rem}
 }
 .state-sample{min-height:292px}

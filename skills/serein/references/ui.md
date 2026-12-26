@@ -19,6 +19,13 @@
 
 ## 选组件
 
+在 1.4.0 及以后的项目中，优先复用下面四种组合。升级现有项目先用 `inspect` 核对实际版本。保留现有宿主和业务代码。
+
+- 记录管理用 `DataGrid` 的 `rowActions` 统一行菜单、右键和 Shift+F10。通过 `filterKey` 重置滚动位置，筛选时同步清除上次的选择。批量操作限当前结果。用 `Drawer` 与 `DrawerHeader` 展示详情，保留列表和搜索词。
+- 组合表单用 `FormLayout`、`InputGroup`、`InputGroupText` 关联标签、字段和单位。失败保留原输入，聚焦首个错误。
+- 区间筛选用 `DateRangeField` 和 `onInvalidChange`，两端包含在内，允许只填一端。单选搜索用 `Selector` 配 `hasSearch`、`hasClear`，记得提供无匹配结果的文案。
+- 有修改时用 `<Modal dirty={changed} close={close}>{cancel => …}</Modal>` 的 `cancel` 处理取消按钮，提交成功才直接关闭。可恢复删除用 `useNotices` 与 `Toast`。撤销回调读取最新数据，失败返回 `false` 供重试。不可恢复操作用 `ConfirmDialog`，成功后再清理与操作相关的撤销记录。
+
 | 从哪里取 | 常用 API |
 | --- | --- |
 | `@serein/ui` | `Button` 用 `label`、`variant`、`onClick`。输入用 `TextInput`，开关用 `Switch`，受控字段都用 `value`、`onChange(value)`。保持 label 可访问。 |

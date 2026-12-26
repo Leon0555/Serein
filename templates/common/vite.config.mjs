@@ -35,7 +35,7 @@ export default defineConfig({
           // Ignore drive, project and pnpm store directory names when assigning chunks.
           id = '/' + id.split('/node_modules/').at(-1)
           if (id.includes('/@astryxdesign/')) {
-            if (id.includes('/Table/')) return
+            if (id.includes('/Table/')) return 'astryx-table'
             if (/\/(theme|i18n|locales|gestures|motion|keyboard|utils|icons)\//.test(id)) return 'astryx-base'
           }
           if (id.includes('/react-dom/') || id.includes('/react/') || id.includes('/scheduler/')) return 'react'
