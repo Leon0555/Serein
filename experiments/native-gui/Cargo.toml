@@ -1,0 +1,35 @@
+[package]
+name = "serein-native-lab"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+autobins = false
+default-run = "serein-native-lab"
+
+[features]
+default = ["egui"]
+egui = ["dep:eframe"]
+iced = ["dep:iced"]
+
+[[bin]]
+name = "serein-native-lab"
+path = "src/desktop.rs"
+required-features = ["egui"]
+
+[[bin]]
+name = "serein-iced-check"
+path = "src/main.rs"
+required-features = ["iced"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+uuid = { version = "1", features = ["v4"] }
+eframe = { version = "=0.38.1", optional = true, default-features = false, features = ["glow", "accesskit", "system_fonts", "default_fonts", "clipboard"] }
+iced = { version = "=0.14.0", optional = true, default-features = false, features = ["tiny-skia", "thread-pool", "advanced", "advanced-shaping", "crisp"] }
+
+[profile.release]
+opt-level = "s"
+strip = true
