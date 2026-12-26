@@ -28,7 +28,7 @@ fn ease(elapsed: f32, [x1, y1, x2, y2]: [f32; 4]) -> f32 {
     point((lo + hi) * 0.5, y1, y2)
 }
 
-pub(super) fn towards(ui: &Ui, a: Appearance, id: Id, target: f32, duration_scale: f32) -> f32 {
+pub fn towards(ui: &Ui, a: Appearance, id: Id, target: f32, duration_scale: f32) -> f32 {
     let now = ui.input(|i| i.time);
     let frame = ui.ctx().cumulative_frame_nr();
     let seconds = a.soft_ms as f32 / 1000.0 * duration_scale;
@@ -78,12 +78,12 @@ pub(super) fn setup(ctx: &egui::Context, a: Appearance) {
     });
 }
 
-pub(super) struct Feedback {
+pub struct Feedback {
     pub hot: f32,
     pub down: f32,
 }
 
-pub(super) fn feedback(ui: &Ui, a: Appearance, id: Id, response: &egui::Response) -> Feedback {
+pub fn feedback(ui: &Ui, a: Appearance, id: Id, response: &egui::Response) -> Feedback {
     let down = response.is_pointer_button_down_on();
     Feedback {
         hot: towards(

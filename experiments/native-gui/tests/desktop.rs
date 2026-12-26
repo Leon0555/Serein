@@ -1,6 +1,6 @@
 #![cfg(feature = "egui")]
 
-use eframe::egui::{
+use serein_native::egui::{
     self, Event, Key, Modifiers, RawInput,
     accesskit::{Role, TreeUpdate},
 };

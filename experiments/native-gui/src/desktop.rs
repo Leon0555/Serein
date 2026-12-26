@@ -1,6 +1,6 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
-use eframe::egui;
+use serein_native::{eframe, egui};
 use serein_native_lab::Desktop;
 use std::{env, path::PathBuf};
 

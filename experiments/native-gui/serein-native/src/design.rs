@@ -13,7 +13,7 @@ mod ocean;
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
-pub(crate) enum Preset {
+pub enum Preset {
     #[default]
     Sunset,
     Ocean,

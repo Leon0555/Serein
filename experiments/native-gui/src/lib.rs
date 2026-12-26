@@ -2,11 +2,9 @@
 mod native;
 #[cfg(feature = "egui")]
 pub use native::Desktop;
-mod design;
-
-pub use design::Appearance;
-use design::Preset;
 use serde::{Deserialize, Serialize};
+pub use serein_native::Appearance;
+use serein_native::Preset;
 use std::{
     fs, io,
     path::{Path, PathBuf},

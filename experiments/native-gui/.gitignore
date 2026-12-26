@@ -1,1 +1,2 @@
-/target/
+target/
+/serein-native/Cargo.lock

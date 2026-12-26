@@ -9,7 +9,7 @@ default-run = "serein-native-lab"
 
 [features]
 default = ["egui"]
-egui = ["dep:eframe", "dep:fontique", "dep:raw-window-handle", "dep:windows-sys"]
+egui = ["serein-native/egui"]
 iced = ["dep:iced"]
 
 [[bin]]
@@ -23,19 +23,12 @@ path = "src/main.rs"
 required-features = ["iced"]
 
 [dependencies]
+serein-native = { path = "serein-native", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3"
 uuid = { version = "1", features = ["v4"] }
-eframe = { version = "=0.38.1", optional = true, default-features = false, features = ["glow", "accesskit", "system_fonts", "default_fonts", "clipboard"] }
 iced = { version = "=0.14.0", optional = true, default-features = false, features = ["tiny-skia", "thread-pool", "advanced", "advanced-shaping", "crisp"] }
-
-[target.'cfg(windows)'.dependencies]
-fontique = { version = "0.13.0", optional = true, default-features = false, features = ["system", "fontconfig-dlopen"] }
-raw-window-handle = { version = "0.6.2", optional = true }
-windows-sys = { version = "0.61.2", optional = true, features = [
-    "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging",
-] }
 
 [profile.release]
 opt-level = "s"

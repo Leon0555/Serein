@@ -49,7 +49,7 @@ jobs:
         id: cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          key: serein-native-x64-${{ steps.rust.outputs.version }}-${{ hashFiles('experiments/native-gui/Cargo.lock') }}
+          key: serein-native-x64-${{ steps.rust.outputs.version }}-${{ hashFiles('experiments/native-gui/Cargo.lock', 'experiments/native-gui/palette/Cargo.lock') }}
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
@@ -73,6 +73,31 @@ jobs:
         with:
           name: serein-native-lab-win-x64
           path: experiments/native-gui/target/preview/*
+          if-no-files-found: error
+          retention-days: 10
+      - name: Test and build Palette with only the shared crate
+        working-directory: experiments/native-gui
+        shell: pwsh
+        run: |
+          $isolated = Join-Path $env:RUNNER_TEMP 'serein-consumer'
+          foreach ($name in 'palette', 'serein-native') {
+            $dest = New-Item -ItemType Directory -Path (Join-Path $isolated $name)
+            Copy-Item -LiteralPath "$name/Cargo.toml" -Destination $dest.FullName
+            Copy-Item -LiteralPath "$name/src" -Destination $dest.FullName -Recurse
+          }
+          Copy-Item -LiteralPath palette/Cargo.lock -Destination "$isolated/palette"
+          $manifest = Join-Path $isolated 'palette/Cargo.toml'
+          cargo test --locked --release --manifest-path $manifest --target-dir target
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          cargo build --locked --release --manifest-path $manifest --target-dir target
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node portable.mjs --palette
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          Get-FileHash target/preview-palette/*.exe | Format-List
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: serein-palette-win-x64
+          path: experiments/native-gui/target/preview-palette/*
           if-no-files-found: error
           retention-days: 10
       - name: Save Rust dependencies

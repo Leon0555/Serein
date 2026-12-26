@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 const root = resolve(import.meta.dirname, '../..')
 const require = createRequire(join(root, 'tests/browser/package.json'))
 const out = join(root, '.cache/native-design')
-const target = join(import.meta.dirname, 'src/generated')
+const target = join(import.meta.dirname, 'serein-native/src/generated')
 execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '--outDir', out,
   '--strict', '--target', 'ES2023', '--module', 'commonjs', '--skipLibCheck',
   'packages/tokens/src/index.ts'], { cwd: root, windowsHide: true, stdio: 'inherit' })

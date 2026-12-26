@@ -2728,18 +2728,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "serein-native-lab"
+name = "serein-native"
 version = "0.1.0"
 dependencies = [
  "eframe",
  "fontique",
- "iced",
  "raw-window-handle",
  "serde",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "serein-native-lab"
+version = "0.1.0"
+dependencies = [
+ "iced",
+ "serde",
  "serde_json",
+ "serein-native",
  "tempfile",
  "uuid",
- "windows-sys 0.61.2",
 ]
 
 [[package]]

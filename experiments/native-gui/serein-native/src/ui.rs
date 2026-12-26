@@ -1,0 +1,261 @@
+//! Shared desktop presentation. All application state and actions stay with the caller.
+mod forms;
+pub mod motion;
+mod rows;
+mod symbols;
+mod typography;
+#[cfg(windows)]
+mod window;
+
+pub use forms::{Composition, Field, dialog, footer, guard_ime};
+pub use rows::{Row, RowAction, Selection, list};
+
+use crate::{Appearance, Preset};
+use eframe::egui::{
+    self, Align, Color32, FontId, Frame, Layout, Margin, Response, RichText, Sense, Stroke, Ui,
+    WidgetInfo, accesskit, vec2,
+};
+
+/// One per native window. The renderer can also run headless without calling sync.
+#[derive(Default)]
+pub struct Surface {
+    #[cfg(windows)]
+    window: window::Window,
+    reduced: bool,
+}
+
+impl Surface {
+    pub fn install(&self, ctx: &egui::Context, preset: Preset) {
+        let a = preset.resolve(false, self.reduced);
+        typography::install(ctx, a);
+        motion::setup(ctx, a);
+    }
+
+    /// Call before painting, with the active preset. OS settings are read only.
+    pub fn sync(&mut self, ui: &Ui, frame: &eframe::Frame, preset: Preset) {
+        #[cfg(windows)]
+        {
+            let a = preset.resolve(ui.ctx().system_theme() == Some(egui::Theme::Dark), false);
+            let reduced = self.window.sync(frame, a, ui.input(|i| i.focused));
+            if reduced != self.reduced {
+                self.reduced = reduced;
+                motion::setup(ui.ctx(), preset.resolve(a.dark, reduced));
+            }
+        }
+        #[cfg(not(windows))]
+        let _ = (ui, frame, preset);
+    }
+
+    pub fn appearance(&self, ui: &Ui, preset: Preset) -> Appearance {
+        preset.resolve(
+            ui.ctx().system_theme() == Some(egui::Theme::Dark),
+            self.reduced || ui.style().animation_time <= 0.0,
+        )
+    }
+}
+
+pub fn page<R>(ui: &mut Ui, a: Appearance, blocked: bool, body: impl FnOnce(&mut Ui) -> R) -> R {
+    ui.style_mut().visuals.override_text_color = Some(color(a.ink));
+    ui.style_mut().animation_time = a.soft_ms as f32 / 1000.0;
+    if a.soft_ms == 0 {
+        ui.style_mut().scroll_animation = egui::style::ScrollAnimation::none();
+    }
+    ui.spacing_mut().item_spacing = vec2(10.0, 8.0);
+    Frame::new()
+        .fill(color(a.rail))
+        .inner_margin(Margin::symmetric(20, 12))
+        .show(ui, |ui| {
+            ui.set_min_size(ui.available_size());
+            if blocked {
+                ui.disable();
+            }
+            ui.spacing_mut().interact_size.y = a.button as f32;
+            body(ui)
+        })
+        .inner
+}
+
+pub fn header(ui: &mut Ui, a: Appearance, label: &str, actions: impl FnOnce(&mut Ui)) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().interact_size.y = (a.title as f32 * a.line_height).ceil();
+        ui.label(
+            RichText::new(label)
+                .font(FontId::new(
+                    a.title as f32,
+                    egui::TextStyle::Heading.resolve(ui.style()).family,
+                ))
+                .color(color(a.ink)),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), actions);
+    });
+    ui.add_space(4.0);
+}
+
+#[derive(Clone, Copy)]
+pub enum Icon {
+    Plus,
+    Sliders,
+    Back,
+    Undo,
+    Pencil,
+    Trash,
+    Copy,
+    Check,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Button {
+    Primary,
+    Secondary,
+    Quiet,
+    Accent,
+    Danger,
+}
+
+pub fn focus_ring(ui: &Ui, a: Appearance, response: &Response) {
+    if response.has_focus() {
+        ui.painter().rect_stroke(
+            response.rect.expand(2.0),
+            a.control_radius as u8,
+            Stroke::new(1.5, color(a.accent)),
+            egui::StrokeKind::Outside,
+        );
+    }
+}
+
+/// Decode the 0xRRGGBBAA format emitted by the Serein design exporter.
+pub fn color(value: u32) -> Color32 {
+    let [r, g, b, a] = value.to_be_bytes();
+    Color32::from_rgba_unmultiplied(r, g, b, a)
+}
+
+pub fn card(a: Appearance) -> Frame {
+    let mut frame = Frame::new()
+        .inner_margin(a.padding as i8)
+        .fill(color(a.elevated))
+        .stroke(Stroke::new(1.0, color(a.stroke)))
+        .corner_radius(a.card_radius as u8);
+    if let Some((c, y, blur)) = a.shadow {
+        frame = frame.shadow(egui::epaint::Shadow {
+            offset: [0, y as i8],
+            blur: blur as u8,
+            spread: 0,
+            color: color(c),
+        });
+    }
+    frame
+}
+
+pub fn mark(p: &egui::Painter, center: egui::Pos2, a: Appearance, fraction: f32, hot: f32) {
+    let accent = color(a.accent);
+    if fraction < 1.0 {
+        let ink = color(a.muted).lerp_to_gamma(accent, hot.max(fraction));
+        // The hollow rim and solid disk overlap as the mark fills. Dissolve the rim
+        // before the last frame instead of dropping two antialiased edges at once.
+        let rim = ink.gamma_multiply(1.0 - fraction * fraction);
+        p.circle_stroke(center, 7.7, (1.4, rim));
+    }
+    if fraction > 0.0 {
+        p.circle_filled(center, 8.5 * fraction, accent);
+    }
+    let tick = ((fraction - 0.34) / 0.66).clamp(0.0, 1.0);
+    if tick > 0.0 {
+        let start = center + vec2(-4.0, 0.0);
+        let elbow = center + vec2(-1.3, 2.8);
+        let end = center + vec2(4.0, -3.1);
+        let path = if tick <= 0.33 {
+            vec![start, start.lerp(elbow, tick / 0.33)]
+        } else {
+            vec![start, elbow, elbow.lerp(end, (tick - 0.33) / 0.67)]
+        };
+        p.add(egui::Shape::line(path, (1.6, color(a.on_accent))));
+    }
+}
+
+pub fn rule(ui: &mut Ui, a: Appearance) {
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
+    ui.painter()
+        .hline(rect.x_range(), rect.center().y, (1.0, color(a.separator)));
+}
+
+pub fn title(ui: &mut Ui, a: Appearance, label: &str) {
+    ui.label(
+        RichText::new(label)
+            .font(egui::TextStyle::Heading.resolve(ui.style()))
+            .color(color(a.ink)),
+    );
+}
+
+pub fn button(
+    ui: &mut Ui,
+    a: Appearance,
+    label: &str,
+    kind: Button,
+    icon: Option<Icon>,
+) -> Response {
+    let primary = matches!(kind, Button::Primary | Button::Danger);
+    let accent = color(if kind == Button::Danger {
+        a.negative
+    } else {
+        a.accent
+    });
+    let font = FontId::proportional(a.body as f32);
+    let text = ui
+        .painter()
+        .layout_no_wrap(label.to_owned(), font, Color32::PLACEHOLDER);
+    let lead = if icon.is_some() { 22.0 } else { 0.0 };
+    let width = (text.size().x + lead + 26.0).max(64.0);
+    let (rect, response) = ui.allocate_exact_size(vec2(width, a.button as f32), Sense::click());
+    response.widget_info(|| WidgetInfo::labeled(accesskit::Role::Button, ui.is_enabled(), label));
+    let state = motion::feedback(ui, a, response.id, &response);
+    let ink = if primary {
+        color(a.on_accent)
+    } else if kind == Button::Accent {
+        accent
+    } else {
+        color(a.ink).lerp_to_gamma(accent, state.hot)
+    };
+    let p = ui.painter();
+    let radius = a.control_radius as u8;
+    let face = rect.shrink(state.down);
+    if primary {
+        let t = 0.09 * (state.hot + state.down);
+        p.rect_filled(face, radius, accent.lerp_to_gamma(color(a.ink), t));
+    } else if matches!(kind, Button::Quiet | Button::Accent) {
+        let fill = color(a.hovered).lerp_to_gamma(color(a.fill), state.down);
+        p.rect_filled(face, radius, fill.gamma_multiply(state.hot));
+    } else {
+        p.rect_filled(
+            face,
+            radius,
+            color(a.fill).lerp_to_gamma(color(a.ink), 0.05 * (state.hot + state.down)),
+        );
+    }
+    let start = rect.center() - vec2((text.size().x + lead) * 0.5, 0.0);
+    if let Some(icon) = icon {
+        symbols::action(p, start + vec2(7.0, 0.0), icon, ink);
+    }
+    p.galley_with_override_text_color(start + vec2(lead, -text.size().y * 0.5), text, ink);
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// A fixed-size card with top-down content, even in a horizontal split.
+pub fn panel<R>(
+    ui: &mut Ui,
+    a: Appearance,
+    size: egui::Vec2,
+    body: impl FnOnce(&mut Ui) -> R,
+) -> R {
+    let frame = card(a);
+    let inner = (size - frame.total_margin().sum()).max(egui::Vec2::ZERO);
+    ui.allocate_ui_with_layout(size, Layout::top_down(Align::Min), |ui| {
+        frame
+            .show(ui, |ui| {
+                ui.set_width(inner.x);
+                ui.set_height(inner.y);
+                body(ui)
+            })
+            .inner
+    })
+    .inner
+}

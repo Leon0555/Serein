@@ -6,12 +6,20 @@ import assert from 'node:assert/strict'
 
 const lab = import.meta.dirname
 const target = 'x86_64-pc-windows-msvc'
-const output = join(lab, 'target', 'preview')
+const palette = process.argv.includes('--palette')
+const project = palette ? join(lab, 'palette') : lab
+const app = palette ? 'serein-palette' : 'serein-native-lab'
+const output = join(lab, 'target', palette ? 'preview-palette' : 'preview')
 const cargo = (...args) => execFileSync('cargo', args, {
-  cwd: lab, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, windowsHide: true,
+  cwd: project, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, windowsHide: true,
 })
 const graph = JSON.parse(cargo('metadata', '--locked', '--format-version=1', '--filter-platform', target))
 const selected = new Set(graph.resolve.nodes.map(node => node.id))
+const local = graph.packages.filter(pkg => !pkg.source && selected.has(pkg.id))
+assert.deepEqual(local.map(pkg => pkg.name).sort(), ['serein-native', app].sort())
+const entry = local.find(pkg => pkg.id === graph.resolve.root)
+assert.equal(entry.name, app)
+if (palette) assert.deepEqual(entry.dependencies.map(dep => dep.name), ['serein-native'])
 const crates = graph.packages.filter(pkg => pkg.source && selected.has(pkg.id))
   .sort((a,b) => a.id.localeCompare(b.id,'en'))
 const names = crates.map(pkg => pkg.name)
@@ -49,9 +57,9 @@ assert(notices.includes('Boost Software License - Version 1.0'))
 console.log(crates.length + ' dependencies · embedded font licenses included')
 if (!process.argv.includes('--check')) {
   mkdirSync(output, { recursive: true })
-  const exe = 'serein-native-lab.exe'
+  const exe = app + '.exe'
   copyFileSync(join(lab, 'target', target, 'release', exe), join(output, exe))
   for (const file of ['LICENSE.md', 'TRADEMARKS.md']) copyFileSync(resolve(lab, '../..', file), join(output, file))
-  copyFileSync(join(lab, 'README.md'), join(output, 'README.md'))
+  copyFileSync(join(project, 'README.md'), join(output, 'README.md'))
   writeFileSync(join(output, 'THIRD-PARTY.txt'), notices)
 }

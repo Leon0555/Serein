@@ -1,13 +1,12 @@
-mod motion;
 mod symbols;
-mod typography;
-#[cfg(windows)]
-mod window;
 use crate::{Appearance, Control, Item, Key, Screen, Workspace};
-use eframe::egui::{
-    self, Align, Color32, Event, FontId, Frame, Id, ImeEvent, Layout, Margin, RawInput, Rect,
-    Response, RichText, ScrollArea, Sense, Stroke, TextEdit, Ui, ViewportCommand, WidgetInfo,
-    accesskit, pos2, vec2,
+use serein_native::eframe;
+use serein_native::egui::{
+    self, Align, Event, FontId, Id, Layout, RawInput, Rect, Response, RichText, Sense, Ui,
+    ViewportCommand, WidgetInfo, accesskit, pos2, vec2,
+};
+use serein_native::ui::{
+    self as kit, Button, Icon, Surface, card, color, mark, motion, rule, title,
 };
 use std::{
     io,
@@ -22,9 +21,7 @@ pub struct Desktop {
     emblem: Option<(u32, egui::TextureHandle)>,
     show_focus: bool,
     exiting: bool,
-    reduced_motion: bool,
-    #[cfg(windows)]
-    window: window::Window,
+    surface: Surface,
     probe: Option<PathBuf>,
     last_report: serde_json::Value,
     saves: usize,
@@ -40,84 +37,10 @@ impl eframe::App for Desktop {
         color(self.list.appearance(visuals.dark_mode, false).rail).to_normalized_gamma_f32()
     }
 
-    fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
-        #[cfg(windows)]
-        {
-            let dark = ui.ctx().system_theme() == Some(egui::Theme::Dark);
-            let reduced = self.window.sync(
-                _frame,
-                self.list.appearance(dark, false),
-                ui.input(|i| i.focused),
-            );
-            if reduced != self.reduced_motion {
-                self.reduced_motion = reduced;
-                motion::setup(ui.ctx(), self.list.appearance(dark, reduced));
-            }
-        }
+    fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
+        self.surface.sync(ui, frame, self.list.preferences.theme);
         self.show(ui);
     }
-}
-
-fn color(value: u32) -> Color32 {
-    let [r, g, b, a] = value.to_be_bytes();
-    Color32::from_rgba_unmultiplied(r, g, b, a)
-}
-
-fn card(a: Appearance) -> Frame {
-    let mut frame = Frame::new()
-        .inner_margin(a.padding as i8)
-        .fill(color(a.elevated))
-        .stroke(Stroke::new(1.0, color(a.stroke)))
-        .corner_radius(a.card_radius as u8);
-    if let Some((c, y, blur)) = a.shadow {
-        frame = frame.shadow(egui::epaint::Shadow {
-            offset: [0, y as i8],
-            blur: blur as u8,
-            spread: 0,
-            color: color(c),
-        });
-    }
-    frame
-}
-
-fn mark(p: &egui::Painter, center: egui::Pos2, a: Appearance, fraction: f32, hot: f32) {
-    let accent = color(a.accent);
-    if fraction < 1.0 {
-        let ink = color(a.muted).lerp_to_gamma(accent, hot.max(fraction));
-        // The hollow rim and solid disk overlap as the mark fills. Dissolve the rim
-        // before the last frame instead of dropping two antialiased edges at once.
-        let rim = ink.gamma_multiply(1.0 - fraction * fraction);
-        p.circle_stroke(center, 7.7, (1.4, rim));
-    }
-    if fraction > 0.0 {
-        p.circle_filled(center, 8.5 * fraction, accent);
-    }
-    let tick = ((fraction - 0.34) / 0.66).clamp(0.0, 1.0);
-    if tick > 0.0 {
-        let start = center + vec2(-4.0, 0.0);
-        let elbow = center + vec2(-1.3, 2.8);
-        let end = center + vec2(4.0, -3.1);
-        let path = if tick <= 0.33 {
-            vec![start, start.lerp(elbow, tick / 0.33)]
-        } else {
-            vec![start, elbow, elbow.lerp(end, (tick - 0.33) / 0.67)]
-        };
-        p.add(egui::Shape::line(path, (1.6, color(a.on_accent))));
-    }
-}
-
-fn rule(ui: &mut Ui, a: Appearance) {
-    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
-    ui.painter()
-        .hline(rect.x_range(), rect.center().y, (1.0, color(a.separator)));
-}
-
-fn title(ui: &mut Ui, a: Appearance, label: &str) {
-    ui.label(
-        RichText::new(label)
-            .font(egui::TextStyle::Heading.resolve(ui.style()))
-            .color(color(a.ink)),
-    );
 }
 
 impl Desktop {
@@ -130,9 +53,7 @@ impl Desktop {
             emblem: None,
             show_focus: false,
             exiting: false,
-            reduced_motion: false,
-            #[cfg(windows)]
-            window: window::Window::default(),
+            surface: Surface::default(),
             probe: probe.then(|| profile.to_owned()),
             last_report: serde_json::Value::Null,
             saves: 0,
@@ -142,9 +63,7 @@ impl Desktop {
 
     /// Install type roles once before the first layout pass.
     pub fn configure(&self, ctx: &egui::Context) {
-        let a = self.list.appearance(false, self.reduced_motion);
-        typography::install(ctx, a);
-        motion::setup(ctx, a);
+        self.surface.install(ctx, self.list.preferences.theme);
     }
 
     pub fn window_icon(&self) -> egui::IconData {
@@ -177,19 +96,12 @@ impl Desktop {
     /// Leave all text, selection, clipboard and IME events to TextEdit.
     pub fn prepare_input(&mut self, input: &mut RawInput) {
         use egui::Key as K;
-        let mut ime = self.list.composing();
+        let ime = kit::guard_ime(input, self.list.composing());
+        self.list.composition(ime.active);
         input.events.retain(|event| {
             match event {
                 Event::PointerButton { pressed: true, .. } => self.show_focus = false,
                 Event::AccessKitActionRequest(_) => self.show_focus = true,
-                Event::Ime(ImeEvent::Preedit { text, .. }) => {
-                    ime = true;
-                    self.list.composition(!text.is_empty());
-                }
-                Event::Ime(ImeEvent::Commit(_)) => {
-                    ime = true;
-                    self.list.composition(false);
-                }
                 Event::Key {
                     key,
                     pressed: true,
@@ -221,7 +133,7 @@ impl Desktop {
                         K::Space if self.list.focus() != &Control::Name => Key::Space,
                         _ => return true,
                     };
-                    if !ime && (!repeat || matches!(action, Key::Up | Key::Down)) {
+                    if !ime.handling && (!repeat || matches!(action, Key::Up | Key::Down)) {
                         self.show_focus = true;
                         self.keys.push(action);
                     }
@@ -235,10 +147,7 @@ impl Desktop {
 
     pub fn show(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
-        let a = self.list.appearance(
-            ctx.system_theme() == Some(egui::Theme::Dark),
-            self.reduced_motion || ui.style().animation_time <= 0.0,
-        );
+        let a = self.surface.appearance(ui, self.list.preferences.theme);
         let screen = self.list.screen();
         let modal = screen.editing() || screen == Screen::Discard;
         let mut click = None;
@@ -253,56 +162,25 @@ impl Desktop {
             click: &mut click,
             selected: &mut selected,
         };
-        ui.style_mut().visuals.override_text_color = Some(color(a.ink));
-        ui.style_mut().animation_time = a.soft_ms as f32 / 1000.0;
-        if a.soft_ms == 0 {
-            ui.style_mut().scroll_animation = egui::style::ScrollAnimation::none();
-        }
-        ui.spacing_mut().item_spacing = vec2(10.0, 8.0);
-        Frame::new()
-            .fill(color(a.rail))
-            .inner_margin(Margin::symmetric(20, 12))
-            .show(ui, |ui| {
-                ui.set_min_size(ui.available_size());
-                if modal {
-                    ui.disable();
-                }
-                paint.home(ui);
-            });
+        kit::page(ui, a, modal, |ui| paint.home(ui));
 
         if modal {
-            let response = egui::Modal::new(Id::unique("editor"))
-                .frame(card(a))
-                .backdrop_color(Color32::from_black_alpha(92))
-                .show(&ctx, |ui| {
-                    ui.set_width(360.0);
-                    ui.style_mut().visuals.override_text_color = Some(color(a.ink));
-                    ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
-                    if screen == Screen::Discard {
-                        title(ui, a, "放弃未保存的修改？");
-                        ui.colored_label(color(a.muted), "关闭后会丢失刚才的输入。");
-                        ui.add_space(8.0);
-                        // A full-height child would inherit the previous editor's cached height.
-                        ui.allocate_ui_with_layout(
-                            vec2(ui.available_width(), a.button as f32),
-                            Layout::right_to_left(Align::Center),
-                            |ui| {
-                                paint.button(ui, "放弃修改", Control::Discard);
-                                paint.button(ui, "继续编辑", Control::Keep);
-                            },
-                        );
-                    } else {
-                        input_focused = paint.editor(ui, &mut self.input);
-                    }
-                });
-            ctx.accesskit_node_builder(response.response.id, |node| {
-                node.set_role(accesskit::Role::Dialog);
-                node.set_label(match screen {
-                    Screen::Edit => "编辑事项",
-                    Screen::Discard => "放弃未保存的修改？",
-                    _ => "添加事项",
-                });
-                node.set_modal();
+            let name = match screen {
+                Screen::Edit => "编辑事项",
+                Screen::Discard => "放弃未保存的修改？",
+                _ => "添加事项",
+            };
+            let response = kit::dialog(&ctx, a, Id::unique("editor"), name, |ui| {
+                if screen == Screen::Discard {
+                    ui.colored_label(color(a.muted), "关闭后会丢失刚才的输入。");
+                    ui.add_space(8.0);
+                    kit::footer(ui, a, |ui| {
+                        paint.button(ui, "放弃修改", Control::Discard);
+                        paint.button(ui, "继续编辑", Control::Keep);
+                    });
+                } else {
+                    input_focused = paint.editor(ui, &mut self.input);
+                }
             });
             if response.backdrop_response.clicked() {
                 self.keys.push(Key::Escape);
@@ -425,55 +303,16 @@ struct Paint<'a> {
 
 impl Paint<'_> {
     fn button(&mut self, ui: &mut Ui, label: &str, id: Control) {
-        let a = self.a;
-        let primary = matches!(id, Control::Add | Control::Save | Control::Discard);
-        let icon = matches!(
-            id,
-            Control::Add | Control::Settings | Control::Back | Control::Undo
-        );
-        let accent = color(if id == Control::Discard {
-            a.negative
-        } else {
-            a.accent
-        });
-        let font = FontId::proportional(a.body as f32);
-        let text = ui
-            .painter()
-            .layout_no_wrap(label.to_owned(), font, Color32::PLACEHOLDER);
-        let lead = if icon { 22.0 } else { 0.0 };
-        let width = (text.size().x + lead + 26.0).max(64.0);
-        let (rect, response) = ui.allocate_exact_size(vec2(width, a.button as f32), Sense::click());
-        response
-            .widget_info(|| WidgetInfo::labeled(accesskit::Role::Button, ui.is_enabled(), label));
-        let state = motion::feedback(ui, a, ui.scope_id().with(&id), &response);
-        let ink = if primary {
-            color(a.on_accent)
-        } else if id == Control::Undo {
-            accent
-        } else {
-            color(a.ink).lerp_to_gamma(accent, state.hot)
+        let (kind, icon) = match id {
+            Control::Add => (Button::Primary, Some(Icon::Plus)),
+            Control::Save => (Button::Primary, None),
+            Control::Discard => (Button::Danger, None),
+            Control::Settings => (Button::Quiet, Some(Icon::Sliders)),
+            Control::Back => (Button::Quiet, Some(Icon::Back)),
+            Control::Undo => (Button::Accent, Some(Icon::Undo)),
+            _ => (Button::Secondary, None),
         };
-        let p = ui.painter();
-        let radius = a.control_radius as u8;
-        let face = rect.shrink(state.down);
-        if primary {
-            let t = 0.09 * (state.hot + state.down);
-            p.rect_filled(face, radius, accent.lerp_to_gamma(color(a.ink), t));
-        } else if icon {
-            let fill = color(a.hovered).lerp_to_gamma(color(a.fill), state.down);
-            p.rect_filled(face, radius, fill.gamma_multiply(state.hot));
-        } else {
-            p.rect_filled(
-                face,
-                radius,
-                color(a.fill).lerp_to_gamma(color(a.ink), 0.05 * (state.hot + state.down)),
-            );
-        }
-        let start = rect.center() - vec2((text.size().x + lead) * 0.5, 0.0);
-        if icon {
-            symbols::action(p, start + vec2(7.0, 0.0), &id, ink);
-        }
-        p.galley_with_override_text_color(start + vec2(lead, -text.size().y * 0.5), text, ink);
+        let response = kit::button(ui, self.a, label, kind, icon);
         let hint = match id {
             Control::Add => Some("添加事项    Ctrl+N"),
             Control::Settings => Some("打开设置    Ctrl+,"),
@@ -501,13 +340,8 @@ impl Paint<'_> {
         if response.hovered() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
-        if self.show_focus && response.has_focus() {
-            ui.painter().rect_stroke(
-                response.rect.expand(2.0),
-                a.control_radius as u8,
-                Stroke::new(1.5, color(a.accent)),
-                egui::StrokeKind::Outside,
-            );
+        if self.show_focus {
+            kit::focus_ring(ui, a, response);
         }
         if !self.restore && response.has_focus() {
             *self.selected = Some(id.clone());
@@ -623,37 +457,23 @@ impl Paint<'_> {
     fn home(&mut self, ui: &mut Ui) {
         let a = self.a;
         let settings = self.list.screen() == Screen::Settings;
-        // Horizontal layouts place the leading label before they see the taller button.
-        ui.spacing_mut().interact_size.y = a.button as f32;
-        ui.horizontal(|ui| {
-            ui.spacing_mut().interact_size.y = (a.title as f32 * a.line_height).ceil();
-            ui.label(
-                RichText::new(if settings { "外观" } else { "清单" })
-                    .font(FontId::new(
-                        a.title as f32,
-                        egui::TextStyle::Heading.resolve(ui.style()).family,
-                    ))
-                    .color(color(a.ink)),
-            );
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if settings {
-                    self.button(ui, "返回", Control::Back);
-                } else {
-                    self.button(ui, "设置", Control::Settings);
-                    // Keep the undo action in the existing toolbar so the list stays put.
-                    if self.list.undo_count() > 0 {
-                        ui.add_space(6.0);
-                        self.button(ui, "撤销", Control::Undo);
-                        ui.colored_label(
-                            color(a.muted),
-                            RichText::new(format!("已删除 {} 条事项", self.list.undo_count()))
-                                .size(a.caption as f32),
-                        );
-                    }
+        kit::header(ui, a, if settings { "外观" } else { "清单" }, |ui| {
+            if settings {
+                self.button(ui, "返回", Control::Back);
+            } else {
+                self.button(ui, "设置", Control::Settings);
+                // Keep the undo action in the existing toolbar so the list stays put.
+                if self.list.undo_count() > 0 {
+                    ui.add_space(6.0);
+                    self.button(ui, "撤销", Control::Undo);
+                    ui.colored_label(
+                        color(a.muted),
+                        RichText::new(format!("已删除 {} 条事项", self.list.undo_count()))
+                            .size(a.caption as f32),
+                    );
                 }
-            });
+            }
         });
-        ui.add_space(4.0);
         card(a).show(ui, |ui| {
             ui.set_width(ui.available_width());
             if settings {
@@ -715,23 +535,11 @@ impl Paint<'_> {
                         color(a.muted),
                     );
                 } else {
-                    // Start and end on complete rows. Let the wheel scroll freely in between.
-                    let step = a.row as f32;
-                    let height = ui.available_height();
-                    let rows = (height / step).floor().max(1.0);
-                    let viewport = (rows * step).min(height);
-                    ui.spacing_mut().scroll.fade.strength = 0.8;
-                    ui.spacing_mut().scroll.fade.size = 8.0;
-                    ScrollArea::vertical()
-                        .max_height(viewport)
-                        .id_salt("items")
-                        .auto_shrink([false, true])
-                        .show(ui, |ui| {
-                            ui.spacing_mut().item_spacing.y = 0.0;
-                            for (i, item) in items.iter().enumerate() {
-                                self.item(ui, item, i + 1 < items.len());
-                            }
-                        });
+                    kit::list(ui, a, "items", |ui| {
+                        for (i, item) in items.iter().enumerate() {
+                            self.item(ui, item, i + 1 < items.len());
+                        }
+                    });
                 }
             }
             if self.list.screen() == Screen::Settings
@@ -743,117 +551,31 @@ impl Paint<'_> {
     }
 
     fn item(&mut self, ui: &mut Ui, item: &Item, divider: bool) {
-        let a = self.a;
-        let (rect, _) =
-            ui.allocate_exact_size(vec2(ui.available_width(), a.row as f32), Sense::hover());
-        let id = ui.scope_id().with(&item.id);
-        let mid = rect.center().y;
-        let remove = Rect::from_center_size(pos2(rect.right() - 25.0, mid), vec2(32.0, 32.0));
-        let edit = remove.translate(vec2(-36.0, 0.0));
-        let toggle = Rect::from_min_max(
-            rect.min + vec2(6.0, 4.0),
-            pos2(edit.left() - 4.0, rect.bottom() - 4.0),
+        let row = kit::Row {
+            label: &item.title,
+            selection: kit::Selection::Check { checked: item.done },
+            divider,
+        };
+        let (check, [rename, delete]) = row.show(
+            ui,
+            self.a,
+            &item.id,
+            [
+                kit::RowAction {
+                    label: "编辑",
+                    icon: Icon::Pencil,
+                    danger: false,
+                },
+                kit::RowAction {
+                    label: "删除",
+                    icon: Icon::Trash,
+                    danger: true,
+                },
+            ],
         );
-        let check = ui.interact(toggle, id.with("toggle"), Sense::click());
-        check.widget_info(|| {
-            WidgetInfo::selected(
-                accesskit::Role::CheckBox,
-                ui.is_enabled(),
-                item.done,
-                &item.title,
-            )
-        });
-        let rename = ui.interact(edit, id.with("edit"), Sense::click());
-        rename.widget_info(|| {
-            WidgetInfo::labeled(
-                accesskit::Role::Button,
-                ui.is_enabled(),
-                format!("编辑 {}", item.title),
-            )
-        });
-        let delete = ui.interact(remove, id.with("delete"), Sense::click());
-        delete.widget_info(|| {
-            WidgetInfo::labeled(
-                accesskit::Role::Button,
-                ui.is_enabled(),
-                format!("删除 {}", item.title),
-            )
-        });
-        let edit_id = Control::Edit(item.id.clone());
-        let delete_id = Control::Delete(item.id.clone());
-        if ui.is_rect_visible(rect) {
-            let p = ui.painter();
-            if divider {
-                p.hline(
-                    rect.left() + 44.0..=rect.right() - 8.0,
-                    rect.bottom(),
-                    (1.0, color(a.separator)),
-                );
-            }
-            let edit_state = motion::feedback(ui, a, rename.id, &rename);
-            let delete_state = motion::feedback(ui, a, delete.id, &delete);
-            let hot = motion::towards(ui, a, id.with("hover"), f32::from(check.hovered()), 0.75);
-            let hovered = hot.max(edit_state.hot).max(delete_state.hot);
-            if hovered > 0.0 {
-                p.rect_filled(
-                    rect.shrink2(vec2(0.0, 2.0)),
-                    a.control_radius as u8,
-                    color(a.hovered).gamma_multiply(hovered),
-                );
-            }
-            for (response, state) in [(&rename, &edit_state), (&delete, &delete_state)] {
-                if state.hot > 0.0 {
-                    let bg = color(a.elevated).lerp_to_gamma(color(a.fill), state.down);
-                    p.rect_filled(
-                        response.rect.shrink(state.down),
-                        a.control_radius as u8,
-                        bg.gamma_multiply(state.hot),
-                    );
-                }
-            }
-            let tick = pos2(rect.left() + 25.0, mid);
-            let completion =
-                motion::towards(ui, a, id.with("completed"), f32::from(item.done), 1.0);
-            mark(p, tick, a, completion, hot);
-            let ink = color(a.ink).lerp_to_gamma(color(a.muted), completion);
-            let text_rect = Rect::from_min_max(pos2(rect.left() + 44.0, toggle.top()), toggle.max);
-            let mut job = egui::text::LayoutJob::simple_singleline(
-                item.title.clone(),
-                FontId::proportional(a.body as f32),
-                ink,
-            );
-            job.wrap = egui::text::TextWrapping::truncate_at_width(text_rect.width());
-            let text = p.layout_job(job);
-            if text.elided {
-                check.clone().on_hover_text(&item.title);
-            }
-            if completion > 0.0 {
-                p.line_segment(
-                    [
-                        text_rect.left_center(),
-                        text_rect.left_center() + vec2(text.size().x * completion, 0.0),
-                    ],
-                    (1.0, ink),
-                );
-            }
-            let position = text_rect.left_center() - vec2(0.0, text.size().y * 0.5);
-            p.galley(position, text, ink);
-            symbols::action(
-                p,
-                edit.center(),
-                &edit_id,
-                color(a.muted).lerp_to_gamma(color(a.accent), edit_state.hot),
-            );
-            symbols::action(
-                p,
-                remove.center(),
-                &delete_id,
-                color(a.muted).lerp_to_gamma(color(a.negative), delete_state.hot),
-            );
-        }
         self.action(ui, &check, Control::Toggle(item.id.clone()));
-        self.action(ui, &rename, edit_id);
-        self.action(ui, &delete, delete_id);
+        self.action(ui, &rename, Control::Edit(item.id.clone()));
+        self.action(ui, &delete, Control::Delete(item.id.clone()));
         rename.on_hover_text("编辑    F2");
         delete.on_hover_text("删除");
     }
@@ -861,71 +583,25 @@ impl Paint<'_> {
     fn editor(&mut self, ui: &mut Ui, input: &mut String) -> bool {
         let a = self.a;
         let editing = self.list.screen() == Screen::Edit;
-        title(
-            ui,
-            a,
-            if editing {
-                "编辑事项"
-            } else {
-                "添加事项"
-            },
-        );
         ui.add_space(4.0);
-        ui.label(
-            RichText::new("事项名称")
-                .size(a.caption as f32)
-                .color(color(a.muted)),
-        );
-        ui.visuals_mut().selection.bg_fill = color(a.accent).gamma_multiply(0.32);
-        ui.visuals_mut().text_cursor.stroke.color = color(a.accent);
         let id = Id::unique("item-name");
         if self.restore && self.list.focus() == &Control::Name {
             ui.memory_mut(|m| m.request_focus(id));
         }
-        let error = self.list.error();
-        let outline = if error.is_some() {
-            a.negative
-        } else if ui.input(|i| i.focused) && ui.memory(|m| m.has_focus(id)) {
-            a.accent
-        } else {
-            a.field
+        let field = kit::Field {
+            id,
+            label: "事项名称",
+            hint: "输入事项名称",
+            error: self.list.error(),
         };
-        // A single frame keeps fill and outline on the same curve in every state.
-        let field = Frame::new()
-            .inner_margin(Margin::symmetric(9, 7))
-            .corner_radius(a.control_radius as u8)
-            .fill(color(a.base))
-            .stroke(Stroke::new(1.5, color(outline)));
-        let response = ui.add(
-            TextEdit::singleline(input)
-                .id(id)
-                .font(FontId::proportional(a.body as f32))
-                .return_key(None)
-                .desired_width(f32::INFINITY)
-                .frame(field)
-                .text_color(color(a.ink))
-                .hint_text("输入事项名称"),
-        );
-        let focused = response.has_focus();
+        let focused = field.show(ui, a, input).has_focus();
         if focused && !self.restore {
             *self.selected = Some(Control::Name);
         }
-        ui.ctx().accesskit_node_builder(id, |node| {
-            node.set_label("事项名称");
-            if let Some(err) = error {
-                node.set_invalid(accesskit::Invalid::True);
-                node.set_description(err);
-            }
+        kit::footer(ui, a, |ui| {
+            self.button(ui, if editing { "保存" } else { "添加" }, Control::Save);
+            self.button(ui, "取消", Control::Cancel);
         });
-        ui.colored_label(color(a.negative), error.unwrap_or(" "));
-        ui.allocate_ui_with_layout(
-            vec2(ui.available_width(), a.button as f32),
-            Layout::right_to_left(Align::Center),
-            |ui| {
-                self.button(ui, if editing { "保存" } else { "添加" }, Control::Save);
-                self.button(ui, "取消", Control::Cancel);
-            },
-        );
         focused
     }
 }
