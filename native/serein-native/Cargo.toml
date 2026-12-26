@@ -1,15 +1,20 @@
 [package]
 name = "serein-native"
-version = "2.0.0-alpha.3"
+version = "2.0.0-alpha.4"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+
+[[example]]
+name = "minimal"
+required-features = ["egui"]
 
 [features]
 default = ["egui"]
 egui = ["dep:eframe", "dep:fontique", "dep:raw-window-handle", "dep:windows-sys"]
 
 [dependencies]
+serde_json = "1"
 serde = { version = "1", features = ["derive"] }
 eframe = { version = "=0.38.1", optional = true, default-features = false, features = ["glow", "accesskit", "system_fonts", "default_fonts", "clipboard"] }
 
@@ -17,5 +22,5 @@ eframe = { version = "=0.38.1", optional = true, default-features = false, featu
 fontique = { version = "0.13.0", optional = true, default-features = false, features = ["system", "fontconfig-dlopen"] }
 raw-window-handle = { version = "0.6.2", optional = true }
 windows-sys = { version = "0.61.2", optional = true, features = [
-    "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging",
+    "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_UI_Accessibility", "Win32_UI_Controls_Dialogs", "Win32_UI_WindowsAndMessaging",
 ] }

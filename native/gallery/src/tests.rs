@@ -254,3 +254,72 @@ fn disabling_shadows_changes_the_rendered_preview_and_restoring_brings_it_back()
 
 mod editing;
 mod management;
+
+#[test]
+fn opening_and_reloading_an_atelier_file_keeps_bad_inputs_out_of_the_preview_and_profile() {
+    use std::{fs, io, path::PathBuf};
+    struct Chooser(Option<PathBuf>);
+    impl kit::FilePicker for Chooser {
+        fn pick_file(&mut self, kind: kit::FileKind) -> io::Result<Option<PathBuf>> {
+            assert_eq!(kind, kit::FileKind::Design);
+            Ok(self.0.take())
+        }
+    }
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("海洋.tokens.json");
+    let bytes = include_bytes!("../../serein-native/tests/atelier.tokens.json");
+    fs::write(&file, bytes).unwrap();
+    let mut s = Screen::default();
+    s.click("松石");
+    let original = s.gallery.prefs;
+    s.click("设计预览");
+    let mut chooser = Chooser(Some(file.clone()));
+    let open = |s: &mut Screen, chooser: &mut Chooser| {
+        let input = egui::RawInput {
+            events: vec![egui::Event::Key {
+                key: egui::Key::O,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::COMMAND,
+            }],
+            ..Default::default()
+        };
+        s.ctx
+            .run_ui(input, |ui| s.gallery.show_with(ui, Some(chooser)))
+            .textures_delta
+            .clear();
+    };
+    open(&mut s, &mut chooser);
+    assert!(chooser.0.is_none());
+    let loaded = |s: &mut Screen, code: &str| {
+        let copied = s.click("复制配色");
+        assert!(
+            copied
+                .commands
+                .iter()
+                .any(|c| matches!(c,egui::OutputCommand::CopyText(s) if s.contains(code))),
+            "{code}"
+        );
+    };
+    s.click("浅色");
+    loaded(&mut s, "#1A60BD");
+    open(&mut s, &mut chooser);
+    s.click("深色");
+    loaded(&mut s, "#80B7FF");
+    fs::write(&file, "{").unwrap();
+    s.click("重新载入");
+    s.click("浅色");
+    loaded(&mut s, "#1A60BD");
+    let mut doc: serde_json::Value = serde_json::from_slice(bytes).unwrap();
+    doc["colors"]["light"]["accent"] = "#514ABC".into();
+    doc["mode"] = "light".into();
+    fs::write(file, doc.to_string()).unwrap();
+    s.click("重新载入");
+    loaded(&mut s, "#514ABC");
+    s.click("关闭文件");
+    assert_eq!(s.gallery.prefs, original);
+    assert_eq!(s.gallery.page.title(), "设计预览");
+    s.click("外观设置");
+    assert!(s.selected("松石"));
+}

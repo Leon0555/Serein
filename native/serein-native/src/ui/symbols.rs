@@ -217,6 +217,17 @@ pub(super) fn action(p: &Painter, c: Pos2, icon: Icon, ink: Color32) {
                 pen,
             ));
         }
+        Icon::Refresh => {
+            let arc = (0..=24)
+                .map(|i| {
+                    let angle = std::f32::consts::PI * (-0.07 + 1.8 * i as f32 / 24.);
+                    c + vec2(6.0 * angle.cos(), 6.0 * angle.sin())
+                })
+                .collect();
+            p.add(Shape::line(arc, pen));
+            line(vec2(4., -8.), vec2(4., -4.));
+            line(vec2(4., -4.), vec2(0., -4.));
+        }
         Icon::Undo => {
             p.add(Shape::line(
                 vec![

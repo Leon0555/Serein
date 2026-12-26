@@ -8,6 +8,7 @@
 | --- | --- |
 | 看控件、调整外观、比较两种方案 | 打开 Serein Atelier。可以[导出设计参数](design.md)、复制代码。 |
 | 新建桌面或网页项目 | 完整的 Serein 套件、Node.js 和 pnpm。可以使用支持 Agent Skills 的工具，也能直接运行脚本。 |
+| 用 Rust 直接绘制窗口 | 选 [原生开发预览](../native/README.md)。新建工程用开发版通用 Skill 的 `--target native`，已有项目可直接依赖 Cargo 本地源码 |
 | 新建带 Rust 后端的桌面应用 | 使用 [Tauri 模板](../skills/serein/references/tauri.md)，准备 Windows x64 开发环境。 |
 | 在现有 React 页面使用控件 | 参考[三个包的接入示例](../skills/serein/references/react.md)。保留原路由、脚本和依赖，按需添加布局。 |
 | 把成品带到另一台 Windows 电脑 | 复制完整程序目录，保留运行时和第三方声明。无需携带技能、私库凭据和开发环境。 |
@@ -81,7 +82,19 @@ pnpm start
 
 用 `--target react` 生成普通网页项目，构建后使用 `pnpm dev`。主题、布局、托盘等选择详见[模板选项](../skills/serein/SKILL.md)与[布局接口](../skills/serein/references/ui.md)。
 
-## 升级、回退与交付
+## 原生 Rust 工程 · 2.0 开发预览
+
+用本分支构建的 Skill 创建项目。正式版 1.4.0 的下载包保留原有三个目标。用 `version --target native` 检查原生库版本，其他三个目标仍由 `version` 显示版本。
+
+```powershell
+node "$tool" create "./LumenNative" --target native --name "Lumen" --id lumen-native --theme ocean
+node "$tool" inspect "./LumenNative"
+cargo run --locked --manifest-path ./LumenNative/Cargo.toml
+```
+
+生成工程内有版本化 Rust 源码和独立 `Cargo.lock`。应用的构建与运行无需工作台或 JS 环境。既有工程接入、兼容升级和回退见[原生说明](../skills/serein/references/native.md)。
+
+## React、Electron 与 Tauri 的升级、回退与交付
 
 安装新技能不会改变已有项目。进入由模板生成的项目，先运行 `node "$tool" inspect .`，核对框架版本和工作区修改，再决定是否更新。保留源代码快照。下列命令只用于主动升级。
 

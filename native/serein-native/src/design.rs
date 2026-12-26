@@ -140,7 +140,17 @@ pub struct Appearance {
 
 impl Preferences {
     pub fn resolve(self, system_dark: bool, reduce_motion: bool) -> Appearance {
-        let (theme, _, light, dark) = catalog::THEMES[self.theme as usize];
+        crate::Design::from(self).resolve(system_dark, reduce_motion)
+    }
+
+    pub(crate) fn resolve_with(
+        self,
+        system_dark: bool,
+        reduce_motion: bool,
+        light: catalog::Colors,
+        dark: catalog::Colors,
+    ) -> Appearance {
+        let theme = catalog::THEMES[self.theme as usize].0;
         let d = catalog::Design {
             theme,
             light,

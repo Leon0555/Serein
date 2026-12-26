@@ -2,7 +2,7 @@
 
 **Beautiful by default.**　生来精致。
 
-`serein-native` 是面向 Windows 11 x64 的 Rust 桌面组件库。当前为 2.0.0-alpha.3 开发预览，接口仍可能调整，仅提供源码接入。可先在[原生预览](../README.md)里试用，再从下方的最小窗口开始。
+`serein-native` 是面向 Windows 11 x64 的 Rust 桌面组件库。当前为 2.0.0-alpha.4 开发预览，接口仍可能调整，仅提供源码接入。可先在[原生预览](../README.md)里试用，再从下方的最小窗口开始。
 
 ## 在另一个项目里使用
 
@@ -10,7 +10,7 @@
 
 ```toml
 [dependencies]
-serein-native = { path = "../serein-native" }
+serein-native = { version = "=2.0.0-alpha.4", path = "../serein-native" }
 ```
 
 以下是一个完整窗口。新建 Rust 2024 二进制项目时，可以直接将它用作 `src/main.rs`。
@@ -51,6 +51,19 @@ fn main() -> eframe::Result {
     }))
 }
 ```
+
+## 复用 Atelier 设计
+
+查看可单独构建的[计数器](examples/minimal.rs)。它接受内置主题或一个设计值 JSON 文件。Atelier 的 `serein.design` v1 文件可通过 `Design::from_json` 解码，保留两套语义色。把 `Design`、`Preferences` 或 `Preset` 交给 `Surface`，字体、明暗模式、圆角、阴影与动效使用相同的解析过程。只需一次性预览时，可用 `ui::design_preview` 隔离视图样式。不要仅提取 `design.preferences()` 后丢掉自定义配色。
+
+```rust
+use serein_native::Design;
+
+let design = Design::from_json(include_bytes!("../my.tokens.json"))?;
+let appearance = design.resolve(system_dark, reduce_motion);
+```
+
+宿主可选用 `ui::FilePicker`。Windows 入口用 `eframe::Frame` 打开受当前窗口管理的文件选择器。传入 `None` 时，`ui::file_input` 自动禁用。只有 `Ok(Some(path))` 才更新已有选择，读取和写入由应用决定。[原生起步项目](../../templates/native/src/main.rs)展示普通输入、中文选词保护、快捷键和复制。
 
 ## 哪些行为由组件提供
 

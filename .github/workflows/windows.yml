@@ -36,7 +36,7 @@ jobs:
         run: pnpm build
       - name: Build the independent kit
         run: pnpm kit
-      - name: Verify all three templates, upgrades and rollbacks
+      - name: Verify all four templates, upgrades and rollbacks
         run: pnpm test:kit
       - name: Check the copyable recipes and workspace in an independent app
         run: pnpm test:examples

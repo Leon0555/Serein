@@ -41,7 +41,7 @@ test('skill works without its repository, exact inputs and hashes travel with it
   for(const [file,digest] of Object.entries(manifest.files)){
     assert.equal(sha(readFileSync(join(kit,'assets',file))),digest,file)
   }
-  for (const path of ['SKILL.md','references/react.md','references/ui.md','references/maintenance.md','references/tauri.md']){
+  for (const path of ['SKILL.md','references/react.md','references/ui.md','references/maintenance.md','references/tauri.md','references/native.md']){
     for(const [,link] of from(kit,path).matchAll(/\]\(([^)]+)\)/g)){
       if (link.startsWith('https://') || link.startsWith('#')) continue
       const location=resolve(kit,dirname(path),link.split('#')[0])
@@ -54,10 +54,10 @@ test('portable Agent Skill creates all targets without Codex metadata or a repos
   cpSync(kit,plain,{recursive:true,filter:src=>src!==join(kit,'agents')})
   assert.ok(!existsSync(join(plain,'agents')))
   const cli=join(plain,'scripts/serein.mjs')
-  for(const target of ['desktop','tauri','react']){
+  for(const target of ['desktop','tauri','react','native']){
     const dir=join(scratch,'standalone '+target)
     runner(cli,true,'create',dir,'--target',target,'--id','demo-'+target)
-    assert.equal(JSON.parse(runner(cli,true,'inspect',dir)).version,build.version)
+    assert.equal(JSON.parse(runner(cli,true,'inspect',dir)).version,target==='native'?build.nativeVersion:build.version)
     assert.equal(from(dir,'SEREIN-LICENSE.md'),from(plain,'LICENSE.md'))
     for(const file of ['agents','AGENTS.md','CLAUDE.md','.codex','.claude','SKILL.md']) assert.ok(!existsSync(join(dir,file)),file)
   }

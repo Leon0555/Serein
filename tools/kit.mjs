@@ -5,6 +5,7 @@ import { join, relative, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { createHash } from 'node:crypto'
+import { fingerprint, vendor } from '../skills/serein/scripts/native.mjs'
 import { parts } from '../skills/serein/scripts/version.mjs'
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -28,7 +29,7 @@ function mirror(src,dest) {
   mkdirSync(dest,{recursive:true})
   for(const entry of readdirSync(src,{withFileTypes:true})){
     if(entry.isSymbolicLink()) throw Error('Refusing linked kit input: '+entry.name)
-    if((entry.name.startsWith('.') && entry.name!=='.gitignore')||
+    if((entry.name.startsWith('.') && !['.gitignore','.gitattributes'].includes(entry.name))||
        ['node_modules','dist','vendor','release','assets','test-results','target','gen'].includes(entry.name)) continue
     const from=join(src,entry.name), to=join(dest,entry.name)
     if(entry.isDirectory())mirror(from,to)
@@ -83,6 +84,24 @@ for(const target of ['desktop','tauri','react']){
     copyFileSync(src,lock)
   }
 }
+// Native clients get source and a Cargo lock, never a build cache, gallery or npm runtime.
+const native=join(asset,'native')
+const crate=join(root,'native/serein-native')
+const nativeVersion=readFileSync(join(crate,'Cargo.toml'),'utf8').match(/^version = "([\w.-]+)"$/m)?.[1]
+if (!nativeVersion) throw Error('Missing native crate version')
+const path=vendor(nativeVersion)
+const lib=join(native,path)
+mirror(join(root,'templates/native'),native)
+mirror(join(crate,'src'),join(lib,'src'))
+mirror(join(crate,'examples'),join(lib,'examples'))
+copyFileSync(join(crate,'Cargo.toml'),join(lib,'Cargo.toml'))
+for(const file of ['LICENSE.md','TRADEMARKS.md'])copyFileSync(join(root,file),join(native,'SEREIN-'+file))
+const manifest=join(native,'Cargo.toml')
+const before=readFileSync(manifest,'utf8')
+if(!before.includes('version = "='+nativeVersion+'", path = "../../native/serein-native"'))
+  throw Error('Native template and crate versions differ')
+writeFileSync(manifest,before.replace('../../native/serein-native',path))
+write(join(native,'serein.lock'),{target:'native',version:nativeVersion,sha256:fingerprint(native,nativeVersion)})
 const files={}
 function index(dir){
   for(const entry of readdirSync(dir,{withFileTypes:true})){
@@ -93,7 +112,7 @@ function index(dir){
   }
 }
 index(asset)
-write(join(asset,'index.json'),{version:release,files})
+write(join(asset,'index.json'),{version:release,nativeVersion,files})
 write(join(root,'.cache','serein-kit.json'),
-  {version:release,folder:relative(root,output).split('\\').join('/')})
+  {version:release,nativeVersion,folder:relative(root,output).split('\\').join('/')})
 console.log('KIT',output,release,Object.keys(files).length,'files')

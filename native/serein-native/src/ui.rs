@@ -7,6 +7,8 @@ pub use dates::{CalendarDate, DateInput, DateRange, DateRangeError, DateRangeFie
 mod drawer;
 pub use drawer::Drawer;
 mod feedback;
+mod file;
+pub use file::{FileKind, FilePicker, file_input};
 mod forms;
 mod grid;
 pub use grid::{DataGrid, GridCell, GridColumn, GridEvent, GridRow};
@@ -38,7 +40,7 @@ pub use split::Split;
 pub use tabs::tabs;
 pub use workspace::{Workspace, navigation_item, shortcut, tooltip};
 
-use crate::{Appearance, Preferences};
+use crate::{Appearance, Design};
 use eframe::egui::{
     self, Align, Color32, FontId, Frame, Layout, Margin, Response, RichText, Sense, Stroke, Ui,
     WidgetInfo, accesskit, vec2,
@@ -54,14 +56,14 @@ pub struct Surface {
 }
 
 impl Surface {
-    pub fn install(&self, ctx: &egui::Context, preset: impl Into<Preferences>) {
+    pub fn install(&self, ctx: &egui::Context, preset: impl Into<Design>) {
         let a = preset.into().resolve(false, self.reduced);
         typography::install(ctx, a);
         motion::setup(ctx, a);
     }
 
     /// Call before painting, with the active preset. OS settings are read only.
-    pub fn sync(&mut self, ui: &Ui, frame: &eframe::Frame, preset: impl Into<Preferences>) {
+    pub fn sync(&mut self, ui: &Ui, frame: &eframe::Frame, preset: impl Into<Design>) {
         let prefs = preset.into();
         let system_dark = ui.ctx().system_theme() == Some(egui::Theme::Dark);
         #[cfg(windows)]
@@ -80,7 +82,7 @@ impl Surface {
             self.motion_ms = Some(a.soft_ms);
         }
     }
-    pub fn appearance(&self, ui: &Ui, preset: impl Into<Preferences>) -> Appearance {
+    pub fn appearance(&self, ui: &Ui, preset: impl Into<Design>) -> Appearance {
         preset.into().resolve(
             ui.ctx().system_theme() == Some(egui::Theme::Dark),
             // Honor a host that disables motion for a single panel.
@@ -90,6 +92,25 @@ impl Surface {
     pub fn reduced_motion(&self) -> bool {
         self.reduced
     }
+}
+
+/// Use a different design in one subtree without modifying the host theme.
+pub fn design_preview<R>(ui: &mut Ui, a: Appearance, body: impl FnOnce(&mut Ui) -> R) -> R {
+    ui.scope(|ui| {
+        ui.style_mut().visuals = if a.dark {
+            egui::Visuals::dark()
+        } else {
+            egui::Visuals::light()
+        };
+        ui.style_mut().visuals.override_text_color = Some(color(a.ink));
+        ui.style_mut().animation_time = a.soft_ms as f32 / 1000.;
+        if a.soft_ms == 0 {
+            ui.style_mut().scroll_animation = egui::style::ScrollAnimation::none();
+        }
+        ui.spacing_mut().interact_size.y = a.button as f32;
+        body(ui)
+    })
+    .inner
 }
 
 pub fn page<R>(ui: &mut Ui, a: Appearance, blocked: bool, body: impl FnOnce(&mut Ui) -> R) -> R {
@@ -141,6 +162,7 @@ pub enum Icon {
     Sliders,
     Back,
     Undo,
+    Refresh,
     Pencil,
     Trash,
     Copy,

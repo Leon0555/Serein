@@ -69,6 +69,12 @@
 
 [跨技术栈设计值](docs/design.md)　·　[组件与示例](docs/components.md)
 
+### 2.0 · Rust 原生开发预览
+
+[原生组件与试用说明](native/README.md)　·　[最小 Cargo 示例](native/serein-native/examples/minimal.rs)　·　[项目接入](skills/serein/references/native.md)
+
+原生窗口直接使用 Rust 和 egui 绘制。在原生预览窗口打开 Atelier 导出的「设计值 JSON」，检查主题、密度和圆角。用本分支构建的通用 Skill 可以选择 `--target native`。上方 1.4.0 的下载包保持原样。
+
 ### 从源码打开工作台
 
 准备好 **Node.js 24** 和 **pnpm 11.25.0**，在仓库根目录打开 PowerShell。首次运行需要联网下载依赖和 Electron 运行时。
@@ -143,6 +149,7 @@ pnpm dev
 | [UI](packages/ui/) · [Layouts](packages/layouts/) | 表单、对话框、表格，以及侧栏、分栏、看板、对话和极简布局 |
 | [Electron](packages/electron/) | 桌面窗口、托盘和系统集成 |
 | [Tauri](packages/tauri/) | Windows 桌面宿主、Rust 命令与托盘 |
+| [Serein Native](native/) | Rust 原生桌面组件与独立 Cargo 模板，开发预览 |
 | [Atelier](apps/atelier/) | 调整外观、试用组件、管理预设与导出样式 |
 
 [设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)

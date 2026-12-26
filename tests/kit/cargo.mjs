@@ -1,0 +1,78 @@
+// A normal Cargo client and a moved Skill project. No repository path in either project.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { join, resolve, relative, isAbsolute, sep } from 'node:path'
+import { tmpdir } from 'node:os'
+import { cpSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+
+const root = resolve(import.meta.dirname,'../..')
+const area = mkdtempSync(join(tmpdir(),'Serein-cargo-'))
+const read = path => readFileSync(path,'utf8')
+const run = (cwd,command,args) => execFileSync(command,args,{
+  cwd,encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','inherit'],maxBuffer:32*1024*1024,
+})
+const config = JSON.parse(read(join(root,'.cache/serein-kit.json')))
+const release = process.argv.includes('--release')
+const fresh = process.argv.includes('--fresh')
+const out = join(root,'.cache','cargo-apps')
+const target = process.env.CARGO_BUILD_TARGET || run(area,'rustc',['-vV']).match(/^host: (\S+)/m)[1]
+const dest = fresh ? join(area,'artifacts') : join(root,'native/target')
+const flags = ['--locked','--offline','--target-dir',dest,...(release?['--release']:[])]
+const inside = (parent,child) => {
+  const name = relative(parent,child)
+  return !isAbsolute(name) && name !== '..' && !name.startsWith('..'+sep)
+}
+assert(!inside(root,area),'Run with a temporary directory outside the workspace')
+console.log('Isolated Cargo area',area)
+mkdirSync(out,{recursive:true})
+
+// The gallery's notices must cover both applications before we share any binary.
+function graph(dir) {
+  const metadata=JSON.parse(run(dir,'cargo',['metadata','--offline','--locked','--format-version','1','--filter-platform',target]))
+  const names=new Set(metadata.resolve.nodes.map(n=>n.id))
+  return metadata.packages.filter(p=>names.has(p.id))
+}
+const allowed = new Set(graph(join(root,'native/gallery')).map(p=>p.id))
+function build(dir,name,output) {
+  const packages=graph(dir)
+  assert.equal(packages.filter(p=>!p.source).length,2)
+  for(const pkg of packages) {
+    if(pkg.source)assert(allowed.has(pkg.id),'Unreviewed dependency: '+pkg.name)
+    else assert(inside(dir,pkg.manifest_path),'Local dependency outside application: '+pkg.name)
+    assert(!/^(tauri|webview2|wry)([-_]|$)/i.test(pkg.name),pkg.name)
+  }
+  const lines=run(dir,'cargo',['build',...flags,'--message-format=json-render-diagnostics'])
+  const app=lines.trim().split(/\r?\n/).map(line=>JSON.parse(line))
+    .find(p=>p.target?.name===name && p.executable)
+  assert(app && inside(dest,app.executable))
+  const file=join(out,output)
+  copyFileSync(app.executable,file)
+  console.log(output,createHash('sha256').update(readFileSync(file)).digest('hex'),target)
+}
+
+const skill = join(area,'portable skill')
+cpSync(join(root,config.folder),skill,{recursive:true})
+const cli = (...args) => run(area,process.execPath,[join(skill,'scripts/serein.mjs'),...args])
+const generated = join(area,'first location')
+const client = join(area,'用户工程')
+cli('create',generated,'--target','native','--name','Lumen','--id','serein-lumen-native','--theme','sunset')
+renameSync(generated,client)
+assert.equal(JSON.parse(cli('inspect',client)).version,config.nativeVersion)
+console.log(run(client,'cargo',['test',...flags,'-q']).trim())
+build(client,'serein-lumen-native','Lumen.exe')
+
+const plain=join(area,'ordinary Cargo')
+const crate=join(plain,'serein-native')
+mkdirSync(join(plain,'src'),{recursive:true})
+for(const name of ['src','examples','Cargo.toml','README.md'])
+  cpSync(join(root,'native/serein-native',name),join(crate,name),{recursive:true})
+copyFileSync(join(crate,'examples/minimal.rs'),join(plain,'src/main.rs'))
+writeFileSync(join(plain,'Cargo.toml'),[
+  '[package]','name = "plain"','version = "0.1.0"','edition = "2024"','[workspace]','[dependencies]',
+  'serein-native = { path = "serein-native", version = "='+config.nativeVersion+'" }',
+  '[profile.release]','opt-level = "s"','strip = true',''
+].join('\n'))
+copyFileSync(join(root,'native/Cargo.lock'),join(plain,'Cargo.lock'))
+run(plain,'cargo',['metadata','--offline','--format-version','1','--filter-platform',target])
+build(plain,'plain','Counter.exe')

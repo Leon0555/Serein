@@ -1,0 +1,169 @@
+import { createHash, randomUUID } from 'node:crypto'
+import { join, dirname } from 'node:path'
+import { lstatSync, readFileSync, readdirSync, renameSync, mkdirSync, writeFileSync } from 'node:fs'
+
+const check = (ok, reason) => { if (!ok) throw Error(reason) }
+export const vendor = version => 'vendor/serein-native-' + version
+const reference = version => 'serein-native = { version = "=' + version + '", path = "' + vendor(version) + '" }'
+const validVersion = v => typeof v === 'string' && /^\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/.test(v)
+const read = file => {
+  check(lstatSync(file).isFile(), 'Expected a regular file: ' + file)
+  return readFileSync(file, 'utf8')
+}
+function directory(path) {
+  check(lstatSync(path).isDirectory(), 'Expected an unlinked directory: ' + path)
+  return path
+}
+
+// The digest travels with the app. Inspection and rollback need neither a kit nor Cargo.
+export function fingerprint(dir, version) {
+  check(validVersion(version), 'Invalid native version')
+  directory(join(dir, 'vendor'))
+  const root = directory(join(dir, vendor(version)))
+  const hash = createHash('sha256')
+  function visit(sub) {
+    for (const name of readdirSync(join(root, sub)).sort()) {
+      const rel = sub + name, path = join(root, rel)
+      if (lstatSync(path).isDirectory()) visit(rel + '/')
+      else hash.update(JSON.stringify([rel, read(path).replaceAll('\r\n','\n')]))
+    }
+  }
+  visit('')
+  return hash.digest('hex')
+}
+
+function dependency(lock) {
+  const blocks = lock.replaceAll('\r\n','\n').split('[[package]]\n').slice(1)
+  const found = blocks.filter(block => block.startsWith('name = "serein-native"\n'))
+  check(found.length === 1 && !/^(source|checksum) =/m.test(found[0]), 'Expected one local serein-native in Cargo.lock')
+  return found[0].trim()
+}
+
+function verify(dir, toml, lock, pin) {
+  const {target, version, sha256} = pin
+  check(target === 'native' && validVersion(version), 'Unexpected Serein native pin')
+  check(toml.split(/\r?\n/).includes(reference(version)), 'Native dependency changed in Cargo.toml')
+  check(dependency(lock).split('\n')[1] === 'version = "' + version + '"', 'Native version changed in Cargo.lock')
+  check(sha256 === fingerprint(dir, version), 'Native library changed. Preserve your edits and review vendor before switching.')
+  const name = toml.match(/^\[package\]\s+name = "([\w-]+)"/m)?.[1]
+  check(name && lock.includes('name = "' + name + '"'), 'Expected a matching Cargo application')
+  return { name, target, version }
+}
+
+export function inspectNative(dir) {
+  directory(dir)
+  return verify(dir, read(join(dir,'Cargo.toml')), read(join(dir,'Cargo.lock')), JSON.parse(read(join(dir,'serein.lock'))))
+}
+
+export function nativeApp(map, {name, id, theme}, options) {
+  for (const key of Object.keys(options))
+    check(['target','name','id','theme'].includes(key), 'Unsupported native option: --' + key)
+  check(!['build','deps','examples','incremental','test','bench'].includes(id),'Use a distinct --id outside Cargo output folders.')
+  for (const key of ['Cargo.toml','Cargo.lock']) {
+    const data = map.get(key).toString()
+    const marker = 'name = "serein-starter"'
+    check(data.split(marker).length === 2 && (id === 'serein-starter' || !data.includes('name = "' + id + '"')),
+      'Use an --id distinct from Cargo dependencies.')
+    map.set(key, data.replace(marker, 'name = "' + id + '"'))
+  }
+  map.set('project.json', JSON.stringify({name,theme},null,2) + '\n')
+}
+
+function newer(next, current) {
+  const parts = v => {
+    check(validVersion(v), 'Invalid native version')
+    const [release, suffix] = v.split('-')
+    const [stage, n] = (suffix ?? 'stable.0').split('.')
+    return [...release.split('.').map(Number), ['alpha','beta','rc','stable'].indexOf(stage), Number(n)]
+  }
+  const a = parts(next), b = parts(current)
+  const i = a.findIndex((v,j)=>v !== b[j])
+  return i !== -1 && a[i] > b[i]
+}
+
+function stage(dir, {map, pin}) {
+  const folder = vendor(pin.version)
+  const path = join(dir,folder)
+  if (lstatSync(path,{throwIfNoEntry:false})) {
+    check(fingerprint(dir,pin.version) === pin.sha256,'Version collision at '+folder)
+    return
+  }
+  const staging = join(dir,'vendor','.incoming-'+randomUUID())
+  mkdirSync(staging)
+  for (const [file,body] of map) {
+    if (!file.startsWith(folder+'/')) continue
+    const dest = join(staging,file.slice(folder.length+1))
+    mkdirSync(dirname(dest),{recursive:true})
+    writeFileSync(dest,body,{flag:'wx'})
+  }
+  renameSync(staging,path)
+}
+
+const json = value => JSON.stringify(value,null,2)+'\n'
+function swap(file, data) {
+  const tmp = file+'.'+randomUUID()+'.tmp'
+  writeFileSync(tmp,data,{flag:'wx'})
+  renameSync(tmp,file)
+}
+
+// Never run user-controlled build scripts, restore user files from a backup,
+// or replace a whole application lock with the starter's dependency graph.
+export function switchNative(dir, kit) {
+  directory(dir)
+  const paths = ['Cargo.toml','Cargo.lock','serein.lock'].map(file=>join(dir,file))
+  const before = paths.map(read)
+  const [toml,lock,raw] = before
+  const pin = JSON.parse(raw)
+  const {version} = verify(dir,toml,lock,pin)
+  const store = join(dir,'.serein')
+  const history = join(store,'native-rollback.json')
+  let next
+  if (kit) {
+    next = kit.pin
+    if (next.version === version) {
+      check(pin.sha256 === next.sha256,'Version collision. Native source differs.')
+      return console.log('Already using',version)
+    }
+    check(newer(next.version,version),'Select a newer native kit or use rollback.')
+    // Names in Cargo.lock alone cannot distinguish e.g. two different eframe pins.
+    const manifest = read(join(dir,vendor(version),'Cargo.toml')).replaceAll('\r\n','\n')
+    const incoming = kit.map.get(vendor(next.version)+'/Cargo.toml').toString().replaceAll('\r\n','\n')
+    const desired = dependency(kit.map.get('Cargo.lock').toString())
+    const previousVersion = 'version = "'+version+'"'
+    const nextVersion = 'version = "'+next.version+'"'
+    check(manifest.replace(previousVersion,nextVersion) === incoming &&
+      dependency(lock).replace(previousVersion,nextVersion) === desired,
+      'The native dependency graph changed. Review Cargo.lock manually.')
+    if (!lstatSync(store,{throwIfNoEntry:false})) mkdirSync(store)
+    directory(store)
+    stage(dir,kit)
+  } else {
+    const state = JSON.parse(read(join(directory(store),'native-rollback.json')))
+    check(state.expected.version === version && state.expected.sha256 === pin.sha256,
+      'No matching native upgrade to roll back.')
+    next = state.before
+    check(newer(version,next.version),'Invalid native rollback version')
+  }
+  const id = 'name = "serein-native"'
+  const eol = lock.includes('\r\n') ? '\r\n' : '\n'
+  const entry = v => id+eol+'version = "'+v+'"'
+  const after = [toml.replace(reference(version),reference(next.version)),
+    lock.replace(entry(version),entry(next.version)), json(next)]
+  verify(dir,after[0],after[1],next)
+  check(paths.every((path,i)=>read(path) === before[i]), 'Project changed during version switch.')
+  const previous = lstatSync(history,{throwIfNoEntry:false}) ? read(history) : ''
+  if (kit) swap(history,json({before:pin,expected:next}))
+  let written = 0
+  try {
+    for (let i=0;i<paths.length;i++) {
+      swap(paths[i],after[i])
+      written++
+    }
+    inspectNative(dir)
+  } catch (error) {
+    for (let i=written-1;i>=0;i--) swap(paths[i],before[i])
+    if (kit && previous) swap(history,previous)
+    throw error
+  }
+  console.log('Serein native',version,'→',next.version)
+}

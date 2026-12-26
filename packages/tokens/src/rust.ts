@@ -1,5 +1,4 @@
-import { defaults, themes } from './design'
-import { designTokens, type DesignTokens, type ShadowLayer } from './tokens'
+import type { DesignTokens, ShadowLayer } from './tokens'
 
 // Generate declarations and initializers together. Only the validated design
 // fields are used. Preset names, labels and user-supplied keys never become code.
@@ -16,7 +15,7 @@ function field(value:Fields[string]):[string,string] {
   return ["&'static [&'static str]",'&'+JSON.stringify(value)]
 }
 
-function rustGroups() {
+export function rustDesign(t:DesignTokens) {
   const declarations=new Map<string,string>()
   function group(name:string,values:Fields) {
     const members=[],init=[]
@@ -28,29 +27,6 @@ function rustGroups() {
     declarations.set(name,'#[derive(Clone, Copy, Debug)]\npub struct '+name+' {\n'+members.join('\n')+'\n}')
     return name+' {\n'+init.join('\n')+'\n    }'
   }
-  return {group,declarations}
-}
-
-// Native projects ship one set of types. Combine the independent design axes
-// using the same literal encoder as Atelier's single-design export.
-export function rustCatalog() {
-  const {group}=rustGroups()
-  const header=rustDesign(designTokens(defaults))
-  const schemes=themes.map(t=>{
-    const value=designTokens({...defaults,theme:t.id})
-    return '    ('+JSON.stringify(t.id)+', '+JSON.stringify(t.name)+', '+group('Colors',value.colors.light)+', '+group('Colors',value.colors.dark)+'),'
-  })
-  const sizes=(['compact','standard','relaxed'] as const).map(density=>
-    '    '+group('Spacing',designTokens({...defaults,density}).spacing)+',')
-  const speeds=(['lively','soft','off'] as const).map(motion=>
-    '    '+group('Motion',designTokens({...defaults,motion}).motion)+',')
-  return [header, 'pub const THEMES: &[(&str, &str, Colors, Colors)] = &[',...schemes,'];',
-    'pub const SIZES: &[Spacing] = &[',...sizes,'];',
-    'pub const SPEEDS: &[Motion] = &[',...speeds,'];',''].join('\n')
-}
-
-export function rustDesign(t:DesignTokens) {
-  const {group,declarations}=rustGroups()
   const layers=(items:ShadowLayer[])=>'&['+items.map(item=>group('ShadowLayer',item)).join(', ')+']'
   const {kind,version,theme,density,mode}=t
   const data=`pub const DESIGN: Design = Design {

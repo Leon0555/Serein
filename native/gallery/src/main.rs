@@ -5,6 +5,7 @@ mod examples;
 mod inspector;
 mod manager;
 mod navigation;
+mod preview;
 use navigation::Page;
 mod storage;
 use storage::{Profile, Store};
@@ -30,6 +31,7 @@ struct Gallery {
     examples: examples::Examples,
     editor: editor::Records,
     manager: manager::Manager,
+    preview: preview::Preview,
     landscape: Option<egui::TextureHandle>,
 }
 
@@ -70,7 +72,11 @@ impl Gallery {
             self.editor.prepare_input(input);
         }
     }
+    #[cfg(test)]
     fn show(&mut self, ui: &mut Ui) {
+        self.show_with(ui, None);
+    }
+    fn show_with(&mut self, ui: &mut Ui, picker: Option<&mut dyn kit::FilePicker>) {
         let landscape = self.landscape.get_or_insert_with(|| {
             texture(
                 ui.ctx(),
@@ -101,6 +107,7 @@ impl Gallery {
             (egui::Key::Num3, Page::Tokens),
             (egui::Key::Num4, Page::Editor),
             (egui::Key::Num5, Page::Manager),
+            (egui::Key::Num6, Page::Preview),
         ] {
             if !blocked
                 && !egui::Popup::is_any_open(ui.ctx())
@@ -123,6 +130,9 @@ impl Gallery {
         }
         let content = &mut window.content;
         kit::header(content, a, self.page.title(), |ui| {
+            if self.page == Page::Preview {
+                self.preview.actions(ui, a, picker);
+            }
             if self.page == Page::Manager {
                 self.manager.actions(ui, a);
             }
@@ -163,6 +173,10 @@ impl Gallery {
                         Page::Controls => self.examples.show(ui, a),
                         Page::Tokens => self.inspector.show(ui, a),
                         Page::Editor => self.editor.show(ui, a, landscape),
+                        Page::Preview => {
+                            self.preview
+                                .show(ui, a, self.prefs, self.surface.reduced_motion())
+                        }
                         Page::Manager => unreachable!("the grid provides its own viewport"),
                     }
                 });
@@ -201,7 +215,10 @@ impl eframe::App for Gallery {
             ui.ctx().set_theme(scheme);
         }
         self.surface.sync(ui, frame, self.prefs);
-        self.show(ui);
+        #[cfg(windows)]
+        self.show_with(ui, Some(frame));
+        #[cfg(not(windows))]
+        self.show_with(ui, None);
     }
 }
 fn main() -> eframe::Result {
@@ -224,7 +241,15 @@ fn main() -> eframe::Result {
         "Serein Native",
         options,
         Box::new(|cc| {
-            let gallery = Gallery::open(storage::path());
+            let mut gallery = Gallery::open(storage::path());
+            if let Some(path) = std::env::args_os()
+                .skip(1)
+                .skip_while(|arg| arg != "--design")
+                .nth(1)
+            {
+                gallery.preview.load(path.into());
+                gallery.page = Page::Preview;
+            }
             gallery.surface.install(&cc.egui_ctx, gallery.prefs);
             Ok(Box::new(gallery))
         }),

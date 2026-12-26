@@ -1,10 +1,10 @@
 # Serein 技术架构与设计规范
 
-**02 / 03　·　1.4.0 运行结构与约定　·　适用于 Serein 与 Serein Atelier**
+**02 / 03　·　1.4.0 与 2.0 原生预览　·　适用于 Serein 与 Serein Atelier**
 
 [产品需求书](product.md)　·　[开发路线图](roadmap.md)
 
-React 和 Astryx 构成共用界面。工作区包含四个界面包、两个可选桌面适配包、Atelier 工作台、三类模板、独立 React 示例和通用 Skill。[桌面宿主的选择与维护](adr/0003-hosts.md)。详见[组件接入](components.md)、[项目复用](reuse.md)及 [1.0.0 验证](preview/1.0.0/README.md)。
+React 和 Astryx 构成三类 React 应用的共用界面。工作区包含四个界面包、两个可选桌面适配包、Atelier 工作台、三类 React 模板、[Rust 原生组件及独立模板](adr/0004-native.md)、独立 React 示例和通用 Skill。[桌面宿主的选择与维护](adr/0003-hosts.md)。详见[组件接入](components.md)、[项目复用](reuse.md)及 [1.0.0 验证](preview/1.0.0/README.md)。
 
 ## 1. 谁依赖谁
 
@@ -19,6 +19,8 @@ React 和 Astryx 构成共用界面。工作区包含四个界面包、两个可
 | `packages/electron` | 主进程、预加载桥、平台适配、窗口、托盘、生命周期 | 向界面提供受限能力，普通组件无需 Electron 环境 |
 | `packages/tauri` | Rust 命令、单实例、窗口、托盘与 TypeScript 接口 | 只打入 Tauri 项目，使用系统 WebView2 |
 | `apps/atelier` | 组件展示、动效实验室、主题编辑、示例与文档 | 使用真实包，独占调校工具和模拟数据 |
+| `native/serein-native` | egui 组件、可选文件选择器和设计值解析 | Cargo 本地依赖，宿主负责个人设置和业务数据 |
+| `templates/native` | 原生起步窗口、快捷键和独立偏好 | 生成后仅通过本地源码与 Cargo 构建 |
 | `tests/browser` | 独立 React 示例及 Edge 检查 | 构建中禁止导入 Atelier 与 Electron 运行时代码 |
 | `templates/common`、`templates/starter`、`templates/tauri`、`templates/react` | 项目入口、品牌配置、功能选择、启动与构建说明 | 不引用 Atelier 内部文件或开发机绝对路径 |
 | `skills/serein` | 引导支持 Agent Skills 的工具选版本、选模板、查组件、运行与验收 | 仅供开发使用，不装入终端用户应用 |

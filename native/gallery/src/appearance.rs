@@ -191,6 +191,9 @@ impl Preview {
     fn show(&mut self, ui: &mut Ui, a: Appearance, theme: Preset) {
         section(ui, a, "实时预览", |_| {});
         ui.add_space(5.);
+        self.tile(ui, a, theme);
+    }
+    pub(super) fn tile(&mut self, ui: &mut Ui, a: Appearance, theme: Preset) {
         let h = 5. * (a.row as f32 + 12.) + 10.;
         let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
         let p = ui.painter();

@@ -1,0 +1,121 @@
+import { fingerprint, vendor } from '../../skills/serein/scripts/native.mjs'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { join, resolve } from 'node:path'
+import { mkdtempSync, readFileSync, existsSync, cpSync, writeFileSync, appendFileSync, renameSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
+
+const root = resolve(import.meta.dirname, '../..')
+const scratch = mkdtempSync(join(tmpdir(), 'Serein-Native-'))
+const read = (dir, file) => readFileSync(join(dir, file), 'utf8')
+const json = (dir, file) => JSON.parse(read(dir, file))
+const kit = json(root, '.cache/serein-kit.json')
+const skill = join(scratch, 'portable skill')
+cpSync(join(root, kit.folder), skill, { recursive: true })
+function cli(ok, ...args) {
+  const result = spawnSync(process.execPath, [join(skill, 'scripts/serein.mjs'), ...args],
+    { cwd: scratch, windowsHide: true, encoding: 'utf8', timeout: 25000 })
+  if (result.error) throw result.error
+  assert.equal(result.status, ok ? 0 : 1, result.stderr || result.stdout)
+  return ok ? result.stdout : result.stderr
+}
+
+test('a portable Skill creates a relocatable native Cargo app, isolated from the gallery', () => {
+  const dir = join(scratch, '溪流 Native')
+  const version = cli(true, 'version', '--target', 'native').trim()
+  cli(true, 'create', dir, '--target', 'native', '--id', 'brook', '--name', '溪流 "Rust"', '--theme', 'iris')
+  const moved = join(scratch, '移交后的工程')
+  renameSync(dir, moved)
+  assert.deepEqual(JSON.parse(cli(true, 'inspect', moved)), { name: 'brook', target: 'native', version })
+  assert.equal(version, kit.nativeVersion)
+  assert.equal(json(moved, 'project.json').name, '溪流 "Rust"')
+  assert.equal(json(moved, 'project.json').theme, 'iris')
+  assert.equal(existsSync(join(moved, 'package.json')), false)
+  assert.match(read(moved, 'Cargo.toml'), /\[workspace\]/)
+  assert.ok(read(moved, 'Cargo.toml').includes('version = "='+version+'"'))
+  assert.match(read(moved, 'Cargo.lock'), /name = "brook"/)
+  assert.doesNotMatch(read(moved, 'Cargo.lock'), /serein-gallery|tauri|webview2/i)
+  assert.ok(existsSync(join(moved, 'vendor', 'serein-native-'+version, 'src', 'lib.rs')))
+  assert.ok(existsSync(join(moved, 'SEREIN-LICENSE.md')))
+})
+
+// Native is new. Model a compatible previous kit without claiming an earlier release.
+function earlier(dir) {
+  cli(true, 'create', dir, '--target', 'native', '--id', 'brook')
+  const pin = json(dir, 'serein.lock'), old = '1.99.0-rc.9'
+  renameSync(join(dir, vendor(pin.version)), join(dir, vendor(old)))
+  for (const key of ['Cargo.toml','Cargo.lock',vendor(old)+'/Cargo.toml'])
+    writeFileSync(join(dir,key), read(dir,key).replaceAll(pin.version,old))
+  appendFileSync(join(dir,vendor(old),'src/lib.rs'), '\n// synthetic older library\n')
+  writeFileSync(join(dir,'serein.lock'), JSON.stringify({...pin,version:old,sha256:fingerprint(dir,old)}, null, 2)+'\n')
+  return old
+}
+
+test('upgrade and rollback switch only the library, preserving the app and later edits', () => {
+  const dir = join(scratch, 'my project')
+  const old = earlier(dir)
+  assert.equal(JSON.parse(cli(true,'inspect',dir)).version, old)
+  appendFileSync(join(dir,'src/main.rs'),'\n// customer code\n')
+  appendFileSync(join(dir,'Cargo.toml'),'\n[package.metadata.customer]\nlevel = 42\n')
+  const readPins=()=>['Cargo.toml','Cargo.lock','serein.lock'].map(key=>read(dir,key))
+  const before = readPins()
+  cli(true,'upgrade',dir)
+  assert.equal(JSON.parse(cli(true,'inspect',dir)).version, kit.nativeVersion)
+  assert.match(read(dir,'Cargo.toml'),/level = 42/)
+  assert.match(read(dir,'src/main.rs'),/customer code/)
+  appendFileSync(join(dir,'src/main.rs'),'\n// later changes\n')
+  writeFileSync(join(dir,'project.json'),'{"name":"新名称","theme":"ocean"}')
+  cli(true,'upgrade',dir)
+  cli(true,'rollback',dir)
+  assert.equal(JSON.parse(cli(true,'inspect',dir)).version, old)
+  assert.deepEqual(readPins(),before)
+  assert.match(read(dir,'src/main.rs'),/later changes/)
+  assert.equal(json(dir,'project.json').theme,'ocean')
+  cli(true,'upgrade',dir)
+  assert.equal(JSON.parse(cli(true,'inspect',dir)).version,kit.nativeVersion)
+})
+
+test('reject modified or mismatched vendor files and unsupported flags without changing a project', () => {
+  for (const flag of ['--tray','--no-settings','--no-commands']) {
+    const dir = join(scratch,flag)
+    assert.match(cli(false,'create',dir,'--target','native',flag), /Unsupported native/)
+    assert.ok(!existsSync(dir))
+  }
+  const dir = join(scratch, 'edits')
+  const old = earlier(dir)
+  const manifest = read(dir,'Cargo.toml')
+  const file = join(dir,vendor(old),'src','lib.rs')
+  const source = readFileSync(file)
+  appendFileSync(file, '// changed')
+  for (const action of ['inspect','upgrade']) assert.match(cli(false,action,dir),/library changed/)
+  assert.equal(read(dir,'Cargo.toml'),manifest)
+  writeFileSync(file,source)
+  cli(true,'upgrade',dir)
+  appendFileSync(file,'// changed after upgrade')
+  const newer = read(dir,'Cargo.toml')
+  assert.match(cli(false,'rollback',dir),/library changed/)
+  assert.equal(read(dir,'Cargo.toml'),newer)
+  writeFileSync(file,source)
+  cli(true,'rollback',dir)
+  assert.match(cli(false,'rollback',dir), /No matching/)
+  assert.equal(read(dir,'Cargo.toml'),manifest)
+  const lock = read(dir,'Cargo.lock')
+  writeFileSync(join(dir,'Cargo.lock'),lock.replace('version = "'+old+'"','version = "9.9.9"'))
+  assert.match(cli(false,'upgrade',dir),/Cargo.lock/)
+  assert.equal(read(dir,'Cargo.toml'),manifest)
+})
+
+test('refuse a different Cargo dependency graph, even if the direct crate names still match', () => {
+  const dir = join(scratch, 'incompatible')
+  const old = earlier(dir)
+  const toml = join(dir,vendor(old),'Cargo.toml')
+  const content = readFileSync(toml,'utf8')
+  writeFileSync(toml,content.replace(/eframe = \{ version = "=[^"]+"/,'eframe = { version = "=0.1.0"'))
+  assert.notEqual(readFileSync(toml,'utf8'),content)
+  const pin = json(dir,'serein.lock')
+  writeFileSync(join(dir,'serein.lock'),JSON.stringify({...pin,sha256:fingerprint(dir,old)}))
+  const before = ['Cargo.toml','Cargo.lock','serein.lock'].map(file=>read(dir,file))
+  assert.match(cli(false,'upgrade',dir),/dependency graph/)
+  assert.deepEqual(['Cargo.toml','Cargo.lock','serein.lock'].map(file=>read(dir,file)),before)
+})

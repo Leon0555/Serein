@@ -1,0 +1,128 @@
+{
+  "kind": "serein.design",
+  "version": 1,
+  "theme": "ocean",
+  "mode": "system",
+  "density": "relaxed",
+  "colors": {
+    "light": {
+      "accent": "#1A60BD",
+      "onAccent": "#FFFFFF",
+      "base": "#FFFFFF",
+      "panel": "#F8F8F9",
+      "rail": "#EFF4F9",
+      "stroke": "#E7E7EB",
+      "ink": "#1F2025",
+      "muted": "#67686F",
+      "field": "#868791",
+      "separator": "#E7E7EA",
+      "navInk": "#494B53",
+      "elevated": "#FFFFFF",
+      "soft": "#F1F1F3",
+      "fill": "#EDEDF0",
+      "wash": "#E8EFF8",
+      "hovered": "#1515210D",
+      "positive": "#116951",
+      "negative": "#B52E36",
+      "warning": "#8F5400"
+    },
+    "dark": {
+      "accent": "#80B7FF",
+      "onAccent": "#1C181B",
+      "base": "#19191B",
+      "panel": "#222225",
+      "rail": "#202831",
+      "stroke": "#36363B",
+      "ink": "#F3F3F5",
+      "muted": "#B2B2BD",
+      "field": "#7D7E87",
+      "separator": "#38383E",
+      "navInk": "#D2D2DB",
+      "elevated": "#2A2A2E",
+      "soft": "#303034",
+      "fill": "#343438",
+      "wash": "#29323F",
+      "hovered": "#FFFFFF0E",
+      "positive": "#75D3B0",
+      "negative": "#FF989E",
+      "warning": "#FFCF80"
+    }
+  },
+  "typography": {
+    "fonts": [
+      "Segoe UI Variable Text",
+      "Segoe UI",
+      "Microsoft YaHei UI",
+      "system-ui",
+      "sans-serif"
+    ],
+    "monoFonts": [
+      "Cascadia Mono",
+      "Consolas",
+      "monospace"
+    ],
+    "bodyPx": 14,
+    "bodyLineHeight": 1.5,
+    "captionPx": 13,
+    "titlePx": 27,
+    "titleWeight": 690,
+    "headingPx": 17,
+    "headingWeight": 650
+  },
+  "spacing": {
+    "rowPx": 58,
+    "buttonPx": 38,
+    "paddingPx": 24,
+    "gapPx": 36,
+    "iconPx": 16
+  },
+  "radius": {
+    "cardPx": 22,
+    "controlPx": 12,
+    "sidebarPx": 16,
+    "tagPx": 6,
+    "windowPx": 18
+  },
+  "shadow": {
+    "enabled": true,
+    "light": [
+      {
+        "xPx": 0,
+        "yPx": 8,
+        "blurPx": 24,
+        "color": "#1717250C"
+      },
+      {
+        "xPx": 0,
+        "yPx": 2,
+        "blurPx": 5,
+        "color": "#17172508"
+      }
+    ],
+    "dark": [
+      {
+        "xPx": 0,
+        "yPx": 10,
+        "blurPx": 24,
+        "color": "#00000022"
+      },
+      {
+        "xPx": 0,
+        "yPx": 2,
+        "blurPx": 6,
+        "color": "#00000022"
+      }
+    ]
+  },
+  "motion": {
+    "preset": "soft",
+    "durationMs": 180,
+    "softMs": 99,
+    "easing": [
+      0.2,
+      0.75,
+      0.23,
+      1
+    ]
+  }
+}

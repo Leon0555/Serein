@@ -1,0 +1,24 @@
+# Windows 11 x64 · Rust 原生
+
+原生模板使用 egui 和 eframe。它适合需要 Rust 直接绘制的桌面工具。若要 React 页面配合 Rust 命令，使用 [Tauri](tauri.md)。
+
+## 创建或接入
+
+- **新工程**　在空目录按 [SKILL.md](../SKILL.md) 选择 `--target native`，主题支持 `sunset`、`ocean`、`turquoise`、`iris` 和 `nocturne`。Node.js 仅用于套件脚本。生成后需要 Rust 稳定工具链、Visual Studio C++ 构建工具和 Windows SDK。首次构建可能需要下载 Cargo 依赖。
+- **已有 Cargo 工程**　从完整套件的 `assets/native/vendor/` 找到 `serein-native-<版本>`。复制整份源码和 `assets/native/SEREIN-*.md`。在原有 `[dependencies]` 下按实际目录添加 `serein-native = { version = "=<版本>", path = "vendor/serein-native-<版本>" }`。沿用项目自己的锁文件和入口。可单独参考这个库的 `examples/minimal.rs`。
+- **已有 Tauri 工程**　即使包含 `src-tauri/Cargo.toml`，仍用原项目的 React 组件与 Tauri 接口。不要把 native 模板覆盖上去。
+
+在生成工程中修改 `project.json` 的窗口名、主题和 `src/` 内的业务代码。模板里的文件名片演示选择文件、中文输入、复制信息和明暗偏好。保留 `Surface::install`、`Surface::sync` 和 `guard_ime`。选择文件取消时保留已有内容。偏好保存在 `%LOCALAPPDATA%\<id>\mode.json`。
+
+## 需要 Atelier 的设计时
+
+在工作台选择「设计值 JSON」导出。把文件放到应用内，用 `Design::from_json(include_bytes!("../my.tokens.json"))?` 解析，传给 `Surface`。原生组件库自带五种主题，也可以只传 `Preset`。可编辑的主题预设 JSON 要先在 Atelier 导入并重新导出设计值。
+
+## 升级和回退
+
+以下仅适用于由通用 Skill 创建、带 `serein.lock` 的原生工程。手动依赖按项目自己的 Cargo 流程维护。
+
+1. 运行 `node "<tool>" inspect .` 和 `node "<tool>" version --target native`。检查工作树并保留本地修改。
+2. 仅在得到版本切换授权后运行 `node "<tool>" upgrade .`。脚本核对已有源码摘要、新版依赖和锁定版本，保留旧库。仅切换兼容的本地源码依赖，业务代码、应用名和外观不变。库的依赖关系变化或手工改过受管文件时，停下核对差异。
+3. 需要撤销最近一次升级时执行 `node "<tool>" rollback .`。保留 `.serein/native-rollback.json` 和旧库直到确认无需回退。回退不会还原业务代码和个人设置。
+4. 每次切换后执行 `cargo test --locked`、`cargo build --release --locked`，试用实际应用。使用已缓存的依赖可加 `--offline`。交付时随应用保留许可和第三方声明，不携带个人偏好或本地回退记录。

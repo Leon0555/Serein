@@ -6,7 +6,11 @@ on:
     paths:
       - native/**
       - packages/tokens/**
-      - apps/atelier/assets/**
+      - apps/atelier/**
+      - skills/serein/**
+      - templates/**
+      - tests/kit/**
+      - tools/kit.mjs
       - .github/workflows/native.yml
       - pnpm-lock.yaml
   pull_request:
@@ -14,7 +18,11 @@ on:
     paths:
       - native/**
       - packages/tokens/**
-      - apps/atelier/assets/**
+      - apps/atelier/**
+      - skills/serein/**
+      - templates/**
+      - tests/kit/**
+      - tools/kit.mjs
       - .github/workflows/native.yml
       - pnpm-lock.yaml
   workflow_dispatch:
@@ -28,7 +36,7 @@ concurrency:
 
 jobs:
   gallery:
-    name: Native settings · Windows x64
+    name: Native components and independent clients · Windows x64
     runs-on: windows-2025
     timeout-minutes: 35
     env:
@@ -39,6 +47,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # The kit tests use a pinned 1.0.0 baseline.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -50,6 +59,16 @@ jobs:
         run: node native/export-design.mjs --check
       - name: Check existing CSS, TypeScript and Rust exports
         run: pnpm test:design
+      - name: Compare a live Atelier export with the Rust preview input
+        run: |
+          pnpm --filter @serein/atelier build
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node --test --test-name-pattern='Atelier · export' apps/atelier/test/design.test.mjs
+      - name: Build the portable Skill and verify all four project targets
+        run: |
+          pnpm kit
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          pnpm test:kit
       - name: Read Rust version
         id: rust
         run: |
@@ -68,6 +87,8 @@ jobs:
       - name: Test the public library and interactive settings
         working-directory: native
         run: cargo test --workspace --locked --release
+      - name: Compile an ordinary Cargo app and a relocated Skill app offline
+        run: node tests/kit/cargo.mjs --release
       - name: Build the standalone preview and dependency notices
         working-directory: native
         run: |
@@ -75,11 +96,24 @@ jobs:
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           node portable.mjs
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
-          Get-FileHash target/preview/*.exe | Format-List
+          Get-FileHash 'target/preview/Serein Native.exe' | Format-List
+          $samples = New-Item -ItemType Directory -Path target/preview/Examples
+          Copy-Item -LiteralPath '../.cache/cargo-apps/Counter.exe','../.cache/cargo-apps/Lumen.exe' -Destination $samples.FullName
+          Copy-Item -LiteralPath 'serein-native/tests/atelier.tokens.json' -Destination 'target/preview/Examples/Ocean.tokens.json'
+          $kit = (Get-Content -LiteralPath '../.cache/serein-kit.json' -Raw | ConvertFrom-Json).folder
+          $stage = New-Item -ItemType Directory -Path target/agent-skill
+          Copy-Item -LiteralPath "../$kit" -Destination $stage.FullName -Recurse
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: serein-native-preview-win-x64
           path: native/target/preview/*
+          if-no-files-found: error
+          retention-days: 10
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: serein-agent-skill-preview
+          path: native/target/agent-skill/
+          include-hidden-files: true # Keep template .gitignore and .gitattributes.
           if-no-files-found: error
           retention-days: 10
       - name: Save dependencies

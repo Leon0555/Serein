@@ -2334,7 +2334,7 @@ dependencies = [
 
 [[package]]
 name = "serein-gallery"
-version = "2.0.0-alpha.3"
+version = "2.0.0-alpha.4"
 dependencies = [
  "image",
  "serde",
@@ -2345,12 +2345,13 @@ dependencies = [
 
 [[package]]
 name = "serein-native"
-version = "2.0.0-alpha.3"
+version = "2.0.0-alpha.4"
 dependencies = [
  "eframe",
  "fontique",
  "raw-window-handle",
  "serde",
+ "serde_json",
  "windows-sys 0.61.2",
 ]
 

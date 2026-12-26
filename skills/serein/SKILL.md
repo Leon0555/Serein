@@ -1,6 +1,6 @@
 ---
 name: serein
-description: Create an Electron or Tauri + Rust desktop app or a React website with Serein, integrate its UI into an existing React project, or inspect, upgrade and roll back Serein kits. 用于明确指定 Serein 或已使用 Serein 的项目，支持桌面应用、网页、组件接入和版本维护。
+description: Use Serein for a requested Windows Rust native GUI, Electron or Tauri + React app, React website, component integration or kit maintenance when Serein is specified or already present. 用于指定 Serein 或已使用 Serein 的工程。
 license: Apache-2.0
 ---
 
@@ -10,12 +10,13 @@ license: Apache-2.0
 
 ## 选对入口
 
-先确认目标目录、项目约定与现有 `package.json`。仅讨论设计时无需创建文件。没有指定 Serein 且项目未使用它时，不主动迁移。
+先看目标目录、项目约定、`Cargo.toml` 和 `package.json`。只讨论方案时无需创建文件。
 
-- **新建项目**　桌面默认 Electron。明确要求 Tauri 或 Rust 桌面后端时，使用 [Tauri 模板](references/tauri.md)。如用户要求 Rust 原生 GUI，说明当前 Tauri 仍用 WebView2 渲染 React。网页用 react。目标目录须为空或尚不存在。已提供名称、目标平台和路径时直接沿用，不覆盖现有文件。
+- **新建项目**　桌面默认 Electron。要求 Rust 原生 GUI、egui 或不依赖 WebView 的 Rust 窗口，走 [native](references/native.md)。Rust 后端搭配 React 或指定 Tauri 时选 [tauri](references/tauri.md)，网页选 react。只说“用 Rust”且没有现有工程可判断时，先问是否需要 React 页面。目标目录须为空或尚不存在。
+- **已有 Rust 工程**　按[原生接入](references/native.md)在原有 Cargo 工程使用本地库。遇到现有 Tauri 或其他 GUI 框架，保留原宿主，先说明可复用范围。
 - **已有 React 工程**　按[组件接入](references/react.md)按需合并组件，保留路由、构建方式和包管理器，无需引入 Electron。
-- **已有 Serein 工程**　若 `package.json` 含 `serein` 字段，先执行 `inspect`，沿用当前版本、业务代码和品牌。仅在明确要求切换版本时按[版本维护](references/maintenance.md)升级或回退。
-- **主题和页面**　查阅[布局与组件](references/ui.md)，优先沿用现有入口、主题和偏好。
+- **已有 Serein 工程**　若根目录有 `serein.lock` 或 `package.json` 含 `serein` 字段，先执行 `inspect`。仅在明确要求切换版本时，按[版本维护](references/maintenance.md)操作。升级保留宿主、业务代码和品牌。
+- **React 主题和页面**　查阅[布局与组件](references/ui.md)，优先沿用现有入口、主题和偏好。
 
 ## 定位套件
 
@@ -26,17 +27,22 @@ node "<tool>" version
 node "<tool>" inspect "<已有项目目录>"
 ```
 
-独立套件应带有 `assets/index.json`、三份模板与组件归档。若拿到的是源码目录，请在 Serein 仓库根目录运行 `pnpm kit`，按 `.cache/serein-kit.json` 的 `folder` 获取完整目录。无法执行命令时，说明所需步骤，勿把未运行的任务报为成功。
+独立套件应带有 `assets/index.json`、四份模板、组件归档及 Rust 源码。若拿到的是源码目录，请在 Serein 仓库根目录运行 `pnpm kit`，按 `.cache/serein-kit.json` 的 `folder` 获取完整目录。无法执行命令时，说明所需步骤，勿把未运行的任务报为成功。
 
 ## 创建项目
 
-以下三行按目标选一行。将示例目录、名称和稳定的小写英文标识换成目标产品。桌面偏好与单实例按标识隔离。
+选择一行，将目录、名称和稳定的小写英文标识换成目标产品。
 
 ```text
 node "<tool>" create "./Lumen" --target desktop --name "Lumen" --id lumen --layout sidebar --theme sunset
 node "<tool>" create "./LumenRust" --target tauri --name "Lumen" --id lumen-rust --tray
 node "<tool>" create "./LumenWeb" --target react --name "Lumen Web" --id lumen-web --layout dashboard --theme ocean
+node "<tool>" create "./LumenNative" --target native --name "Lumen" --id lumen-native --theme ocean
 ```
+
+**Rust 原生**　只使用 `--name`、`--id` 和 `--theme`。生成时需要 Node.js 22.12+。进入新工程运行 `cargo test --locked` 和 `cargo run --locked`。版本用 `node "<tool>" version --target native` 查看。详见[原生说明](references/native.md)。
+
+**Electron、Tauri 和 React**　按下表选择网页或桌面功能。
 
 | 选项 | 取值 |
 | --- | --- |

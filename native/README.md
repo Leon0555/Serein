@@ -2,9 +2,24 @@
 
 **Beautiful by default.**　生来精致。
 
-**2.0.0-alpha.3** 展示三种 Rust 桌面工作流。用户可以在外观设置里即时预览，在编辑器里保留草稿，在记录管理里筛选并批量归档。三个页面共用主题、密度、圆角、动效和阴影。应用负责数据与命令，组件库负责外观和交互。
+**2.0.0-alpha.4**　给 Windows 11 x64 的 Rust 应用一套可以直接组合的控件。用普通 Cargo 工程接入，也可以让通用 Skill 创建独立项目。Atelier 的设计值在实际原生控件上预览。
 
 [试用指南](gallery/README.md)　·　[接入 Rust 工程](serein-native/README.md)　·　[组件用例](gallery/src/examples.rs)　·　[编辑器源码](gallery/src/editor.rs)　·　[记录管理源码](gallery/src/manager.rs)
+
+## 交给下一个项目
+
+| 从哪里开始 | 入口 |
+|---|---|
+| 已有 Rust 应用 | [接入库](serein-native/README.md)和[最小窗口](serein-native/examples/minimal.rs)。可只使用设计值，或直接接入 egui 组件 |
+| 新建 Rust 原生应用 | [原生 Skill 指南](../skills/serein/references/native.md)。从本分支打包的套件选择 `--target native`。正式版 1.4.0 套件只含三个原有目标 |
+| 比较外观 | [设计预览](gallery/README.md#试用设计预览)。在 Atelier 导出设计值 JSON，按 `Ctrl + 6` 在原生控件中检查 |
+
+从仓库根目录试用最小窗口及文件名片。前一个命令读入导出的海洋配色，后一个启动原生模板。
+
+```powershell
+cargo run --manifest-path native/Cargo.toml -p serein-native --example minimal --locked -- native/serein-native/tests/atelier.tokens.json
+cargo run --manifest-path templates/native/Cargo.toml --locked
+```
 
 ## 在 Windows 11 x64 运行
 
@@ -15,6 +30,7 @@ cargo run --locked --manifest-path native/Cargo.toml -p serein-gallery
 cargo test --locked --manifest-path native/Cargo.toml --workspace
 ```
 
+- **设计预览**　按 `Ctrl + 6` 打开。可在同一页对照两种明暗模式，配色和圆角来自设计文件。
 - **记录管理**　按 `Ctrl + 5` 打开。按名称、项目、分类或日期筛选 180 条示例记录，调整列宽、查看详情、批量归档和连续撤销。重新打开程序即可恢复样本。
 - **创建与编辑**　按 `Ctrl + 4` 打开。试用列表与详情双栏、搜索选择、中文录入、时长校验、未保存确认与撤销。切到「状态反馈」可体验加载、失败和恢复。
 - **外观设置**　改变密度后再切换主题，其他设置应保持原值。单独的偏好文件支持连续编辑、关闭时写入和失败重试。
@@ -42,5 +58,7 @@ pnpm test:design
 cargo build --locked --release --manifest-path native/Cargo.toml -p serein-gallery
 node native/portable.mjs
 ```
+
+检查独立接入时，先执行 `pnpm kit` 和 `pnpm test:kit`，再运行 `node tests/kit/cargo.mjs --release`。此项使用已缓存的 Rust 依赖，在临时目录分别构建普通工程和移动过的生成工程。传入 `--fresh` 可使用全新编译目录。Windows CI 将两个示例和设计文件放进便携预览的 `Examples/`，另行打包通用 Skill。
 
 共享库不包含 Atelier 的品牌图形或业务数据。预览程序单独引用品牌及主题插画，使用时请遵守[品牌说明](../TRADEMARKS.md)。现有 Electron、Tauri 和 Web 项目保持原来的运行方式。

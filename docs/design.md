@@ -72,7 +72,7 @@ fn main() {
 }
 ```
 
-Rust 文件提供渲染所需的设计值。布局、字体回退、系统缩放和绘制由目标界面负责。Tauri 模板仍使用 React 和 WebView2。独立 Rust 原生控件的探索见[路线图](roadmap.md)。
+Rust 文件提供渲染所需的设计值。布局、字体回退、系统缩放和绘制由目标界面负责。Tauri 模板仍使用 React 和 WebView2。[Rust 原生开发预览](../native/gallery/README.md#试用设计预览)可直接打开工作台导出的「设计值 JSON」。在工作台修改设计并覆盖导出后，按 `Ctrl + R` 重新载入。应用也能用 `serein_native::Design::from_json` 解析同样的文件。
 
 ## 在代码中生成
 

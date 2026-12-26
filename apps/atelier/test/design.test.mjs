@@ -109,3 +109,29 @@ await scenario('Library · keyboard opens menu, Escape restores focus and action
   await b('取消收藏').click()
   await b('收藏').waitFor()
 })
+
+// Exercise the actual desktop controls and save operation. The only stand-in is
+// the Windows destination picker, redirected to this test's private profile.
+await scenario('Atelier · export the exact native preview fixture from the workbench', async({page,proc,b,box,text},_,profile)=>{
+  await page.getByRole('radio',{name:'海洋'}).click()
+  await text('舒适').click()
+  await text('轻盈').click()
+  const card=page.getByRole('slider',{name:'卡片圆角'})
+  await card.press('End')
+  await card.press('ArrowLeft')
+  await card.press('ArrowLeft')
+  const control=page.getByRole('slider',{name:'控件圆角'})
+  await control.press('ArrowRight')
+  await control.press('ArrowRight')
+  await box('文件名').fill('海洋')
+  await page.getByRole('combobox',{name:'格式'}).click()
+  await page.getByRole('option',{name:'设计值 JSON',exact:true}).click()
+  await proc.evaluate(({dialog},dir)=>{
+    dialog.showSaveDialog=async(_,options)=>({filePath:dir+'/'+options.defaultPath,canceled:false})
+  },profile)
+  await b('导出').click()
+  await text('已导出 JSON 文件').waitFor()
+  const actual=await readFile(join(profile,'海洋.tokens.json'),'utf8')
+  const expected=await readFile(new URL('../../../native/serein-native/tests/atelier.tokens.json',import.meta.url),'utf8')
+  assert.equal(actual,expected.replaceAll('\r\n','\n'))
+})

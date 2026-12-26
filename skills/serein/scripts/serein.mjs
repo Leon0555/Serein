@@ -4,18 +4,20 @@ import { createHash } from 'node:crypto'
 import { basename, dirname, resolve, join, sep, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { existsSync, readFileSync, writeFileSync, mkdirSync, lstatSync, readdirSync } from 'node:fs'
+import { inspectNative, nativeApp, switchNative } from './native.mjs'
 import { upgrade, rollback, readProject } from './version.mjs'
 
 const help = [
   'Serein · Node 22.12+ · pnpm 11.25.0',
-  '  create <empty-directory> [--name Lumen] [--id lumen] [--target desktop|tauri|react]',
-  '         [--layout sidebar|split|compact|dashboard|conversation] [--locale zh-CN|en]',
+  '  create <empty-directory> [--name Lumen] [--id lumen] [--target desktop|tauri|react|native]',
+  '         native: [--theme sunset|ocean|turquoise|iris|nocturne] · cargo run --locked',
+  '         React targets: [--layout sidebar|split|compact|dashboard|conversation] [--locale zh-CN|en]',
   '         [--theme sunset|ocean|turquoise|iris|nocturne] [--icon path/to/square.png]',
   '         [--no-settings] [--no-commands] [--tray]',
   '  inspect <project>      Verify a local project and print the pinned framework version',
   '  upgrade <project>      Apply the installed kit to a compatible project, preserving its own files',
   '  rollback <project>     Revert the latest upgrade while retaining business code and preferences',
-  '  version                Show the kit version',
+  '  version [--target native]   Show the kit or native crate version',
   'No installation, publication or network request is performed by create.',
 ].join('\n')
 
@@ -34,10 +36,10 @@ function assets() {
     check(/^\.cache\/kits\/[\w.-]+\/serein$/.test(meta.folder),'Unexpected kit folder')
     root=join(repo,meta.folder,'assets')
   }
-  const {version,files}=JSON.parse(readFileSync(join(root,'index.json'),'utf8'))
+  const {version,nativeVersion,files}=JSON.parse(readFileSync(join(root,'index.json'),'utf8'))
   check(/^\d+\.\d+\.\d+$/.test(version),'Invalid kit version')
   function load(target) {
-    check(['desktop','tauri','react'].includes(target),'Expected --target desktop, tauri or react.')
+    check(['desktop','tauri','react','native'].includes(target),'Expected --target desktop, tauri, react or native.')
     const map=new Map()
     for(const [name,hash] of Object.entries(files)){
       if(!name.startsWith(target+'/'))continue
@@ -50,11 +52,16 @@ function assets() {
       check(sha(body)===hash,'Kit file changed: '+name+'. Reinstall the reviewed kit.')
       map.set(path,body)
     }
+    if(target==='native') {
+      const pin=JSON.parse(map.get('serein.lock'))
+      check(pin.target===target&&pin.version===nativeVersion,'Inconsistent native kit')
+      return {map,pin}
+    }
     const pkg=JSON.parse(map.get('package.json'))
     check(pkg.serein.version===version&&pkg.serein.target===target,'Inconsistent kit manifest')
     return {map,pkg}
   }
-  return {version,load}
+  return {version,nativeVersion,load}
 }
 
 function install(project,options) {
@@ -73,6 +80,14 @@ function install(project,options) {
   check(['turquoise','ocean','sunset','nocturne','iris'].includes(theme),'Unknown theme.')
   check(['zh-CN','en'].includes(locale),'Expected zh-CN or en.')
   check(!options.tray||(desktop&&!options['no-settings']),'Tray needs a desktop project with settings.')
+  if(target==='native') {
+    nativeApp(map,{name,id,theme},options)
+    writeNew(project,map)
+    const app=inspectNative(project)
+    console.log('Created',name,'· native ·',theme,'· Serein',app.version,'\n'+project)
+    console.log('cargo run --locked')
+    return
+  }
   pkg.name=id
   if(desktop)pkg.productName=name
   const config={name,layout,theme,locale,features:{
@@ -105,6 +120,13 @@ function install(project,options) {
       && size>=32 && size<=2048 && size===data.readUInt32BE(20),'Expected a square PNG from 32 to 2048 pixels.')
     map.set('public/app.png',data)
   }
+  writeNew(project,map)
+  readProject(project)
+  console.log('Created',name,'·',target,'·',layout,'·',theme,'· Serein',release.version,'\n'+project)
+  console.log('pnpm install --frozen-lockfile\npnpm build\n'+(desktop?'pnpm start':'pnpm dev'))
+}
+
+function writeNew(project,map) {
   check(!existsSync(project)||(lstatSync(project).isDirectory()&&!readdirSync(project).length),
     'Destination must be empty. Choose a new folder or integrate the UI in your existing project.')
   mkdirSync(project,{recursive:true})
@@ -113,9 +135,6 @@ function install(project,options) {
     mkdirSync(dirname(dest),{recursive:true})
     writeFileSync(dest,body,{flag:'wx'})
   }
-  readProject(project)
-  console.log('Created',name,'·',target,'·',layout,'·',theme,'· Serein',release.version,'\n'+project)
-  console.log('pnpm install --frozen-lockfile\npnpm build\n'+(desktop?'pnpm start':'pnpm dev'))
 }
 
 try {
@@ -124,14 +143,19 @@ try {
     'no-settings':bool,'no-commands':bool,tray:bool,help:bool}})
   const [command,folder]=positionals
   if(values.help||!command)console.log(help)
-  else if(command==='version')console.log(assets().version)
+  else if(command==='version')console.log(values.target==='native'?assets().nativeVersion:assets().version)
   else{
     check(folder && positionals.length===2,'Expected one project directory.\n'+help)
     const dir=resolve(folder)
     if(command==='create')install(dir,values)
     else{
       check(!Object.keys(values).length,'Creation flags cannot be used with '+command)
-      if(command==='rollback')rollback(dir)
+      if(existsSync(join(dir,'serein.lock'))){
+        if(command==='inspect')console.log(json(inspectNative(dir)))
+        else if(command==='upgrade')switchNative(dir,assets().load('native'))
+        else if(command==='rollback')switchNative(dir)
+        else throw Error(help)
+      }else if(command==='rollback')rollback(dir)
       else{
         const project=readProject(dir)
         if(command==='inspect')console.log(json({name:project.pkg.name,...project.pkg.serein}))
