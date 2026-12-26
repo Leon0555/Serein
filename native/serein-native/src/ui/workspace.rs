@@ -111,7 +111,7 @@ pub fn tooltip(response: &Response, contents: impl FnOnce(&mut Ui)) {
     if !response.enabled() {
         return;
     }
-    let keyboard = response.has_focus()
+    let keyboard = super::focus_visible(response)
         && !response.hovered()
         && !response.clicked()
         && (response.gained_focus() || response.is_tooltip_open())

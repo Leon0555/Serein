@@ -144,8 +144,33 @@ pub enum Button {
     Danger,
 }
 
+/// A pointer can give a control keyboard focus without asking for a ring.
+/// Remember the input source per window, including after the pointer leaves.
+/// The raw events still contain navigation keys consumed by choice controls.
+pub fn focus_visible(response: &Response) -> bool {
+    use egui::Event;
+    let ctx = &response.ctx;
+    let changed = ctx.input(|input| {
+        input.raw.events.iter().rev().find_map(|event| match event {
+            Event::PointerButton { .. } => Some(false),
+            Event::Key { pressed: true, .. } | Event::AccessKitActionRequest(_) => Some(true),
+            _ => None,
+        })
+    });
+    let focused = response.has_focus();
+    if changed.is_none() && !focused {
+        return false;
+    }
+    let key = ctx.viewport_id().0.with("serein.show_keyboard_focus");
+    if let Some(keyboard) = changed {
+        ctx.data_mut(|data| data.insert_temp(key, keyboard));
+        return focused && keyboard;
+    }
+    ctx.data(|data| data.get_temp::<bool>(key).unwrap_or(true))
+}
+
 pub fn focus_ring(ui: &Ui, a: Appearance, response: &Response) {
-    if response.has_focus() {
+    if focus_visible(response) {
         ui.painter().rect_stroke(
             response.rect.expand(2.0),
             a.control_radius as u8,

@@ -122,7 +122,7 @@ pub fn themes(
             FontId::new(a.body as f32, family),
             if active { accent } else { color(a.nav_ink) },
         );
-        if r.has_focus() {
+        if kit::focus_visible(&r) {
             p.line_segment(
                 [
                     tile.center_bottom() + vec2(-14., 33.),
