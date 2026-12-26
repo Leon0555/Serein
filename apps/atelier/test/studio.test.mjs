@@ -239,14 +239,17 @@ await scenario('Library · real controls, previews, copy and TypeScript compilat
     await page.getByRole('option',{name,exact:true}).click()
     examples.push(await code())
   }
-  for(const group of ['设置卡片','选择','日期时间','文件选择','进度反馈','操作菜单','分页','树形列表']){
+  for(const group of [
+    '设置卡片','选择','日期时间','文件选择','进度反馈','操作菜单','分页','树形列表',
+    '组合表单','筛选记录','管理记录','确认与撤销',
+  ]){
     await page.getByRole('tab',{name:group,exact:true}).click()
     await b('复制代码').click()
     const copied=await page.evaluate(()=>window.example)
     eq(copied.replaceAll('\r\n','\n'),await code())
     examples.push(copied)
   }
-  eq(examples.length,26)
+  eq(examples.length,30)
   await compile(examples)
 })
 
