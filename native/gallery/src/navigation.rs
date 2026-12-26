@@ -59,7 +59,7 @@ pub fn sidebar(
     {
         let nav = kit::navigation_item(ui, a, icon, entry.title(), *page == entry, small);
         if !small {
-            nav.clone().on_hover_ui(|ui| {
+            kit::tooltip(&nav, |ui| {
                 kit::shortcut(ui, a, &format!("Ctrl + {}", i + 1));
             });
         }

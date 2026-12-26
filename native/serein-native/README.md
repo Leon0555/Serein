@@ -58,7 +58,7 @@ fn main() -> eframe::Result {
 | --- | --- | --- |
 | `Surface`、`Preferences` | 按五套主题、明暗模式、密度、圆角、动效与阴影计算外观，读取系统偏好并设置标题栏和字体 | 持有偏好，选择窗口尺寸和图标 |
 | `page`、`header`、`card`、`panel` | 页边距、标题和操作区对齐、圆角卡片、双栏内的纵向布局 | 页面结构、内容和尺寸 |
-| `Workspace`、`navigation_item`、`shortcut` | 可收起的侧栏、窄窗自动收纳、当前项与快捷键标记 | 页面、导航命令与快捷键绑定 |
+| `Workspace`、`navigation_item`、`tooltip`、`shortcut` | 可收起的侧栏、窄窗自动收纳、当前项、键盘与悬停提示、快捷键标记 | 页面、导航命令与快捷键绑定 |
 | `setting_row`、`settings_card` | 设置行对齐，空间不足时上下排列 | 标签、当前值和变化后的操作 |
 | `checkbox`、`switch`、`range`、`segments`、`radios` | 键盘与指针操作、选项互斥、可访问名称和状态 | 选项、取值范围和禁用条件 |
 | `Autosave<T>` | 编辑合并、写入顺序、失败与重试状态 | 选择存储位置、执行写入和退出保护 |
@@ -72,6 +72,20 @@ fn main() -> eframe::Result {
 用 `Row::show` 时，传入能跨帧保持稳定的键。会重排或删除的记录应使用记录 ID。每个尾部操作都会返回独立的响应。
 
 表单打开时让 `page` 的第三个参数为 `true`，暂停背景控件。在应用的 `raw_input_hook` 中先调用 `guard_ime`，把返回的 `active` 留给同一次编辑的下一帧。`handling` 为真时，应跳过应用级快捷键。对话框保留关闭请求，是否丢弃草稿由应用决定。
+
+## 沿用实验版的组合
+
+在 2.0 中，`Preset::Ocean` 只选择海洋配色。项目希望保留「海洋 · 紧凑」按钮时，直接传入下列偏好。若只切换颜色，请在已有偏好上改 `theme`，保留用户选定的密度。
+
+```rust
+use serein_native::{Density, Preferences, Preset};
+
+let ocean_compact = Preferences {
+    theme: Preset::Ocean,
+    density: Density::Compact,
+    ..Preferences::default()
+};
+```
 
 ## 保存修改
 

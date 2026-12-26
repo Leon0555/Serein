@@ -2,7 +2,7 @@
 mod controls;
 mod forms;
 mod workspace;
-pub use workspace::{Workspace, navigation_item, shortcut};
+pub use workspace::{Workspace, navigation_item, shortcut, tooltip};
 mod settings;
 pub use controls::{
     Segment, busy_button, checkbox, choice_key, icon_button, radios, range, segments, switch,
@@ -63,7 +63,8 @@ impl Surface {
     pub fn appearance(&self, ui: &Ui, preset: impl Into<Preferences>) -> Appearance {
         preset.into().resolve(
             ui.ctx().system_theme() == Some(egui::Theme::Dark),
-            self.reduced,
+            // Honor a host that disables motion for a single panel.
+            self.reduced || ui.style().animation_time <= 0.0,
         )
     }
     pub fn reduced_motion(&self) -> bool {

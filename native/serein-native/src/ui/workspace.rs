@@ -97,7 +97,35 @@ pub fn navigation_item(
         );
     }
     focus_ring(ui, a, &r);
-    if condensed { r.on_hover_text(name) } else { r }
+    if condensed {
+        tooltip(&r, |ui| {
+            ui.label(name);
+        });
+    }
+    r
+}
+
+/// Pointer users get the normal hover delay. Tab users see the same hint
+/// on focus and can dismiss it without activating the control.
+pub fn tooltip(response: &Response, contents: impl FnOnce(&mut Ui)) {
+    if !response.enabled() {
+        return;
+    }
+    let keyboard = response.has_focus()
+        && !response.hovered()
+        && !response.clicked()
+        && (response.gained_focus() || response.is_tooltip_open())
+        && !response.ctx.input(|input| {
+            input.key_pressed(egui::Key::Escape)
+                || input.pointer.any_pressed()
+                || input.pointer.delta() != egui::Vec2::ZERO
+        });
+    let tip = if keyboard {
+        egui::Tooltip::for_widget(response)
+    } else {
+        egui::Tooltip::for_enabled(response)
+    };
+    tip.show(contents);
 }
 
 pub fn shortcut(ui: &mut Ui, a: Appearance, key: &str) -> Response {

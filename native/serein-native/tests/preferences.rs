@@ -32,3 +32,36 @@ fn changing_a_theme_never_resets_size_mode_or_motion() {
         assert_eq!(saved.motion, Motion::Soft);
     }
 }
+
+#[cfg(feature = "egui")]
+#[test]
+fn a_host_can_reduce_motion_without_overwriting_preferences() {
+    use serein_native::{egui, ui::Surface};
+    let ctx = egui::Context::default();
+    let surface = Surface::default();
+    let prefs = Preferences {
+        motion: Motion::Soft,
+        ..Default::default()
+    };
+    for (animation_time, expected) in [(0.0, 0), (0.1, 99)] {
+        ctx.all_styles_mut(|style| style.animation_time = animation_time);
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let a = surface.appearance(ui, prefs);
+            assert_eq!(a.soft_ms, expected);
+            assert_eq!(
+                surface
+                    .appearance(
+                        ui,
+                        Preferences {
+                            motion: Motion::Off,
+                            ..prefs
+                        }
+                    )
+                    .soft_ms,
+                0
+            );
+        });
+        output.textures_delta.clear();
+    }
+    assert_eq!(prefs.motion, Motion::Soft);
+}

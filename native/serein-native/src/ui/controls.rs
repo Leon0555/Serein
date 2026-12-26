@@ -437,6 +437,8 @@ pub fn icon_button(ui: &mut Ui, a: Appearance, caption: &str, icon: Icon) -> Res
         color(a.ink).lerp_to_gamma(color(a.accent), f.hot),
     );
     focus_ring(ui, a, &r);
-    r.on_hover_text(caption)
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
+    super::tooltip(&r, |ui| {
+        ui.label(caption);
+    });
+    r.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
