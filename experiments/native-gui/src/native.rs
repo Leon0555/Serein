@@ -368,6 +368,8 @@ impl Paint<'_> {
     fn home(&mut self, ui: &mut Ui) {
         let a = self.a;
         let settings = self.list.screen() == Screen::Settings;
+        // Horizontal layouts place the leading label before they see the taller button.
+        ui.spacing_mut().interact_size.y = a.button as f32;
         ui.horizontal(|ui| {
             title(ui, a, "拾光");
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -586,14 +588,26 @@ impl Paint<'_> {
             ui.memory_mut(|m| m.request_focus(id));
         }
         let error = self.list.error();
+        let outline = if error.is_some() {
+            a.negative
+        } else if ui.input(|i| i.focused) && ui.memory(|m| m.has_focus(id)) {
+            a.accent
+        } else {
+            a.field
+        };
+        // A single frame keeps fill and outline on the same curve in every state.
+        let field = Frame::new()
+            .inner_margin(Margin::symmetric(9, 7))
+            .corner_radius(a.control_radius as u8)
+            .fill(color(a.base))
+            .stroke(Stroke::new(1.5, color(outline)));
         let response = ui.add(
             TextEdit::singleline(input)
                 .id(id)
                 .return_key(None)
                 .desired_width(f32::INFINITY)
-                .margin(Margin::symmetric(10, 8))
+                .frame(field)
                 .text_color(color(a.ink))
-                .background_color(color(a.base))
                 .hint_text("输入事项名称"),
         );
         let focused = response.has_focus();
@@ -607,21 +621,6 @@ impl Paint<'_> {
                 node.set_description(err);
             }
         });
-        if focused || error.is_some() {
-            ui.painter().rect_stroke(
-                response.rect,
-                a.control_radius as u8,
-                (
-                    1.5,
-                    color(if error.is_some() {
-                        a.negative
-                    } else {
-                        a.accent
-                    }),
-                ),
-                egui::StrokeKind::Inside,
-            );
-        }
         ui.colored_label(color(a.negative), error.unwrap_or(" "));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             self.button(ui, if editing { "保存" } else { "添加" }, Control::Save);

@@ -7,6 +7,13 @@ use eframe::egui::{
 use serein_native_lab::Desktop;
 
 fn frame(app: &mut Desktop, ctx: &egui::Context, events: Vec<Event>) -> TreeUpdate {
+    paint(app, ctx, events)
+        .platform_output
+        .accesskit_update
+        .unwrap()
+}
+
+fn paint(app: &mut Desktop, ctx: &egui::Context, events: Vec<Event>) -> egui::FullOutput {
     let mut input = RawInput {
         screen_rect: Some(egui::Rect::from_min_size(
             egui::Pos2::ZERO,
@@ -17,9 +24,9 @@ fn frame(app: &mut Desktop, ctx: &egui::Context, events: Vec<Event>) -> TreeUpda
     };
     app.prepare_input(&mut input);
     let mut output = ctx.run_ui(input, |ui| app.show(ui));
-    // This checks semantics only. A real renderer consumes deltas in eframe.
+    // We inspect shapes and accessibility nodes without a GPU consuming the textures.
     output.textures_delta.clear();
-    output.platform_output.accesskit_update.unwrap()
+    output
 }
 
 fn press(key: Key) -> Event {
@@ -219,4 +226,114 @@ fn dirty_escape_returns_to_the_named_field_and_tabs_wrap_without_losing_text() {
     assert_eq!(focused_label(&step(vec![press(Key::Enter)])), Some("添加"));
     let list = serein_native_lab::Workspace::open(dir.path()).unwrap();
     assert_eq!(list.items()[0].title, "保留");
+}
+
+#[test]
+fn native_item_field_paints_one_rounded_frame() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = Desktop::open(dir.path(), false).unwrap();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    // Sample final theme colors rather than the modal fade-in.
+    ctx.all_styles_mut(|style| style.animation_time = 0.0);
+    frame(&mut app, &ctx, vec![]);
+    frame(&mut app, &ctx, vec![press(Key::Enter)]);
+    frame(&mut app, &ctx, vec![]);
+    let style = serein_native_lab::Workspace::open(dir.path())
+        .unwrap()
+        .appearance(false, false);
+    for (events, stroke) in [
+        (vec![], style.accent),
+        (vec![press(Key::Tab)], style.field),
+        (
+            vec![press(Key::Tab), press(Key::Tab), press(Key::Enter)],
+            style.negative,
+        ),
+    ] {
+        frame(&mut app, &ctx, events);
+        frame(&mut app, &ctx, vec![]);
+        let output = paint(&mut app, &ctx, vec![]);
+        let tree = output.platform_output.accesskit_update.unwrap();
+        let field = tree
+            .nodes
+            .iter()
+            .find(|(_, n)| n.role() == Role::TextInput)
+            .unwrap()
+            .1
+            .bounds()
+            .unwrap();
+        let outlines: Vec<_> = output
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Rect(r)
+                    if r.stroke.width > 0.0
+                        && (r.rect.width() - field.width() as f32).abs() < 5.0
+                        && (r.rect.center().y - (field.y0 + field.y1) as f32 * 0.5).abs() < 2.0 =>
+                {
+                    Some(r)
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            outlines.len(),
+            1,
+            "Conflicting text field outlines: {outlines:?}"
+        );
+        let field = outlines[0];
+        assert_eq!(
+            field.corner_radius,
+            egui::CornerRadius::same(style.control_radius as u8)
+        );
+        assert_eq!(field.stroke.color.to_array(), stroke.to_be_bytes());
+        assert_eq!(field.fill.to_array(), style.base.to_be_bytes());
+    }
+}
+
+#[test]
+fn native_action_rows_center_text_and_buttons_in_both_densities() {
+    for theme in ["sunset", "ocean"] {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("preferences.json"),
+            format!(r#"{{"theme":"{theme}"}}"#),
+        )
+        .unwrap();
+        std::fs::write(
+            dir.path().join("items.json"),
+            r#"[{"id":"r1","title":"记录 001","done":false}]"#,
+        )
+        .unwrap();
+        let mut app = Desktop::open(dir.path(), false).unwrap();
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let initial = frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![click(&initial, "删除 记录 001")]);
+        let output = paint(&mut app, &ctx, vec![]);
+        let center = |label: &str| {
+            output
+                .shapes
+                .iter()
+                .find_map(|s| match &s.shape {
+                    egui::Shape::Text(t) if t.galley.text().starts_with(label) => {
+                        Some(t.pos.y + t.galley.size().y * 0.5)
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("Missing text: {label}"))
+        };
+        for (text, action) in [
+            ("已删除 1 条事项", "撤销"),
+            ("清单", "添加"),
+            ("0 待办", "添加"),
+            ("拾光", "设置"),
+        ] {
+            let dy = (center(text) - center(action)).abs();
+            assert!(
+                dy <= 1.0,
+                "{theme} {text} / {action}: {dy} pt vertical drift"
+            );
+        }
+    }
 }
