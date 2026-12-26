@@ -84,7 +84,10 @@ fn mark(p: &egui::Painter, center: egui::Pos2, a: Appearance, fraction: f32, hot
     let accent = color(a.accent);
     if fraction < 1.0 {
         let ink = color(a.muted).lerp_to_gamma(accent, hot.max(fraction));
-        p.circle_stroke(center, 7.7, (1.4, ink));
+        // The hollow rim and solid disk overlap as the mark fills. Dissolve the rim
+        // before the last frame instead of dropping two antialiased edges at once.
+        let rim = ink.gamma_multiply(1.0 - fraction * fraction);
+        p.circle_stroke(center, 7.7, (1.4, rim));
     }
     if fraction > 0.0 {
         p.circle_filled(center, 8.5 * fraction, accent);

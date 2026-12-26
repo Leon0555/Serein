@@ -849,6 +849,7 @@ fn completing_a_row_animates_only_the_paint_and_respects_reduced_motion() {
         render(1.0, vec![activate]);
         let first = render(1.01, vec![]);
         let middle = render(1.06, vec![]);
+        let near = render(1.17, vec![]);
         let last = render(1.21, vec![]);
         let (origin, zero) = measure(&before);
         let (_, start) = measure(&first);
@@ -857,6 +858,22 @@ fn completing_a_row_animates_only_the_paint_and_respects_reduced_motion() {
         assert_eq!(zero, 0.0);
         assert_eq!((origin, origin), (pos, end));
         assert!(full > 0.0);
+        // A fully opaque outline behind the expanding disk would snap off on the last frame.
+        let edge_alpha = near
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Circle(c) if (c.center.y - origin.y).abs() < 16.0 => {
+                    Some(c.stroke.color.a())
+                }
+                _ => None,
+            })
+            .max()
+            .unwrap_or_default();
+        assert!(
+            edge_alpha < 16,
+            "Completion ring still opaque at 160 ms: {edge_alpha}"
+        );
         if reduced {
             assert_eq!((start, part), (full, full));
         } else {

@@ -31,7 +31,7 @@ fn ease(elapsed: f32, [x1, y1, x2, y2]: [f32; 4]) -> f32 {
 pub(super) fn towards(ui: &Ui, a: Appearance, id: Id, target: f32, duration_scale: f32) -> f32 {
     let now = ui.input(|i| i.time);
     let frame = ui.ctx().cumulative_frame_nr();
-    let seconds = a.soft_ms as f32 * 0.001 * duration_scale;
+    let seconds = a.soft_ms as f32 / 1000.0 * duration_scale;
     let value = ui.data_mut(|data| {
         let end = Transition {
             from: target,
