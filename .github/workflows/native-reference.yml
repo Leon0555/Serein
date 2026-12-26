@@ -1,0 +1,85 @@
+name: Native lab · Tauri reference
+on:
+  push:
+    branches: [codex/serein-2.0-native-lab]
+    paths:
+      - .github/workflows/native-reference.yml
+      - templates/**
+      - packages/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tauri:
+    name: Compact Tauri reference · Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Create the compact reference from the frozen kit
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          pnpm kit
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          $skill = (Get-Content .cache/serein-kit.json -Raw | ConvertFrom-Json).folder
+          node "$skill/scripts/serein.mjs" create .cache/lumen --target tauri --name Serein --id serein-reference --layout compact --locale zh-CN --theme sunset --no-commands
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node "$skill/scripts/serein.mjs" inspect .cache/lumen
+      - name: Verify the MSVC toolchain
+        id: rust
+        run: |
+          rustc -vV
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          "version=$(rustc -V | ForEach-Object { ($_ -split ' ')[1] })" >> $env:GITHUB_OUTPUT
+      - name: Restore Rust build cache
+        id: cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          key: serein-tauri-x64-${{ steps.rust.outputs.version }}-${{ hashFiles('templates/tauri/src-tauri/Cargo.*') }}
+          restore-keys: |
+            serein-tauri-x64-${{ steps.rust.outputs.version }}-
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            .cache/lumen/src-tauri/target
+      - name: Check the shipped Cargo lockfile
+        run: |
+          git diff --no-index --exit-code templates/tauri/src-tauri/Cargo.lock .cache/lumen/src-tauri/Cargo.lock
+      - name: Build a standalone executable from locked inputs
+        working-directory: .cache/lumen
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          pnpm portable
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          cargo test --release --locked --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          Get-FileHash -Algorithm SHA256 release/*/*.exe | Format-List
+      - name: Save reusable Rust dependencies
+        if: ${{ !cancelled() && steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            .cache/lumen/src-tauri/target
+      - name: Return the portable sample for desktop checks
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: serein-reference-tauri-x64
+          path: .cache/lumen/release/serein-reference-0.1.0-win-x64/*
+          if-no-files-found: error
+          retention-days: 5
