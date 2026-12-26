@@ -28,12 +28,13 @@ await scenario('Theme · live comparison, draft isolation, checks, history, a re
   const accent=box('强调色')
   const colors=()=>page.locator('.album-view button').evaluateAll(bs=>bs.map(b=>getComputedStyle(b).backgroundColor))
   const draft='#265881'
+  const initialStroke = await box('输入框边线').inputValue()
   const sampleStyles=()=>page.locator('.album-view').evaluateAll(ns=>ns.map(n=>
     Object.fromEntries(Array.from(n.style).filter(v=>v.startsWith('--')).map(v=>[v,n.style.getPropertyValue(v)]))))
   await box('输入框边线').fill('#428160')
   const [original,changed]=await sampleStyles()
   assert.deepEqual(changed,{...original,'--field-stroke':'#428160'})
-  await box('输入框边线').fill('#B4B5BD')
+  await box('输入框边线').fill(initialStroke)
   eq(await page.locator('.draft-dot').count(),0)
   await accent.focus()
   await accent.fill(draft)

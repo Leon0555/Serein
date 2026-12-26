@@ -402,7 +402,7 @@ packages:
     version: 1.4.0
 
   '@serein/ui@file:vendor/serein-ui-1.4.0.tgz':
-    resolution: {integrity: sha512-UL4Zr0uWsaY3qBk3/TyRbfT+/z/r/svSgz2u5rRP10WuMcyNLK/UfQR0YPEza+J0Y3vLSUxocZvb1mwriinftg==, tarball: file:vendor/serein-ui-1.4.0.tgz}
+    resolution: {integrity: sha512-9hw/KnMkP4GX4bWATUWwNd8yX4CQz0fB8qVP7GwlqltAnuvdkZr06AFdI1moSNHE7TXFq0XtGkOIGZjDWVMC0A==, tarball: file:vendor/serein-ui-1.4.0.tgz}
     version: 1.4.0
     peerDependencies:
       react: 19.3.1
