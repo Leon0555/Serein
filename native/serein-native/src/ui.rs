@@ -1,7 +1,15 @@
 //! Shared desktop presentation. All application state and actions stay with the caller.
+mod badges;
+pub use badges::{Tone, badge, status_dot};
 mod controls;
+mod dates;
+pub use dates::{CalendarDate, DateInput, DateRange, DateRangeError, DateRangeField};
+mod drawer;
+pub use drawer::Drawer;
 mod feedback;
 mod forms;
+mod grid;
+pub use grid::{DataGrid, GridCell, GridColumn, GridEvent, GridRow};
 mod menu;
 mod modal;
 pub mod motion;
@@ -125,6 +133,10 @@ pub fn header(ui: &mut Ui, a: Appearance, label: &str, actions: impl FnOnce(&mut
 pub enum Icon {
     Close,
     More,
+    Document,
+    Archive,
+    Table,
+    Calendar,
     Plus,
     Sliders,
     Back,

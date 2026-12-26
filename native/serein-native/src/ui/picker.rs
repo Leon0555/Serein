@@ -23,9 +23,13 @@ pub struct Selector<'a, T> {
 
 impl<T: Copy + PartialEq> Selector<'_, T> {
     pub fn show(&self, ui: &mut Ui, a: Appearance, selected: &mut Option<T>) -> Response {
+        ui.label(egui::RichText::new(self.label).size(a.body as f32));
+        self.inline(ui, a, selected)
+    }
+    /// Reuse the same picker without a separate caption in toolbars and filters.
+    pub fn inline(&self, ui: &mut Ui, a: Appearance, selected: &mut Option<T>) -> Response {
         let ctx = ui.ctx().clone();
         let label = self.label;
-        ui.label(egui::RichText::new(label).size(a.body as f32));
         let (_, rect) = ui.allocate_space(vec2(
             ui.available_width(),
             (a.button as f32).max(a.body as f32 + 22.),

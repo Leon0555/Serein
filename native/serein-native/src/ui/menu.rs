@@ -33,12 +33,6 @@ pub fn action_menu<T: Copy>(
     trigger: MenuTrigger,
     items: &[MenuItem<'_, T>],
 ) -> Option<T> {
-    let ctx = ui.ctx().clone();
-    if !anchor.enabled() || items.is_empty() {
-        return None;
-    }
-    let id = anchor.id.with("action-menu");
-    let open = Popup::is_id_open(&ctx, id);
     let from_pointer = matches!(trigger, MenuTrigger::Context) && anchor.secondary_clicked();
     let activated = match trigger {
         MenuTrigger::Context => {
@@ -48,10 +42,28 @@ pub fn action_menu<T: Copy>(
         }
         MenuTrigger::Click => anchor.clicked(),
     };
+    anchored_menu(ui, a, anchor, items, activated, from_pointer)
+}
+
+/// A row and its action button can share one popup and one return focus.
+pub(super) fn anchored_menu<T: Copy>(
+    ui: &mut Ui,
+    a: Appearance,
+    anchor: &Response,
+    items: &[MenuItem<'_, T>],
+    activated: bool,
+    from_pointer: bool,
+) -> Option<T> {
+    if !anchor.enabled() || items.is_empty() {
+        return None;
+    }
+    let ctx = ui.ctx().clone();
+    let id = anchor.id.with("action-menu");
+    let open = Popup::is_id_open(&ctx, id);
     if activated && !open {
         let cursor = items.iter().position(|i| i.enabled).unwrap_or(0);
         let at = if from_pointer {
-            anchor.interact_pointer_pos()
+            ctx.pointer_interact_pos()
         } else {
             None
         };

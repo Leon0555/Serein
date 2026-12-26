@@ -50,8 +50,9 @@
 [拾光和色笺的可行性验证](https://github.com/Leon0555/Serein/tree/codex/serein-2.0-native-lab/experiments/native-gui)已完成。面向 Windows 11 x64 的 [Serein Native](../native/README.md) 进入开发预览。egui 绘制控件，eframe 承载窗口。现有 Electron、Tauri + React 和 Web 项目沿用原宿主，Atelier 继续使用 Electron。
 
 - **第一批 · 已验收**　设计值与 1.4.0 对齐。外观设置覆盖基础组件、键盘操作与偏好恢复。
-- **第二批 · 开发预览**　[创建与编辑](../native/gallery/README.md)覆盖列表与详情、编辑弹窗、输入法、校验、菜单、撤销和状态反馈。实际输入法选词列入试用验收。
-- **后续批次**　先验证记录管理中的表格、筛选、详情抽屉和批量操作，再交付模板与项目接入。原生接口和分发方式仍在开发。
+- **第二批 · 已验收**　[创建与编辑](../native/gallery/README.md)覆盖列表与详情、编辑弹窗、输入法、校验、菜单、撤销和状态反馈。
+- **第三批 · 开发预览**　[记录管理](../native/gallery/README.md#试用记录管理)覆盖组合筛选、可调列宽表格、稳定选择、行菜单、详情抽屉、批量归档和连续撤销。
+- **下一批**　交付 Rust 原生应用模板与项目接入。原生接口和分发方式仍在开发。
 
 ## 早期版本记录
 

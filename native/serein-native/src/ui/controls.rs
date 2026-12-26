@@ -253,27 +253,17 @@ pub fn range(
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-pub fn checkbox(ui: &mut Ui, a: Appearance, label: &str, value: &mut bool) -> Response {
-    let text = ui.painter().layout_no_wrap(
-        label.to_owned(),
-        FontId::proportional(a.body as f32),
-        color(a.ink),
-    );
-    let (bounds, mut r) =
-        ui.allocate_exact_size(vec2(30. + text.size().x, a.button as f32), Sense::click());
-    if r.clicked() {
-        *value = !*value;
-        r.mark_changed();
-    }
-    r.widget_info(|| {
-        WidgetInfo::selected(accesskit::Role::CheckBox, ui.is_enabled(), *value, label)
-    });
-    let t = motion::towards(ui, a, r.id.with("checked"), f32::from(*value), 0.95);
-    let f = motion::feedback(ui, a, r.id, &r);
-    let rect = Rect::from_center_size(
-        bounds.left_center() + vec2(10., 0.),
-        vec2(18., 18.) - vec2(f.down, f.down),
-    );
+pub(super) fn paint_check(
+    ui: &Ui,
+    a: Appearance,
+    r: &Response,
+    center: egui::Pos2,
+    value: bool,
+    mixed: bool,
+) {
+    let t = motion::towards(ui, a, r.id.with("checked"), f32::from(value || mixed), 0.95);
+    let f = motion::feedback(ui, a, r.id, r);
+    let rect = Rect::from_center_size(center, vec2(18., 18.) - vec2(f.down, f.down));
     let p = ui.painter();
     let radius = (a.control_radius / 2).clamp(3, 7) as u8;
     p.rect_filled(
@@ -290,7 +280,12 @@ pub fn checkbox(ui: &mut Ui, a: Appearance, label: &str, value: &mut bool) -> Re
         ),
         egui::StrokeKind::Inside,
     );
-    if t > 0.0 {
+    if mixed {
+        p.line_segment(
+            [center - vec2(4., 0.), center + vec2(4., 0.)],
+            (1.6, color(a.on_accent)),
+        );
+    } else if t > 0.0 {
         symbols::action(
             p,
             rect.center(),
@@ -298,6 +293,32 @@ pub fn checkbox(ui: &mut Ui, a: Appearance, label: &str, value: &mut bool) -> Re
             color(a.on_accent).gamma_multiply(t),
         );
     }
+}
+
+pub fn checkbox(ui: &mut Ui, a: Appearance, label: &str, value: &mut bool) -> Response {
+    let text = ui.painter().layout_no_wrap(
+        label.to_owned(),
+        FontId::proportional(a.body as f32),
+        color(a.ink),
+    );
+    let (bounds, mut r) =
+        ui.allocate_exact_size(vec2(30. + text.size().x, a.button as f32), Sense::click());
+    if r.clicked() {
+        *value = !*value;
+        r.mark_changed();
+    }
+    r.widget_info(|| {
+        WidgetInfo::selected(accesskit::Role::CheckBox, ui.is_enabled(), *value, label)
+    });
+    paint_check(
+        ui,
+        a,
+        &r,
+        bounds.left_center() + vec2(10., 0.),
+        *value,
+        false,
+    );
+    let p = ui.painter();
     p.galley(
         bounds.left_center() + vec2(29., -text.size().y / 2.),
         text,

@@ -3,6 +3,7 @@ mod appearance;
 mod editor;
 mod examples;
 mod inspector;
+mod manager;
 mod navigation;
 use navigation::Page;
 mod storage;
@@ -28,6 +29,7 @@ struct Gallery {
     inspector: inspector::Inspector,
     examples: examples::Examples,
     editor: editor::Records,
+    manager: manager::Manager,
     landscape: Option<egui::TextureHandle>,
 }
 
@@ -62,7 +64,11 @@ impl Gallery {
         self.store.as_mut().unwrap().flush();
     }
     fn prepare_input(&mut self, input: &mut egui::RawInput) {
-        self.editor.prepare_input(input);
+        if self.page == Page::Manager {
+            self.manager.prepare_input(input);
+        } else {
+            self.editor.prepare_input(input);
+        }
     }
     fn show(&mut self, ui: &mut Ui) {
         let landscape = self.landscape.get_or_insert_with(|| {
@@ -82,7 +88,7 @@ impl Gallery {
                 include_bytes!("../../../apps/atelier/assets/brand/app.png"),
             )
         });
-        let blocked = self.editor.editing();
+        let blocked = self.editor.editing() || self.manager.inspecting();
         if blocked {
             // The modal supplies a single scrim. Disabling the background must
             // not dim a second time or reveal the host's clear color.
@@ -94,6 +100,7 @@ impl Gallery {
             (egui::Key::Num2, Page::Controls),
             (egui::Key::Num3, Page::Tokens),
             (egui::Key::Num4, Page::Editor),
+            (egui::Key::Num5, Page::Manager),
         ] {
             if !blocked
                 && !egui::Popup::is_any_open(ui.ctx())
@@ -116,6 +123,9 @@ impl Gallery {
         }
         let content = &mut window.content;
         kit::header(content, a, self.page.title(), |ui| {
+            if self.page == Page::Manager {
+                self.manager.actions(ui, a);
+            }
             if self.page == Page::Editor {
                 self.editor.actions(ui, a);
             }
@@ -135,24 +145,33 @@ impl Gallery {
             }
         });
         content.add_space(2.);
-        egui::ScrollArea::vertical()
-            .id_salt(self.page.title())
-            .auto_shrink([false, false])
-            .show(content, |ui| {
-                ui.add_space(5.);
-                match self.page {
-                    Page::Appearance => {
-                        appearance::themes(ui, a, &mut self.prefs, landscape);
-                        ui.add_space(12.);
-                        appearance::editor(ui, a, &mut self.prefs, &mut self.demo);
+        if self.page == Page::Manager {
+            content.add_space(5.);
+            self.manager.show(content, a);
+        } else {
+            egui::ScrollArea::vertical()
+                .id_salt(self.page.title())
+                .auto_shrink([false, false])
+                .show(content, |ui| {
+                    ui.add_space(5.);
+                    match self.page {
+                        Page::Appearance => {
+                            appearance::themes(ui, a, &mut self.prefs, landscape);
+                            ui.add_space(12.);
+                            appearance::editor(ui, a, &mut self.prefs, &mut self.demo);
+                        }
+                        Page::Controls => self.examples.show(ui, a),
+                        Page::Tokens => self.inspector.show(ui, a),
+                        Page::Editor => self.editor.show(ui, a, landscape),
+                        Page::Manager => unreachable!("the grid provides its own viewport"),
                     }
-                    Page::Controls => self.examples.show(ui, a),
-                    Page::Tokens => self.inspector.show(ui, a),
-                    Page::Editor => self.editor.show(ui, a, landscape),
-                }
-            });
+                });
+        }
         if self.page == Page::Editor {
             self.editor.show_notice(ui.ctx(), a);
+        }
+        if self.page == Page::Manager {
+            self.manager.overlay(ui.ctx(), a);
         }
         let quit = self.editor.overlay(ui.ctx(), a);
         if let Some(store) = &mut self.store {

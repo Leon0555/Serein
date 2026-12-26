@@ -7,6 +7,64 @@ pub(super) fn action(p: &Painter, c: Pos2, icon: Icon, ink: Color32) {
         p.line_segment([c + a, c + b], pen);
     };
     match icon {
+        Icon::Calendar => {
+            p.rect_stroke(
+                Rect::from_center_size(c + vec2(0., 0.5), vec2(14., 13.)),
+                2,
+                pen,
+                StrokeKind::Middle,
+            );
+            line(vec2(-7., -1.5), vec2(7., -1.5));
+            for dx in [-3.5, 3.5] {
+                line(vec2(dx, -7.5), vec2(dx, -4.5));
+            }
+        }
+        Icon::Table => {
+            p.rect_stroke(
+                Rect::from_center_size(c, vec2(14., 13.)),
+                2,
+                pen,
+                StrokeKind::Middle,
+            );
+            line(vec2(-7., -2.), vec2(7., -2.));
+            line(vec2(-2., -2.), vec2(-2., 6.5));
+        }
+        Icon::Archive => {
+            p.rect_stroke(
+                Rect::from_center_size(c - vec2(0., 4.75), vec2(15., 3.5)),
+                1,
+                pen,
+                StrokeKind::Middle,
+            );
+            p.add(Shape::line(
+                vec![
+                    c + vec2(-6., -3.),
+                    c + vec2(-6., 6.),
+                    c + vec2(6., 6.),
+                    c + vec2(6., -3.),
+                ],
+                pen,
+            ));
+            line(vec2(-2., 0.), vec2(2., 0.));
+        }
+        Icon::Document => {
+            p.add(Shape::closed_line(
+                vec![
+                    c + vec2(-5.5, -7.),
+                    c + vec2(1., -7.),
+                    c + vec2(5.5, -2.5),
+                    c + vec2(5.5, 7.),
+                    c + vec2(-5.5, 7.),
+                ],
+                pen,
+            ));
+            p.add(Shape::line(
+                vec![c + vec2(1., -7.), c + vec2(1., -2.5), c + vec2(5.5, -2.5)],
+                pen,
+            ));
+            line(vec2(-2.5, 0.5), vec2(2.5, 0.5));
+            line(vec2(-2.5, 3.5), vec2(1., 3.5));
+        }
         Icon::Close => {
             line(vec2(-4.5, -4.5), vec2(4.5, 4.5));
             line(vec2(-4.5, 4.5), vec2(4.5, -4.5));

@@ -253,3 +253,4 @@ fn disabling_shadows_changes_the_rendered_preview_and_restoring_brings_it_back()
 }
 
 mod editing;
+mod management;

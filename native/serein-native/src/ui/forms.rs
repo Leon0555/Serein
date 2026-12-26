@@ -193,6 +193,11 @@ impl Field<'_> {
         });
     }
 
+    /// Accessible name without a second visible label, for compact toolbars.
+    pub fn inline(&self, ui: &mut Ui, a: Appearance, input: &mut String) -> Response {
+        self.input(ui, a, input, 1, "")
+    }
+
     pub(super) fn input(
         &self,
         ui: &mut Ui,
@@ -200,6 +205,17 @@ impl Field<'_> {
         input: &mut String,
         rows: usize,
         suffix: &str,
+    ) -> Response {
+        self.padded(ui, a, input, rows, suffix, 0)
+    }
+    pub(super) fn padded(
+        &self,
+        ui: &mut Ui,
+        a: Appearance,
+        input: &mut String,
+        rows: usize,
+        suffix: &str,
+        end: i8,
     ) -> Response {
         let Self {
             id,
@@ -218,7 +234,10 @@ impl Field<'_> {
         };
         // A single frame keeps fill and outline on the same curve in every state.
         let field = Frame::new()
-            .inner_margin(Margin::symmetric(9, 7))
+            .inner_margin(Margin {
+                right: 9 + end,
+                ..Margin::symmetric(9, 7)
+            })
             .corner_radius(a.control_radius as u8)
             .fill(color(a.base))
             .stroke(Stroke::new(1.5, color(outline)));

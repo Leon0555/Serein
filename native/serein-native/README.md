@@ -2,7 +2,7 @@
 
 **Beautiful by default.**　生来精致。
 
-`serein-native` 是面向 Windows 11 x64 的 Rust 桌面组件库。当前为 2.0.0-alpha.2 开发预览，接口仍可能调整，仅提供源码接入。可先在[原生预览](../README.md)里试用，再从下方的最小窗口开始。
+`serein-native` 是面向 Windows 11 x64 的 Rust 桌面组件库。当前为 2.0.0-alpha.3 开发预览，接口仍可能调整，仅提供源码接入。可先在[原生预览](../README.md)里试用，再从下方的最小窗口开始。
 
 ## 在另一个项目里使用
 
@@ -64,6 +64,10 @@ fn main() -> eframe::Result {
 | `Autosave<T>` | 编辑合并、写入顺序、失败与重试状态 | 选择存储位置、执行写入和退出保护 |
 | `button`、`busy_button`、`icon_button`、`focus_ring` | 按钮层级、图标、悬停、按压反馈和焦点框 | 命令含义、快捷键和执行结果 |
 | `list`、`Row`、`Selection` | 整行滚动视口、勾选或单选、文本省略、尾部按钮、辅助技术语义 | 稳定的行标识、选中状态、数据修改与恢复 |
+| `DateInput`、`DateRangeField` | 日期草稿、可选月历、闰年校验、开放端点与闭区间 | 选定默认显示月份，决定有效范围及错误处理 |
+| `DataGrid<K>`、`GridRow` | 固定表头、排序、调列宽、按可见行绘制、受控勾选、行菜单 | 唯一键、列、筛选、选择集合和行命令 |
+| `badge`、`status_dot`、`Tone` | 与主题相配的标签、带文字的状态点 | 可读的标签及状态含义 |
+| `Drawer<K>` | 右侧详情、遮罩、滚动、关闭和回焦 | 按键值提供内容、禁用背景、决定动作结果 |
 | `tabs`、`Split` | 标签页、键盘导航、双栏宽度调整、窄窗上下排列 | 当前页、列表与详情、偏好宽度 |
 | `dialog_width`、`form_body`、`footer` | 遮罩、可访问名称、滚动字段区与固定操作区 | 内容、目标宽度、可恢复错误 |
 | `Field`、`Quantity` | 单行、多行、带单位的整数、步进与错误提示 | 输入缓冲区、范围、业务校验 |
@@ -98,6 +102,66 @@ fn duration(ui: &mut egui::Ui, a: serein_native::Appearance, draft: &mut String)
 ```
 
 稍复杂的编辑器可以沿用[组合字段](../gallery/src/editor/fields.rs)和[编辑会话](../gallery/src/editor.rs)。每条记录使用独立草稿。按 Esc 先关闭下拉菜单，再请求关闭编辑器。每帧先用 `remember` 记录当前字段，绘制完输入区后调用 `restore_focus`，校验失败时用 `focus` 指向首个错误。保存或放弃后调用 `Field::reset` 清除该字段的撤销历史，避免下一条记录恢复出上一条的文字。临时展示确认框时要保留输入历史。
+
+## 给已有数据加上筛选与表格
+
+在项目里为自己的行类型实现 `GridRow`。下面的示例与上方窗口共用 `ui` 和 `egui` 导入。应用持有文件列表和选择集合。记录用稳定的整数 ID 标识，排序时勾选跟随文件。日期草稿无效时，先提示用户修正输入。
+
+```rust
+#[derive(Default)]
+struct Assets {
+    table: ui::DataGrid<u64>,
+    selected: std::collections::BTreeSet<u64>,
+    dates: ui::DateRangeField,
+}
+
+struct FileRow {
+    id: u64,
+    name: String,
+    modified: ui::CalendarDate,
+}
+
+impl ui::GridRow for FileRow {
+    type Key = u64;
+    type Action = ();
+
+    fn key(&self) -> u64 { self.id }
+    fn label(&self) -> &str { &self.name }
+    fn cell(&self, _: usize) -> ui::GridCell<'_> {
+        ui::GridCell::WithIcon(&self.name, ui::Icon::Document)
+    }
+}
+
+impl Assets {
+    fn show(&mut self, view: &mut egui::Ui, a: serein_native::Appearance, rows: &[FileRow]) -> Option<u64> {
+        let id = view.make_persistent_id("assets");
+        if self.dates.show(view, a, id.with("dates")) {
+            self.selected.clear();
+            self.table.scroll_to_start();
+        }
+        let range = match self.dates.validated() {
+            Ok(range) => range,
+            Err(issue) => {
+                view.colored_label(ui::color(a.negative), issue.message());
+                return None;
+            }
+        };
+        let columns = [ui::GridColumn { label: "文件", min: 120., weight: 1. }];
+        let hits = rows.iter().filter(|r| range.contains(r.modified));
+        let action = self.table.show(view, a, id, "素材", &columns, hits, &mut self.selected);
+        match action {
+            Some(ui::GridEvent::Open { key, .. }) => Some(key),
+            _ => None,
+        }
+    }
+}
+```
+
+- **日期**　`DateInput` 接受单日，`DateRangeField` 接受起止日期。`validated()` 区分留空与错误。`show_calendar` 额外接受一个 `CalendarDate`，作为空白时的定位日期。此日期可以来自业务数据，组件不读取系统时钟。
+- **选择与滚动**　给表格预留有界高度，表格内部滚动。传入完整的匹配集合，表头全选只作用于这个集合。上例改变条件时主动清空勾选。组件保留应用传入的其他键。表格按可见行绘制，筛选与排序仍需访问数据集。180 条记录是行为示例。
+- **列和命令**　默认按 `GridCell::value` 排序，数值列可重写 `compare`。在 `actions` 提供命令，右键、行尾按钮和 `Shift + F10` 会返回同一种 `GridEvent::Action`。
+- **详情与回焦**　把事件中的 `key` 和 `origin` 交给 `Drawer::open`。根据 `is_open()` 禁用工作区，在工作区外逐帧调用 `Drawer::show`，包括刚关闭的第一帧。若动作改变行的位置，调用 `DataGrid::reveal(key)` 让它重新进入视口。
+- **批量操作**　只保存实际发生变化的键。应用负责写入和撤销顺序，再把动作接到 `Notice`。可参考[记录管理](../gallery/src/manager.rs)及[详情视图](../gallery/src/manager/detail.rs)。
 
 ## 沿用实验版的组合
 
