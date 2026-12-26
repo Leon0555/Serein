@@ -1,7 +1,7 @@
 // Compile the exact TSX files shown in Atelier with only the packaged project installed.
 // Exercise the shared workspace in a browser. Native hosts have their own checks.
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
@@ -11,7 +11,10 @@ import assert from 'node:assert/strict'
 const root = resolve(import.meta.dirname, '../..')
 const kit = JSON.parse(readFileSync(join(root,'.cache/serein-kit.json'),'utf8'))
 const tool = join(root, kit.folder, 'scripts/serein.mjs')
-const dir = join(mkdtempSync(join(tmpdir(),'Serein-examples-')), 'days')
+// On Windows, TEMP may contain an 8.3 alias. Use one physical path for
+// Vite's HTML entry and its inline CSS modules.
+const sandbox = mkdtempSync(join(process.env.RUNNER_TEMP || tmpdir(), 'Serein-examples-'))
+const dir = join(realpathSync.native(sandbox), 'days')
 const pnpm = process.env.npm_execpath
 if (!pnpm) throw new Error('Run pnpm test:examples after pnpm kit')
 execFileSync(process.execPath, [tool,'create',dir,'--target','react','--layout','sidebar',
