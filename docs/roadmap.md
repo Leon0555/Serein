@@ -14,9 +14,10 @@
 | [1.1.0 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v1.1.0) | 可选的 [Tauri 2 + Rust 模板](../skills/serein/references/tauri.md) | 在 Windows 11 x64 上独立创建、构建、运行和维护桌面应用 |
 | [1.2.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.2.0) | [跨技术栈设计系统](design.md) | 一次修改主题，在 React 和 Rust 两端得到同一套设计值 |
 | [1.3.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.3.0) | 常用组件与可复制示例 | 在工作台完成日期时间输入、选择文件、分页浏览和树形导航 |
-| 2.0.0 · 探索 | Rust 原生 GUI | 在不启动 WebView 的条件下完成一个真实桌面任务，再决定支持范围 |
+| [1.4.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.4.0) | 桌面交互与复用示例 | 在同一页筛选、查看、批量处理记录，并能在出错后恢复 |
+| 2.0.0 · 实验 | Rust 原生 GUI | 评估输入、窗口、视觉一致性和资源占用，再决定正式支持范围 |
 
-[1.3.0 验收记录](preview/1.3.0/README.md)涵盖组件操作、代码复用与三个模板的版本切换。跨端设计值见 [1.2.0 验收记录](preview/1.2.0/README.md)。2.0.0 的技术路线仍待验证。
+[1.4.0 验收记录](preview/1.4.0/README.md)包含桌面交互、示例复用和三个模板的升级与回退。此前的[常用组件](preview/1.3.0/README.md)和[跨端设计值](preview/1.2.0/README.md)继续保留。
 
 ### 1.1.0 · 让 Rust 负责桌面能力
 
@@ -40,11 +41,15 @@
 
 [组件库](components.md#组件库里可以直接试什么)新增日期时间、文件选择、分页和树形列表。可在 Atelier 操作示例并复制对应的 TSX。验收覆盖键盘操作、输入错误、选择与重置，以及三个模板对同一套组件的复用。
 
-### 2.0.0 · 试做 Rust 原生 GUI
+### 1.4.0 · 把桌面操作串成完整流程
 
-优先用 Iced 做一条小型原生流程，范围从打开清单、添加和编辑，到切换主题、退出再打开。直接使用上一阶段生成的 Rust 设计值。界面由 Rust 渲染，不依赖 React、Electron 或 WebView。
+[管理记录和筛选记录](preview/1.4.0/README.md)演示虚拟滚动、行菜单、详情抽屉、日期范围与分类搜索。组合表单与确认示例关注编辑保护、校验、失败重试和撤销。三种模板都可以复用这些组件。
 
-同一任务与现有桌面模板对照，实测中文输入、焦点与快捷键、缩放、明暗模式、滚动、动效、启动耗时和内存。先列出可以复用的部分、必须重做的控件和维护成本，再决定是否提供原生适配包。Iced 是首个验证对象，尚未定为最终方案。
+### 2.0.0 · Rust 原生 GUI 实验
+
+[独立实验分支](https://github.com/Leon0555/Serein/tree/codex/serein-2.0-native-lab/experiments/native-gui)使用 egui 和 eframe 绘制清单，并保留 Iced 作为对照。原生样例复用 Rust 设计值，运行时无需 WebView。当前重点是中文输入、焦点与快捷键、窗口和明暗主题的实际体验。
+
+在 Windows 11 x64 上对照 Tauri 与 Electron 的启动耗时和内存占用，再评估原生控件的覆盖范围与维护成本。实验独立于正式版。1.4.0 的 Tauri 模板继续使用 React 和 WebView2，Atelier 继续使用 Electron。
 
 ## 早期版本记录
 

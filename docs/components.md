@@ -1,6 +1,6 @@
 # 在 React 项目中复用 Serein
 
-**Serein 1.4.0 预览　·　组件与工作区接入**　[跨技术栈设计值](design.md)
+**Serein 1.4.0　·　组件与工作区接入**　[跨技术栈设计值](design.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
@@ -51,7 +51,7 @@ createRoot(document.getElementById('root')!).render(
 
 ## 组件库里可以直接试什么
 
-本页预览的新增组合需要 1.4.0 开发版。已发布的 1.3.0 下载包保持原样，示例不会自动覆盖已有应用的源码。
+[1.4.0 新增四个桌面交互示例](preview/1.4.0/README.md)，涵盖管理记录、筛选记录、组合表单和确认与撤销。升级套件会保留已有应用的业务代码。
 
 进入「组件库」，用左右方向键切换标签，按 Home 或 End 到首尾。表中带链接的示例直接展示运行中的 TSX 源文件。在页面根部挂载 `SereinProvider` 并引入样式后，复制到独立的 `.tsx` 文件即可。示例用 `lucide-react` 提供图标，默认模板已包含该依赖。
 

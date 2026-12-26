@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
-  <a href="docs/preview/1.3.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  <a href="docs/preview/1.4.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
 </p>
 
 <p align="center">
@@ -46,18 +46,22 @@
 
 ## 快速开始
 
-**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.3.0/Serein-Atelier-1.3.0-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
+**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.4.0/Serein-Atelier-1.4.0-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
 
-**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.3.0/Serein-Agent-Skill-1.3.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
+**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.4.0/Serein-Agent-Skill-1.4.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
 
-### 1.3.0 · 在工作台试用，在项目里复用
+### 1.4.0 · 从一条记录到一组操作
 
-「组件库」新增[日期时间、文件选择、分页和树形列表](docs/components.md#组件库里可以直接试什么)。从日历里选一天，用键盘展开目录，或拖入一张图片。右侧显示的就是示例正在运行的 TSX 源码，复制后即可放进使用 Serein 的项目。
+在表格里筛选项目，打开详情抽屉核对文件，再批量归档。即使需要撤销，也能留在原来的位置继续工作。
+
+这次新增[管理记录、筛选记录、组合表单、确认与撤销](docs/components.md#组件库里可以直接试什么)四个示例。你可以在 Atelier 里操作，也可以把示例实际运行的 TSX 复制到自己的项目中。
 
 <details>
-<summary>查看四个示例在独立 React 项目中的效果</summary>
+<summary>查看日期范围与可搜索选择器</summary>
 
-![使用 Serein 组件搭建的阅读提醒、图片附件、最近文件和项目目录](docs/preview/1.3.0/four-examples.png)
+![在 Atelier 里筛选日期和分类，同时查看运行中的 TSX](docs/preview/1.4.0/selector.png)
+
+[查看表格、行菜单与详情抽屉](docs/preview/1.4.0/README.md)
 
 </details>
 
@@ -143,7 +147,7 @@ pnpm dev
 
 [设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)
 
-[构建与交付](docs/backup.md)　·　[1.3.0 验收记录](docs/preview/1.3.0/README.md)　·　[开发路线](docs/roadmap.md)
+[构建与交付](docs/backup.md)　·　[1.4.0 验收记录](docs/preview/1.4.0/README.md)　·　[开发路线](docs/roadmap.md)
 
 Electron 与 Tauri 桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
 
