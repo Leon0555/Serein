@@ -2,7 +2,7 @@
 
 **Beautiful by default.**　生来精致。
 
-`serein-native` 是面向 Windows 11 x64 的 Rust 桌面组件库。当前为 2.0.0-alpha.1 开发预览，接口仍可能调整，仅提供源码接入。可先在[外观设置预览](../README.md)里试用，再从下方的最小窗口开始。
+`serein-native` 是面向 Windows 11 x64 的 Rust 桌面组件库。当前为 2.0.0-alpha.2 开发预览，接口仍可能调整，仅提供源码接入。可先在[原生预览](../README.md)里试用，再从下方的最小窗口开始。
 
 ## 在另一个项目里使用
 
@@ -64,7 +64,14 @@ fn main() -> eframe::Result {
 | `Autosave<T>` | 编辑合并、写入顺序、失败与重试状态 | 选择存储位置、执行写入和退出保护 |
 | `button`、`busy_button`、`icon_button`、`focus_ring` | 按钮层级、图标、悬停、按压反馈和焦点框 | 命令含义、快捷键和执行结果 |
 | `list`、`Row`、`Selection` | 整行滚动视口、勾选或单选、文本省略、尾部按钮、辅助技术语义 | 稳定的行标识、选中状态、数据修改与恢复 |
-| `dialog`、`Field`、`footer` | 遮罩、对话框名称、输入边框、错误提示、底部操作区 | 草稿、验证、初始焦点、取消和提交策略 |
+| `tabs`、`Split` | 标签页、键盘导航、双栏宽度调整、窄窗上下排列 | 当前页、列表与详情、偏好宽度 |
+| `dialog_width`、`form_body`、`footer` | 遮罩、可访问名称、滚动字段区与固定操作区 | 内容、目标宽度、可恢复错误 |
+| `Field`、`Quantity` | 单行、多行、带单位的整数、步进与错误提示 | 输入缓冲区、范围、业务校验 |
+| `Selector` | 普通或可搜索单选、候选导航、无匹配提示 | 稳定选项值、显示名称、当前选择 |
+| `EditSession<T>`、`confirm_discard` | 独立草稿、比较修改、区分取消与退出、记录和恢复焦点 | 何时验证、保存、关闭和清除输入历史 |
+| `action_menu`、`MenuTrigger` | 共用命令的弹出菜单和右键菜单，跳过禁用项 | 菜单命令、适用对象与执行结果 |
+| `Notice`、`banner` | 带可选动作的浮动提示、常驻错误提示 | 撤销数据和重试行为 |
+| `status_panel`、`spinner`、`progress` | 状态页、忙碌提示、确定与不确定进度 | 数据来源、当前状态和恢复方式 |
 | `guard_ime`、`motion` | 区分输入法选词和提交按键，平滑过渡与减少动效 | 决定何时执行命令，持有编辑会话 |
 
 `Surface::install` 在窗口创建时调用一次。可以像示例一样传入单个 `Preset`，也可传入完整 `Preferences`，例如只更新 `prefs.theme` 就能保留当前密度和圆角。每帧先调用 `sync` 再取 `appearance`。窗口由应用持有，库不接管进程、剪贴板或文件读写。
@@ -72,6 +79,25 @@ fn main() -> eframe::Result {
 用 `Row::show` 时，传入能跨帧保持稳定的键。会重排或删除的记录应使用记录 ID。每个尾部操作都会返回独立的响应。
 
 表单打开时让 `page` 的第三个参数为 `true`，暂停背景控件。在应用的 `raw_input_hook` 中先调用 `guard_ime`，把返回的 `active` 留给同一次编辑的下一帧。`handling` 为真时，应跳过应用级快捷键。对话框保留关闭请求，是否丢弃草稿由应用决定。
+
+## 组合一张表单
+
+`Field` 接受字符串，因此清空数字、改到一半和输入非法值都不会把草稿重置为默认值。提交时再用同一个 `Quantity` 解析。下面的函数可直接放进上方示例，传入应用持有的 `String` 作为分钟数。
+
+```rust
+fn duration(ui: &mut egui::Ui, a: serein_native::Appearance, draft: &mut String) -> Option<i64> {
+    let range = ui::Quantity { unit: "分钟", min: 1, max: 1440 };
+    ui::Field {
+        id: ui.make_persistent_id("duration"),
+        label: "预计时长",
+        hint: "1 至 1440",
+        error: range.parse(draft).is_none().then_some("请输入有效时长"),
+    }.number(ui, a, draft, range);
+    range.parse(draft)
+}
+```
+
+稍复杂的编辑器可以沿用[组合字段](../gallery/src/editor/fields.rs)和[编辑会话](../gallery/src/editor.rs)。每条记录使用独立草稿。按 Esc 先关闭下拉菜单，再请求关闭编辑器。每帧先用 `remember` 记录当前字段，绘制完输入区后调用 `restore_focus`，校验失败时用 `focus` 指向首个错误。保存或放弃后调用 `Field::reset` 清除该字段的撤销历史，避免下一条记录恢复出上一条的文字。临时展示确认框时要保留输入历史。
 
 ## 沿用实验版的组合
 

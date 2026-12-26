@@ -2,9 +2,9 @@
 
 **Beautiful by default.**　生来精致。
 
-用 Rust 构建 Windows 桌面工具。应用管理数据与命令，组件库管理外观和交互。当前的 **2.0.0-alpha.1** 开发预览以外观设置页为例，同一份设计数据驱动主题、密度、圆角、动效和阴影。
+用 Rust 构建 Windows 桌面工具。应用管理数据与命令，组件库管理外观和交互。**2.0.0-alpha.2** 开发预览展示两种常用界面。外观设置页让改动即时生效，记录编辑器则在用户确认保存前保留草稿。两种界面共用同一套主题、密度、圆角、动效和阴影。
 
-[试用指南](gallery/README.md)　·　[接入 Rust 工程](serein-native/README.md)　·　[组件用例](gallery/src/examples.rs)
+[试用指南](gallery/README.md)　·　[接入 Rust 工程](serein-native/README.md)　·　[组件用例](gallery/src/examples.rs)　·　[编辑器源码](gallery/src/editor.rs)
 
 ## 在 Windows 11 x64 运行
 
@@ -15,6 +15,7 @@ cargo run --locked --manifest-path native/Cargo.toml -p serein-gallery
 cargo test --locked --manifest-path native/Cargo.toml --workspace
 ```
 
+- **创建与编辑**　按 `Ctrl + 4` 打开。试用列表与详情双栏、搜索选择、中文录入、时长校验、未保存确认与撤销。切到「状态反馈」可体验加载、失败和恢复。
 - **外观设置**　改变密度后再切换主题，其他设置应保持原值。单独的偏好文件支持连续编辑、关闭时写入和失败重试。
 - **基础组件**　比较按钮和选择控件的普通、聚焦、禁用及加载状态。用 Tab 切换焦点，方向键修改选项。
 - **颜色与排版**　查看计算后的颜色与文字样式。点击色块复制当前色号。

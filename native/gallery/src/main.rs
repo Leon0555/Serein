@@ -1,5 +1,6 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod appearance;
+mod editor;
 mod examples;
 mod inspector;
 mod navigation;
@@ -26,6 +27,7 @@ struct Gallery {
     page: Page,
     inspector: inspector::Inspector,
     examples: examples::Examples,
+    editor: editor::Records,
     landscape: Option<egui::TextureHandle>,
 }
 
@@ -45,8 +47,10 @@ fn texture(ctx: &egui::Context, name: &str, bytes: &[u8]) -> egui::TextureHandle
 }
 impl Gallery {
     fn open(path: std::path::PathBuf) -> Self {
+        let editor = editor::Records::open(path.with_file_name("records.json"));
         let (store, profile) = Store::open(path);
         Self {
+            editor: editor.with_width(profile.list_width),
             prefs: profile.appearance,
             collapsed: profile.collapsed,
             store: Some(store),
@@ -56,6 +60,9 @@ impl Gallery {
     #[cfg(test)]
     fn flush(&mut self) {
         self.store.as_mut().unwrap().flush();
+    }
+    fn prepare_input(&mut self, input: &mut egui::RawInput) {
+        self.editor.prepare_input(input);
     }
     fn show(&mut self, ui: &mut Ui) {
         let landscape = self.landscape.get_or_insert_with(|| {
@@ -75,12 +82,23 @@ impl Gallery {
                 include_bytes!("../../../apps/atelier/assets/brand/app.png"),
             )
         });
+        let blocked = self.editor.editing();
+        if blocked {
+            // The modal supplies a single scrim. Disabling the background must
+            // not dim a second time or reveal the host's clear color.
+            ui.disable();
+            ui.set_opacity(1.);
+        }
         for (key, page) in [
             (egui::Key::Num1, Page::Appearance),
             (egui::Key::Num2, Page::Controls),
             (egui::Key::Num3, Page::Tokens),
+            (egui::Key::Num4, Page::Editor),
         ] {
-            if ui.input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, key)) {
+            if !blocked
+                && !egui::Popup::is_any_open(ui.ctx())
+                && ui.input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, key))
+            {
                 self.page = page;
             }
         }
@@ -98,6 +116,9 @@ impl Gallery {
         }
         let content = &mut window.content;
         kit::header(content, a, self.page.title(), |ui| {
+            if self.page == Page::Editor {
+                self.editor.actions(ui, a);
+            }
             if self.page == Page::Appearance {
                 let b = kit::button(ui, a, "恢复默认", Button::Quiet, Some(Icon::Undo));
                 kit::focus_ring(ui, a, &b);
@@ -110,6 +131,7 @@ impl Gallery {
             {
                 self.prefs = reloaded.appearance;
                 self.collapsed = reloaded.collapsed;
+                self.editor.width = reloaded.list_width;
             }
         });
         content.add_space(2.);
@@ -126,20 +148,30 @@ impl Gallery {
                     }
                     Page::Controls => self.examples.show(ui, a),
                     Page::Tokens => self.inspector.show(ui, a),
+                    Page::Editor => self.editor.show(ui, a, landscape),
                 }
             });
+        if self.page == Page::Editor {
+            self.editor.show_notice(ui.ctx(), a);
+        }
+        let quit = self.editor.overlay(ui.ctx(), a);
         if let Some(store) = &mut self.store {
             store.tick(
                 ui.ctx(),
                 Profile {
                     appearance: self.prefs,
                     collapsed: self.collapsed,
+                    list_width: self.editor.width,
                 },
+                quit,
             );
         }
     }
 }
 impl eframe::App for Gallery {
+    fn raw_input_hook(&mut self, _ctx: &egui::Context, input: &mut egui::RawInput) {
+        self.prepare_input(input);
+    }
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let scheme = match self.prefs.mode {
             serein_native::Mode::System => egui::ThemePreference::System,

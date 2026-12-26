@@ -16,6 +16,8 @@ pub struct Profile {
     pub appearance: Preferences,
     #[serde(default)]
     pub collapsed: bool,
+    #[serde(default)]
+    pub list_width: u16,
 }
 
 pub fn path() -> PathBuf {
@@ -48,7 +50,7 @@ fn read(path: &Path) -> io::Result<Profile> {
         Err(err) => Err(err),
     }
 }
-fn save(path: &Path, snapshot: Profile) -> io::Result<()> {
+pub(crate) fn save(path: &Path, snapshot: impl Serialize) -> io::Result<()> {
     let dir = path.parent().ok_or(io::ErrorKind::InvalidInput)?;
     fs::create_dir_all(dir)?;
     let mut file = tempfile::NamedTempFile::new_in(dir)?;
@@ -151,7 +153,7 @@ impl Store {
         None
     }
 
-    pub fn tick(&mut self, ctx: &Context, profile: Profile) {
+    pub fn tick(&mut self, ctx: &Context, profile: Profile, quit: bool) {
         if self.discard {
             return;
         }
@@ -180,12 +182,14 @@ impl Store {
             self.queue.state(),
             SaveState::Editing | SaveState::Saving | SaveState::Failed
         );
-        if ctx.input(|i| i.viewport().close_requested()) && pending {
+        if quit && pending {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             self.closing = true;
             self.flush();
             ctx.request_repaint();
-        } else if self.closing && !pending {
+        } else if (self.closing || (quit && !ctx.input(|i| i.viewport().close_requested())))
+            && !pending
+        {
             ctx.send_viewport_cmd(ViewportCommand::Close);
         }
         if self.read_failed {

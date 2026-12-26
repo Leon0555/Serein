@@ -199,12 +199,29 @@ pub fn range(
     slider.spacing_mut().slider_width = track.width();
     slider.spacing_mut().interact_size.y = 24.;
     slider.set_opacity(0.);
-    let response = slider.add(
+    let mut response = slider.add(
         egui::Slider::new(value, limits.clone())
             .step_by(1.)
             .show_value(false)
             .smart_aim(false),
     );
+    if response.enabled() && response.has_focus() {
+        let endpoint = ui.input_mut(|i| {
+            if i.consume_key(egui::Modifiers::NONE, egui::Key::Home) {
+                Some(*limits.start())
+            } else if i.consume_key(egui::Modifiers::NONE, egui::Key::End) {
+                Some(*limits.end())
+            } else {
+                None
+            }
+        });
+        if let Some(end) = endpoint
+            && *value != end
+        {
+            *value = end;
+            response.mark_changed();
+        }
+    }
     response.widget_info(|| WidgetInfo::slider(ui.is_enabled(), *value as f64, label));
     let r = response.rect;
     let span = *limits.end() as f32 - *limits.start() as f32;

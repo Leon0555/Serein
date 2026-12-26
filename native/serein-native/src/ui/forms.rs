@@ -12,13 +12,24 @@ pub fn dialog<R>(
     label: &str,
     body: impl FnOnce(&mut Ui) -> R,
 ) -> egui::ModalResponse<R> {
+    dialog_width(ctx, a, id, label, 360., body)
+}
+
+/// Width is the preferred inner width. The available window always wins.
+pub fn dialog_width<R>(
+    ctx: &egui::Context,
+    a: Appearance,
+    id: Id,
+    label: &str,
+    width: f32,
+    body: impl FnOnce(&mut Ui) -> R,
+) -> egui::ModalResponse<R> {
     let response = egui::Modal::new(id)
         .frame(card(a))
         .backdrop_color(Color32::from_black_alpha(92))
         .show(ctx, |ui| {
             ui.set_width(
-                360.0_f32
-                    .min((ctx.content_rect().width() - 2.0 * a.padding as f32 - 32.0).max(1.0)),
+                width.min((ctx.content_rect().width() - 2.0 * a.padding as f32 - 32.0).max(1.0)),
             );
             ui.style_mut().visuals.override_text_color = Some(color(a.ink));
             ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
@@ -33,6 +44,46 @@ pub fn dialog<R>(
     response
 }
 
+/// Keep fields scrollable independently of the error and the footer. When a
+/// short window needs a retry banner take the space from gaps before fields.
+pub fn form_body<R>(
+    ui: &mut Ui,
+    a: Appearance,
+    error: Option<&str>,
+    body: impl FnOnce(&mut Ui) -> R,
+) -> R {
+    let height = ui.ctx().content_rect().height();
+    let tight = height < 540. && error.is_some();
+    let gap = if tight { 6. } else { 10. };
+    let alert = if error.is_some() {
+        a.caption as f32 + 20. + gap
+    } else {
+        0.
+    };
+    let reserved =
+        2. * a.padding as f32 + a.heading as f32 + a.button as f32 + 52. + 2. * gap + alert;
+    ui.spacing_mut().item_spacing.y = gap;
+    let result = egui::ScrollArea::vertical()
+        .id_salt("fields")
+        .max_height((height - reserved).max(95.))
+        .auto_shrink([false, true])
+        .show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = if tight { 3. } else { 6. };
+            if !tight {
+                ui.add_space(3.);
+            }
+            let result = body(ui);
+            if !tight {
+                ui.add_space(4.);
+            }
+            result
+        });
+    if let Some(message) = error {
+        super::banner(ui, a, message, None);
+    }
+    result.inner
+}
+
 /// Keep the action bar at its natural height when changing dialog content.
 pub fn footer<R>(ui: &mut Ui, a: Appearance, body: impl FnOnce(&mut Ui) -> R) -> R {
     ui.allocate_ui_with_layout(
@@ -43,7 +94,7 @@ pub fn footer<R>(ui: &mut Ui, a: Appearance, body: impl FnOnce(&mut Ui) -> R) ->
     .inner
 }
 
-/// Single-line text with a reserved error line. The app owns the buffer and validation.
+/// A labeled input. The app owns its buffer and validation rules.
 pub struct Field<'a> {
     pub id: Id,
     pub label: &'a str,
@@ -52,18 +103,110 @@ pub struct Field<'a> {
 }
 
 impl Field<'_> {
+    /// End a buffer's lifetime when reusing an ID for a different draft.
+    /// Do not call this while temporarily showing a confirmation dialog.
+    pub fn reset(ctx: &egui::Context, id: Id) {
+        egui::TextEdit::store_state(ctx, id, Default::default());
+    }
     pub fn show(&self, ui: &mut Ui, a: Appearance, input: &mut String) -> Response {
+        let label = self.label;
+        ui.label(
+            RichText::new(label)
+                .size(a.caption as f32)
+                .color(color(a.muted)),
+        );
+        let response = self.input(ui, a, input, 1, "");
+        ui.colored_label(color(a.negative), self.error.unwrap_or(" "));
+        response
+    }
+
+    /// Compact caption and inline validation keep neighboring fields stationary.
+    pub fn text(&self, ui: &mut Ui, a: Appearance, input: &mut String) -> Response {
+        self.multiline(ui, a, input, 1)
+    }
+
+    pub fn multiline(
+        &self,
+        ui: &mut Ui,
+        a: Appearance,
+        input: &mut String,
+        rows: usize,
+    ) -> Response {
+        self.caption(ui, a);
+        self.input(ui, a, input, rows, "")
+    }
+
+    /// Leaves the editable string intact, including empty and invalid partial numbers.
+    pub fn number(
+        &self,
+        ui: &mut Ui,
+        a: Appearance,
+        input: &mut String,
+        quantity: Quantity<'_>,
+    ) -> Response {
+        self.caption(ui, a);
+        let mut changed = false;
+        if ui.is_enabled() && ui.memory(|m| m.has_focus(self.id)) {
+            let delta = ui.input_mut(|i| {
+                if i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp) {
+                    1
+                } else if i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown) {
+                    -1
+                } else {
+                    0
+                }
+            });
+            if delta != 0
+                && let Some(current) = quantity.parse(input)
+            {
+                let next = current
+                    .saturating_add(delta)
+                    .max(quantity.min)
+                    .min(quantity.max);
+                if next != current {
+                    *input = next.to_string();
+                    changed = true;
+                }
+            }
+        }
+        let mut r = self.input(ui, a, input, 1, quantity.unit);
+        if changed {
+            r.mark_changed();
+        }
+        r
+    }
+
+    fn caption(&self, ui: &mut Ui, a: Appearance) {
+        ui.horizontal(|ui| {
+            ui.label(
+                RichText::new(self.label)
+                    .size(a.body as f32)
+                    .color(color(a.ink)),
+            );
+            if let Some(msg) = self.error {
+                ui.label(
+                    RichText::new(msg)
+                        .size(a.caption as f32)
+                        .color(color(a.negative)),
+                );
+            }
+        });
+    }
+
+    pub(super) fn input(
+        &self,
+        ui: &mut Ui,
+        a: Appearance,
+        input: &mut String,
+        rows: usize,
+        suffix: &str,
+    ) -> Response {
         let Self {
             id,
             label,
             hint,
             error,
         } = *self;
-        ui.label(
-            RichText::new(label)
-                .size(a.caption as f32)
-                .color(color(a.muted)),
-        );
         ui.visuals_mut().selection.bg_fill = color(a.accent).gamma_multiply(0.32);
         ui.visuals_mut().text_cursor.stroke.color = color(a.accent);
         let outline = if error.is_some() {
@@ -79,11 +222,21 @@ impl Field<'_> {
             .corner_radius(a.control_radius as u8)
             .fill(color(a.base))
             .stroke(Stroke::new(1.5, color(outline)));
+        let mut edit = if rows <= 1 {
+            egui::TextEdit::singleline(input).return_key(None)
+        } else {
+            egui::TextEdit::multiline(input).desired_rows(rows)
+        };
+        if !suffix.is_empty() {
+            edit = edit.suffix(
+                RichText::new(suffix.to_owned())
+                    .size(a.caption as f32)
+                    .color(color(a.muted)),
+            );
+        }
         let response = ui.add(
-            egui::TextEdit::singleline(input)
-                .id(id)
+            edit.id(id)
                 .font(FontId::proportional(a.body as f32))
-                .return_key(None)
                 .desired_width(f32::INFINITY)
                 .frame(field)
                 .text_color(color(a.ink))
@@ -91,13 +244,35 @@ impl Field<'_> {
         );
         ui.ctx().accesskit_node_builder(id, |node| {
             node.set_label(label);
+            node.set_value(input.as_str());
+            if !suffix.is_empty() {
+                node.set_description(suffix);
+            }
             if let Some(err) = error {
                 node.set_invalid(accesskit::Invalid::True);
                 node.set_description(err);
             }
         });
-        ui.colored_label(color(a.negative), error.unwrap_or(" "));
+        if response.gained_focus() {
+            response.scroll_to_me(None);
+        }
         response
+    }
+}
+
+/// An inclusive, integer-valued range with an uneditable unit.
+#[derive(Clone, Copy)]
+pub struct Quantity<'a> {
+    pub unit: &'a str,
+    pub min: i64,
+    pub max: i64,
+}
+impl Quantity<'_> {
+    pub fn parse(self, s: &str) -> Option<i64> {
+        s.trim()
+            .parse::<i64>()
+            .ok()
+            .filter(|n| (self.min..=self.max).contains(n))
     }
 }
 
@@ -129,12 +304,20 @@ pub fn guard_ime(input: &mut egui::RawInput, was_active: bool) -> Composition {
             _ => {}
         }
     }
+    if !input.focused {
+        state.active = false;
+    }
     if state.handling {
         input.events.retain(|e| {
             !matches!(
                 e,
                 Event::Key {
-                    key: Key::Enter | Key::Escape | Key::Space | Key::Tab,
+                    key: Key::Enter
+                        | Key::Escape
+                        | Key::Space
+                        | Key::Tab
+                        | Key::ArrowDown
+                        | Key::ArrowUp,
                     pressed: true,
                     ..
                 }

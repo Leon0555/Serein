@@ -1,22 +1,34 @@
 //! Shared desktop presentation. All application state and actions stay with the caller.
 mod controls;
+mod feedback;
 mod forms;
-mod workspace;
-pub use workspace::{Workspace, navigation_item, shortcut, tooltip};
-mod settings;
-pub use controls::{
-    Segment, busy_button, checkbox, choice_key, icon_button, radios, range, segments, switch,
-};
-pub use settings::{setting_row, settings_card};
+mod menu;
+mod modal;
 pub mod motion;
+mod picker;
 mod rows;
+mod settings;
+mod split;
 mod symbols;
+mod tabs;
 mod typography;
 #[cfg(windows)]
 mod window;
+mod workspace;
 
-pub use forms::{Composition, Field, dialog, footer, guard_ime};
+pub use controls::{
+    Segment, busy_button, checkbox, choice_key, icon_button, radios, range, segments, switch,
+};
+pub use feedback::{Notice, NoticeEvent, Status, banner, progress, spinner, status_panel};
+pub use forms::{Composition, Field, Quantity, dialog, dialog_width, footer, form_body, guard_ime};
+pub use menu::{MenuItem, MenuTrigger, action_menu};
+pub use modal::{CloseIntent, DiscardChoice, EditSession, confirm_discard};
+pub use picker::Selector;
 pub use rows::{Row, RowAction, Selection, list};
+pub use settings::{setting_row, settings_card};
+pub use split::Split;
+pub use tabs::tabs;
+pub use workspace::{Workspace, navigation_item, shortcut, tooltip};
 
 use crate::{Appearance, Preferences};
 use eframe::egui::{
@@ -111,6 +123,8 @@ pub fn header(ui: &mut Ui, a: Appearance, label: &str, actions: impl FnOnce(&mut
 
 #[derive(Clone, Copy)]
 pub enum Icon {
+    Close,
+    More,
     Plus,
     Sliders,
     Back,

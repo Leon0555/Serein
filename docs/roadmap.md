@@ -15,7 +15,7 @@
 | [1.2.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.2.0) | [跨技术栈设计系统](design.md) | 一次修改主题，在 React 和 Rust 两端得到同一套设计值 |
 | [1.3.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.3.0) | 常用组件与可复制示例 | 在工作台完成日期时间输入、选择文件、分页浏览和树形导航 |
 | [1.4.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.4.0) | 桌面交互与复用示例 | 在同一页筛选、查看、批量处理记录，并能在出错后恢复 |
-| 2.0.0 · 实验 | Rust 原生 GUI | 评估输入、窗口、视觉一致性和资源占用，再决定正式支持范围 |
+| 2.0.0 · 开发预览 | Rust 原生桌面组件 | 以外观设置、创建与编辑、记录管理验证组件在真实界面中的复用 |
 
 [1.4.0 验收记录](preview/1.4.0/README.md)包含桌面交互、示例复用和三个模板的升级与回退。此前的[常用组件](preview/1.3.0/README.md)和[跨端设计值](preview/1.2.0/README.md)继续保留。
 
@@ -49,7 +49,9 @@
 
 [拾光和色笺的可行性验证](https://github.com/Leon0555/Serein/tree/codex/serein-2.0-native-lab/experiments/native-gui)已完成。面向 Windows 11 x64 的 [Serein Native](../native/README.md) 进入开发预览。egui 绘制控件，eframe 承载窗口。现有 Electron、Tauri + React 和 Web 项目沿用原宿主，Atelier 继续使用 Electron。
 
-第一批将设计值与 1.4.0 对齐，用外观设置验证基础组件、键盘操作与保存恢复。后续依次验证编辑与弹窗、记录管理、模板与项目接入。原生接口、模板和分发方式仍在开发。
+- **第一批 · 已验收**　设计值与 1.4.0 对齐。外观设置覆盖基础组件、键盘操作与偏好恢复。
+- **第二批 · 开发预览**　[创建与编辑](../native/gallery/README.md)覆盖列表与详情、编辑弹窗、输入法、校验、菜单、撤销和状态反馈。实际输入法选词列入试用验收。
+- **后续批次**　先验证记录管理中的表格、筛选、详情抽屉和批量操作，再交付模板与项目接入。原生接口和分发方式仍在开发。
 
 ## 早期版本记录
 

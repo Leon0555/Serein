@@ -10,6 +10,7 @@ pub enum Page {
     Appearance,
     Controls,
     Tokens,
+    Editor,
 }
 impl Page {
     pub fn title(self) -> &'static str {
@@ -17,6 +18,7 @@ impl Page {
             Self::Appearance => "外观设置",
             Self::Controls => "基础组件",
             Self::Tokens => "颜色与排版",
+            Self::Editor => "创建与编辑",
         }
     }
 }
@@ -53,6 +55,7 @@ pub fn sidebar(
         (Page::Appearance, Icon::Paint),
         (Page::Controls, Icon::Grid),
         (Page::Tokens, Icon::Type),
+        (Page::Editor, Icon::Pencil),
     ]
     .into_iter()
     .enumerate()

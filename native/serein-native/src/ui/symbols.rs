@@ -7,6 +7,15 @@ pub(super) fn action(p: &Painter, c: Pos2, icon: Icon, ink: Color32) {
         p.line_segment([c + a, c + b], pen);
     };
     match icon {
+        Icon::Close => {
+            line(vec2(-4.5, -4.5), vec2(4.5, 4.5));
+            line(vec2(-4.5, 4.5), vec2(4.5, -4.5));
+        }
+        Icon::More => {
+            for dx in [-5., 0., 5.] {
+                p.circle_filled(c + vec2(dx, 0.), 1.35, ink);
+            }
+        }
         Icon::Monitor => {
             p.rect_stroke(
                 Rect::from_center_size(c - vec2(0., 1.), vec2(14., 10.)),

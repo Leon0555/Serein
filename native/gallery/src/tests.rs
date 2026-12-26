@@ -11,7 +11,7 @@ struct Screen {
 impl Screen {
     fn paint(&mut self, events: Vec<egui::Event>) -> egui::PlatformOutput {
         self.ctx.enable_accesskit();
-        let input = egui::RawInput {
+        let mut input = egui::RawInput {
             events,
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -19,6 +19,7 @@ impl Screen {
             )),
             ..Default::default()
         };
+        self.gallery.prepare_input(&mut input);
         let mut output = self.ctx.run_ui(input, |ui| self.gallery.show(ui));
         output.textures_delta.clear();
         output.platform_output
@@ -250,3 +251,5 @@ fn disabling_shadows_changes_the_rendered_preview_and_restoring_brings_it_back()
     s.click("深色");
     assert_eq!(layers(&mut s), vec![6, 24]);
 }
+
+mod editing;
