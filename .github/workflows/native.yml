@@ -1,0 +1,94 @@
+name: Serein Native
+
+on:
+  push:
+    branches: [codex/serein-2.0-native, main]
+    paths:
+      - native/**
+      - packages/tokens/**
+      - apps/atelier/assets/**
+      - .github/workflows/native.yml
+      - pnpm-lock.yaml
+  pull_request:
+    branches: [main]
+    paths:
+      - native/**
+      - packages/tokens/**
+      - apps/atelier/assets/**
+      - .github/workflows/native.yml
+      - pnpm-lock.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gallery:
+    name: Native settings · Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+      CARGO_BUILD_TARGET: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install locked design and packaging tools
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check generated catalog against the Atelier source
+        run: node native/export-design.mjs --check
+      - name: Check existing CSS, TypeScript and Rust exports
+        run: pnpm test:design
+      - name: Read Rust version
+        id: rust
+        run: |
+          rustc -vV
+          "version=$(rustc -V | ForEach-Object { ($_ -split ' ')[1] })" >> $env:GITHUB_OUTPUT
+      - name: Restore dependencies
+        id: deps
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          key: native-workspace-${{ steps.rust.outputs.version }}-${{ hashFiles('native/Cargo.lock') }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            native/target/x86_64-pc-windows-msvc/release
+            native/target/release
+      - name: Test the public library and interactive settings
+        working-directory: native
+        run: cargo test --workspace --locked --release
+      - name: Build the standalone preview and dependency notices
+        working-directory: native
+        run: |
+          cargo build --locked --release -p serein-gallery
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node portable.mjs
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          Get-FileHash target/preview/*.exe | Format-List
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: serein-native-preview-win-x64
+          path: native/target/preview/*
+          if-no-files-found: error
+          retention-days: 10
+      - name: Save dependencies
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: steps.deps.outputs.cache-hit != 'true' && github.event_name == 'push'
+        with:
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            native/target/x86_64-pc-windows-msvc/release
+            native/target/release

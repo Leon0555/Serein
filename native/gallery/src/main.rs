@@ -1,0 +1,181 @@
+#![cfg_attr(windows, windows_subsystem = "windows")]
+mod appearance;
+mod examples;
+mod inspector;
+mod navigation;
+use navigation::Page;
+mod storage;
+use storage::{Profile, Store};
+#[cfg(test)]
+mod tests;
+
+use serein_native::{
+    Preferences, eframe,
+    egui::{self, Ui, vec2},
+    ui::{self as kit, Button, Icon, Surface, color},
+};
+
+#[derive(Default)]
+struct Gallery {
+    surface: Surface,
+    store: Option<Store>,
+    collapsed: bool,
+    prefs: Preferences,
+    demo: appearance::Preview,
+    brand: Option<egui::TextureHandle>,
+    page: Page,
+    inspector: inspector::Inspector,
+    examples: examples::Examples,
+    landscape: Option<egui::TextureHandle>,
+}
+
+fn png(bytes: &[u8]) -> image::RgbaImage {
+    image::load_from_memory_with_format(bytes, image::ImageFormat::Png)
+        .expect("packaged artwork")
+        .into_rgba8()
+}
+fn texture(ctx: &egui::Context, name: &str, bytes: &[u8]) -> egui::TextureHandle {
+    let img = png(bytes);
+    let size = [img.width() as usize, img.height() as usize];
+    ctx.load_texture(
+        name,
+        egui::ColorImage::from_rgba_unmultiplied(size, &img),
+        egui::TextureOptions::LINEAR,
+    )
+}
+impl Gallery {
+    fn open(path: std::path::PathBuf) -> Self {
+        let (store, profile) = Store::open(path);
+        Self {
+            prefs: profile.appearance,
+            collapsed: profile.collapsed,
+            store: Some(store),
+            ..Self::default()
+        }
+    }
+    #[cfg(test)]
+    fn flush(&mut self) {
+        self.store.as_mut().unwrap().flush();
+    }
+    fn show(&mut self, ui: &mut Ui) {
+        let landscape = self.landscape.get_or_insert_with(|| {
+            texture(
+                ui.ctx(),
+                "themes",
+                include_bytes!("../../../apps/atelier/assets/landscapes.png"),
+            )
+        });
+        let a = self.surface.appearance(ui, self.prefs);
+        ui.style_mut().visuals.override_text_color = Some(color(a.ink));
+        ui.spacing_mut().item_spacing = vec2(10., 8.);
+        let brand = self.brand.get_or_insert_with(|| {
+            texture(
+                ui.ctx(),
+                "brand",
+                include_bytes!("../../../apps/atelier/assets/brand/app.png"),
+            )
+        });
+        for (key, page) in [
+            (egui::Key::Num1, Page::Appearance),
+            (egui::Key::Num2, Page::Controls),
+            (egui::Key::Num3, Page::Tokens),
+        ] {
+            if ui.input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, key)) {
+                self.page = page;
+            }
+        }
+        let mut window = kit::Workspace::new(ui, a, Some(self.collapsed));
+        if let Some(side) = &mut window.sidebar {
+            navigation::sidebar(
+                side,
+                a,
+                window.condensed,
+                window.narrow,
+                brand,
+                &mut self.collapsed,
+                &mut self.page,
+            );
+        }
+        let content = &mut window.content;
+        kit::header(content, a, self.page.title(), |ui| {
+            if self.page == Page::Appearance {
+                let b = kit::button(ui, a, "恢复默认", Button::Quiet, Some(Icon::Undo));
+                kit::focus_ring(ui, a, &b);
+                if b.clicked() {
+                    self.prefs = Preferences::default();
+                }
+            }
+            if let Some(store) = &mut self.store
+                && let Some(reloaded) = store.header(ui, a)
+            {
+                self.prefs = reloaded.appearance;
+                self.collapsed = reloaded.collapsed;
+            }
+        });
+        content.add_space(2.);
+        egui::ScrollArea::vertical()
+            .id_salt(self.page.title())
+            .auto_shrink([false, false])
+            .show(content, |ui| {
+                ui.add_space(5.);
+                match self.page {
+                    Page::Appearance => {
+                        appearance::themes(ui, a, &mut self.prefs, landscape);
+                        ui.add_space(12.);
+                        appearance::editor(ui, a, &mut self.prefs, &mut self.demo);
+                    }
+                    Page::Controls => self.examples.show(ui, a),
+                    Page::Tokens => self.inspector.show(ui, a),
+                }
+            });
+        if let Some(store) = &mut self.store {
+            store.tick(
+                ui.ctx(),
+                Profile {
+                    appearance: self.prefs,
+                    collapsed: self.collapsed,
+                },
+            );
+        }
+    }
+}
+impl eframe::App for Gallery {
+    fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
+        let scheme = match self.prefs.mode {
+            serein_native::Mode::System => egui::ThemePreference::System,
+            serein_native::Mode::Light => egui::ThemePreference::Light,
+            serein_native::Mode::Dark => egui::ThemePreference::Dark,
+        };
+        if ui.ctx().options(|o| o.theme_preference) != scheme {
+            ui.ctx().set_theme(scheme);
+        }
+        self.surface.sync(ui, frame, self.prefs);
+        self.show(ui);
+    }
+}
+fn main() -> eframe::Result {
+    let img = png(include_bytes!("../../../apps/atelier/assets/brand/app.png"));
+    let icon = egui::IconData {
+        width: img.width(),
+        height: img.height(),
+        rgba: img.into_raw(),
+    };
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_icon(icon)
+            .with_inner_size([1160., 760.])
+            .with_min_inner_size([690., 490.]),
+        renderer: eframe::Renderer::Glow,
+        persist_window: false,
+        ..Default::default()
+    };
+    eframe::run_native(
+        "Serein Native",
+        options,
+        Box::new(|cc| {
+            let gallery = Gallery::open(storage::path());
+            gallery.surface.install(&cc.egui_ctx, gallery.prefs);
+            Ok(Box::new(gallery))
+        }),
+    )
+}

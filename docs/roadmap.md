@@ -45,11 +45,11 @@
 
 [管理记录和筛选记录](preview/1.4.0/README.md)演示虚拟滚动、行菜单、详情抽屉、日期范围与分类搜索。组合表单与确认示例关注编辑保护、校验、失败重试和撤销。三种模板都可以复用这些组件。
 
-### 2.0.0 · Rust 原生 GUI 实验
+### 2.0.0 · Rust 原生桌面组件
 
-[独立实验分支](https://github.com/Leon0555/Serein/tree/codex/serein-2.0-native-lab/experiments/native-gui)使用 egui 和 eframe 绘制清单，并保留 Iced 作为对照。原生样例复用 Rust 设计值，运行时无需 WebView。当前重点是中文输入、焦点与快捷键、窗口和明暗主题的实际体验。
+[拾光和色笺的可行性验证](https://github.com/Leon0555/Serein/tree/codex/serein-2.0-native-lab/experiments/native-gui)已完成。面向 Windows 11 x64 的 [Serein Native](../native/README.md) 进入开发预览。egui 绘制控件，eframe 承载窗口。现有 Electron、Tauri + React 和 Web 项目沿用原宿主，Atelier 继续使用 Electron。
 
-在 Windows 11 x64 上对照 Tauri 与 Electron 的启动耗时和内存占用，再评估原生控件的覆盖范围与维护成本。实验独立于正式版。1.4.0 的 Tauri 模板继续使用 React 和 WebView2，Atelier 继续使用 Electron。
+第一批将设计值与 1.4.0 对齐，用外观设置验证基础组件、键盘操作与保存恢复。后续依次验证编辑与弹窗、记录管理、模板与项目接入。原生接口、模板和分发方式仍在开发。
 
 ## 早期版本记录
 

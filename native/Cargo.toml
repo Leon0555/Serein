@@ -1,0 +1,7 @@
+[workspace]
+members = ["serein-native", "gallery"]
+resolver = "3"
+
+[profile.release]
+opt-level = "s"
+strip = true

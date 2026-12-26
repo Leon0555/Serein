@@ -1,0 +1,252 @@
+use super::*;
+use egui::accesskit::{Action, ActionRequest, Toggled, TreeId, TreeUpdate};
+
+#[derive(Default)]
+struct Screen {
+    ctx: egui::Context,
+    gallery: Gallery,
+    size: Option<egui::Vec2>,
+}
+
+impl Screen {
+    fn paint(&mut self, events: Vec<egui::Event>) -> egui::PlatformOutput {
+        self.ctx.enable_accesskit();
+        let input = egui::RawInput {
+            events,
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                self.size.unwrap_or(egui::vec2(1160.0, 736.0)),
+            )),
+            ..Default::default()
+        };
+        let mut output = self.ctx.run_ui(input, |ui| self.gallery.show(ui));
+        output.textures_delta.clear();
+        output.platform_output
+    }
+    fn tree(&mut self) -> TreeUpdate {
+        self.paint(vec![]).accesskit_update.unwrap()
+    }
+    fn click(&mut self, label: &str) -> egui::PlatformOutput {
+        let tree = self.tree();
+        let (id, _) = tree
+            .nodes
+            .iter()
+            .find(|(_, n)| n.label() == Some(label) && !n.is_disabled())
+            .unwrap_or_else(|| panic!("missing {label}"));
+        self.paint(vec![egui::Event::AccessKitActionRequest(ActionRequest {
+            action: Action::Click,
+            target_node: *id,
+            target_tree: TreeId::ROOT,
+            data: None,
+        })])
+    }
+    fn selected(&mut self, label: &str) -> bool {
+        self.tree()
+            .nodes
+            .iter()
+            .any(|(_, n)| n.label() == Some(label) && n.toggled() == Some(Toggled::True))
+    }
+}
+
+#[test]
+fn appearance_switches_are_independent_and_reset_together() {
+    let mut s = Screen::default();
+    s.tree();
+    s.click("海洋");
+    s.click("舒适");
+    s.click("深色");
+    s.click("轻盈");
+    s.click("卡片阴影");
+    s.click("落日");
+    for choice in ["落日", "舒适", "深色", "轻盈"] {
+        assert!(s.selected(choice), "{choice}");
+    }
+    assert!(!s.selected("卡片阴影"));
+    s.click("恢复默认");
+    for choice in ["落日", "标准", "跟随系统", "灵动", "卡片阴影"] {
+        assert!(s.selected(choice), "{choice}");
+    }
+}
+
+#[test]
+fn preview_copies_the_palette_actually_in_use() {
+    let mut s = Screen::default();
+    s.click("海洋");
+    s.click("深色");
+    let out = s.click("复制配色");
+    assert!(out.commands.iter().any(|c|matches!(c,egui::OutputCommand::CopyText(s) if s.contains("#80B7FF") && s.contains("#19191B") && s.contains("#F3F3F5"))));
+    s.click("RGB");
+    let out = s.click("复制配色");
+    assert!(
+        out.commands
+            .iter()
+            .any(|c| matches!(c,egui::OutputCommand::CopyText(s) if s.contains("128, 183, 255")))
+    );
+}
+
+#[test]
+fn saved_changes_reopen_and_an_unwritable_directory_can_be_retried() {
+    use std::fs;
+    let temp = tempfile::tempdir().unwrap();
+    let folder = temp.path().join("preferences");
+    let file = folder.join("appearance.json");
+    let mut g = Gallery::open(file.clone());
+    fs::write(&folder, "occupied").unwrap();
+    let mut s = Screen {
+        gallery: g,
+        ..Default::default()
+    };
+    s.click("松石");
+    s.click("深色");
+    s.gallery.flush();
+    for _ in 0..80 {
+        if s.tree()
+            .nodes
+            .iter()
+            .any(|(_, n)| n.label() == Some("重试"))
+        {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(s.selected("松石"));
+    assert_eq!(fs::read_to_string(&folder).unwrap(), "occupied");
+    fs::rename(&folder, temp.path().join("moved")).unwrap();
+    s.click("重试");
+    for _ in 0..80 {
+        s.tree();
+        if file.is_file() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    g = Gallery::open(file);
+    let mut reopened = Screen {
+        gallery: g,
+        ..Default::default()
+    };
+    assert!(reopened.selected("松石"));
+    assert!(reopened.selected("深色"));
+}
+
+#[test]
+fn sidebar_can_collapse_and_open_the_controls_by_keyboard_name() {
+    let mut s = Screen::default();
+    s.click("收起侧栏");
+    s.click("基础组件");
+    assert!(
+        s.tree()
+            .nodes
+            .iter()
+            .any(|(_, n)| n.label() == Some("主要按钮") && !n.is_disabled())
+    );
+    s.click("禁用按钮");
+    assert!(
+        s.tree()
+            .nodes
+            .iter()
+            .any(|(_, n)| n.label() == Some("主要按钮") && n.is_disabled())
+    );
+    s.click("展开侧栏");
+    s.click("外观设置");
+    assert!(s.selected("落日"));
+}
+
+#[test]
+fn formats_remain_on_one_line_at_minimum_width() {
+    let mut s = Screen {
+        size: Some(egui::vec2(690., 490.)),
+        ..Default::default()
+    };
+    s.tree();
+    s.click("基础组件");
+    let tree = s.tree();
+    let bounds = |label: &str| {
+        tree.nodes
+            .iter()
+            .find(|(_, n)| n.label() == Some(label))
+            .unwrap()
+            .1
+            .bounds()
+            .unwrap()
+    };
+    let png = bounds("PNG");
+    let svg = bounds("SVG");
+    assert_eq!(
+        png.y0, svg.y0,
+        "no radio option should wrap into the next setting"
+    );
+    assert!(svg.y1 <= bounds("列表").y0);
+    assert!(svg.x1 < 690.);
+}
+
+#[test]
+fn inspector_uses_the_current_tokens_and_page_shortcuts_preserve_preferences() {
+    let mut s = Screen::default();
+    s.click("鸢尾");
+    s.click("浅色");
+    s.click("颜色与排版");
+    let output = s.click("复制主题色");
+    assert!(
+        output
+            .commands
+            .iter()
+            .any(|c| matches!(c,egui::OutputCommand::CopyText(s) if s=="#7644B9"))
+    );
+    let modifiers = egui::Modifiers {
+        ctrl: true,
+        command: true,
+        ..Default::default()
+    };
+    s.paint(vec![egui::Event::Key {
+        key: egui::Key::Num1,
+        physical_key: Some(egui::Key::Num1),
+        pressed: true,
+        repeat: false,
+        modifiers,
+    }]);
+    assert!(s.selected("鸢尾"));
+}
+
+#[test]
+fn disabling_shadows_changes_the_rendered_preview_and_restoring_brings_it_back() {
+    let mut s = Screen::default();
+    s.tree();
+    let layers = |s: &mut Screen| {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1160., 760.),
+            )),
+            ..Default::default()
+        };
+        let mut out = s.ctx.run_ui(input, |ui| s.gallery.show(ui));
+        out.textures_delta.clear();
+        fn shadows(shape: &egui::Shape, blurs: &mut Vec<u32>) {
+            match shape {
+                egui::Shape::Vec(children) => {
+                    for child in children {
+                        shadows(child, blurs);
+                    }
+                }
+                egui::Shape::Rect(rect) if rect.blur_width > 0. => {
+                    blurs.push(rect.blur_width as u32)
+                }
+                _ => {}
+            }
+        }
+        let mut blurs = Vec::new();
+        for item in &out.shapes {
+            shadows(&item.shape, &mut blurs);
+        }
+        blurs.sort();
+        blurs
+    };
+    s.click("浅色");
+    assert_eq!(layers(&mut s), vec![5, 24]);
+    s.click("卡片阴影");
+    assert!(layers(&mut s).is_empty());
+    s.click("卡片阴影");
+    s.click("深色");
+    assert_eq!(layers(&mut s), vec![6, 24]);
+}
