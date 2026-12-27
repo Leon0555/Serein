@@ -155,7 +155,7 @@ pub(super) fn picker(
     let h = ((available - 106. - a.button as f32) / 6.)
         .floor()
         .clamp(25., 33.);
-    Popup::from_response(input)
+    let shown = Popup::from_response(input)
         .id(id)
         .open_memory(None)
         .gap(4.)
@@ -274,6 +274,7 @@ pub(super) fn picker(
                 result = Some(None);
             }
         });
+    kit::motion::popup(a, input.rect.center(), shown);
     if result.is_some() || exit {
         Popup::close_id(&ctx, id);
         trigger.request_focus();

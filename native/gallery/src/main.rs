@@ -135,63 +135,64 @@ impl Gallery {
                 &mut self.page,
             );
         }
-        let content = &mut window.content;
-        kit::header(content, a, self.page.title(), |ui| {
-            if self.page == Page::Assets {
-                self.assets.actions(ui, a);
-            }
-            if self.page == Page::Preview {
-                self.preview.actions(ui, a, picker);
-            }
-            if self.page == Page::Manager {
-                self.manager.actions(ui, a);
-            }
-            if self.page == Page::Editor {
-                self.editor.actions(ui, a);
-            }
-            if self.page == Page::Appearance {
-                let b = kit::button(ui, a, "恢复默认", Button::Quiet, Some(Icon::Undo));
-                kit::focus_ring(ui, a, &b);
-                if b.clicked() {
-                    self.prefs = Preferences::default();
+        kit::motion::page(&mut window.content, a, self.page, |content| {
+            kit::header(content, a, self.page.title(), |ui| {
+                if self.page == Page::Assets {
+                    self.assets.actions(ui, a);
                 }
-            }
-            if let Some(store) = &mut self.store
-                && let Some(reloaded) = store.header(ui, a)
-            {
-                self.prefs = reloaded.appearance;
-                self.collapsed = reloaded.collapsed;
-                self.editor.width = reloaded.list_width;
+                if self.page == Page::Preview {
+                    self.preview.actions(ui, a, picker);
+                }
+                if self.page == Page::Manager {
+                    self.manager.actions(ui, a);
+                }
+                if self.page == Page::Editor {
+                    self.editor.actions(ui, a);
+                }
+                if self.page == Page::Appearance {
+                    let b = kit::button(ui, a, "恢复默认", Button::Quiet, Some(Icon::Undo));
+                    kit::focus_ring(ui, a, &b);
+                    if b.clicked() {
+                        self.prefs = Preferences::default();
+                    }
+                }
+                if let Some(store) = &mut self.store
+                    && let Some(reloaded) = store.header(ui, a)
+                {
+                    self.prefs = reloaded.appearance;
+                    self.collapsed = reloaded.collapsed;
+                    self.editor.width = reloaded.list_width;
+                }
+            });
+            content.add_space(2.);
+            if self.page == Page::Manager {
+                content.add_space(5.);
+                self.manager.show(content, a);
+            } else {
+                egui::ScrollArea::vertical()
+                    .id_salt(self.page.title())
+                    .auto_shrink([false, false])
+                    .show(content, |ui| {
+                        ui.add_space(5.);
+                        match self.page {
+                            Page::Appearance => {
+                                appearance::themes(ui, a, &mut self.prefs, landscape);
+                                ui.add_space(12.);
+                                appearance::editor(ui, a, &mut self.prefs, &mut self.demo);
+                            }
+                            Page::Assets => self.assets.show(ui, a),
+                            Page::Controls => self.examples.show(ui, a),
+                            Page::Tokens => self.inspector.show(ui, a),
+                            Page::Editor => self.editor.show(ui, a, landscape),
+                            Page::Preview => {
+                                self.preview
+                                    .show(ui, a, self.prefs, self.surface.reduced_motion())
+                            }
+                            Page::Manager => unreachable!("the grid provides its own viewport"),
+                        }
+                    });
             }
         });
-        content.add_space(2.);
-        if self.page == Page::Manager {
-            content.add_space(5.);
-            self.manager.show(content, a);
-        } else {
-            egui::ScrollArea::vertical()
-                .id_salt(self.page.title())
-                .auto_shrink([false, false])
-                .show(content, |ui| {
-                    ui.add_space(5.);
-                    match self.page {
-                        Page::Appearance => {
-                            appearance::themes(ui, a, &mut self.prefs, landscape);
-                            ui.add_space(12.);
-                            appearance::editor(ui, a, &mut self.prefs, &mut self.demo);
-                        }
-                        Page::Assets => self.assets.show(ui, a),
-                        Page::Controls => self.examples.show(ui, a),
-                        Page::Tokens => self.inspector.show(ui, a),
-                        Page::Editor => self.editor.show(ui, a, landscape),
-                        Page::Preview => {
-                            self.preview
-                                .show(ui, a, self.prefs, self.surface.reduced_motion())
-                        }
-                        Page::Manager => unreachable!("the grid provides its own viewport"),
-                    }
-                });
-        }
         if self.page == Page::Editor {
             self.editor.show_notice(ui.ctx(), a);
         }

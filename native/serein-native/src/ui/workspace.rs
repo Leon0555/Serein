@@ -11,7 +11,33 @@ pub struct Workspace {
     pub condensed: bool,
     pub narrow: bool,
 }
+const RAIL: f32 = 196.;
 impl Workspace {
+    /// Measure text before fading so even a long brand name disappears whole.
+    /// A static, narrow sidebar outside this workspace retains its own width.
+    pub fn sidebar_label(ui: &Ui, row: Rect, text: &str, font: FontId, ink: egui::Color32) {
+        let left = row.left_center() + vec2(43., 0.);
+        let space = row.right() - left.x;
+        let moving = ui.stack().tags().contains("serein-rail-transition");
+        let limit = if moving { RAIL - 18. - 43. } else { space };
+        let mut job =
+            egui::text::LayoutJob::simple_singleline(text.into(), font, egui::Color32::PLACEHOLDER);
+        job.wrap = egui::text::TextWrapping::truncate_at_width(limit.max(0.));
+        let painter = ui.painter().with_clip_rect(ui.clip_rect().intersect(row));
+        let label = painter.layout_job(job);
+        let alpha = if moving {
+            let width = label.size().x;
+            if space <= width {
+                return;
+            }
+            ((space - width) / (limit - width).clamp(1., 60.)).min(1.)
+        } else {
+            1.
+        };
+        let pos = Align2::LEFT_CENTER.anchor_size(left, label.size()).min;
+        painter.galley(pos, label, ink.gamma_multiply(alpha));
+    }
+
     /// None selects the compact window without navigation. Narrow windows do not
     /// overwrite the user's sidebar preference.
     pub fn new(ui: &mut Ui, a: Appearance, collapsed: Option<bool>) -> Self {
@@ -19,11 +45,20 @@ impl Workspace {
         let p = ui.painter();
         p.rect_filled(bounds, 0, color(a.base));
         let narrow = bounds.width() < 965.;
-        let condensed = narrow || collapsed == Some(true);
+        let mut condensed = narrow || collapsed == Some(true);
         let gap = if narrow { 18. } else { 32. };
         let mut main = bounds.shrink2(vec2(gap, 22.));
         let sidebar = collapsed.map(|_| {
-            let width = if condensed { 62. } else { 196. };
+            // Resizing across the breakpoint must reserve the required content
+            // width immediately. Only manual toggles interpolate the layout.
+            let open = motion::slide(
+                ui,
+                a,
+                ui.scope_id().with(("rail-width", narrow)),
+                f32::from(!condensed),
+            );
+            let width = egui::lerp(62.0..=RAIL, open);
+            condensed = open == 0.;
             let side = Rect::from_min_size(
                 bounds.min + vec2(12., 12.),
                 vec2(width, bounds.height() - 24.),
@@ -31,8 +66,13 @@ impl Workspace {
             main.min.x = side.right() + gap;
             ui.painter()
                 .rect_filled(side, a.sidebar_radius as u8, color(a.rail));
+            let mut info = egui::UiStackInfo::default();
+            if open > 0. && open < 1. {
+                info = info.with_tag("serein-rail-transition");
+            }
             ui.new_child(
                 egui::UiBuilder::new()
+                    .ui_stack_info(info)
                     .id_salt("sidebar")
                     .max_rect(side.shrink2(vec2(9., 12.)))
                     .layout(Layout::top_down(Align::Min)),
@@ -56,6 +96,23 @@ impl Workspace {
     }
 }
 
+// Reserve one slot before the first row. The travelling marker must pass
+// behind every icon and label, even when moving toward the top of the list.
+fn marker_slot(ui: &Ui) -> egui::layers::ShapeIdx {
+    let id = ui.scope_id().with((ui.layer_id(), "nav-underlay"));
+    let pass = ui.ctx().cumulative_pass_nr();
+    if let Some((_, slot)) = ui
+        .data(|data| data.get_temp::<(u64, egui::layers::ShapeIdx)>(id))
+        .filter(|(painted, _)| *painted == pass)
+    {
+        return slot;
+    }
+    let slot = ui.painter().add(egui::Shape::Noop);
+    ui.data_mut(|data| data.insert_temp(id, (pass, slot)));
+    slot
+}
+
+/// Put each independent list of navigation items in its own UI scope.
 pub fn navigation_item(
     ui: &mut Ui,
     a: Appearance,
@@ -73,8 +130,31 @@ pub fn navigation_item(
     let p = ui.painter();
     let radius = a.control_radius as u8;
     let face = rect.shrink(state.down);
-    p.rect_filled(face, radius, color(a.hovered).gamma_multiply(state.hot));
-    p.rect_filled(face, radius, color(a.wash).gamma_multiply(active));
+    if motion::lively(a) {
+        let slot = marker_slot(ui);
+        if current {
+            let top = ui.max_rect().top();
+            let y = motion::slide(
+                ui,
+                a,
+                ui.scope_id().with("nav-marker"),
+                rect.center().y - top,
+            );
+            let marker = face.translate(vec2(0., top + y - rect.center().y));
+            p.set(
+                slot,
+                egui::Shape::rect_filled(marker, radius, color(a.wash)),
+            );
+        }
+    } else {
+        p.rect_filled(face, radius, color(a.wash).gamma_multiply(active));
+    }
+    if !current && state.hot > 0. {
+        p.rect_filled(face, radius, color(a.hovered).gamma_multiply(state.hot));
+    }
+    if r.clicked() && !current {
+        ui.ctx().request_repaint();
+    }
     let ink = color(a.nav_ink).lerp_to_gamma(color(a.accent), active);
     let at = if condensed {
         rect.center()
@@ -88,13 +168,7 @@ pub fn navigation_item(
         } else {
             egui::FontFamily::Proportional
         };
-        p.text(
-            at + vec2(21., 0.),
-            Align2::LEFT_CENTER,
-            name,
-            FontId::new(a.body as f32, family),
-            ink,
-        );
+        Workspace::sidebar_label(ui, rect, name, FontId::new(a.body as f32, family), ink);
     }
     focus_ring(ui, a, &r);
     if condensed {

@@ -169,7 +169,7 @@ fn choose(
         .max(ctx.content_rect().bottom() - field.rect.bottom());
     let height = (room - a.button as f32 - 84.).clamp(68., 180.);
     let frame = super::card(a).inner_margin(egui::Margin::same(10));
-    egui::Popup::from_response(field)
+    let shown = egui::Popup::from_response(field)
         .id(id)
         .open_memory(None)
         .gap(4.)
@@ -260,6 +260,7 @@ fn choose(
                 });
             });
         });
+    super::motion::popup(a, field.rect.center(), shown);
     ctx.data_mut(|d| d.insert_temp(id, cursor));
     if accept || cancel || tab {
         egui::Popup::close_id(&ctx, id);

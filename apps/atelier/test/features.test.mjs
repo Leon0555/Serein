@@ -178,6 +178,37 @@ await scenario('Commands and preview · search, unique child, restricted actions
   assert.ok(widths.every(w=>w<=2),'English page overflow: '+widths.join(', '))
 })
 
+await scenario('Settings · dark language changes keep the page visible on every frame',async({page,nav,pick})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await pick('深色')
+  await nav('设置')
+  await page.locator('.page').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+  // Sample the painted shell, not just the stored preference or the final frame.
+  for(const [language,title] of [['English','Settings'],['简体中文','设置']]){
+    await page.evaluate(()=>{
+      const colors=new Set()
+      let lowest=1,frame
+      function sample(){
+        const shell=document.querySelector('.shell')
+        const body=shell?.querySelector('.page')
+        colors.add(shell?getComputedStyle(shell).backgroundColor:'missing')
+        lowest=Math.min(lowest,body?Number(getComputedStyle(body).opacity):0)
+        frame=requestAnimationFrame(sample)
+      }
+      sample()
+      window.endAppearanceSample=()=>{
+        cancelAnimationFrame(frame)
+        delete window.endAppearanceSample
+        return {colors:[...colors],lowest}
+      }
+    })
+    await pick(language)
+    await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor()
+    const frames=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(window.endAppearanceSample())))))
+    assert.deepEqual(frames,{colors:['rgb(25, 25, 27)'],lowest:1})
+  }
+})
+
 await scenario('Minimal configuration · omitted features leave no actions or shortcuts',async({page,nav,b,modal})=>{
   assert.deepEqual(await page.evaluate(()=>[window.serein.settings,window.serein.commands,!!window.serein.preview,!!window.serein.setTray]),
     [false,false,false,false])

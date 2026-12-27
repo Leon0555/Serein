@@ -1,7 +1,6 @@
 use super::{Appearance, card, color, title};
 use eframe::egui::{
-    self, Align, Color32, FontId, Frame, Id, Layout, Margin, Response, RichText, Stroke, Ui,
-    accesskit, vec2,
+    self, Align, FontId, Frame, Id, Layout, Margin, Response, RichText, Stroke, Ui, accesskit, vec2,
 };
 
 /// Shows a named modal. A backdrop click is reported, never interpreted as permission to discard.
@@ -24,10 +23,13 @@ pub fn dialog_width<R>(
     width: f32,
     body: impl FnOnce(&mut Ui) -> R,
 ) -> egui::ModalResponse<R> {
-    let response = egui::Modal::new(id)
-        .frame(card(a))
-        .backdrop_color(Color32::from_black_alpha(92))
-        .show(ctx, |ui| {
+    let response = super::motion::modal(
+        ctx,
+        a,
+        egui::Modal::new(id),
+        card(a),
+        super::motion::Overlay::Dialog,
+        |ui| {
             ui.set_width(
                 width.min((ctx.content_rect().width() - 2.0 * a.padding as f32 - 32.0).max(1.0)),
             );
@@ -35,7 +37,8 @@ pub fn dialog_width<R>(
             ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
             title(ui, a, label);
             body(ui)
-        });
+        },
+    );
     ctx.accesskit_node_builder(response.response.id, |node| {
         node.set_role(accesskit::Role::Dialog);
         node.set_label(label);

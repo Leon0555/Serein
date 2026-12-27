@@ -20,24 +20,31 @@ export function SereinProvider({design=defaults,brand,locale='zh-CN',labels,chil
   const {dark,reduce,motion,ms}=useAppearance(design)
   const t=useMemo<Translate>(()=>(zh,en)=>labels?.[en]??(locale.startsWith('zh')?zh:en),[locale,labels])
   const value=useMemo(()=>({locale,design,dark,reduce,ms,t}),[design,dark,reduce,ms,locale,t])
+  // Restore host styles only on unmount. Removing them between React commits
+  // lets child layout reads start transitions from the light stylesheet defaults.
   useLayoutEffect(()=>{
     const root=document.documentElement
     const attrs=['lang','data-scheme','data-palette','data-density','data-motion','data-brand']
     const previous=attrs.map(a=>root.getAttribute(a))
-    const props={...variables(design,dark,reduce,brand),'color-scheme':dark?'dark':'light'}
-    const vars=Object.keys(props).map(key=>[key,root.style.getPropertyValue(key)])
-    root.lang=locale
-    root.dataset.scheme=dark?'dark':'light'
+    const keys=[...Object.keys(variables(defaults,false)),'color-scheme']
+    const vars=keys.map(k=>[k,root.style.getPropertyValue(k),root.style.getPropertyPriority(k)])
+    return ()=>{
+      attrs.forEach((k,i)=>previous[i]===null?root.removeAttribute(k):root.setAttribute(k,previous[i]!))
+      vars.forEach(([k,v,p])=>v?root.style.setProperty(k,v,p):root.style.removeProperty(k))
+    }
+  },[])
+  useLayoutEffect(()=>{document.documentElement.lang=locale},[locale])
+  useLayoutEffect(()=>{
+    const root=document.documentElement
+    const scheme=dark?'dark':'light'
+    root.dataset.scheme=scheme
     root.dataset.palette=design.theme
     root.dataset.density=design.density
     root.dataset.motion=motion
     root.toggleAttribute('data-brand',!!brand)
-    for(const [key,v] of Object.entries(props))root.style.setProperty(key,v)
-    return ()=>{
-      attrs.forEach((k,i)=>previous[i]===null?root.removeAttribute(k):root.setAttribute(k,previous[i]!))
-      vars.forEach(([key,v])=>v?root.style.setProperty(key,v):root.style.removeProperty(key))
-    }
-  },[locale,design,dark,reduce,motion,brand])
+    root.style.colorScheme=scheme
+    for(const [key,v] of Object.entries(variables(design,dark,reduce,brand)))root.style.setProperty(key,v)
+  },[design,dark,reduce,motion,brand])
   return <Context.Provider value={value}>
     <InternationalizationProvider locale={locale} messages={builtIn}>
       <Theme theme={neutralTheme} mode={dark?'dark':'light'}>

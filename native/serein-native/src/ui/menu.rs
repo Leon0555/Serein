@@ -108,7 +108,7 @@ pub(super) fn anchored_menu<T: Copy>(
     if let Some(pos) = state.anchor {
         popup = popup.at_position(pos);
     }
-    popup.show(|ui| {
+    let shown = popup.show(|ui| {
         ui.set_width(156.);
         ui.spacing_mut().item_spacing.y = 2.;
         for (index, entry) in items.iter().enumerate() {
@@ -174,6 +174,11 @@ pub(super) fn anchored_menu<T: Copy>(
             state.initial = false;
         }
     });
+    super::motion::popup(
+        a,
+        state.anchor.unwrap_or_else(|| anchor.rect.center()),
+        shown,
+    );
     ctx.data_mut(|d| d.insert_temp(id, state));
     if chosen.is_some() || escape || (activated && open && !from_pointer) {
         Popup::close_id(&ctx, id);

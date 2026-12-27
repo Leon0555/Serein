@@ -1,6 +1,6 @@
 //! A keyed, modal side sheet. It never moves the workspace behind it.
 use super::{Appearance, Icon, card, color, icon_button, rule, title};
-use eframe::egui::{self, Align, Align2, Color32, Id, Layout, Modal, Ui, accesskit::Role, vec2};
+use eframe::egui::{self, Align, Align2, Id, Layout, Modal, Ui, accesskit::Role, vec2};
 
 pub struct Drawer<K> {
     open: Option<(K, Id)>,
@@ -57,11 +57,13 @@ impl<K: Copy> Drawer<K> {
         let area = Modal::default_area(id)
             .anchor(Align2::RIGHT_CENTER, vec2(-12., 0.))
             .movable(false);
-        let modal = Modal::new(id)
-            .area(area)
-            .frame(frame)
-            .backdrop_color(Color32::from_black_alpha(92))
-            .show(ctx, |ui| {
+        let modal = super::motion::modal(
+            ctx,
+            a,
+            Modal::new(id).area(area),
+            frame,
+            super::motion::Overlay::Drawer,
+            |ui| {
                 ui.set_width(size.x);
                 ui.set_height(size.y);
                 ui.style_mut().visuals.override_text_color = Some(color(a.ink));
@@ -89,7 +91,8 @@ impl<K: Copy> Drawer<K> {
                 }
                 let result = scroll.show(ui, |ui| body(ui, key)).inner;
                 (result, close.clicked())
-            });
+            },
+        );
         ctx.accesskit_node_builder(modal.response.id, |n| {
             n.set_role(Role::Dialog);
             n.set_label(label);

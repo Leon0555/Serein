@@ -225,7 +225,7 @@ impl<T: Clone + PartialEq> Selector<'_, T> {
         let height = (rect.top() - ctx.content_rect().top())
             .max(ctx.content_rect().bottom() - rect.bottom());
         let frame = card(a).inner_margin(Margin::same(6));
-        Popup::from_response(&r)
+        let shown = Popup::from_response(&r)
             .id(popup)
             .open_memory(None)
             .frame(frame)
@@ -411,6 +411,7 @@ impl<T: Clone + PartialEq> Selector<'_, T> {
                     });
                 }
             });
+        super::motion::popup(a, r.rect.center(), shown);
         ctx.data_mut(|d| d.insert_temp(popup, search));
         if committed.is_some() && multi.is_none()
             || matches!(committed, Some(Pick::Clear))

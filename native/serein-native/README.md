@@ -67,6 +67,21 @@ let appearance = design.resolve(system_dark, reduce_motion);
 
 宿主可选用 `ui::FilePicker`。Windows 入口用 `eframe::Frame` 打开受当前窗口管理的文件选择器。传入 `None` 时，`ui::file_input` 自动禁用。只有 `Ok(Some(path))` 才更新已有选择，读取和写入由应用决定。[原生起步项目](../../templates/native/src/main.rs)展示普通输入、中文选词保护、快捷键和复制。
 
+## 页面切换与动效
+
+侧栏用 `ui::navigation_item` 绘制。每组导航使用独立的 UI 作用域，遍历开始时记住当前选中项。用 `ui::motion::page` 包住右侧页面的标题与正文，把侧栏和弹窗放在外面。页面标识应稳定，切换语言或刷新数据时保持不变。
+
+```rust
+let a = self.surface.appearance(root, self.prefs);
+let mut window = ui::Workspace::new(root, a, Some(self.collapsed));
+// 先处理导航，再绘制选中的页面。这里用实现 Hash 的枚举标识页面。
+ui::motion::page(&mut window.content, a, self.page, |content| {
+    self.render_page(content, a);
+});
+```
+
+「灵动」会滑动选中底色，页面略微上移并淡入。「轻盈」切换页面时只做短淡入。「关闭」或系统要求减少动态效果时，直接显示目标状态。菜单、对话框与详情抽屉自动使用当前动效。宿主只需在每帧调用 `Surface::sync`，无需自行计时。
+
 ## 哪些行为由组件提供
 
 | 入口 | 组件负责 | 应用负责 |

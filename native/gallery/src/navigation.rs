@@ -1,10 +1,10 @@
 use serein_native::{
     Appearance,
-    egui::{self, Align2, FontId, Rect, Sense, Ui, vec2},
+    egui::{self, FontId, Rect, Sense, Ui, vec2},
     ui::{self as kit, Icon, color},
 };
 
-#[derive(Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Default, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Page {
     #[default]
     Appearance,
@@ -48,15 +48,12 @@ pub fn sidebar(
     egui::Image::from_texture(brand).paint_at(ui, Rect::from_center_size(at, vec2(28., 28.)));
     if !small {
         let font = FontId::new(17., egui::TextStyle::Heading.resolve(ui.style()).family);
-        ui.painter().text(
-            at + vec2(22., 0.),
-            Align2::LEFT_CENTER,
-            "Serein Native",
-            font,
-            color(a.ink),
-        );
+        kit::Workspace::sidebar_label(ui, head, "Serein Native", font, color(a.ink));
     }
     ui.add_space(12.);
+    // Read one selection throughout a pass, including when clicking an earlier
+    // row. Otherwise no row paints the marker on the frame that reverses it.
+    let current = *page;
     for (i, (entry, icon)) in [
         (Page::Appearance, Icon::Paint),
         (Page::Controls, Icon::Grid),
@@ -69,7 +66,7 @@ pub fn sidebar(
     .into_iter()
     .enumerate()
     {
-        let nav = kit::navigation_item(ui, a, icon, entry.title(), *page == entry, small);
+        let nav = kit::navigation_item(ui, a, icon, entry.title(), current == entry, small);
         if !small {
             kit::tooltip(&nav, |ui| {
                 kit::shortcut(ui, a, &format!("Ctrl + {}", i + 1));
