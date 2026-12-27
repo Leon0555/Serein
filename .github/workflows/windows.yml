@@ -2,7 +2,7 @@ name: Windows checks
 
 on:
   push:
-    branches: [main, codex/serein-1.4-desktop]
+    branches: [main, codex/serein-2.0-native]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -46,6 +46,23 @@ jobs:
         run: node tools/atelier-windows.mjs
       - name: Check the EXE, notices and actual startup
         run: pnpm test:portable
+      - name: Identify the tested Atelier package
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: atelier
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $exe = "release/$version/Atelier/Serein Atelier.exe"
+          if ((Get-Item -LiteralPath $exe).VersionInfo.ProductVersion -ne $version) { throw 'Unexpected Atelier version' }
+          Get-FileHash -LiteralPath $exe -Algorithm SHA256 | Format-List
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: serein-atelier-win-x64
+          path: release/${{ steps.atelier.outputs.version }}/
+          if-no-files-found: error
+          retention-days: 5
 
   tauri:
     name: Generated Tauri app · Windows x64

@@ -38,6 +38,9 @@ test('a portable Skill creates a relocatable native Cargo app, isolated from the
   assert.doesNotMatch(read(moved, 'Cargo.lock'), /serein-gallery|tauri|webview2/i)
   assert.ok(existsSync(join(moved, 'vendor', 'serein-native-'+version, 'src', 'lib.rs')))
   assert.ok(existsSync(join(moved, 'SEREIN-LICENSE.md')))
+  for (const dotfile of ['.gitattributes', '.gitignore']) {
+    assert.equal(read(moved, dotfile), read(join(root, 'templates/native'), dotfile))
+  }
 })
 
 // Native is new. Model a compatible previous kit without claiming an earlier release.

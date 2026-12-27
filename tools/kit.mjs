@@ -33,7 +33,7 @@ function mirror(src,dest) {
        ['node_modules','dist','vendor','release','assets','test-results','target','gen'].includes(entry.name)) continue
     const from=join(src,entry.name), to=join(dest,entry.name)
     if(entry.isDirectory())mirror(from,to)
-    else if(entry.isFile()&&/(\.(cjs|mjs|ts|tsx|html|css|json|md|yaml|gitignore|png|rs|toml|lock))$/.test(entry.name))copyFileSync(from,to)
+    else if(entry.isFile()&&/(\.(cjs|mjs|ts|tsx|html|css|json|md|yaml|gitignore|gitattributes|png|rs|toml|lock))$/.test(entry.name))copyFileSync(from,to)
   }
 }
 mirror(join(root,'skills','serein'),output)

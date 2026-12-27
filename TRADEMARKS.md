@@ -1,6 +1,6 @@
 # Serein · 品牌使用说明
 
-**Serein** 和 **Serein Atelier** 的名称、三滴雨标志、落霞应用图标及其单色与组合版本，用于识别项目及其官方发行物。相关品牌权益由各自权利人保留。使用框架、模板、工作台或技能不会自动取得以这些标识为产品背书的许可。
+**Serein**、**Serein Atelier** 和 **Serein Native** 的名称、三滴雨标志、落霞应用图标及其单色与组合版本，用于识别项目及其官方发行物。相关品牌权益由各自权利人保留。使用框架、模板、工作台或技能不会自动取得以这些标识为产品背书的许可。
 
 ## 如何使用
 
@@ -12,4 +12,4 @@
 
 ## Brand use
 
-The Serein and Serein Atelier names, three-drop mark, Sunset application icon and their variants identify this project and its official builds. Brand rights remain with their respective owners. You may accurately describe the origin of the software and retain all required notices. Use distinct branding for your own product and identify unofficial builds clearly. Do not imply endorsement or official status. This guidance does not narrow the copyright license or override lawful uses of a mark.
+The Serein, Serein Atelier and Serein Native names, three-drop mark, Sunset application icon and their variants identify this project and its official builds. Brand rights remain with their respective owners. You may accurately describe the origin of the software and retain all required notices. Use distinct branding for your own product and identify unofficial builds clearly. Do not imply endorsement or official status. This guidance does not narrow the copyright license or override lawful uses of a mark.

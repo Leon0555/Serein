@@ -1,6 +1,6 @@
 # 一份主题，多种界面
 
-**Serein 1.4.0 · 设计值格式 v1**　[组件手册](components.md)　·　[工作台和模板](reuse.md)　·　[路线图](roadmap.md)
+**Serein 2.0.0 · 设计值格式 v1**　[组件手册](components.md)　·　[工作台和模板](reuse.md)　·　[路线图](roadmap.md)
 
 在 Atelier 的「工作台」调整主题、明暗、密度、圆角、阴影与动效，再到「实时预览 → 格式」选择交付文件。要带走自定义配色，先在「主题编辑」保存并应用到工作台。预览、复制和导出都使用当前已应用的设计。
 
@@ -72,7 +72,7 @@ fn main() {
 }
 ```
 
-Rust 文件提供渲染所需的设计值。布局、字体回退、系统缩放和绘制由目标界面负责。Tauri 模板仍使用 React 和 WebView2。[Rust 原生开发预览](../native/gallery/README.md#试用设计预览)可直接打开工作台导出的「设计值 JSON」。在工作台修改设计并覆盖导出后，按 `Ctrl + R` 重新载入。应用也能用 `serein_native::Design::from_json` 解析同样的文件。
+Rust 文件提供渲染所需的设计值。布局、字体回退、系统缩放和绘制由目标界面负责。Tauri 模板仍使用 React 和 WebView2。[Serein Native](../native/gallery/README.md#试用设计预览)可直接打开工作台导出的「设计值 JSON」。在工作台修改设计并覆盖导出后，按 `Ctrl + R` 重新载入。应用也能用 `serein_native::Design::from_json` 解析同样的文件。
 
 ## 在代码中生成
 

@@ -10,6 +10,7 @@ Serein 的 [Apache 2.0 许可](LICENSE.md)仅覆盖项目有权许可的内容�
 | 界面图标 | Lucide React | 保留各版本随附的 ISC 声明，以及来自 Feather 等上游的署名与许可。 |
 | Windows 桌面运行时 | Electron、Chromium 及内含组件 | 保留原版 Electron 的 `LICENSE` 和 `LICENSES.chromium.html`，并随完整目录交付。 |
 | Tauri 桌面应用 | Tauri、Wry、托盘组件及 Rust 依赖 | 使用系统 WebView2。查看 [Cargo.lock](templates/tauri/src-tauri/Cargo.lock) 及随程序生成的 `RUST-NOTICES.txt`，其中包含依赖版本、上游链接和随包声明。 |
+| Rust 原生应用 | egui、eframe、系统集成与内嵌字体 | 依赖版本见 [Cargo.lock](native/Cargo.lock)。Native 目录的 `THIRD-PARTY.txt` 附带构建所用依赖和字体许可，覆盖两个随包示例。 |
 | 构建与测试 | TypeScript、Vite、Playwright、png-to-ico、resedit 等 | 开发工具各自适用原许可。实际再分发工具时请核对对应包的声明。 |
 
 ## 发布前核对

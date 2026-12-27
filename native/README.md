@@ -2,16 +2,16 @@
 
 **Beautiful by default.**　生来精致。
 
-**2.0.0-alpha.4**　给 Windows 11 x64 的 Rust 应用一套可以直接组合的控件。用普通 Cargo 工程接入，也可以让通用 Skill 创建独立项目。Atelier 的设计值在实际原生控件上预览。
+**2.0.0**　给 Windows 11 x64 的 Rust 应用一套可以直接组合的控件。用普通 Cargo 工程接入，也可以让通用 Skill 创建独立项目。Atelier 的设计值在实际原生控件上预览。
 
-[试用指南](gallery/README.md)　·　[接入 Rust 工程](serein-native/README.md)　·　[组件用例](gallery/src/examples.rs)　·　[编辑器源码](gallery/src/editor.rs)　·　[记录管理源码](gallery/src/manager.rs)
+[下载 Windows 版](https://github.com/Leon0555/Serein/releases/download/v2.0.0/Serein-Native-2.0.0-win-x64.zip)　·　[试用指南](gallery/README.md)　·　[接入 Rust 工程](serein-native/README.md)　·　[组件用例](gallery/src/examples.rs)　·　[编辑器源码](gallery/src/editor.rs)　·　[记录管理源码](gallery/src/manager.rs)
 
 ## 交给下一个项目
 
 | 从哪里开始 | 入口 |
 |---|---|
 | 已有 Rust 应用 | [接入库](serein-native/README.md)和[最小窗口](serein-native/examples/minimal.rs)。可只使用设计值，或直接接入 egui 组件 |
-| 新建 Rust 原生应用 | [原生 Skill 指南](../skills/serein/references/native.md)。从本分支打包的套件选择 `--target native`。正式版 1.4.0 套件只含三个原有目标 |
+| 新建 Rust 原生应用 | [原生 Skill 指南](../skills/serein/references/native.md)。[下载通用 Skill](https://github.com/Leon0555/Serein/releases/download/v2.0.0/Serein-Agent-Skill-2.0.0.zip)，选择 `--target native` |
 | 比较外观 | [设计预览](gallery/README.md#试用设计预览)。在 Atelier 导出设计值 JSON，按 `Ctrl + 6` 在原生控件中检查 |
 
 从仓库根目录试用最小窗口及文件名片。前一个命令读入导出的海洋配色，后一个启动原生模板。
@@ -50,15 +50,15 @@ pnpm test:design
 
 只检查现有数据时跳过生成命令。Windows CI 用同样的检查发现未同步的设计改动。
 
-## 构建便携预览
+## 构建便携版
 
-安装以上构建依赖后执行以下命令，输出在 `native/target/preview`。打包脚本写入应用图标与版本，并收集第三方声明和字体许可。
+安装以上构建依赖后执行以下命令，输出在 `native/target/portable/Native`。打包脚本写入应用图标与版本，并收集第三方声明和字体许可。
 
 ```powershell
 cargo build --locked --release --manifest-path native/Cargo.toml -p serein-gallery
 node native/portable.mjs
 ```
 
-检查独立接入时，先执行 `pnpm kit` 和 `pnpm test:kit`，再运行 `node tests/kit/cargo.mjs --release`。此项使用已缓存的 Rust 依赖，在临时目录分别构建普通工程和移动过的生成工程。传入 `--fresh` 可使用全新编译目录。Windows CI 将两个示例和设计文件放进便携预览的 `Examples/`，另行打包通用 Skill。
+检查独立接入时，先执行 `pnpm kit` 和 `pnpm test:kit`，再运行 `node tests/kit/cargo.mjs --release`。此项使用已缓存的 Rust 依赖，在临时目录分别构建普通工程和移动过的生成工程。传入 `--fresh` 可使用全新编译目录。Windows CI 将两个示例和设计文件放进便携版的 `Examples/`，另行打包通用 Skill。
 
 共享库不包含 Atelier 的品牌图形或业务数据。预览程序单独引用品牌及主题插画，使用时请遵守[品牌说明](../TRADEMARKS.md)。现有 Electron、Tauri 和 Web 项目保持原来的运行方式。

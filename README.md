@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
-  <a href="docs/preview/1.4.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  <a href="docs/preview/2.0.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <strong>用一套 React 设计系统构建桌面应用和网站。</strong>
+  <strong>用一套设计系统，构建 React 界面与 Rust 原生应用。</strong>
 </p>
 
 <p align="center">
@@ -31,9 +31,9 @@
 
 <p align="center"><strong>Looks good. Feels right.</strong>　悦目，亦顺手。</p>
 
-同一套组件，既能组成轻巧的文件工具，也能搭出多栏的数据看板。每个产品都可以有自己的配色、布局和品牌，键盘导航、焦点管理和动效偏好则由框架统一处理。
+Serein 是面向桌面应用和网站的开源设计系统。React 和 Rust 共享主题、间距、圆角与动效，在各自的渲染环境里处理键盘导航、表单编辑与操作反馈。
 
-**Serein Atelier** 是配套的可视化设计工作台。你可以用真实组件验证设计，再用官方模板或 **Agent Skill** 创建独立应用。已有的 React 项目也能按需引入组件，保留原有的代码与构建方式。
+在 **Serein Atelier** 里调好外观，导出一份设计值，就能在 **Serein Native** 的 Rust 控件上检验效果。要开始新项目，可以用 **Agent Skill** 生成独立工程，也可以把需要的组件接入现有应用。
 
 <details>
 <summary>应用示例 · 拾光</summary>
@@ -46,34 +46,23 @@
 
 ## 快速开始
 
-**[下载 Atelier 桌面版](https://github.com/Leon0555/Serein/releases/download/v1.4.0/Serein-Atelier-1.4.0-win-x64.zip)**　Windows x64 · 解压后运行 `Atelier/Serein Atelier.exe`，无需安装开发工具。
+| 下载 2.0.0 | 用途 | 解压后打开 |
+| --- | --- | --- |
+| [**Serein Atelier**](https://github.com/Leon0555/Serein/releases/download/v2.0.0/Serein-Atelier-2.0.0-win-x64.zip) | 调整主题、试用 React 组件、复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
+| [**Serein Native**](https://github.com/Leon0555/Serein/releases/download/v2.0.0/Serein-Native-2.0.0-win-x64.zip) | 试用 Rust 原生控件、编辑器和记录管理，预览设计值 | `Native/Serein Native.exe` |
+| [**通用 Agent Skill**](https://github.com/Leon0555/Serein/releases/download/v2.0.0/Serein-Agent-Skill-2.0.0.zip) | 创建 Electron、Tauri、Web 或 Rust 原生工程，检查版本与升级 | 保留完整的 `serein/`，[安装或使用命令行](docs/reuse.md#安装或迁移技能) |
 
-**[下载通用 Agent Skill](https://github.com/Leon0555/Serein/releases/download/v1.4.0/Serein-Agent-Skill-1.4.0.zip)**　内含 Electron、Tauri + Rust 和 React 网页三套模板，可独立使用。解压后保留完整的 `serein/` 文件夹，参阅[安装指南](docs/reuse.md#安装或迁移技能)。
+两个 Windows x64 程序都能单独运行，无需安装开发工具。只想创建项目，下载 Skill 即可。
 
-### 1.4.0 · 从一条记录到一组操作
+### 2.0.0 · 同一套设计，两种界面
 
-在表格里筛选项目，打开详情抽屉核对文件，再批量归档。即使需要撤销，也能留在原来的位置继续工作。
+在 Atelier 中选择「海洋」，调好圆角，导出「设计值 JSON」。切到 Serein Native，按 `Ctrl + 6` 进入设计预览，再按 `Ctrl + O` 打开文件。左右对照设计参数和真实控件，切换明暗模式时，应用本身的外观保持不变。
 
-这次新增[管理记录、筛选记录、组合表单、确认与撤销](docs/components.md#组件库里可以直接试什么)四个示例。你可以在 Atelier 里操作，也可以把示例实际运行的 TSX 复制到自己的项目中。
+![Serein Native 打开海洋主题。左侧显示设计值，右侧是深色控件和实时配色](docs/preview/2.0.0/design.png)
 
-<details>
-<summary>查看日期范围与可搜索选择器</summary>
+Rust 原生窗口由 egui 和 eframe 绘制，无需 WebView。打开随包的 `Native/Examples/`，可以试用由 Skill 创建的文件名片，以及直接接入组件库的 Cargo 计数器。
 
-![在 Atelier 里筛选日期和分类，同时查看运行中的 TSX](docs/preview/1.4.0/selector.png)
-
-[查看表格、行菜单与详情抽屉](docs/preview/1.4.0/README.md)
-
-</details>
-
-在 Atelier 调好主题后，导出 CSS、TypeScript 或 Rust，让网页和桌面应用共享配色、排版、圆角与动效。保留主题预设 JSON 可以继续编辑，其他渲染器也可以直接读取设计值 JSON。
-
-[跨技术栈设计值](docs/design.md)　·　[组件与示例](docs/components.md)
-
-### 2.0 · Rust 原生开发预览
-
-[原生组件与试用说明](native/README.md)　·　[最小 Cargo 示例](native/serein-native/examples/minimal.rs)　·　[项目接入](skills/serein/references/native.md)
-
-原生窗口直接使用 Rust 和 egui 绘制。在原生预览窗口打开 Atelier 导出的「设计值 JSON」，检查主题、密度和圆角。用本分支构建的通用 Skill 可以选择 `--target native`。上方 1.4.0 的下载包保持原样。
+[六个原生页面](native/gallery/README.md)　·　[跨技术栈设计值](docs/design.md)　·　[最小 Cargo 示例](native/serein-native/examples/minimal.rs)　·　[React 桌面交互](docs/preview/1.4.0/README.md)
 
 ### 从源码打开工作台
 
@@ -93,6 +82,13 @@ pnpm start
 
 ```powershell
 pnpm kit
+```
+
+**Rust 原生应用**　用 Rust 直接绘制窗口。先准备 [Rust 和 Windows 构建工具](skills/serein/references/native.md)。生成后可以将工程移出仓库，单独用 Cargo 构建。
+
+```powershell
+pnpm serein create ../LumenNative --target native --name "Lumen" --id lumen-native --theme ocean
+cargo run --locked --manifest-path ../LumenNative/Cargo.toml
 ```
 
 **Electron 桌面应用**　用海洋主题和侧栏布局创建「阅读记录」。
@@ -129,7 +125,7 @@ pnpm dev
 
 </details>
 
-三个模板共用一份清单示例。把 [`src/workspace.tsx`](templates/common/src/workspace.tsx) 换成自己的页面，在 `project.json` 里设置默认外观。生成的项目独立运行，无需启动 Atelier。
+Electron、Tauri 和 Web 三个 React 模板共用一份清单示例。把 [`src/workspace.tsx`](templates/common/src/workspace.tsx) 换成自己的页面，在 `project.json` 里设置默认外观。生成的项目独立运行，无需启动 Atelier。
 
 已有 React 项目可以[按需接入组件](skills/serein/references/react.md)，保留现有路由和构建方式。
 
@@ -141,7 +137,7 @@ pnpm dev
 
 ## 技术与文档
 
-`React`　`Astryx`　`Electron`　`Tauri`　`Rust`　`TypeScript`
+`React`　`Astryx`　`Electron`　`Tauri`　`Rust`　`egui`　`TypeScript`
 
 | 模块 | 在项目中使用 |
 | --- | --- |
@@ -149,20 +145,20 @@ pnpm dev
 | [UI](packages/ui/) · [Layouts](packages/layouts/) | 表单、对话框、表格，以及侧栏、分栏、看板、对话和极简布局 |
 | [Electron](packages/electron/) | 桌面窗口、托盘和系统集成 |
 | [Tauri](packages/tauri/) | Windows 桌面宿主、Rust 命令与托盘 |
-| [Serein Native](native/) | Rust 原生桌面组件与独立 Cargo 模板，开发预览 |
+| [Serein Native](native/) | Rust 原生桌面组件、独立 Cargo 模板和设计预览 |
 | [Atelier](apps/atelier/) | 调整外观、试用组件、管理预设与导出样式 |
 
 [设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)
 
-[构建与交付](docs/backup.md)　·　[1.4.0 验收记录](docs/preview/1.4.0/README.md)　·　[开发路线](docs/roadmap.md)
+[构建与交付](docs/backup.md)　·　[2.0.0 验收记录](docs/preview/2.0.0/README.md)　·　[开发路线](docs/roadmap.md)
 
-Electron 与 Tauri 桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
+Electron、Tauri 和 Rust 原生桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
 
 ## 许可与品牌
 
-Serein 共享包、Serein Atelier、官方项目模板、通用 Agent Skill 及配套自有文档采用 [Apache License 2.0](LICENSE.md)。允许个人和商业使用，独立业务代码可以保持闭源。再分发时请遵守许可第 4 条，随附许可副本、标明文件修改并保留适用声明。
+Serein 共享包、Serein Atelier、Serein Native、官方项目模板、通用 Agent Skill 及配套自有文档采用 [Apache License 2.0](LICENSE.md)。允许个人和商业使用，独立业务代码可以保持闭源。再分发时请遵守许可第 4 条，随附许可副本、标明文件修改并保留适用声明。
 
-权利人保留 Serein 和 Serein Atelier 名称、三滴雨标志及落霞图标的[品牌权益](TRADEMARKS.md)。第三方组件和素材遵循[各自的许可](THIRD-PARTY.md)。
+权利人保留 Serein、Serein Atelier 和 Serein Native 名称、三滴雨标志及落霞图标的[品牌权益](TRADEMARKS.md)。第三方组件和素材遵循[各自的许可](THIRD-PARTY.md)。
 
 Copyright © 2026 Leon0555 and Serein contributors.
 

@@ -15,7 +15,7 @@
 | [1.2.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.2.0) | [跨技术栈设计系统](design.md) | 一次修改主题，在 React 和 Rust 两端得到同一套设计值 |
 | [1.3.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.3.0) | 常用组件与可复制示例 | 在工作台完成日期时间输入、选择文件、分页浏览和树形导航 |
 | [1.4.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.4.0) | 桌面交互与复用示例 | 在同一页筛选、查看、批量处理记录，并能在出错后恢复 |
-| 2.0.0 · 开发预览 | Rust 原生桌面组件 | 用普通 Cargo 工程和通用 Skill 创建独立应用，验证 Atelier 设计值与组件复用 |
+| [2.0.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v2.0.0) | Rust 原生桌面组件 | 向 Cargo 项目接入组件，用 Skill 新建独立应用，直接读取 Atelier 设计值 |
 
 [1.4.0 验收记录](preview/1.4.0/README.md)包含桌面交互、示例复用和三个模板的升级与回退。此前的[常用组件](preview/1.3.0/README.md)和[跨端设计值](preview/1.2.0/README.md)继续保留。
 
@@ -47,14 +47,14 @@
 
 ### 2.0.0 · Rust 原生桌面组件
 
-[拾光和色笺的可行性验证](https://github.com/Leon0555/Serein/tree/codex/serein-2.0-native-lab/experiments/native-gui)已完成。面向 Windows 11 x64 的 [Serein Native](../native/README.md) 进入开发预览。egui 绘制控件，eframe 承载窗口。现有 Electron、Tauri + React 和 Web 项目沿用原宿主，Atelier 继续使用 Electron。
+[拾光和色笺的可行性验证](https://github.com/Leon0555/Serein/tree/codex/serein-2.0-native-lab/experiments/native-gui)已完成。[Serein Native](../native/README.md) 面向 Windows 11 x64，使用 egui 绘制控件、eframe 承载窗口。现有 Electron、Tauri + React 和 Web 项目沿用原宿主，Atelier 继续使用 Electron。
 
 - **第一批 · 已验收**　设计值与 1.4.0 对齐。外观设置覆盖基础组件、键盘操作与偏好恢复。
 - **第二批 · 已验收**　[创建与编辑](../native/gallery/README.md)覆盖列表与详情、编辑弹窗、输入法、校验、菜单、撤销和状态反馈。
 - **第三批 · 已验收**　[记录管理](../native/gallery/README.md#试用记录管理)覆盖组合筛选、可调列宽表格、稳定选择、行菜单、详情抽屉、批量归档和连续撤销。
-- **第四批 · 开发预览**　[交给下一个项目](../native/README.md#交给下一个项目)。普通 Cargo 接入、通用 Skill 的 `native` 目标、Atelier 设计预览和版本切换。桌面默认仍为 Electron。
+- **第四批 · 已验收**　[交给下一个项目](../native/README.md#交给下一个项目)。普通 Cargo 接入、通用 Skill 的 `native` 目标、Atelier 设计预览和版本切换。桌面默认仍为 Electron。
 
-四批验收结束后进行版本整合与发布检查。开发预览与正式发布分开，稳定版仍为 1.4.0。
+[2.0.0 验收记录](preview/2.0.0/README.md)包括原生设计预览、文件名片和普通 Cargo 接入。Atelier、Serein Native 和通用 Skill 分开提供下载。
 
 ## 早期版本记录
 

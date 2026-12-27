@@ -5,6 +5,7 @@ on:
     branches: [codex/serein-2.0-native, main]
     paths:
       - native/**
+      - package.json
       - packages/tokens/**
       - apps/atelier/**
       - skills/serein/**
@@ -16,6 +17,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - package.json
       - native/**
       - packages/tokens/**
       - apps/atelier/**
@@ -89,29 +91,29 @@ jobs:
         run: cargo test --workspace --locked --release
       - name: Compile an ordinary Cargo app and a relocated Skill app offline
         run: node tests/kit/cargo.mjs --release
-      - name: Build the standalone preview and dependency notices
+      - name: Build Serein Native and dependency notices
         working-directory: native
         run: |
           cargo build --locked --release -p serein-gallery
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           node portable.mjs
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
-          Get-FileHash 'target/preview/Serein Native.exe' | Format-List
-          $samples = New-Item -ItemType Directory -Path target/preview/Examples
+          Get-FileHash 'target/portable/Native/Serein Native.exe' | Format-List
+          $samples = New-Item -ItemType Directory -Path target/portable/Native/Examples
           Copy-Item -LiteralPath '../.cache/cargo-apps/Counter.exe','../.cache/cargo-apps/Lumen.exe' -Destination $samples.FullName
-          Copy-Item -LiteralPath 'serein-native/tests/atelier.tokens.json' -Destination 'target/preview/Examples/Ocean.tokens.json'
+          Copy-Item -LiteralPath 'serein-native/tests/atelier.tokens.json' -Destination 'target/portable/Native/Examples/Ocean.tokens.json'
           $kit = (Get-Content -LiteralPath '../.cache/serein-kit.json' -Raw | ConvertFrom-Json).folder
           $stage = New-Item -ItemType Directory -Path target/agent-skill
           Copy-Item -LiteralPath "../$kit" -Destination $stage.FullName -Recurse
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: serein-native-preview-win-x64
-          path: native/target/preview/*
+          name: serein-native-win-x64
+          path: native/target/portable/
           if-no-files-found: error
           retention-days: 10
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: serein-agent-skill-preview
+          name: serein-agent-skill
           path: native/target/agent-skill/
           include-hidden-files: true # Keep template .gitignore and .gitattributes.
           if-no-files-found: error

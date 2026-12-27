@@ -10,7 +10,7 @@
 | 预设 | 在工作台中保存的一组外观与交互偏好。导出的主题或动效文件有各自的格式版本。 |
 | 设计值 | 由预设解析出的配色、排版、间距、圆角、阴影和动效等参数。跨端交换使用 `serein.design`，可编辑的主题预设使用 `serein.theme`。 |
 | 技能套件 | `pnpm kit` 生成的完整 `serein/`，遵循 Agent Skills 格式，内含通用说明、可选的 Codex 元数据、脚本、模板、组件归档和锁文件。 |
-| Serein Native | 2.0 开发预览中的 Rust 原生组件库与示例。使用 egui 和 eframe，读取和 Atelier 同源的设计值。 |
+| Serein Native | Rust 原生组件库、可独立运行的组件演示和示例工程。使用 egui 和 eframe，读取和 Atelier 同源的设计值。 |
 | 独立项目 | 拥有自己名称和版本的产品。三类 React 模板共用四个界面包，Rust 原生模板使用本地 Cargo 依赖。 |
 | 便携版 | 包含程序及许可声明的 Windows 目录。Electron 自带运行时，Tauri 使用系统 WebView2，Rust 原生示例直接绘制。便携描述的是部署方式，偏好文件的位置由应用决定。 |
 | 框架版本 | `package.json` 的 `serein.version`，或原生工程 `serein.lock` 中的 `version`。决定 `vendor/` 中参与构建的包。 |

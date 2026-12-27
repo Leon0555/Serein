@@ -1,4 +1,4 @@
-// Build an isolated Windows preview. Node and Cargo are build tools only.
+// Build an portable Windows application. Node and Cargo are build tools only.
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -11,7 +11,7 @@ const target = process.env.CARGO_BUILD_TARGET ||
 assert(['x86_64-pc-windows-msvc', 'x86_64-pc-windows-gnu'].includes(target))
 const project = join(workspace, 'gallery')
 const app = 'serein-gallery'
-const output = join(workspace, 'target', 'preview')
+const output = join(workspace, 'target', 'portable', 'Native')
 const cargo = (...args) => execFileSync('cargo', args, {
   cwd: project, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, windowsHide: true,
 })
@@ -21,6 +21,9 @@ const local = graph.packages.filter(pkg => !pkg.source && selected.has(pkg.id))
 assert.deepEqual(local.map(pkg => pkg.name).sort(), ['serein-native', app].sort())
 const entry = local.find(pkg => pkg.id === graph.resolve.root)
 assert.equal(entry.name, app)
+const release = JSON.parse(readFileSync(resolve(workspace, '../package.json'), 'utf8')).version
+assert.equal(entry.version, release)
+assert.equal(local.find(pkg => pkg.name === 'serein-native').version, release)
 assert(entry.dependencies.some(dep => dep.name === 'serein-native'))
 const crates = graph.packages.filter(pkg => pkg.source && selected.has(pkg.id))
   .sort((a,b) => a.id.localeCompare(b.id,'en'))
