@@ -5,6 +5,7 @@ import { AlertDialog } from '@astryxdesign/core/AlertDialog'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Slider } from '@astryxdesign/core/Slider'
+import { TreeList as AstryxTreeList, type TreeListProps } from '@astryxdesign/core/TreeList'
 import { X } from 'lucide-react'
 import { useSerein } from './provider'
 
@@ -16,6 +17,11 @@ export { Selector } from '@astryxdesign/core/Selector'
 export { SegmentedControl, SegmentedControlItem, Slider }
 export type ButtonVariant = CoreButtonVariant | 'text'
 export type ButtonProps = Omit<CoreButtonProps, 'variant'> & { variant?: ButtonVariant }
+
+/** Use indentation by default. Opt into connectors with variant="lineGuides". */
+export function TreeList({variant='noGuides', ...props}: TreeListProps) {
+  return <AstryxTreeList {...props} variant={variant}/>
+}
 
 /** Sync listeners and single-flight async actions share the same button. */
 export function Button({variant,className,onClick,isDisabled,isLoading, ...rest}: ButtonProps) {
@@ -230,7 +236,7 @@ export { Tooltip } from '@astryxdesign/core/Tooltip'
 export { Kbd } from '@astryxdesign/core/Kbd'
 export { Pagination, type PaginationProps } from '@astryxdesign/core/Pagination'
 export { FileInput, type FileInputProps } from '@astryxdesign/core/FileInput'
-export { TreeList, type TreeListItemData, type TreeListProps } from '@astryxdesign/core/TreeList'
+export type { TreeListItemData, TreeListProps, TreeListVariant } from '@astryxdesign/core/TreeList'
 export { DateInput, type DateInputProps, type DateInputEntryError } from '@astryxdesign/core/DateInput'
 export { TimeInput, type TimeInputProps, type TimeInputEntryError } from '@astryxdesign/core/TimeInput'
 

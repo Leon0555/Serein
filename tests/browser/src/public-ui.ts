@@ -7,5 +7,5 @@ export type {
   TooltipProps, KbdProps, SegmentedControlProps, SegmentedControlItemProps,
   SliderProps, DropdownMenuOption, TextInputProps, NumberInputProps,
   SelectorProps, GridAction, GridRowActions, DateRangeFieldProps,
-  ConfirmDialogProps, DrawerProps, ModalProps,
+  ConfirmDialogProps, DrawerProps, ModalProps, TreeListProps, TreeListItemData, TreeListVariant,
 } from '@serein/ui'

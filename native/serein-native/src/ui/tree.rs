@@ -27,9 +27,18 @@ impl TreeNode {
     }
 }
 
+/// Visual treatment of the tree hierarchy. Both variants use the same hit areas.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum TreeListVariant {
+    #[default]
+    NoGuides,
+    LineGuides,
+}
+
 /// Keeps disclosure state across frames. Data and the current directory belong to the caller.
 #[derive(Default)]
 pub struct TreeList {
+    pub variant: TreeListVariant,
     expanded: BTreeSet<String>,
 }
 impl TreeList {
@@ -63,6 +72,7 @@ impl TreeList {
         let mut focus = None;
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 2.;
+            let mut path = Vec::new();
             for (i, &(node, depth)) in rows.iter().enumerate() {
                 let id = tree.with(&node.id);
                 let open = self.expanded.contains(&node.id);
@@ -82,11 +92,10 @@ impl TreeList {
                         n.set_expanded(open);
                     }
                 });
-                let start = rect.left_center()
-                    + vec2(
-                        (12. + depth as f32 * 15.).min((rect.width() - 80.).max(10.)),
-                        0.,
-                    );
+                let column = |level: usize| {
+                    rect.left() + (12. + level as f32 * 16.).min((rect.width() - 80.).max(10.))
+                };
+                let start = egui::pos2(column(depth), rect.center().y);
                 let toggle = r.clicked()
                     && branch
                     && r.interact_pointer_pos()
@@ -145,6 +154,11 @@ impl TreeList {
                     }
                     ui.ctx().request_repaint();
                 }
+                // Keep clipped ancestors in the path when the tree is scrolled.
+                if self.variant == TreeListVariant::LineGuides {
+                    path.truncate(depth);
+                    path.push(node);
+                }
                 if !ui.is_rect_visible(rect) {
                     continue;
                 }
@@ -161,6 +175,22 @@ impl TreeList {
                             color(a.hovered).gamma_multiply(fx.hot)
                         },
                     );
+                }
+                // A parent's line stops at its last direct child, not the last descendant.
+                for (level, pair) in path.windows(2).enumerate() {
+                    let x = column(level);
+                    if start.x - x < 11. {
+                        break; // The indentation cap leaves no room beside the chevron.
+                    }
+                    let continues = pair[0]
+                        .children
+                        .last()
+                        .is_some_and(|last| last.id != pair[1].id);
+                    if continues || level + 1 == depth {
+                        let gap = ui.spacing().item_spacing.y * 0.5;
+                        let bottom = rect.bottom() + if continues { gap } else { 0. };
+                        p.vline(x, rect.top() - gap..=bottom, (1., color(a.separator)));
+                    }
                 }
                 if branch {
                     let points = if open {

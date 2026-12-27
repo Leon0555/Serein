@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FileImage, FileText, Folder, FolderOpen, Folders } from 'lucide-react'
-import { Breadcrumbs, Pagination, TreeList, useSerein, type TreeListItemData } from '@serein/ui'
+import { Breadcrumbs, Pagination, TreeList, useSerein, type TreeListItemData, type TreeListVariant } from '@serein/ui'
 
 export type AssetFolder = { id: string; label: string; children?: readonly AssetFolder[] }
 export type AssetEntry = { id: string; folder: string; name: string; time: string; size: string }
@@ -15,12 +15,13 @@ function pathTo(node: AssetFolder, id: string): AssetFolder[] | undefined {
 }
 
 /** Application-owned data and current directory. No file system operations. */
-export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10 }: {
+export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, treeVariant }: {
   root: AssetFolder
   current: string
   onNavigate: (id: string) => void
   files: readonly AssetEntry[]
   pageSize?: number
+  treeVariant?: TreeListVariant
 }) {
   const { t, design } = useSerein()
   const path = pathTo(root, current)
@@ -67,7 +68,8 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10 }
     <div className="sr-library-grid">
       <section aria-label={label} className="sr-library-tree">
         <h3><Folders size={17} aria-hidden/>{label}</h3>
-        <TreeList ref={tree} key={root.id + ':' + seed.serial} aria-label={label} items={[item(root)]} density={density[design.density]}/>
+        <TreeList ref={tree} key={root.id + ':' + seed.serial} aria-label={label}
+          items={[item(root)]} density={density[design.density]} variant={treeVariant}/>
       </section>
       <section aria-label={t('素材文件', 'Files')} className="sr-library-files">
         {path ? <Breadcrumbs items={path} onNavigate={onNavigate}/> : <h3>{t('目录不存在','Folder unavailable')}</h3>}

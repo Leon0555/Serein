@@ -62,7 +62,9 @@ test('offline component lookup prefers the project pin, pairs the correct render
       assert.ok(readFileSync(join(kit,item.example),'utf8').includes(item.symbol))
       assert.ok(item.keyboard && item.state && item.behavior && item.usage)
     }
-    assert.equal(JSON.parse(run('components','文件树','--project',app,'--json')).items[0].symbol,'TreeList')
+    const tree=JSON.parse(run('components','文件树','--project',app,'--json')).items[0]
+    assert.equal(tree.symbol,'TreeList')
+    assert.match(tree.usage,native?/TreeListVariant::NoGuides.*TreeListVariant::LineGuides/:/noGuides.*lineGuides/)
     assert.equal(snapshot(app),before)
   }
   assert.match(run('components','TreeList','--target','tauri'),/@serein\/ui/)

@@ -47,12 +47,12 @@
       "react": {
         "symbol": "TreeList",
         "baseline": true,
-        "usage": "传入 items 与 aria-label。每项提供 id、label、isSelected 和 onClick，isExpanded 只指定初始展开。"
+        "usage": "传入 items 与 aria-label。每项提供 id、label、isSelected 和 onClick，isExpanded 只指定初始展开。2.1 起默认 noGuides，显式设置 variant=\"lineGuides\" 可显示层级线。2.0.1 默认带线。"
       },
       "native": {
         "symbol": "TreeList",
         "baseline": false,
-        "usage": "保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。"
+        "usage": "保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。默认 TreeListVariant::NoGuides，设置 tree.variant = TreeListVariant::LineGuides 可显示层级线。"
       }
     },
     {

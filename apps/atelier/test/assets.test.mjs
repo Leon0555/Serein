@@ -6,6 +6,7 @@ await scenario('Asset library · the two Brand folders have independent contents
   const tree=page.getByRole('tree',{name:'素材目录'})
   await tree.waitFor()
   await text('角标.png').waitFor()
+  eq(await tree.locator('.astryx-tree-list-guide').count(),0)
   const archive=tree.getByText('归档',{exact:true})
   await archive.click()
   await page.keyboard.press('ArrowRight')

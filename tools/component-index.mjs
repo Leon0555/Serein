@@ -23,6 +23,7 @@ export function browseGuide(base) {
     '## 选用页面或单个控件','',
     '在空目录使用 Serein 套件的 `create` 命令，加上 `--layout assets`。宿主选择 `desktop`、`tauri`、`react` 或 `native`。项目中的 `src/library.json` 是示例数据，替换为自己的数据时请保留稳定的目录 ID。','',
     '- **React**　从 `@serein/layouts` 导入 `AssetLibrary`。传入 `root`、`current`、`files` 和 `onNavigate`，可选 `pageSize`。应用管理目录，组件根据目录与数据量校正页码。','- **Rust 原生**　用 `serein_native::ui::AssetLibrary::new(&root, id)` 初始化，跨帧保存实例。用 `show` 绘制，用 `current` 读取位置。外部跳转调用 `navigate`，可用 `Pagination::new` 设置每页数量。','',
+    '目录按层级缩进，默认隐藏辅助线。需要显示时，React 整页传入 `treeVariant="lineGuides"`，Rust 整页设置 `library.tree.variant = TreeListVariant::LineGuides`。更改样式会保留选中项和已展开的目录。','',
     '## 可独立编译的用法','',
   ]
   const sources={}

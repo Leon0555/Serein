@@ -394,7 +394,7 @@ packages:
         optional: true
 
   '@serein/layouts@file:vendor/serein-layouts-2.1.0-alpha.1.tgz':
-    resolution: {integrity: sha512-7dlwPRLV2FLpMNB/glUh1nuK/UnEHwmPzahTmqlEVqznennlNAsBQP6lU/FVxg9HK2JuIpZR/aHAbMtvWTfOMA==, tarball: file:vendor/serein-layouts-2.1.0-alpha.1.tgz}
+    resolution: {integrity: sha512-6eE8KPEOzUBpN04c88t9qFYbtrfumsAIkmCGShV8vaY7Xq6tza4heELQJbaxtsMcwlNOlwHV5ndn7Ug55QH6HQ==, tarball: file:vendor/serein-layouts-2.1.0-alpha.1.tgz}
     version: 2.1.0-alpha.1
     peerDependencies:
       react: 19.3.1
@@ -412,7 +412,7 @@ packages:
     version: 2.1.0-alpha.1
 
   '@serein/ui@file:vendor/serein-ui-2.1.0-alpha.1.tgz':
-    resolution: {integrity: sha512-lJvwYnuFRP5TDdFZ3mhpIhBEtC6RP7GbTTCrmOup7hxznMt/RcuG+tnT4J7bYNbuWFuNPLkD2a0RRFyrG4BF+A==, tarball: file:vendor/serein-ui-2.1.0-alpha.1.tgz}
+    resolution: {integrity: sha512-LsxucaAYwjsBM9lfG2WV5xV2N3xbeCODG8ZarZBGMlD/lsxDkodx8s7E7DNSCL7UIuiCuBYGk0Fhr/cqmvAHjA==, tarball: file:vendor/serein-ui-2.1.0-alpha.1.tgz}
     version: 2.1.0-alpha.1
     peerDependencies:
       react: 19.3.1

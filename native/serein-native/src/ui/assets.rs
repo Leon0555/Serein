@@ -13,7 +13,8 @@ pub struct AssetEntry {
 
 pub struct AssetLibrary {
     current: String,
-    tree: TreeList,
+    /// Set `tree.variant` to opt into connecting lines without changing navigation.
+    pub tree: TreeList,
     width: u16,
     pub pagination: Pagination,
 }

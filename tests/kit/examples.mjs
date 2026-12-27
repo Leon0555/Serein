@@ -158,6 +158,7 @@ async function libraryProjects() {
       await next.click()
       await next.click()
       await page.getByText('说明.txt',{exact:true}).waitFor()
+      assert.equal(await page.getByRole('tree').locator('.astryx-tree-list-guide').count(),0)
       await page.getByRole('treeitem',{name:'待整理',exact:true}).click()
       await page.getByText('此目录为空',{exact:true}).waitFor()
       assert.equal(await next.count(),0)

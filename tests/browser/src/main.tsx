@@ -4,7 +4,7 @@ import { BookOpen } from 'lucide-react'
 import { decodeTheme, defaults, fileLimit, type Design } from '@serein/tokens'
 import { decodeMotion, motion, motionSettings, type MotionRecipe } from '@serein/motion'
 import { SereinProvider, Button, Modal, TextInput, type ButtonProps, type ButtonVariant, useAutosave, useSerein } from '@serein/ui'
-import { CompactLayout, SplitLayout, useAppKeys, CommandMenu } from '@serein/layouts'
+import { CompactLayout, SplitLayout, useAppKeys, CommandMenu, AssetLibrary } from '@serein/layouts'
 import '@serein/ui/styles.css'
 import '@serein/layouts/styles.css'
 import './style.css'
@@ -87,11 +87,24 @@ function Appearance({apply}:{apply:(d:Design)=>void}){
     {error&&<p role="alert">{error}</p>}
   </section>
 }
+const folders={id:'root',label:'Root',children:[{id:'group',label:'Group',children:[{id:'leaf',label:'Leaf'}]}]}
+function TreeProbe(){
+  const [current,select]=useState('group')
+  const [lines,setLines]=useState(false)
+  return <>
+    <button onClick={()=>setLines(!lines)}>Toggle guides</button>
+    <AssetLibrary root={folders} current={current} onNavigate={select} files={[]}
+      treeVariant={lines?'lineGuides':undefined}/>
+  </>
+}
+
 function App(){
   const [design,set]=useState<Design>({...defaults,theme:'turquoise'})
   return <SereinProvider design={design} locale="en">
-    <Notebook/>
-    <Appearance apply={set}/>
+    {location.search==='?tree'?<TreeProbe/>:<>
+      <Notebook/>
+      <Appearance apply={set}/>
+    </>}
   </SereinProvider>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

@@ -2,7 +2,7 @@
 mod assets;
 mod tree;
 pub use assets::{AssetEntry, AssetLibrary};
-pub use tree::{TreeList, TreeNode};
+pub use tree::{TreeList, TreeListVariant, TreeNode};
 mod breadcrumbs;
 pub use breadcrumbs::breadcrumbs;
 mod badges;

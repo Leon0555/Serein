@@ -10,6 +10,8 @@
 - **React**　从 `@serein/layouts` 导入 `AssetLibrary`。传入 `root`、`current`、`files` 和 `onNavigate`，可选 `pageSize`。应用管理目录，组件根据目录与数据量校正页码。
 - **Rust 原生**　用 `serein_native::ui::AssetLibrary::new(&root, id)` 初始化，跨帧保存实例。用 `show` 绘制，用 `current` 读取位置。外部跳转调用 `navigate`，可用 `Pagination::new` 设置每页数量。
 
+目录按层级缩进，默认隐藏辅助线。需要显示时，React 整页传入 `treeVariant="lineGuides"`，Rust 整页设置 `library.tree.variant = TreeListVariant::LineGuides`。更改样式会保留选中项和已展开的目录。
+
 ## 可独立编译的用法
 
 - [React · TSX](../templates/assets/navigation.tsx)　在 SereinProvider 内使用，适用于 Web、Tauri 和 Electron 的 React 界面。在项目的 `SereinProvider` 内渲染 `<Browse />`。
@@ -23,8 +25,8 @@
 
 ↑ ↓ 移动，→ 展开或进入子项，← 收起或回到父项，Enter 进入。
 
-- `@serein/ui · TreeList`　传入 items 与 aria-label。每项提供 id、label、isSelected 和 onClick，isExpanded 只指定初始展开。已核验 2.0.1 和本次预览。
-- `serein_native::ui::TreeList`　保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。2.0.0 尚无该入口。
+- `@serein/ui · TreeList`　传入 items 与 aria-label。每项提供 id、label、isSelected 和 onClick，isExpanded 只指定初始展开。2.1 起默认 noGuides，显式设置 variant="lineGuides" 可显示层级线。2.0.1 默认带线。已核验 2.0.1 和本次预览。
+- `serein_native::ui::TreeList`　保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。默认 TreeListVariant::NoGuides，设置 tree.variant = TreeListVariant::LineGuides 可显示层级线。2.0.0 尚无该入口。
 
 ## 面包屑 · Breadcrumbs
 
