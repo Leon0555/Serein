@@ -11,7 +11,7 @@
 | 从哪里开始 | 入口 |
 |---|---|
 | 已有 Rust 应用 | [接入库](serein-native/README.md)和[最小窗口](serein-native/examples/minimal.rs)。可只使用设计值，或直接接入 egui 组件 |
-| 新建 Rust 原生应用 | [原生 Skill 指南](../skills/serein/references/native.md)。[下载通用 Skill](https://github.com/Leon0555/Serein/releases/download/v2.0.0/Serein-Agent-Skill-2.0.0.zip)，选择 `--target native` |
+| 新建 Rust 原生应用 | [原生 Skill 指南](../skills/serein/references/native.md)。[下载通用 Skill](https://github.com/Leon0555/Serein/releases/download/v2.0.1/Serein-Agent-Skill-2.0.1.zip)，选择 `--target native` |
 | 比较外观 | [设计预览](gallery/README.md#试用设计预览)。在 Atelier 导出设计值 JSON，按 `Ctrl + 6` 在原生控件中检查 |
 
 从仓库根目录试用最小窗口及文件名片。前一个命令读入导出的海洋配色，后一个启动原生模板。
