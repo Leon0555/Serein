@@ -5,15 +5,18 @@ import { basename, dirname, resolve, join, sep, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { existsSync, readFileSync, writeFileSync, mkdirSync, lstatSync, readdirSync } from 'node:fs'
 import { inspectNative, nativeApp, switchNative } from './native.mjs'
+import { components, describe } from './components.mjs'
+import { validVersion } from './versions.mjs'
 import { upgrade, rollback, readProject } from './version.mjs'
 
 const help = [
   'Serein · Node 22.12+ · pnpm 11.25.0',
   '  create <empty-directory> [--name Lumen] [--id lumen] [--target desktop|tauri|react|native]',
-  '         native: [--theme sunset|ocean|turquoise|iris|nocturne] · cargo run --locked',
-  '         React targets: [--layout sidebar|split|compact|dashboard|conversation] [--locale zh-CN|en]',
+  '         native: [--layout assets] [--theme sunset|ocean|turquoise|iris|nocturne] · cargo run --locked',
+  '         React targets: [--layout sidebar|split|compact|dashboard|conversation|assets] [--locale zh-CN|en]',
   '         [--theme sunset|ocean|turquoise|iris|nocturne] [--icon path/to/square.png]',
   '         [--no-settings] [--no-commands] [--tray]',
+  '  components [name] --project <project> | --target desktop|react|tauri|native [--json]',
   '  inspect <project>      Verify a local project and print the pinned framework version',
   '  upgrade <project>      Apply the installed kit to a compatible project, preserving its own files',
   '  rollback <project>     Revert the latest upgrade while retaining business code and preferences',
@@ -37,9 +40,8 @@ function assets() {
     root=join(repo,meta.folder,'assets')
   }
   const {version,nativeVersion,files}=JSON.parse(readFileSync(join(root,'index.json'),'utf8'))
-  check(/^\d+\.\d+\.\d+$/.test(version),'Invalid kit version')
-  function load(target) {
-    check(['desktop','tauri','react','native'].includes(target),'Expected --target desktop, tauri, react or native.')
+  check(validVersion(version) && validVersion(nativeVersion),'Invalid kit version')
+  function verifiedFiles(target) {
     const map=new Map()
     for(const [name,hash] of Object.entries(files)){
       if(!name.startsWith(target+'/'))continue
@@ -52,6 +54,11 @@ function assets() {
       check(sha(body)===hash,'Kit file changed: '+name+'. Reinstall the reviewed kit.')
       map.set(path,body)
     }
+    return map
+  }
+  function load(target) {
+    check(['desktop','tauri','react','native'].includes(target),'Expected --target desktop, tauri, react or native.')
+    const map=verifiedFiles(target)
     if(target==='native') {
       const pin=JSON.parse(map.get('serein.lock'))
       check(pin.target===target&&pin.version===nativeVersion,'Inconsistent native kit')
@@ -61,7 +68,7 @@ function assets() {
     check(pkg.serein.version===version&&pkg.serein.target===target,'Inconsistent kit manifest')
     return {map,pkg}
   }
-  return {version,nativeVersion,load}
+  return {version,nativeVersion,load,library:()=>verifiedFiles('library')}
 }
 
 function install(project,options) {
@@ -76,10 +83,26 @@ function install(project,options) {
   check(name && name.length<=64 && !/[\x00-\x1f\x7f]/.test(name),'Use a short application name.')
   const layout=options.layout??(desktop?'sidebar':'compact'),theme=options.theme??'sunset'
   const locale=options.locale??'zh-CN'
-  check(['compact','sidebar','split','dashboard','conversation'].includes(layout),'Unknown layout.')
+  check(['compact','sidebar','split','dashboard','conversation','assets'].includes(layout),'Unknown layout.')
   check(['turquoise','ocean','sunset','nocturne','iris'].includes(theme),'Unknown theme.')
   check(['zh-CN','en'].includes(locale),'Expected zh-CN or en.')
   check(!options.tray||(desktop&&!options['no-settings']),'Tray needs a desktop project with settings.')
+  if (layout==='assets') {
+    const library=release.library()
+    const entries=target==='native' ? ['main.rs','assets.rs'] : ['workspace.tsx']
+    for (const file of ['library.json',...entries]) {
+      check(library.has(file),'Missing asset library template: '+file)
+      map.set('src/'+file,library.get(file))
+    }
+    const notes=library.get(target==='native'?'native.md':'react.md')
+    check(notes,'Missing asset library guide')
+    if (target==='native') {
+      map.delete('src/tests.rs')
+      map.set('README.md',notes)
+    } else {
+      map.set('README.md',map.get('README.md').toString().trimEnd()+'\n\n'+notes)
+    }
+  }
   if(target==='native') {
     nativeApp(map,{name,id,theme},options)
     writeNew(project,map)
@@ -140,9 +163,16 @@ function writeNew(project,map) {
 try {
   const {values,positionals}=parseArgs({allowPositionals:true,strict:true,options:{
     target:string, name:string, id:string, layout:string, theme:string, locale:string, icon:string,
-    'no-settings':bool,'no-commands':bool,tray:bool,help:bool}})
+    'no-settings':bool,'no-commands':bool,tray:bool,help:bool,project:string,json:bool}})
   const [command,folder]=positionals
   if(values.help||!command)console.log(help)
+  else if(command==='components'){
+    check(positionals.length<=2 && Object.keys(values).every(k=>['project','target','json'].includes(k)),
+      'Expected one optional name, --project or --target, and optional --json.')
+    const result=components(assets(),folder,values)
+    console.log(values.json?json(result):describe(result))
+  }
+  else if (values.json!==undefined || values.project!==undefined) throw Error('Use --json or --project with components.')
   else if(command==='version')console.log(values.target==='native'?assets().nativeVersion:assets().version)
   else{
     check(folder && positionals.length===2,'Expected one project directory.\n'+help)

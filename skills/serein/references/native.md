@@ -2,6 +2,10 @@
 
 原生模板使用 egui 和 eframe。它适合需要 Rust 直接绘制的桌面工具。若要 React 页面配合 Rust 命令，使用 [Tauri](tauri.md)。
 
+## 素材库
+
+`create --target native --layout assets` 生成独立的 egui 应用，示例数据位于 `src/library.json`。页面状态由 `src/assets.rs` 保存。已有工程可用 `components --project <目录>` 确认 `serein_native::ui` 的公开入口和可复制用法。旧版 2.0.0 没有这三个控件。
+
 ## 创建或接入
 
 - **新工程**　在空目录按 [SKILL.md](../SKILL.md) 选择 `--target native`，主题支持 `sunset`、`ocean`、`turquoise`、`iris` 和 `nocturne`。Node.js 仅用于套件脚本。生成后需要 Rust 稳定工具链、Visual Studio C++ 构建工具和 Windows SDK。首次构建可能需要下载 Cargo 依赖。

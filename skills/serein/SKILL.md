@@ -29,6 +29,21 @@ node "<tool>" inspect "<已有项目目录>"
 
 独立套件应带有 `assets/index.json`、四份模板、组件归档及 Rust 源码。若拿到的是源码目录，请在 Serein 仓库根目录运行 `pnpm kit`，按 `.cache/serein-kit.json` 的 `folder` 获取完整目录。无法执行命令时，说明所需步骤，勿把未运行的任务报为成功。
 
+## 选用组件
+
+在已有项目查询时，优先传工程路径。没有项目时，明确选择界面目标。只有「Rust」这个条件时，先问清是 Tauri 的 React 前端，还是 Rust 原生界面。
+
+```text
+node "<tool>" components --project "<工程目录>"
+node "<tool>" components "文件树" --project "<工程目录>" --json
+node "<tool>" components "面包屑" --target tauri
+node "<tool>" components "翻页" --target native
+```
+
+当前索引收录目录树、面包屑和分页器。随包的 `references/browse.md` 提供完整用法。查询精确匹配名称、别名或场景词，省略名称列出全部。分别读取组件和示例的适用结论。若显示「待核对」，先用 `inspect` 核查。未收录的能力还需查实际导出，不能当成不支持，也不要替用户升级。示例路径相对于解压后的套件根目录。
+
+素材库管理页可直接作为四种宿主的起点。新建时加 `--layout assets`，在 `src/library.json` 替换示例数据。已有工程按组件组合，保留用户的代码与宿主。
+
 ## 创建项目
 
 选择一行，将目录、名称和稳定的小写英文标识换成目标产品。
@@ -40,13 +55,13 @@ node "<tool>" create "./LumenWeb" --target react --name "Lumen Web" --id lumen-w
 node "<tool>" create "./LumenNative" --target native --name "Lumen" --id lumen-native --theme ocean
 ```
 
-**Rust 原生**　只使用 `--name`、`--id` 和 `--theme`。生成时需要 Node.js 22.12+。进入新工程运行 `cargo test --locked` 和 `cargo run --locked`。版本用 `node "<tool>" version --target native` 查看。详见[原生说明](references/native.md)。
+**Rust 原生**　支持 `--name`、`--id`、`--theme` 和可选的 `--layout assets`。生成时需要 Node.js 22.12+。进入新工程运行 `cargo test --locked` 和 `cargo run --locked`。版本用 `node "<tool>" version --target native` 查看。详见[原生说明](references/native.md)。
 
 **Electron、Tauri 和 React**　按下表选择网页或桌面功能。
 
 | 选项 | 取值 |
 | --- | --- |
-| `--layout` | `sidebar` 侧栏、`split` 列表详情、`compact` 工具、`dashboard` 看板、`conversation` 对话 |
+| `--layout` | `sidebar` 侧栏、`split` 列表详情、`compact` 工具、`dashboard` 看板、`conversation` 对话、`assets` 素材库 |
 | `--theme` | `sunset` 落日、`ocean` 海洋、`turquoise` 松石、`iris` 鸢尾、`nocturne` 夜幕 |
 | 可选 | `--no-settings`、`--no-commands`、`--locale en`、`--icon "<方形 PNG>"` |
 | Windows 桌面 | 仅在需要时加 `--tray`，使设置页提供托盘开关，初始关闭。 |

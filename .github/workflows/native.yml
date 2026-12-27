@@ -2,7 +2,7 @@ name: Serein Native
 
 on:
   push:
-    branches: [codex/serein-2.0-native, main]
+    branches: [main, serein-2.1-components]
     paths:
       - native/**
       - package.json
@@ -12,6 +12,8 @@ on:
       - templates/**
       - tests/kit/**
       - tools/kit.mjs
+      - tools/component-index.mjs
+      - docs/browse.md
       - .github/workflows/native.yml
       - pnpm-lock.yaml
   pull_request:
@@ -25,6 +27,8 @@ on:
       - templates/**
       - tests/kit/**
       - tools/kit.mjs
+      - tools/component-index.mjs
+      - docs/browse.md
       - .github/workflows/native.yml
       - pnpm-lock.yaml
   workflow_dispatch:
@@ -100,7 +104,7 @@ jobs:
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           Get-FileHash 'target/portable/Native/Serein Native.exe' | Format-List
           $samples = New-Item -ItemType Directory -Path target/portable/Native/Examples
-          Copy-Item -LiteralPath '../.cache/cargo-apps/Counter.exe','../.cache/cargo-apps/Lumen.exe' -Destination $samples.FullName
+          Copy-Item -LiteralPath '../.cache/cargo-apps/Counter.exe','../.cache/cargo-apps/Lumen.exe','../.cache/cargo-apps/Library.exe','../.cache/cargo-apps/Browse.exe' -Destination $samples.FullName
           Copy-Item -LiteralPath 'serein-native/tests/atelier.tokens.json' -Destination 'target/portable/Native/Examples/Ocean.tokens.json'
           $kit = (Get-Content -LiteralPath '../.cache/serein-kit.json' -Raw | ConvertFrom-Json).folder
           $stage = New-Item -ItemType Directory -Path target/agent-skill

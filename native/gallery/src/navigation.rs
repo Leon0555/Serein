@@ -13,6 +13,7 @@ pub enum Page {
     Editor,
     Manager,
     Preview,
+    Assets,
 }
 impl Page {
     pub fn title(self) -> &'static str {
@@ -23,6 +24,7 @@ impl Page {
             Self::Editor => "创建与编辑",
             Self::Manager => "记录管理",
             Self::Preview => "设计预览",
+            Self::Assets => "素材库",
         }
     }
 }
@@ -62,6 +64,7 @@ pub fn sidebar(
         (Page::Editor, Icon::Pencil),
         (Page::Manager, Icon::Table),
         (Page::Preview, Icon::Layers),
+        (Page::Assets, Icon::Folder),
     ]
     .into_iter()
     .enumerate()

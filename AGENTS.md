@@ -4,6 +4,10 @@
 
 这项政策仅针对 Serein 材料和 Claude Code，不改变 [Apache 2.0](LICENSE.md) 授予的权利，也不增加许可条件。
 
+## 分支命名
+
+新开发分支以产品、版本和任务命名，例如 `serein-2.1-components`。不添加开发工具或智能体名称前缀。
+
 ## Agent skills
 
 ### Issue tracker

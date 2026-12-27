@@ -1,0 +1,119 @@
+{
+  "scopes": {
+    "react": {
+      "targets": [
+        "react",
+        "tauri",
+        "desktop"
+      ],
+      "package": "@serein/ui",
+      "host": "在 SereinProvider 内使用，适用于 Web、Tauri 和 Electron 的 React 界面。",
+      "example": "navigation.tsx",
+      "baseline": "2.0.1"
+    },
+    "native": {
+      "targets": [
+        "native"
+      ],
+      "package": "serein-native",
+      "host": "Windows x64 的 egui 窗口，启用默认 egui 特性。",
+      "example": "navigation.rs",
+      "baseline": "2.0.0"
+    }
+  },
+  "items": [
+    {
+      "id": "tree",
+      "title": "目录树",
+      "en": "Folder tree",
+      "aliases": [
+        "目录",
+        "文件树",
+        "树形列表",
+        "树形导航",
+        "文件夹",
+        "树",
+        "tree view",
+        "folder tree",
+        "TreeList",
+        "文件目录",
+        "目录导航",
+        "浏览目录",
+        "浏览多层目录"
+      ],
+      "state": "应用持有稳定 ID 和当前目录。展开与选中分别处理，同名目录使用不同 ID。",
+      "keyboard": "↑ ↓ 移动，→ 展开或进入子项，← 收起或回到父项，Enter 进入。",
+      "behavior": "点箭头只改变展开状态。没有子项时隐藏箭头，空目录由应用给出反馈。",
+      "react": {
+        "symbol": "TreeList",
+        "baseline": true,
+        "usage": "传入 items 与 aria-label。每项提供 id、label、isSelected 和 onClick，isExpanded 只指定初始展开。"
+      },
+      "native": {
+        "symbol": "TreeList",
+        "baseline": false,
+        "usage": "保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。"
+      }
+    },
+    {
+      "id": "breadcrumbs",
+      "title": "面包屑",
+      "en": "Breadcrumbs",
+      "aliases": [
+        "路径",
+        "面包屑导航",
+        "返回上级",
+        "路径栏",
+        "路径导航",
+        "上级目录",
+        "返回上级目录",
+        "当前位置",
+        "breadcrumb",
+        "trail"
+      ],
+      "state": "应用传入从根到当前位置的有序路径，根据回传的 ID 统一切换目录和页码。",
+      "keyboard": "Tab 聚焦上级或省略按钮，Enter 打开，方向键选项，Esc 关闭菜单并回焦。",
+      "behavior": "当前位置只读。空间不足时折叠中间层，空路径不提供跳转。",
+      "react": {
+        "symbol": "Breadcrumbs",
+        "baseline": false,
+        "usage": "传入 items 和 onNavigate。每一段使用唯一 id 和文本 label，最后一段是当前位置。"
+      },
+      "native": {
+        "symbol": "breadcrumbs",
+        "baseline": false,
+        "usage": "传入由 (标识, &str) 组成的切片，函数返回 Option<标识>。标识须实现 Copy。"
+      }
+    },
+    {
+      "id": "pagination",
+      "title": "分页器",
+      "en": "Pagination",
+      "aliases": [
+        "分页",
+        "页码",
+        "翻页",
+        "下一页",
+        "页码选择",
+        "分页面板",
+        "分页查看结果",
+        "前后翻页",
+        "pager",
+        "page navigation"
+      ],
+      "state": "总数已知，页码从 1 开始。更改目录时回到第一页，数据减少时回到最后有效页。",
+      "keyboard": "Tab 切换可用按钮，Enter 或空格切换页码。",
+      "behavior": "第一页禁用上一页，末页禁用下一页。零条结果隐藏分页器，单页可以省略。",
+      "react": {
+        "symbol": "Pagination",
+        "baseline": true,
+        "usage": "传入 label、page、pageSize、totalItems 和 onChange。应用保存并校正页码，按校正后的页码切片。"
+      },
+      "native": {
+        "symbol": "Pagination",
+        "baseline": false,
+        "usage": "用 new 指定页长。切换目录调用 reset，range(total) 校正并返回有效范围，show 返回本次是否更改页码。"
+      }
+    }
+  ]
+}

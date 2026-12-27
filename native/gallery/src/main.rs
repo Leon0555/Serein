@@ -1,5 +1,6 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod appearance;
+mod assets;
 mod editor;
 mod examples;
 mod inspector;
@@ -30,6 +31,7 @@ struct Gallery {
     inspector: inspector::Inspector,
     examples: examples::Examples,
     editor: editor::Records,
+    assets: assets::Assets,
     manager: manager::Manager,
     preview: preview::Preview,
     landscape: Option<egui::TextureHandle>,
@@ -108,6 +110,7 @@ impl Gallery {
             (egui::Key::Num4, Page::Editor),
             (egui::Key::Num5, Page::Manager),
             (egui::Key::Num6, Page::Preview),
+            (egui::Key::Num7, Page::Assets),
         ] {
             if !blocked
                 && !egui::Popup::is_any_open(ui.ctx())
@@ -170,6 +173,7 @@ impl Gallery {
                             ui.add_space(12.);
                             appearance::editor(ui, a, &mut self.prefs, &mut self.demo);
                         }
+                        Page::Assets => self.assets.show(ui, a),
                         Page::Controls => self.examples.show(ui, a),
                         Page::Tokens => self.inspector.show(ui, a),
                         Page::Editor => self.editor.show(ui, a, landscape),

@@ -323,3 +323,5 @@ fn opening_and_reloading_an_atelier_file_keeps_bad_inputs_out_of_the_preview_and
     s.click("外观设置");
     assert!(s.selected("松石"));
 }
+
+mod assets;

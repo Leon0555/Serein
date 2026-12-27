@@ -47,7 +47,7 @@
 
 ### 2.0.0 · Rust 原生桌面组件
 
-[拾光和色笺的可行性验证](https://github.com/Leon0555/Serein/tree/codex/serein-2.0-native-lab/experiments/native-gui)已完成。[Serein Native](../native/README.md) 面向 Windows 11 x64，使用 egui 绘制控件、eframe 承载窗口。现有 Electron、Tauri + React 和 Web 项目沿用原宿主，Atelier 继续使用 Electron。
+[拾光和色笺的可行性验证](https://github.com/Leon0555/Serein/tree/349c67e9af5e158fee07239103a18b9579841cfd/experiments/native-gui)已完成。[Serein Native](../native/README.md) 面向 Windows 11 x64，使用 egui 绘制控件、eframe 承载窗口。现有 Electron、Tauri + React 和 Web 项目沿用原宿主，Atelier 继续使用 Electron。
 
 - **第一批 · 已验收**　设计值与 1.4.0 对齐。外观设置覆盖基础组件、键盘操作与偏好恢复。
 - **第二批 · 已验收**　[创建与编辑](../native/gallery/README.md)覆盖列表与详情、编辑弹窗、输入法、校验、菜单、撤销和状态反馈。

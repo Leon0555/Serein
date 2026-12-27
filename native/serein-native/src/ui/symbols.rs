@@ -47,6 +47,22 @@ pub(super) fn action(p: &Painter, c: Pos2, icon: Icon, ink: Color32) {
             ));
             line(vec2(-2., 0.), vec2(2., 0.));
         }
+        Icon::Folder => {
+            p.add(Shape::closed_line(
+                [
+                    (-7., -5.),
+                    (-2., -5.),
+                    (0., -3.),
+                    (7., -3.),
+                    (7., 6.),
+                    (-7., 6.),
+                ]
+                .map(|(x, y)| c + vec2(x, y))
+                .to_vec(),
+                pen,
+            ));
+            line(vec2(-7., -1.), vec2(7., -1.));
+        }
         Icon::Document => {
             p.add(Shape::closed_line(
                 vec![

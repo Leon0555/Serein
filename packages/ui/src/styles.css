@@ -108,3 +108,8 @@ button:disabled{cursor:default}
   color:var(--accent);background:var(--wash);flex:none}
 .sr-settings-icon svg {width:19px;height:19px}
 .sr-settings-fields {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--scale-pad) * .7)}
+
+.sr-crumbs{min-width:0;width:100%}
+.sr-crumb-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-crumbs [aria-current=page]{font-weight:600;color:var(--ink)}
+.sr-crumb-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

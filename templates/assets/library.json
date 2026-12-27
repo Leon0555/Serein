@@ -1,0 +1,137 @@
+{
+  "root": {
+    "id": "all",
+    "label": "资料库",
+    "en": "Library",
+    "children": [
+      {
+        "id": "design",
+        "label": "设计",
+        "en": "Design",
+        "children": [
+          {
+            "id": "serein",
+            "label": "Serein",
+            "en": "Serein",
+            "children": [
+              {
+                "id": "brand",
+                "label": "品牌",
+                "en": "Brand"
+              },
+              {
+                "id": "icons",
+                "label": "图标",
+                "en": "Icons"
+              }
+            ]
+          },
+          {
+            "id": "print",
+            "label": "展览与印刷物料设计交付文件",
+            "en": "Exhibition and printed design deliverables"
+          }
+        ]
+      },
+      {
+        "id": "archive",
+        "label": "归档",
+        "en": "Archive",
+        "children": [
+          {
+            "id": "previous",
+            "label": "品牌",
+            "en": "Brand"
+          }
+        ]
+      },
+      {
+        "id": "inbox",
+        "label": "待整理",
+        "en": "Inbox"
+      }
+    ]
+  },
+  "files": [
+    {
+      "id": "01",
+      "folder": "brand",
+      "name": "角标.png",
+      "en": "Badge.png",
+      "time": "08:15",
+      "size": "128 KB"
+    },
+    {
+      "id": "02",
+      "folder": "brand",
+      "name": "旧字标.svg",
+      "en": "Old wordmark.svg",
+      "time": "09:15",
+      "size": "18 KB"
+    },
+    {
+      "id": "03",
+      "folder": "brand",
+      "name": "落霞.svg",
+      "en": "Afterglow.svg",
+      "time": "09:30",
+      "size": "24 KB"
+    },
+    {
+      "id": "04",
+      "folder": "brand",
+      "name": "启动画面.png",
+      "en": "Splash.png",
+      "time": "10:20",
+      "size": "1.8 MB"
+    },
+    {
+      "id": "05",
+      "folder": "brand",
+      "name": "规范.pdf",
+      "en": "Guidelines.pdf",
+      "time": "11:15",
+      "size": "2.3 MB"
+    },
+    {
+      "id": "06",
+      "folder": "brand",
+      "name": "托盘.png",
+      "en": "Tray.png",
+      "time": "13:40",
+      "size": "36 KB"
+    },
+    {
+      "id": "07",
+      "folder": "brand",
+      "name": "说明.txt",
+      "en": "Notes.txt",
+      "time": "17:05",
+      "size": "2 KB"
+    },
+    {
+      "id": "08",
+      "folder": "previous",
+      "name": "旧版标识.svg",
+      "en": "Legacy mark.svg",
+      "time": "07:40",
+      "size": "42 KB"
+    },
+    {
+      "id": "09",
+      "folder": "icons",
+      "name": "文件夹.svg",
+      "en": "Folder.svg",
+      "time": "08:40",
+      "size": "12 KB"
+    },
+    {
+      "id": "10",
+      "folder": "print",
+      "name": "邀请函.pdf",
+      "en": "Invitation.pdf",
+      "time": "14:00",
+      "size": "1.4 MB"
+    }
+  ]
+}

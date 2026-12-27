@@ -1,7 +1,7 @@
 use super::{Appearance, Icon, card, color, picker, symbols};
 use eframe::egui::{
-    self, Align2, FontId, Key, Margin, Modifiers, Popup, Response, Sense, Ui, WidgetInfo,
-    accesskit::Role, vec2,
+    self, FontId, Key, Margin, Modifiers, Popup, Response, Sense, Ui, WidgetInfo, accesskit::Role,
+    vec2,
 };
 
 #[derive(Clone, Copy)]
@@ -149,11 +149,21 @@ pub(super) fn anchored_menu<T: Copy>(
                 entry.icon,
                 ink,
             );
-            ui.painter().text(
-                rect.left_center() + vec2(36., 0.),
-                Align2::LEFT_CENTER,
-                entry.label,
+            let mut job = egui::text::LayoutJob::simple_singleline(
+                entry.label.to_owned(),
                 FontId::proportional(a.body as f32),
+                ink,
+            );
+            job.wrap = egui::text::TextWrapping::truncate_at_width((rect.width() - 44.).max(1.));
+            let text = ui.painter().layout_job(job);
+            if text.elided {
+                super::tooltip(&response, |ui| {
+                    ui.label(entry.label);
+                });
+            }
+            ui.painter().galley(
+                rect.left_center() + vec2(36., -text.size().y * 0.5),
+                text,
                 ink,
             );
             if entry.enabled && (response.clicked() || (active && enter)) {

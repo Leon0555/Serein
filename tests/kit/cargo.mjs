@@ -76,3 +76,16 @@ writeFileSync(join(plain,'Cargo.toml'),[
 copyFileSync(join(root,'native/Cargo.lock'),join(plain,'Cargo.lock'))
 run(plain,'cargo',['metadata','--offline','--format-version','1','--filter-platform',target])
 build(plain,'plain','Counter.exe')
+
+const library=join(area,'素材库')
+cli('create',library,'--target','native','--name','素材库','--id','serein-library','--layout','assets')
+assert.equal(JSON.parse(cli('inspect',library)).version,config.nativeVersion)
+build(library,'serein-library','Library.exe')
+
+// Paste the indexed sample as the entire entry point of the plain Cargo app.
+const browse=JSON.parse(cli('components','目录树','--project',library,'--json')).items[0]
+// Distinct Cargo target: copying a source file can preserve an older timestamp on Windows.
+mkdirSync(join(plain,'src/bin'))
+copyFileSync(join(skill,browse.example),join(plain,'src/bin/browse.rs'))
+build(plain,'browse','Browse.exe')
+assert(!readFileSync(join(out,'Browse.exe')).equals(readFileSync(join(out,'Counter.exe'))))

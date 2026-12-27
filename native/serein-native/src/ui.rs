@@ -1,4 +1,10 @@
 //! Shared desktop presentation. All application state and actions stay with the caller.
+mod assets;
+mod tree;
+pub use assets::{AssetEntry, AssetLibrary};
+pub use tree::{TreeList, TreeNode};
+mod breadcrumbs;
+pub use breadcrumbs::breadcrumbs;
 mod badges;
 pub use badges::{Tone, badge, status_dot};
 mod controls;
@@ -15,6 +21,8 @@ pub use grid::{DataGrid, GridCell, GridColumn, GridEvent, GridRow};
 mod menu;
 mod modal;
 pub mod motion;
+mod pagination;
+pub use pagination::Pagination;
 mod picker;
 mod rows;
 mod settings;
@@ -155,6 +163,7 @@ pub enum Icon {
     Close,
     More,
     Document,
+    Folder,
     Archive,
     Table,
     Calendar,

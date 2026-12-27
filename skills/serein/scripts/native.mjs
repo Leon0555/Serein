@@ -1,3 +1,4 @@
+import { validVersion, newer } from './versions.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { join, dirname } from 'node:path'
 import { lstatSync, readFileSync, readdirSync, renameSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -5,7 +6,6 @@ import { lstatSync, readFileSync, readdirSync, renameSync, mkdirSync, writeFileS
 const check = (ok, reason) => { if (!ok) throw Error(reason) }
 export const vendor = version => 'vendor/serein-native-' + version
 const reference = version => 'serein-native = { version = "=' + version + '", path = "' + vendor(version) + '" }'
-const validVersion = v => typeof v === 'string' && /^\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/.test(v)
 const read = file => {
   check(lstatSync(file).isFile(), 'Expected a regular file: ' + file)
   return readFileSync(file, 'utf8')
@@ -57,7 +57,7 @@ export function inspectNative(dir) {
 
 export function nativeApp(map, {name, id, theme}, options) {
   for (const key of Object.keys(options))
-    check(['target','name','id','theme'].includes(key), 'Unsupported native option: --' + key)
+    check(['target','name','id','theme'].includes(key) || (key === 'layout' && options.layout === 'assets'), 'Unsupported native option: --' + key)
   check(!['build','deps','examples','incremental','test','bench'].includes(id),'Use a distinct --id outside Cargo output folders.')
   for (const key of ['Cargo.toml','Cargo.lock']) {
     const data = map.get(key).toString()
@@ -69,17 +69,6 @@ export function nativeApp(map, {name, id, theme}, options) {
   map.set('project.json', JSON.stringify({name,theme},null,2) + '\n')
 }
 
-function newer(next, current) {
-  const parts = v => {
-    check(validVersion(v), 'Invalid native version')
-    const [release, suffix] = v.split('-')
-    const [stage, n] = (suffix ?? 'stable.0').split('.')
-    return [...release.split('.').map(Number), ['alpha','beta','rc','stable'].indexOf(stage), Number(n)]
-  }
-  const a = parts(next), b = parts(current)
-  const i = a.findIndex((v,j)=>v !== b[j])
-  return i !== -1 && a[i] > b[i]
-}
 
 function stage(dir, {map, pin}) {
   const folder = vendor(pin.version)
@@ -96,7 +85,18 @@ function stage(dir, {map, pin}) {
     mkdirSync(dirname(dest),{recursive:true})
     writeFileSync(dest,body,{flag:'wx'})
   }
-  renameSync(staging,path)
+  // Windows can briefly lock a newly populated folder. Only retry the final rename,
+  // before any project pin changes. Never replace a destination created by another run.
+  for (let wait=25;;wait*=2) {
+    try {
+      renameSync(staging,path)
+      return
+    } catch (error) {
+      if (process.platform!=='win32' || !['EPERM','EBUSY'].includes(error.code) ||
+          wait>400 || lstatSync(path,{throwIfNoEntry:false})) throw error
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,wait)
+    }
+  }
 }
 
 const json = value => JSON.stringify(value,null,2)+'\n'

@@ -1,27 +1,36 @@
 import { lazy, Suspense, useState } from 'react'
-import { FileText, Folder, FolderOpen, MessagesSquare, Send, Star, TextCursorInput } from 'lucide-react'
+import { Code2, FileText, Folder, FolderOpen, MessagesSquare, Send, Star, TextCursorInput } from 'lucide-react'
 import { Button, StatusPanel, Row, Segments, Switch, TextInput, useSerein, type Notice } from '@serein/ui'
 import { CompactLayout, ConversationLayout, SidebarLayout, type NavItem } from '@serein/layouts'
 import { Routes, useRoutes } from './routes'
+const AssetGuide=lazy(()=>import('./asset-guide'))
+const AssetExample=lazy(()=>import('./assets-example').then(m=>({default:m.Workspace})))
 
 const MonitorExample=lazy(()=>import('./monitor').then(m=>({default:m.MonitorExample})))
 
-type Layout='side'|'split'|'conversation'|'monitor'|'small'
+type Layout='side'|'split'|'conversation'|'monitor'|'small'|'assets'
 export function useExamples(notify:Notice){
   const [active,pick]=useState<Layout>('split')
   const routes=useRoutes(notify)
-  return {active,pick,routes,canLeave:routes.canLeave}
+  const [current,navigate]=useState('brand')
+  return {active,pick,routes,assets:{ current,navigate },notify,canLeave:routes.canLeave}
 }
 export function Examples({model}:{model:ReturnType<typeof useExamples>}){
   const {t}=useSerein()
-  const labels:Record<Layout,string>={side:t('侧边导航','Sidebar'),split:t('多栏工作区','Workspace'),
+  const labels:Record<Layout,string>={side:t('侧边导航','Sidebar'),split:t('多栏工作区','Workspace'),assets:t('素材库','Assets'),
     conversation:t('对话','Conversation'),monitor:t('仪表盘','Dashboard'),small:t('极简工具','Utility')}
   const {active,pick,canLeave}=model
+  const [showCode,openCode]=useState(false)
+  const loading=<StatusPanel status="loading" title={t('载入素材库','Loading assets')}/>
   return <div className="layout-demo">
-    <div className="layout-options"><Segments<Layout> label={t('选择布局','Choose layout')} values={labels} value={active}
-      onChange={v=>{if(canLeave())pick(v)}}/></div>
+    <div className="layout-toolbar">
+      <div className="layout-options"><Segments<Layout> label={t('选择布局','Choose layout')} values={labels} value={active}
+        onChange={v=>{if(canLeave())pick(v)}}/></div>
+      {active==='assets'&&<Button icon={<Code2/>} label={t('使用示例','Examples')} onClick={()=>openCode(true)} variant="ghost"/>}
+    </div>
+    {showCode&&<Suspense fallback={null}><AssetGuide notify={model.notify} close={()=>openCode(false)}/></Suspense>}
     <div key={active} className="sr-enter example-area">
-      {active==='split'?<Routes model={model.routes}/>:active==='side'?<Files/>:active==='monitor'?
+      {active==='assets'?<Suspense fallback={loading}><AssetExample records={model.assets}/></Suspense>:active==='split'?<Routes model={model.routes}/>:active==='side'?<Files/>:active==='monitor'?
         <Suspense fallback={<StatusPanel status="loading" title={t('正在载入记录','Loading events')}/>}><MonitorExample/></Suspense>:
         active==='conversation'?<Notes/>:<Rename/>}
     </div>

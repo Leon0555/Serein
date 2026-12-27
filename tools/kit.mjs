@@ -6,8 +6,10 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { createHash } from 'node:crypto'
 import { fingerprint, vendor } from '../skills/serein/scripts/native.mjs'
+import { browseGuide, checkIndex } from './component-index.mjs'
 import { parts } from '../skills/serein/scripts/version.mjs'
 
+checkIndex()
 const root=resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const {values:options}=parseArgs({options:{'refresh-locks':{type:'boolean'},offline:{type:'boolean'}}})
 const read=p=>JSON.parse(readFileSync(p,'utf8'))
@@ -39,6 +41,7 @@ function mirror(src,dest) {
 mirror(join(root,'skills','serein'),output)
 copyFileSync(join(root,'LICENSE.md'),join(output,'LICENSE.md'))
 copyFileSync(join(root,'TRADEMARKS.md'),join(output,'TRADEMARKS.md'))
+writeFileSync(join(output,'references/browse.md'),browseGuide('../assets/library/'))
 const asset=join(output,'assets')
 for(const target of ['desktop','tauri','react']){
   const dest=join(asset,target)
@@ -102,6 +105,19 @@ if(!before.includes('version = "='+nativeVersion+'", path = "../../native/serein
   throw Error('Native template and crate versions differ')
 writeFileSync(manifest,before.replace('../../native/serein-native',path))
 write(join(native,'serein.lock'),{target:'native',version:nativeVersion,sha256:fingerprint(native,nativeVersion)})
+// Use the same data and feature module in the galleries and standalone templates.
+// Normal projects don't receive the optional layout or its sample data.
+const library=join(asset,'library')
+mirror(join(root,'templates/assets'),library)
+for(const [source,outputName,relative] of [
+  ['apps/atelier/src/assets-example.tsx','workspace.tsx','./library.json'],
+  ['native/gallery/src/assets.rs','assets.rs','library.json']
+]){
+  const body=readFileSync(join(root,source),'utf8')
+  const marker='../../../templates/assets/library.json'
+  if (body.split(marker).length!==2) throw Error('Missing library import in '+source)
+  writeFileSync(join(library,outputName),body.replace(marker,relative))
+}
 const files={}
 function index(dir){
   for(const entry of readdirSync(dir,{withFileTypes:true})){

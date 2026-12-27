@@ -1,5 +1,7 @@
 # 把模板接到产品
 
+素材库使用 `--layout assets`，支持 Electron、Tauri 和 Web。由 `src/workspace.tsx` 传入目录、当前 ID、导航回调和文件列表。复用整页从 `@serein/layouts` 引入 `AssetLibrary`，单独使用目录树、面包屑和分页器时从 `@serein/ui` 引入。已有工程先用 `components --project <目录>` 查看实际可用版本。
+
 应用入口为 `src/main.tsx`。用 `project.json` 选布局、默认主题、语言和可用功能，业务代码优先替换 `src/workspace.tsx`。没有真实需求时可以移除清单的样式和文案。侧栏导航项目由 `items` 注册，命令面板复用同一组动作。新增业务页时同改 `Page`、导航和内容映射。切页会卸载当前页面，跨页面的草稿存放在上层或业务存储里。
 
 ## 外观与窗口

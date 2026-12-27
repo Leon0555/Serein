@@ -1,3 +1,4 @@
+import { validVersion, newer } from './versions.mjs'
 import { join } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -27,7 +28,7 @@ function state(dir) {
 function verify(dir,files){
   const pkg=JSON.parse(files[names[0]])
   const {target,version}=pkg.serein??{}
-  check(['desktop','tauri','react'].includes(target)&&/^\d+\.\d+\.\d+$/.test(version),'Expected an independent Serein project.')
+  check(['desktop','tauri','react'].includes(target)&&validVersion(version),'Expected an independent Serein project.')
   for (const adapter of ['electron','tauri']) {
     check(Object.hasOwn(pkg.dependencies ?? {}, '@serein/'+adapter) === parts(target).includes(adapter),
       'Project host and framework dependencies differ. Restore the original project target.')
@@ -96,11 +97,6 @@ function commit(dir,before,after){
     }
     throw err
   }
-}
-function newer(next,current){
-  const a=next.split('.').map(Number),b=current.split('.').map(Number)
-  const first=a.findIndex((n,i)=>n!==b[i])
-  return first>=0&&a[first]>b[first]
 }
 function supplementLock(folder,next,kit){
   // Re-resolve a project with its own registry dependencies offline, away from app code or hooks.

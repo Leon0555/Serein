@@ -40,6 +40,7 @@ try {
   writeFileSync(config,JSON.stringify({...JSON.parse(readFileSync(config,'utf8')),layout:'dashboard'}))
   run('build')
   await exercise('dashboard')
+  await libraryProjects()
 } finally {
   await browser.close()
 }
@@ -128,5 +129,55 @@ async function exercise(layout) {
   } finally {
     await page.close()
     await server.close()
+  }
+}
+
+// The optional page must survive moving the Skill and creating any React host.
+// Include its smallest copyable example in strict type checking, with only public dependencies.
+async function libraryProjects() {
+  for (const target of ['react','desktop','tauri']) {
+    const folder=join(realpathSync.native(sandbox),'library-'+target)
+    const cli=(...args)=>execFileSync(process.execPath,[tool,...args],{cwd:sandbox,windowsHide:true,encoding:'utf8'})
+    cli('create',folder,'--target',target,'--layout','assets','--name','Material','--id','material-'+target)
+    const index=JSON.parse(cli('components','文件树','--project',folder,'--json'))
+    const file=join(root,kit.folder,index.items[0].example)
+    cpSync(file,join(folder,'src/Browse.tsx'))
+    const task=(...args)=>execFileSync(process.execPath,[pnpm,...args],{cwd:folder,windowsHide:true,stdio:'inherit'})
+    task('install','--frozen-lockfile','--ignore-scripts',...(process.argv.includes('--offline')?['--offline']:[]))
+    task(target==='tauri'?'build:ui':'build')
+    console.log('Asset library:',target,'UI and public TSX example built')
+    if (target!=='react') continue
+    const server=await preview({root:folder,preview:{host:'127.0.0.1',port:0,open:false}})
+    const page=await browser.newPage({viewport:{width:1010,height:736}})
+    const errors=[]
+    page.on('pageerror',error=>errors.push(error.message))
+    page.setDefaultTimeout(6000)
+    try {
+      await page.goto(server.resolvedUrls.local[0])
+      const next=page.getByRole('button',{name:'转到下一页'})
+      await next.click()
+      await next.click()
+      await page.getByText('说明.txt',{exact:true}).waitFor()
+      await page.getByRole('treeitem',{name:'待整理',exact:true}).click()
+      await page.getByText('此目录为空',{exact:true}).waitFor()
+      assert.equal(await next.count(),0)
+      await page.getByRole('treeitem',{name:'品牌',exact:true}).click()
+      await page.getByText('角标.png',{exact:true}).waitFor()
+      await page.keyboard.press('Control+k')
+      await page.getByRole('dialog').waitFor()
+      await page.keyboard.press('Escape')
+      await page.getByRole('dialog').waitFor({state:'hidden'})
+      await page.setViewportSize({width:580,height:690})
+      const more=page.getByRole('button',{name:'显示上级目录'})
+      await more.click()
+      await page.getByRole('menuitem',{name:'设计',exact:true}).click()
+      await page.getByText('此目录为空',{exact:true}).waitFor()
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)
+      assert.deepEqual(errors,[])
+      console.log('Browser: asset page, empty folder, pager, keyboard commands and compact menu OK')
+    } finally {
+      await page.close()
+      await server.close()
+    }
   }
 }

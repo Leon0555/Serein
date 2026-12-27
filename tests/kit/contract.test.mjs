@@ -41,7 +41,7 @@ test('skill works without its repository, exact inputs and hashes travel with it
   for(const [file,digest] of Object.entries(manifest.files)){
     assert.equal(sha(readFileSync(join(kit,'assets',file))),digest,file)
   }
-  for (const path of ['SKILL.md','references/react.md','references/ui.md','references/maintenance.md','references/tauri.md','references/native.md']){
+  for (const path of ['SKILL.md','references/react.md','references/ui.md','references/maintenance.md','references/tauri.md','references/native.md','references/browse.md']){
     for(const [,link] of from(kit,path).matchAll(/\]\(([^)]+)\)/g)){
       if (link.startsWith('https://') || link.startsWith('#')) continue
       const location=resolve(kit,dirname(path),link.split('#')[0])
