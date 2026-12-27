@@ -85,7 +85,7 @@ fn ime_can_cancel_and_commit_a_candidate_without_closing_or_submitting_the_edito
 }
 
 impl Screen {
-    fn focus_on(&mut self, label: &str) {
+    pub(super) fn focus_on(&mut self, label: &str) {
         let tree = self.tree();
         let id = tree
             .nodes
@@ -101,7 +101,7 @@ impl Screen {
         })]);
         assert!(focused(&self.tree(), label), "could not focus {label}");
     }
-    fn replace(&mut self, label: &str, value: &str) {
+    pub(super) fn replace(&mut self, label: &str, value: &str) {
         self.focus_on(label);
         self.paint(vec![shortcut(Key::A), Event::Text(value.to_owned())]);
     }
@@ -184,14 +184,14 @@ fn search_and_simple_menus_close_before_the_form_and_never_submit_it() {
     s.click("分类");
     s.tree();
     s.paint(vec![Event::Text("摄".into())]);
-    s.paint(vec![key(Key::Enter)]);
+    key_press(&mut s, Key::Enter);
     let tree = s.tree();
     assert!(focused(&tree, "分类"));
     assert_eq!(value(&tree, "分类"), "摄影");
     s.click("状态");
     s.tree();
-    s.paint(vec![key(Key::ArrowDown)]);
-    s.paint(vec![key(Key::Enter)]);
+    key_press(&mut s, Key::ArrowDown);
+    key_press(&mut s, Key::Enter);
     let tree = s.tree();
     assert_eq!(value(&tree, "状态"), "进行中");
     assert!(visible(&tree, "保存"));

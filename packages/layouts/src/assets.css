@@ -1,13 +1,23 @@
 .sr-library{container:asset-library / inline-size;min-width:0}
 .sr-library-grid{display:grid;grid-template-columns:clamp(225px,29%,300px) minmax(0,1fr);border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:clip;background:var(--base)}
 .sr-library-tree,.sr-library-files{min-width:0}
-.sr-library-tree{background:var(--panel);border-inline-end:1px solid var(--hairline);padding:var(--scale-pad) 10px;max-height:clamp(300px,68vh,600px);overflow:auto;scrollbar-width:thin}
+.sr-library-tree{background:var(--panel);border-inline-end:1px solid var(--hairline);padding:var(--scale-pad) 10px;overflow:auto;scrollbar-width:thin}
+@container asset-library (width >= 620px){
+  .sr-library-tree [role=tree]{max-height:clamp(290px,62vh,550px);overflow-y:auto;scrollbar-width:thin}
+}
+.sr-library-empty small{font-size:var(--caption-size,12px)}
 .sr-library-tree h3,.sr-library-files h3{display:flex;gap:9px;align-items:center;font-weight:600;font-size:var(--body-size,14px);margin:0 0 16px}
 .sr-library-tree h3{padding:0 10px 10px;color:var(--nav-ink)}
 .sr-folder-label,.sr-asset-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:block}
 .sr-library-files{padding:var(--scale-pad);display:flex;flex-direction:column;container:asset-files / inline-size}
 .sr-library-caption,.sr-library-files>ul>li{display:grid;grid-template-columns:minmax(0,1fr) 80px 78px;align-items:center;gap:12px;color:var(--muted);font-size:var(--caption-size,12px);text-align:end;font-variant-numeric:tabular-nums}
 .sr-library-caption span:first-child{text-align:start}
+.sr-asset-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(176px,39%) 32px;align-items:end;gap:12px;margin-block-end:16px}
+.sr-asset-filters>*{min-width:0}
+@container asset-files (width < 350px){
+  .sr-asset-filters{grid-template-columns:minmax(0,1fr) 32px}
+  .sr-asset-filters>:first-child{grid-column:1/-1}
+}
 .sr-library-caption{padding:10px 12px;background:var(--panel);border-radius:var(--radius-control)}
 .sr-library-files>ul{list-style:none;margin:0 0 16px;padding:0}
 .sr-library-files>ul>li{min-height:calc(var(--row) + 8px);padding:6px 12px}

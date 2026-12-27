@@ -4,7 +4,7 @@
 
 ## 素材库
 
-`create --target native --layout assets` 生成独立的 egui 应用，示例数据位于 `src/library.json`。页面状态由 `src/assets.rs` 保存。已有工程可用 `components --project <目录>` 确认 `serein_native::ui` 的公开入口和可复制用法。旧版 2.0.0 没有这三个控件。目录树默认使用 `TreeListVariant::NoGuides`。如需辅助线，从 `serein_native::ui` 引入 `TreeListVariant`，设置 `tree.variant = TreeListVariant::LineGuides`。素材库页面通过 `library.tree.variant` 配置。
+`create --target native --layout assets` 生成独立的 egui 应用，示例数据位于 `src/library.json`。页面状态由 `src/assets.rs` 保存。已有工程可用 `components --project <目录>` 确认 `serein_native::ui` 的公开入口和可复制用法。本期的六个入口从 2.1 预览开始提供。2.0.0 的 Selector 仅支持单选。可搜索多选用 `MultiSelector`，时间输入用 `TimeInput`，`CommandMenu` 在宿主注册并通过 `prepare_input` 处理输入法和长按。目录树默认使用 `TreeListVariant::NoGuides`。如需辅助线，从 `serein_native::ui` 引入 `TreeListVariant`，设置 `tree.variant = TreeListVariant::LineGuides`。素材库页面通过 `library.tree.variant` 配置。
 
 ## 创建或接入
 

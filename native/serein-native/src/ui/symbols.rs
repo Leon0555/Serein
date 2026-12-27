@@ -7,6 +7,36 @@ pub(super) fn action(p: &Painter, c: Pos2, icon: Icon, ink: Color32) {
         p.line_segment([c + a, c + b], pen);
     };
     match icon {
+        Icon::Search => {
+            p.circle_stroke(c - vec2(1.5, 1.5), 5.5, pen);
+            line(vec2(2.5, 2.5), vec2(7., 7.));
+        }
+        Icon::Filter | Icon::ClearFilters => {
+            p.add(Shape::line(
+                [
+                    (-7., -6.),
+                    (4., -6.),
+                    (1., -1.),
+                    (1., 6.),
+                    (-2., 4.),
+                    (-2., 0.),
+                    (-7., -6.),
+                ]
+                .into_iter()
+                .map(|(x, y)| c + vec2(x, y))
+                .collect(),
+                pen,
+            ));
+            if matches!(icon, Icon::ClearFilters) {
+                line(vec2(4., 0.), vec2(8., 4.));
+                line(vec2(8., 0.), vec2(4., 4.));
+            }
+        }
+        Icon::Clock => {
+            p.circle_stroke(c, 7., pen);
+            line(vec2(0., 0.), vec2(0., -4.));
+            line(vec2(0., 0.), vec2(3.5, 1.75));
+        }
         Icon::Calendar => {
             p.rect_stroke(
                 Rect::from_center_size(c + vec2(0., 0.5), vec2(14., 13.)),

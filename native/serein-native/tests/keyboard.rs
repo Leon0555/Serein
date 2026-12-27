@@ -116,3 +116,70 @@ fn mouse_selects_appearance_without_an_outline_and_arrows_restore_it() {
         "Tab must show where the next keyboard action will land"
     );
 }
+
+#[test]
+fn multiselect_skips_locked_options_and_preserves_them_when_cleared() {
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let options = [(1, "A"), (2, "B"), (3, "C")];
+    let selector = ui::MultiSelector {
+        id: egui::Id::unique("formats"),
+        label: "Type",
+        placeholder: "All",
+        options: &options,
+        disabled: &[1, 2],
+    };
+    let a = Preferences::default().resolve(false, true);
+    let mut selected = vec![1];
+    let mut frame = |events| {
+        let out = ctx.run_ui(
+            egui::RawInput {
+                events,
+                ..Default::default()
+            },
+            |root| {
+                selector.inline(root, a, &mut selected);
+            },
+        );
+        (
+            selected.clone(),
+            out.platform_output.accesskit_update.unwrap(),
+        )
+    };
+    frame(vec![]);
+    selector.open(&ctx);
+    frame(vec![]);
+    let (_, nodes) = frame(vec![]);
+    for label in ["A", "B"] {
+        assert!(
+            nodes
+                .nodes
+                .iter()
+                .any(|(_, n)| n.label() == Some(label) && n.is_disabled())
+        );
+    }
+    let enter = |pressed| Event::Key {
+        key: Key::Enter,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    };
+    assert_eq!(frame(vec![enter(true)]).0, [1, 3]);
+    frame(vec![enter(false)]);
+    frame(vec![Event::Text("B".into())]);
+    assert_eq!(frame(vec![enter(true)]).0, [1, 3]);
+    let (_, tree) = frame(vec![enter(false)]);
+    let (id, _) = tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.label() == Some("清空Type"))
+        .unwrap();
+    let clear = egui::accesskit::ActionRequest {
+        action: egui::accesskit::Action::Click,
+        target_tree: egui::accesskit::TreeId::ROOT,
+        target_node: *id,
+        data: None,
+    };
+    assert_eq!(frame(vec![Event::AccessKitActionRequest(clear)]).0, [1]);
+}

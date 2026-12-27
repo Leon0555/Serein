@@ -17,7 +17,7 @@ export default function AssetGuide({close,notify}:{close:()=>void;notify:Notice}
       <div className="asset-guide-top">
         <Segments<Renderer> label={t('界面框架','UI framework')} values={{react:'React',native:t('Rust 原生','Rust native')}}
           value={platform} onChange={select}/>
-        <code>{info.package}</code>
+        <code>{platform==='react' ? '@serein/ui · @serein/layouts' : info.package}</code>
       </div>
       <div className="asset-symbols">
         {catalog.items.map(item=><div key={item.id} title={t(item[platform].usage,item.en)}>

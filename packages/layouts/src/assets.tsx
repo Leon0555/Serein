@@ -1,7 +1,30 @@
 /** @jsxRuntime automatic */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { FileImage, FileText, Folder, FolderOpen, Folders } from 'lucide-react'
-import { Breadcrumbs, Pagination, TreeList, useSerein, type TreeListItemData, type TreeListVariant } from '@serein/ui'
+import { FileImage, FileText, Folder, FolderOpen, Folders, FilterX } from 'lucide-react'
+import { Breadcrumbs, Button, MultiSelector, Pagination, TimePicker, TreeList, useSerein, type TreeListItemData, type TreeListVariant } from '@serein/ui'
+
+import type { AssetFilters } from './filters'
+function extension(name: string) {
+  const dot = name.lastIndexOf('.')
+  return dot < 1 ? '' : name.slice(dot + 1).toUpperCase()
+}
+
+function FilterBar({ filters, extensions }: { filters: AssetFilters; extensions: string[] }) {
+  const { t } = useSerein()
+  return <div className="sr-asset-filters">
+    <MultiSelector ref={filters.typeField} label={t('文件类型', 'File type')} hasSearch hasClear
+      value={filters.types} onChange={filters.setTypes} options={extensions}
+      searchPlaceholder={t('搜索类型', 'Search types')}
+      emptySearchText={t('未找到类型', 'No types found')}
+      formatValue={items => items.length > 2 ? t('已选 ' + items.length + ' 种', items.length + ' types')
+        : items.map(item => item.label).join(', ')}
+      placeholder={t('全部类型', 'All types')}/>
+    <TimePicker ref={filters.timeField} label={t('更新不早于', 'Updated since')}
+      value={filters.time} onChange={filters.setTime}/>
+    <Button label={t('清除筛选','Clear filters')} variant="ghost" isIconOnly icon={<FilterX/>}
+      isDisabled={!filters.active} onClick={filters.clear}/>
+  </div>
+}
 
 export type AssetFolder = { id: string; label: string; children?: readonly AssetFolder[] }
 export type AssetEntry = { id: string; folder: string; name: string; time: string; size: string }
@@ -15,13 +38,14 @@ function pathTo(node: AssetFolder, id: string): AssetFolder[] | undefined {
 }
 
 /** Application-owned data and current directory. No file system operations. */
-export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, treeVariant }: {
+export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, treeVariant, filters }: {
   root: AssetFolder
   current: string
   onNavigate: (id: string) => void
   files: readonly AssetEntry[]
   pageSize?: number
   treeVariant?: TreeListVariant
+  filters?: AssetFilters
 }) {
   const { t, design } = useSerein()
   const path = pathTo(root, current)
@@ -57,13 +81,17 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
     isExpanded: seed.open.has(node.id),
     onClick: () => { if (node.id !== current) onNavigate(node.id) },
   })
-  const rows = path ? files.filter(file => file.folder === current) : []
+  const folder = path ? files.filter(file => file.folder === current) : []
+  const since = filters?.time.committed
+  const rows = filters?.time.invalid ? [] : folder.filter(file =>
+    (!filters?.types.length || filters.types.includes(extension(file.name))) && (!since || file.time >= since))
+  const scope = JSON.stringify([root.id, current, filters?.types, since])
   const size = Number.isSafeInteger(pageSize) && pageSize > 0 ? pageSize : 10
-  const [position, move] = useState({ current, page: 1 })
-  const page = position.current === current ? Math.min(position.page, Math.max(1, Math.ceil(rows.length / size))) : 1
+  const [position, move] = useState({ scope, page: 1 })
+  const page = position.scope === scope ? Math.min(position.page, Math.max(1, Math.ceil(rows.length / size))) : 1
   useEffect(() => {
-    if (position.current !== current || position.page !== page) move({ current, page })
-  }, [current, page, position])
+    if (position.scope !== scope || position.page !== page) move({ scope, page })
+  }, [scope, page, position])
   return <div className="sr-library">
     <div className="sr-library-grid">
       <section aria-label={label} className="sr-library-tree">
@@ -73,6 +101,7 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
       </section>
       <section aria-label={t('素材文件', 'Files')} className="sr-library-files">
         {path ? <Breadcrumbs items={path} onNavigate={onNavigate}/> : <h3>{t('目录不存在','Folder unavailable')}</h3>}
+        {filters && <FilterBar filters={filters} extensions={[...new Set(files.map(file => extension(file.name)).filter(Boolean))]}/>}
         <div className="sr-library-caption">
           <span>{t('文件名', 'Name')}</span><span>{t('大小', 'Size')}</span><span>{t('更新时间', 'Updated')}</span>
         </div>
@@ -88,9 +117,10 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
         {rows.length > 0 && <footer className="sr-asset-paging">
           <span role="status">{t('共 ' + rows.length + ' 项', rows.length + (rows.length === 1 ? ' item' : ' items'))}</span>
           {rows.length > size && <Pagination size="sm" label={t('文件分页','File pages')} page={page}
-            pageSize={size} totalItems={rows.length} onChange={value => move({ current, page: value })}/>}
+            pageSize={size} totalItems={rows.length} onChange={value => move({ scope, page: value })}/>}
         </footer>}
-        {!rows.length && <div className="sr-library-empty" role="status"><FolderOpen size={24} aria-hidden/>{t('此目录为空','This folder is empty')}</div>}
+        {filters?.time.invalid ? <div className="sr-library-empty" role="status"><span>{t('请修正时间后查看结果', 'Correct the time to see results')}</span><small>{t('请输入 00:00 至 23:59 的时间', 'Enter a time from 00:00 to 23:59')}</small></div>
+          : !rows.length && <div className="sr-library-empty" role="status"><FolderOpen size={24} aria-hidden/>{folder.length ? t('没有匹配的文件', 'No matching files') : t('此目录为空','This folder is empty')}</div>}
       </section>
     </div>
   </div>

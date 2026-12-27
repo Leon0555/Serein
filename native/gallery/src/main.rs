@@ -68,7 +68,9 @@ impl Gallery {
         self.store.as_mut().unwrap().flush();
     }
     fn prepare_input(&mut self, input: &mut egui::RawInput) {
-        if self.page == Page::Manager {
+        if self.page == Page::Assets {
+            self.assets.prepare_input(input);
+        } else if self.page == Page::Manager {
             self.manager.prepare_input(input);
         } else {
             self.editor.prepare_input(input);
@@ -96,7 +98,9 @@ impl Gallery {
                 include_bytes!("../../../apps/atelier/assets/brand/app.png"),
             )
         });
-        let blocked = self.editor.editing() || self.manager.inspecting();
+        let blocked = self.editor.editing()
+            || self.manager.inspecting()
+            || self.page == Page::Assets && self.assets.block_background(ui);
         if blocked {
             // The modal supplies a single scrim. Disabling the background must
             // not dim a second time or reveal the host's clear color.
@@ -133,6 +137,9 @@ impl Gallery {
         }
         let content = &mut window.content;
         kit::header(content, a, self.page.title(), |ui| {
+            if self.page == Page::Assets {
+                self.assets.actions(ui, a);
+            }
             if self.page == Page::Preview {
                 self.preview.actions(ui, a, picker);
             }
@@ -190,6 +197,9 @@ impl Gallery {
         }
         if self.page == Page::Manager {
             self.manager.overlay(ui.ctx(), a);
+        }
+        if self.page == Page::Assets {
+            self.assets.overlay(ui.ctx(), a);
         }
         let quit = self.editor.overlay(ui.ctx(), a);
         if let Some(store) = &mut self.store {

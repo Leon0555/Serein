@@ -19,6 +19,10 @@
 
 [1.4.0 验收记录](preview/1.4.0/README.md)包含桌面交互、示例复用和三个模板的升级与回退。此前的[常用组件](preview/1.3.0/README.md)和[跨端设计值](preview/1.2.0/README.md)继续保留。
 
+### 2.1.0 · 素材库模板与组件索引
+
+[第一批](preview/2.1.0-alpha.1/README.md)完成目录树、面包屑和分页器。[第二批](preview/2.1.0-alpha.2/README.md)加入可搜索多选、时间选择器和命令面板。两端共用[模板数据与接入说明](browse.md)。通用 Skill 根据目标工程的锁定版本区分组件是否可用和整段示例能否直接复用。
+
 ### 1.1.0 · 让 Rust 负责桌面能力
 
 同一份通用 Skill 已支持 Electron、Tauri + Rust 和 React 网页。桌面默认使用 Electron，既有项目升级或回退时保留原宿主。Atelier 继续使用 Electron。[Windows 11 x64 验收记录](preview/1.1.0/README.md)涵盖 Rust 调用、标题栏、窗口、托盘和偏好恢复。

@@ -8,6 +8,7 @@
 | --- | --- |
 | 看控件、调整外观、比较两种方案 | 打开 Serein Atelier。可以[导出设计参数](design.md)、复制代码。 |
 | 新建 React 桌面或网页项目 | 完整的 Serein 套件、Node.js 和 pnpm。可以使用支持 Agent Skills 的工具，也能直接运行脚本。 |
+| 从可筛选的目录页开始 | 用 2.1 预览套件创建[素材库](browse.md)项目。选择 `--layout assets`，在 `src/library.json` 替换示例数据 |
 | 用 Rust 直接绘制窗口 | 选 [Serein Native](../native/README.md)。新建工程用通用 Skill 的 `--target native`，已有项目可直接依赖 Cargo 本地源码 |
 | 新建带 Rust 后端的桌面应用 | 使用 [Tauri 模板](../skills/serein/references/tauri.md)，准备 Windows x64 开发环境。 |
 | 在现有 React 页面使用控件 | 参考[三个包的接入示例](../skills/serein/references/react.md)。保留原路由、脚本和依赖，按需添加布局。 |

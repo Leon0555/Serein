@@ -1,21 +1,21 @@
 /** @jsxRuntime automatic */
-import { useMemo, useEffect, useState, type ReactNode } from 'react'
+import { useMemo, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CommandPalette, CommandPaletteInput } from '@astryxdesign/core/CommandPalette'
 import { createStaticSource } from '@astryxdesign/core/Typeahead'
 import { useSerein } from '@serein/ui'
 
-export type Command={id:string;label:string;keywords?:string[];icon?:ReactNode;shortcut?:string;run:()=>void}
-export function useAppKeys({commands,settings,sidebar}:{
-  commands?:boolean;settings?:()=>void;sidebar?:()=>void
+export type Command={id:string;disabled?:boolean;label:string;keywords?:string[];icon?:ReactNode;shortcut?:string;run:()=>void}
+export function useAppKeys({commands,settings,sidebar,commandShortcut=true}:{
+  commands?:boolean;commandShortcut?:boolean;settings?:()=>void;sidebar?:()=>void
 }){
   const [open,show]=useState(false)
   useEffect(()=>{
     if(!commands)show(false)
     function handle(e:KeyboardEvent){
-      if(e.defaultPrevented||e.isComposing||e.repeat||e.altKey||e.shiftKey||!(e.metaKey||e.ctrlKey))return
-      if(document.querySelector('dialog[open]'))return
+      if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.repeat||e.altKey||e.shiftKey||!(e.metaKey||e.ctrlKey))return
+      if(document.querySelector('dialog[open], [role="dialog"], [aria-expanded="true"][aria-haspopup="listbox"]'))return
       const key=e.key.toLowerCase()
-      if(commands&&key==='k'){e.preventDefault();show(true)}
+      if(commands&&commandShortcut&&key==='k'){e.preventDefault();show(true)}
       if(settings&&key===','){e.preventDefault();settings()}
       if(sidebar&&key==='b'&&!(e.target instanceof Element&&e.target.closest('input,textarea,[contenteditable=true]'))){
         e.preventDefault();sidebar()
@@ -23,18 +23,25 @@ export function useAppKeys({commands,settings,sidebar}:{
     }
     window.addEventListener('keydown',handle)
     return ()=>window.removeEventListener('keydown',handle)
-  },[commands,settings,sidebar])
+  },[commands,settings,sidebar,commandShortcut])
   return {open:!!commands&&open,show}
 }
 export function CommandMenu({commands,close}:{commands:Command[];close:()=>void}){
   const {t}=useSerein()
-  const source=useMemo(()=>createStaticSource(commands,{keywords:item=>[item.label,...item.keywords??[]]}),[commands])
+  const executed=useRef(false)
+  const source=useMemo(()=>createStaticSource(commands.filter(item=>!item.disabled),{keywords:item=>[item.label,...item.keywords??[]]}),[commands])
   const label=t('搜索页面或操作','Find a page or action')
-  const execute=(item:Command)=>{close();requestAnimationFrame(item.run)}
+  const execute=(item:Command)=>{
+    if(item.disabled||executed.current)return
+    executed.current=true
+    close()
+    requestAnimationFrame(item.run)
+  }
   return <div onKeyDownCapture={event=>{
     if(event.key!=='Enter'||!(event.target instanceof HTMLInputElement))return
     // Never run a command while accepting an IME suggestion.
     if(event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return}
+    if(event.repeat){event.preventDefault();event.stopPropagation();return}
     const query=event.target.value.trim()
     if(!query||event.target.getAttribute('aria-activedescendant'))return
     const matches=source.search(query)

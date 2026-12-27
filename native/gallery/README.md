@@ -1,12 +1,12 @@
 # Serein Native　·　设计预览
 
-**Windows 11 x64**　／　2.1.0-alpha.1 · 本地预览
+**Windows 11 x64**　／　2.1.0-alpha.2 · 本地预览
 
 解压后打开 **Serein Native.exe**。程序可独立运行，不需要安装开发工具。Serein Native 使用独立的偏好文件，不读取或写入 Atelier 预设。
 
 | 快捷键 | 页面 | 可以试试 |
 |---|---|---|
-| **Ctrl + 7** | **素材库** | 在「设计 → Serein → 品牌」查看 7 条记录，切到「归档 → 品牌」，试试窄窗路径菜单与空目录。全部是内置数据 |
+| **Ctrl + 7** | **素材库** | 在「设计 → Serein → 品牌」勾选 PNG、SVG。「更新不早于」输入 `09:30` 后应剩 3 项。按 `Ctrl + K` 搜索「清除筛选」，恢复本目录的 7 项 |
 | Ctrl + 6 | 设计预览 | 打开 Atelier 的设计值 JSON，切换明暗模式，重新载入文件 |
 | Ctrl + 5 | 记录管理 | 搜索、按分类和日期筛选，打开行菜单、查看详情、批量归档和撤销 |
 | Ctrl + 4 | 创建与编辑 | 新建一条记录，或双击已有记录。拖动中间的分隔条调整列表宽度，双击分隔条恢复默认宽度 |
@@ -24,11 +24,11 @@
 
 这里接受不超过 32 KiB 的 `serein.design` v1 文件。「主题预设 JSON」留给 Atelier 编辑。预览不会自动监视磁盘或修改源文件。也可直接运行 `& ".\Serein Native.exe" --design ".\Examples\Ocean.tokens.json"`。
 
-## 试用两个独立窗口
+## 试用四个独立窗口
 
 - **Examples/Lumen.exe**　由通用 Skill 模板构建。选择一个文件或直接输入名称，按 `Ctrl + Enter` 复制信息。勾选「附上完整路径」后才会带上路径。明暗选择保存在 `%LOCALAPPDATA%\serein-lumen-native\mode.json`。
-- **Examples/Library.exe**　独立素材库模板。左侧切换目录，右侧翻页，窗口变窄后用路径菜单返回上级。示例文件来自内置数据。
-- **Examples/Browse.exe**　仅用三个浏览控件组成的最小 Cargo 示例，与 Atelier 里「使用示例 → Rust 原生」的代码一致。
+- **Examples/Library.exe**　独立素材库模板。支持多选类型、按时间筛选和搜索命令。切换同名目录或缩窄窗口后，可用路径菜单返回上级。所有记录均为内置样本。
+- **Examples/Browse.exe**　目录树、面包屑、分页器、多选、时间选择器与命令面板组成的最小 Cargo 示例，与 Atelier 里「使用示例 → Rust 原生」的代码一致。
 - **Examples/Counter.exe**　普通 Cargo 示例。点击「加一」检查按钮和数字。也可以从命令行传入一个设计值 JSON 路径，查看自定义配色。
 
 ## 试用记录管理

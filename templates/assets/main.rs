@@ -20,21 +20,25 @@ struct App {
     prefs: Preferences,
     surface: kit::Surface,
     library: Assets,
-    ime: kit::Composition,
     save_error: bool,
 }
 impl eframe::App for App {
     fn raw_input_hook(&mut self, _: &egui::Context, input: &mut egui::RawInput) {
-        self.ime = kit::guard_ime(input, self.ime.active);
+        self.library.prepare_input(input);
     }
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         self.surface.sync(ui, frame, self.prefs);
         let a = self.surface.appearance(ui, self.prefs);
+        if self.library.block_background(ui) {
+            ui.disable();
+            ui.set_opacity(1.);
+        }
         let mut window = kit::Workspace::new(ui, a, None);
         let content = &mut window.content;
         content.style_mut().visuals.override_text_color = Some(color(a.ink));
         let before = self.prefs.mode;
         kit::header(content, a, "素材库", |ui| {
+            self.library.actions(ui, a);
             kit::segments(
                 ui,
                 a,
@@ -60,6 +64,7 @@ impl eframe::App for App {
                     self.save_error = host::save(&host::preferences(), self.prefs.mode).is_err();
                 }
             });
+        self.library.overlay(ui.ctx(), a);
     }
 }
 fn main() -> eframe::Result {
@@ -88,7 +93,6 @@ fn main() -> eframe::Result {
                 prefs,
                 surface,
                 library: Assets::default(),
-                ime: Default::default(),
                 save_error,
             }))
         }),

@@ -94,7 +94,9 @@ createRoot(document.getElementById('root')!).render(
 | `ConversationLayout` | `history` 放话题，`composer` 放输入操作，子节点是消息内容。 | [本地留言](../apps/atelier/src/examples.tsx) |
 | `CompactLayout` | 标题、表单与一组主次操作。 | [独立预览](../apps/atelier/src/preview.tsx) |
 
-`SettingsCenter` 只显示已启用且有内容的分组。`useAppKeys` 接收可选的设置、侧栏和命令面板动作。`CommandMenu` 的每一项都绑定项目实际提供的操作。关闭能力时同步移除入口与快捷键。
+`SettingsCenter` 只显示已启用且有内容的分组。`useAppKeys` 接收可选的设置、侧栏和命令面板动作。`CommandMenu` 的每一项都绑定项目实际提供的操作。关闭能力时同步移除入口与快捷键。网页可传 `commandShortcut: false` 保留浏览器的 `Ctrl + K`，并提供按钮打开命令面板。
+
+在[素材库模板](browse.md)里，`useAssetFilters()` 同时管理多选值、时间草稿和可用命令。`TimePicker` 可手动输入或从面板选择时分。收到 `invalid` 时暂停筛选结果，修正后使用 `committed`。只需要基本时间输入时可以继续使用 `TimeInput`。
 
 ## 交互约定
 

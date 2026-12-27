@@ -57,7 +57,8 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Patch)=>void;updat
     if(page==='layouts'&&page!==next&&!examples.canLeave())return
     if(next!=='settings'||supportSettings)setPage(next)
   }
-  const menu=useAppKeys({commands:supportCommands,settings:supportSettings?()=>navigate('settings'):undefined,sidebar:toggle})
+  const menu=useAppKeys(examples.showCode?{}:{commands:supportCommands,commandShortcut:!!host,
+    settings:supportSettings?()=>navigate('settings'):undefined,sidebar:toggle})
   useEffect(()=>{
     if(persistence==='read'||dragging) return
     try{localStorage.setItem(storage,JSON.stringify(state));if(persistence!=='ok')setPersistence('ok')}
@@ -105,6 +106,7 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Patch)=>void;updat
   const commands:Command[]=items.map(i=>({
     ...i,run:()=>navigate(i.id),shortcut:i.id==='settings'?'Ctrl ,':undefined,keywords:[i.id],
   }))
+  if(page==='layouts' && examples.active==='assets')commands.unshift(...examples.assets.commands)
   commands.push({id:'save',label:saveTitle,icon:<BookmarkPlus/>,run:promptSave})
   if(host?.preview)commands.push({id:'preview',label:previewTitle,icon:<AppWindow/>,run:()=>void openPreview()})
   const saveButton=<Button variant="primary" icon={<BookmarkPlus/>} label={saveTitle} onClick={promptSave} size="lg"/>
@@ -112,7 +114,7 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Patch)=>void;updat
       <Button label={t('恢复默认','Reset')} icon={<RotateCcw/>} variant="ghost" onClick={reset}/>{saveButton}
     </div>:page==='presets'&&presets.length>0?saveButton:page==='window'&&host?.preview?
     <Button label={previewTitle} icon={<AppWindow/>} onClick={openPreview}/>:page==='layouts'&&supportCommands?
-    <Button icon={<Search/>} variant="ghost" label={t('命令面板','Commands')} endContent={<kbd>Ctrl K</kbd>} onClick={()=>menu.show(true)}/>:null
+    <Button icon={<Search/>} variant="ghost" label={t('命令面板','Commands')} endContent={host?<kbd>Ctrl K</kbd>:undefined} onClick={()=>menu.show(true)}/>:null
   return <SidebarLayout items={items} current={page} onNavigate={navigate} actions={actions} desktop={!!host}
     brand={<><img alt="" draggable="false" src={brand}/><span>Serein <b>Atelier</b></span></>}
     collapsed={state.collapsed} rail={rail} onRail={rail=>patch({rail})} onToggle={toggle} onDragging={setDragging}

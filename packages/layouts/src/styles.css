@@ -92,6 +92,7 @@
 .sr-settings>section>h2{margin:0 0 14px}
 .sr-settings .range{width:clamp(220px,44%,400px)}
 .sr-command{display:flex;align-items:center;gap:12px;min-width:0;flex:1;font:14px/1.5 var(--font)}
+.astryx-command-palette-input input[role=combobox]:focus-visible{border-radius:var(--radius-inner)}
 .sr-command svg{width:17px;height:17px}
 .sr-command kbd{margin-inline-start:auto;color:var(--muted);font:12px var(--font)}
 .sr-split,.sr-conversation{display:grid;min-width:0;grid-template-columns:minmax(210px,min(var(--list-width,248px),36%)) minmax(0,1fr);border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:clip;background:var(--base)}

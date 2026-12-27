@@ -1,4 +1,4 @@
-//! Single-choice popups. The selected value lives with the caller; filtering is temporary.
+//! Single- and multi-choice popups. The selected value lives with the caller; filtering is temporary.
 use super::{Appearance, Field, Icon, card, color, focus_ring, symbols};
 use eframe::egui::{
     self, Align2, FontId, Key, Margin, Modifiers, Popup, Response, Sense, Stroke, StrokeKind, Ui,
@@ -21,26 +21,112 @@ pub struct Selector<'a, T> {
     pub searchable: bool,
 }
 
-impl<T: Copy + PartialEq> Selector<'_, T> {
+/// Immediate, searchable selection. Supply stable IDs, including for disabled options.
+/// Empty selections carry no business meaning here; the application decides how to filter.
+pub struct MultiSelector<'a, T> {
+    pub id: egui::Id,
+    pub label: &'a str,
+    pub placeholder: &'a str,
+    pub options: &'a [(T, &'a str)],
+    pub disabled: &'a [T],
+}
+impl<T: Clone + PartialEq> MultiSelector<'_, T> {
+    /// Open the picker from a toolbar action or a command.
+    pub fn open(&self, ctx: &egui::Context) {
+        let popup = self.id.with("options");
+        ctx.data_mut(|d| d.insert_temp(popup, Search::default()));
+        Field::reset(ctx, popup.with("search"));
+        Popup::open_id(ctx, popup);
+        ctx.request_repaint();
+    }
+    pub fn show(&self, ui: &mut Ui, a: Appearance, selected: &mut Vec<T>) -> Response {
+        ui.label(egui::RichText::new(self.label).size(a.body as f32));
+        self.inline(ui, a, selected)
+    }
+    pub fn inline(&self, ui: &mut Ui, a: Appearance, selected: &mut Vec<T>) -> Response {
+        let selector = Selector {
+            id: self.id,
+            label: self.label,
+            placeholder: self.placeholder,
+            options: self.options,
+            searchable: true,
+        };
+        let (mut r, action) = selector.pick(ui, a, selected, Some(self.disabled));
+        match action {
+            Some(Pick::Toggle(value)) => {
+                if selected.contains(&value) {
+                    selected.retain(|id| id != &value);
+                } else {
+                    selected.push(value);
+                }
+                r.mark_changed();
+            }
+            Some(Pick::Clear) => {
+                let count = selected.len();
+                selected.retain(|id| self.disabled.contains(id));
+                if selected.len() != count {
+                    r.mark_changed();
+                }
+            }
+            None => {}
+        }
+        r
+    }
+}
+enum Pick<T> {
+    Toggle(T),
+    Clear,
+}
+
+impl<T: Clone + PartialEq> Selector<'_, T> {
     pub fn show(&self, ui: &mut Ui, a: Appearance, selected: &mut Option<T>) -> Response {
         ui.label(egui::RichText::new(self.label).size(a.body as f32));
         self.inline(ui, a, selected)
     }
     /// Reuse the same picker without a separate caption in toolbars and filters.
     pub fn inline(&self, ui: &mut Ui, a: Appearance, selected: &mut Option<T>) -> Response {
+        let (mut r, choice) = self.pick(ui, a, selected.as_slice(), None);
+        if let Some(Pick::Toggle(value)) = choice
+            && selected.as_ref() != Some(&value)
+        {
+            *selected = Some(value);
+            r.mark_changed();
+        }
+        r
+    }
+
+    fn pick(
+        &self,
+        ui: &mut Ui,
+        a: Appearance,
+        selected: &[T],
+        multi: Option<&[T]>,
+    ) -> (Response, Option<Pick<T>>) {
         let ctx = ui.ctx().clone();
+        let disabled = multi.unwrap_or_default();
         let label = self.label;
         let (_, rect) = ui.allocate_space(vec2(
             ui.available_width(),
             (a.button as f32).max(a.body as f32 + 22.),
         ));
-        let mut r = ui
+        let r = ui
             .interact(rect, self.id, Sense::click())
             .on_hover_cursor(egui::CursorIcon::PointingHand);
         let popup = self.id.with("options");
         let open = Popup::is_id_open(&ctx, popup);
-        let index = self.options.iter().position(|(v, _)| Some(*v) == *selected);
-        let current = index.map(|i| self.options[i].1);
+        let index = self.options.iter().position(|(v, _)| selected.contains(v));
+        let names: Vec<_> = self
+            .options
+            .iter()
+            .filter(|(v, _)| selected.contains(v))
+            .map(|opt| opt.1)
+            .collect();
+        let summary = if selected.len() > 2 || names.len() != selected.len() {
+            format!("已选 {} 项", selected.len())
+        } else {
+            names.join(", ")
+        };
+        let current = (!selected.is_empty()).then_some(summary.as_str());
         r.widget_info(|| WidgetInfo::labeled(Role::ComboBox, ui.is_enabled(), label));
         ctx.accesskit_node_builder(r.id, |n| {
             n.set_expanded(open);
@@ -87,14 +173,27 @@ impl<T: Copy + PartialEq> Selector<'_, T> {
             && r.has_focus()
             && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::ArrowDown));
         if !ui.is_enabled() {
-            return r;
+            return (r, None);
         }
-        let enter = open && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
-        if (r.clicked() && !enter) || by_arrow {
+        let repeat = ui.input(|i| {
+            i.events.iter().any(|e| {
+                matches!(
+                    e,
+                    egui::Event::Key {
+                        key: Key::Enter | Key::Space,
+                        pressed: true,
+                        repeat: true,
+                        ..
+                    }
+                )
+            })
+        });
+        let enter = open && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter)) && !repeat;
+        if (r.clicked() && !enter && !repeat) || by_arrow {
             if open {
                 Popup::close_id(&ctx, popup);
                 r.request_focus();
-                return r;
+                return (r, None);
             }
             ctx.data_mut(|d| {
                 d.insert_temp(
@@ -109,7 +208,7 @@ impl<T: Copy + PartialEq> Selector<'_, T> {
             Popup::open_id(&ctx, popup);
         }
         if !Popup::is_id_open(&ctx, popup) {
-            return r;
+            return (r, None);
         }
         let mut search = ctx
             .data(|d| d.get_temp::<Search>(popup))
@@ -118,7 +217,11 @@ impl<T: Copy + PartialEq> Selector<'_, T> {
         let esc = ui.input(|i| i.key_pressed(Key::Escape));
         let tab = ui.input(|i| i.key_pressed(Key::Tab));
         let mut committed = None;
-        let width = rect.width().max(48.);
+        let width = if multi.is_some() {
+            rect.width().max(184.).min(ctx.content_rect().width() - 16.)
+        } else {
+            rect.width().max(48.)
+        };
         let height = (rect.top() - ctx.content_rect().top())
             .max(ctx.content_rect().bottom() - rect.bottom());
         let frame = card(a).inner_margin(Margin::same(6));
@@ -133,6 +236,9 @@ impl<T: Copy + PartialEq> Selector<'_, T> {
                 ui.set_width(width - frame.total_margin().sum().x);
                 ui.spacing_mut().item_spacing = vec2(4., 3.);
                 let mut limit = height - 26.;
+                if multi.is_some() {
+                    limit -= a.button as f32 + 8.;
+                }
                 let delta = if !search.ready { 0 } else { navigation(ui) };
                 if self.searchable {
                     let title = format!("搜索{label}");
@@ -160,7 +266,10 @@ impl<T: Copy + PartialEq> Selector<'_, T> {
                 let hits: Vec<_> = self
                     .options
                     .iter()
-                    .filter(|(_, name)| query.is_empty() || name.to_lowercase().contains(&query))
+                    .enumerate()
+                    .filter(|(_, (_, name))| {
+                        query.is_empty() || name.to_lowercase().contains(&query)
+                    })
                     .collect();
                 if hits.is_empty() {
                     ui.add_space(5.);
@@ -175,6 +284,15 @@ impl<T: Copy + PartialEq> Selector<'_, T> {
                 } else {
                     search.cursor =
                         (search.cursor as isize + delta).rem_euclid(hits.len() as isize) as usize;
+                    for _ in 0..hits.len() {
+                        let (_, (id, _)) = hits[search.cursor];
+                        if !disabled.contains(id) {
+                            break;
+                        }
+                        search.cursor = (search.cursor as isize + if delta < 0 { -1 } else { 1 })
+                            .rem_euclid(hits.len() as isize)
+                            as usize;
+                    }
                     let pitch = a.button as f32 + ui.spacing().item_spacing.y;
                     let rows = ((limit + ui.spacing().item_spacing.y) / pitch)
                         .floor()
@@ -183,32 +301,70 @@ impl<T: Copy + PartialEq> Selector<'_, T> {
                         .id_salt(popup)
                         .max_height(rows * pitch - ui.spacing().item_spacing.y)
                         .show(ui, |ui| {
-                            for (i, (v, name)) in hits.iter().copied().enumerate() {
-                                let active = search.cursor == i;
-                                let chosen = Some(*v) == *selected;
-                                let (row, item) = ui.allocate_exact_size(
-                                    vec2(ui.available_width(), a.button as f32),
-                                    Sense::click(),
+                            for (i, (source_index, (v, name))) in hits.iter().copied().enumerate() {
+                                let enabled = ui.is_enabled() && !disabled.contains(v);
+                                let active = enabled && search.cursor == i;
+                                let chosen = selected.contains(v);
+                                // Keep row focus and checkbox animation attached to the same
+                                // option when an earlier search hit disappears.
+                                let (_, row) =
+                                    ui.allocate_space(vec2(ui.available_width(), a.button as f32));
+                                let item = ui.interact(
+                                    row,
+                                    popup.with(("option", source_index)),
+                                    if enabled {
+                                        Sense::click()
+                                    } else {
+                                        Sense::hover()
+                                    },
                                 );
+                                let item = if enabled {
+                                    item.on_hover_cursor(egui::CursorIcon::PointingHand)
+                                } else {
+                                    item
+                                };
                                 item.widget_info(|| {
                                     WidgetInfo::selected(
                                         Role::ListBoxOption,
-                                        ui.is_enabled(),
+                                        enabled,
                                         chosen,
                                         *name,
                                     )
                                 });
-                                ctx.accesskit_node_builder(item.id, |n| n.set_selected(chosen));
-                                if active || item.hovered() {
+                                ctx.accesskit_node_builder(item.id, |n| {
+                                    n.set_selected(chosen);
+                                    if !enabled {
+                                        n.set_disabled();
+                                    }
+                                });
+                                if active || (enabled && item.hovered()) {
                                     ui.painter().rect_filled(
                                         row,
                                         a.control_radius.min(8) as u8,
                                         color(if item.hovered() { a.hovered } else { a.wash }),
                                     );
                                 }
-                                let ink = color(if chosen { a.accent } else { a.ink });
+                                let ink = color(if !enabled {
+                                    a.muted
+                                } else if chosen {
+                                    a.accent
+                                } else {
+                                    a.ink
+                                });
                                 let mut text_rect = row.shrink2(vec2(9., 0.));
-                                text_rect.max.x -= 20.;
+                                if multi.is_some() {
+                                    super::controls::paint_check(
+                                        ui,
+                                        a,
+                                        &item,
+                                        row.left_center() + vec2(18., 0.),
+                                        chosen,
+                                        false,
+                                    );
+                                    text_rect.min.x += 26.;
+                                } else {
+                                    text_rect.max.x -= 20.;
+                                }
                                 ui.painter()
                                     .with_clip_rect(ui.clip_rect().intersect(text_rect))
                                     .text(
@@ -218,7 +374,7 @@ impl<T: Copy + PartialEq> Selector<'_, T> {
                                         FontId::proportional(a.body as f32),
                                         ink,
                                     );
-                                if chosen {
+                                if chosen && multi.is_none() {
                                     symbols::action(
                                         ui.painter(),
                                         row.right_center() - vec2(16., 0.),
@@ -229,28 +385,45 @@ impl<T: Copy + PartialEq> Selector<'_, T> {
                                 if active && delta != 0 {
                                     item.scroll_to_me(None);
                                 }
-                                if item.clicked() || (active && enter) {
-                                    committed = Some(*v);
+                                if enabled && ((item.clicked() && !repeat) || (active && enter)) {
+                                    committed = Some(Pick::Toggle(v.clone()));
+                                    if multi.is_some() {
+                                        ctx.memory_mut(|m| m.request_focus(search_id));
+                                    }
                                 }
                             }
                         });
                 }
+                if multi.is_some() {
+                    ui.separator();
+                    ui.add_enabled_ui(selected.iter().any(|v| !disabled.contains(v)), |ui| {
+                        let clear = super::button(
+                            ui,
+                            a,
+                            &format!("清空{label}"),
+                            super::Button::Quiet,
+                            None,
+                        );
+                        focus_ring(ui, a, &clear);
+                        if clear.clicked() {
+                            committed = Some(Pick::Clear);
+                        }
+                    });
+                }
             });
         ctx.data_mut(|d| d.insert_temp(popup, search));
-        if let Some(v) = committed
-            && *selected != Some(v)
+        if committed.is_some() && multi.is_none()
+            || matches!(committed, Some(Pick::Clear))
+            || esc
+            || tab
         {
-            *selected = Some(v);
-            r.mark_changed();
-        }
-        if committed.is_some() || esc || tab {
             Popup::close_id(&ctx, popup);
             if !tab {
                 r.request_focus();
             }
             ctx.request_repaint();
         }
-        r
+        (r, committed)
     }
 }
 

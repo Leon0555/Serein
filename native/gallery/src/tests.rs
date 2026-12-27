@@ -8,10 +8,31 @@ struct Screen {
     size: Option<egui::Vec2>,
 }
 
+// A full keystroke releases the key before focus moves to the next control.
+fn key_press(s: &mut Screen, key: egui::Key) {
+    for pressed in [true, false] {
+        s.paint(vec![egui::Event::Key {
+            key,
+            physical_key: None,
+            pressed,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        }]);
+    }
+}
+
 impl Screen {
     fn paint(&mut self, events: Vec<egui::Event>) -> egui::PlatformOutput {
+        self.paint_with_focus(events, true)
+    }
+    fn paint_with_focus(
+        &mut self,
+        events: Vec<egui::Event>,
+        focused: bool,
+    ) -> egui::PlatformOutput {
         self.ctx.enable_accesskit();
         let mut input = egui::RawInput {
+            focused,
             events,
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { Code2, FileText, Folder, FolderOpen, MessagesSquare, Send, Star, TextCursorInput } from 'lucide-react'
 import { Button, StatusPanel, Row, Segments, Switch, TextInput, useSerein, type Notice } from '@serein/ui'
-import { CompactLayout, ConversationLayout, SidebarLayout, type NavItem } from '@serein/layouts'
+import { useAssetFilters, CompactLayout, ConversationLayout, SidebarLayout, type NavItem } from '@serein/layouts'
 import { Routes, useRoutes } from './routes'
 const AssetGuide=lazy(()=>import('./asset-guide'))
 const AssetExample=lazy(()=>import('./assets-example').then(m=>({default:m.Workspace})))
@@ -11,16 +11,17 @@ const MonitorExample=lazy(()=>import('./monitor').then(m=>({default:m.MonitorExa
 type Layout='side'|'split'|'conversation'|'monitor'|'small'|'assets'
 export function useExamples(notify:Notice){
   const [active,pick]=useState<Layout>('split')
+  const [showCode,openCode]=useState(false)
   const routes=useRoutes(notify)
   const [current,navigate]=useState('brand')
-  return {active,pick,routes,assets:{ current,navigate },notify,canLeave:routes.canLeave}
+  const filters=useAssetFilters()
+  return {active,pick,routes,showCode,openCode,assets:{ current,navigate,filters,commands:filters.commands },notify,canLeave:routes.canLeave}
 }
 export function Examples({model}:{model:ReturnType<typeof useExamples>}){
   const {t}=useSerein()
   const labels:Record<Layout,string>={side:t('侧边导航','Sidebar'),split:t('多栏工作区','Workspace'),assets:t('素材库','Assets'),
     conversation:t('对话','Conversation'),monitor:t('仪表盘','Dashboard'),small:t('极简工具','Utility')}
-  const {active,pick,canLeave}=model
-  const [showCode,openCode]=useState(false)
+  const {active,pick,canLeave,showCode,openCode}=model
   const loading=<StatusPanel status="loading" title={t('载入素材库','Loading assets')}/>
   return <div className="layout-demo">
     <div className="layout-toolbar">

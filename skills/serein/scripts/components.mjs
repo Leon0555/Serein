@@ -42,15 +42,15 @@ export function components(release, query, options) {
   const items=[]
   for (const item of catalog.items) {
     if (!result.target) break
-    const {symbol,baseline,usage}=item[scope]
+    const {symbol,baseline,usage,package:pkg=info.package}=item[scope]
     const keys=[item.id,item.title,item.en,symbol,...item.aliases]
     if (word && !keys.some(k=>k.toLowerCase()===word)) continue
     if (!files.has(info.example)) throw Error('Missing example: '+info.example)
     const verified=baseline?[info.baseline,version]:[version]
     const componentStatus=verified.includes(result.version)?'available':exampleStatus
-    const module=scope==='native'?'serein_native::ui::'+symbol:info.package
+    const module=scope==='native'?'serein_native::ui::'+symbol:pkg
     items.push({id:item.id,title:item.title,en:item.en,aliases:item.aliases,targets:info.targets,
-      package:info.package,module,symbol,host:info.host,verified,componentStatus,usage,
+      package:pkg,module,symbol,host:info.host,verified,componentStatus,usage,
       keyboard:item.keyboard,state:item.state,behavior:item.behavior,
       example:'assets/library/'+info.example,exampleVersion:version,exampleStatus})
   }

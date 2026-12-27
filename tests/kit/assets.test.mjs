@@ -52,9 +52,9 @@ test('offline component lookup prefers the project pin, pairs the correct render
     assert.equal(result.version,target==='native'?build.nativeVersion:build.version)
     assert.equal(result.source,'project')
     const native=target==='native'
-    assert.deepEqual(result.items.map(i=>i.id),['tree','breadcrumbs','pagination'])
+    assert.deepEqual(result.items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands'])
     for(const item of result.items) {
-      assert.equal(item.package,native?'serein-native':'@serein/ui')
+      assert.equal(item.package,native?'serein-native':item.id==='commands'?'@serein/layouts':'@serein/ui')
       assert.equal(item.componentStatus,'available')
       assert.equal(item.exampleStatus,'available')
       assert.equal(item.exampleVersion,result.version)
@@ -70,6 +70,10 @@ test('offline component lookup prefers the project pin, pairs the correct render
   assert.match(run('components','TreeList','--target','tauri'),/@serein\/ui/)
   assert.match(run('components','返回上级','--target','native'),/serein_native::ui::breadcrumbs/)
   assert.match(run('components','翻页','--target','react'),/Pagination/)
+  assert.match(run('components','多选下拉','--target','native'),/serein_native::ui::MultiSelector/)
+  assert.match(run('components','更新不早于','--target','tauri'),/TimePicker.*@serein\/ui/)
+  assert.match(run('components','快捷操作','--target','desktop'),/CommandMenu.*@serein\/layouts/)
+  assert.match(run('components','筛选文件类型','--target','react'),/MultiSelector/)
   assert.match(run('components','树形表格','--target','native'),/未收录/)
   assert.throws(()=>run('components','目录树','--target','rust'),/tauri.*native/)
   assert.throws(()=>run('components','目录树','--project',join(scratch,'lookup-native'),'--target','tauri'),/target/)

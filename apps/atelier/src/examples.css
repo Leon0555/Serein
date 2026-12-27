@@ -1,5 +1,7 @@
 .layout-demo{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-.layout-toolbar,.asset-guide-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.layout-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.asset-guide-top{display:grid;grid-template-columns:minmax(0,300px) auto;justify-content:space-between;align-items:center;gap:14px}
+.asset-guide-top>code{white-space:nowrap}
 .layout-toolbar{min-height:34px;min-width:0}
 .layout-toolbar>button{flex-shrink:0}
 .layout-options{width:min(100%,684px);min-width:0}
@@ -7,9 +9,9 @@
 .asset-guide code{font:13px 'Cascadia Mono',Consolas,monospace;color:var(--ink)}
 .asset-symbols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .asset-symbols>div{display:grid;gap:5px;padding:10px 14px;border-radius:var(--radius-control);border:1px solid var(--hairline)}
-.asset-guide .code{margin:0;max-height:clamp(130px,calc(100dvh - 392px),368px);scrollbar-width:thin}
+.asset-guide .code{margin:0;max-height:clamp(116px,calc(100dvh - 456px),345px);scrollbar-width:thin}
 .asset-guide p{margin:0 0 -6px}
-@media(max-height:680px){.asset-guide{gap:10px}.asset-guide p{margin:0}}
+@media(max-height:680px){.asset-guide{gap:10px}.asset-symbols{gap:6px}.asset-symbols>div{padding:6px 10px;gap:2px}.asset-guide p{margin:0}}
 [lang=en] .layout-options{width:min(100%,744px)}
 .example-area{min-width:0}
 .sample-head,.route-heading,.route-failed,.sample-runtime{display:flex;align-items:center;gap:12px}

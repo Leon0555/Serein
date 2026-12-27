@@ -101,7 +101,7 @@
         "pager",
         "page navigation"
       ],
-      "state": "总数已知，页码从 1 开始。更改目录时回到第一页，数据减少时回到最后有效页。",
+      "state": "总数已知，页码从 1 开始。目录或筛选改变时回到第一页，数据减少时回到最后有效页。",
       "keyboard": "Tab 切换可用按钮，Enter 或空格切换页码。",
       "behavior": "第一页禁用上一页，末页禁用下一页。零条结果隐藏分页器，单页可以省略。",
       "react": {
@@ -113,6 +113,109 @@
         "symbol": "Pagination",
         "baseline": false,
         "usage": "用 new 指定页长。切换目录调用 reset，range(total) 校正并返回有效范围，show 返回本次是否更改页码。"
+      }
+    },
+    {
+      "id": "multi",
+      "title": "可搜索多选",
+      "en": "Searchable multi-select",
+      "aliases": [
+        "多选",
+        "多选下拉",
+        "多选下拉框",
+        "可搜索多选下拉框",
+        "可搜索的多选下拉框",
+        "多选选择器",
+        "文件类型",
+        "筛选文件类型",
+        "搜索多选",
+        "multi-select",
+        "multi select",
+        "multiselect",
+        "MultiSelector",
+        "multiple selection"
+      ],
+      "state": "应用传入选项和已选 ID。搜索只影响候选列表，选中项跨搜索保留。",
+      "behavior": "素材库中不选代表全部，多项取并集。勾选、取消和清空立即生效。禁用项不可选，找不到候选时显示提示。",
+      "keyboard": "Enter 或空格打开，输入关键词查找，↑ ↓ 移动，Enter 切换，Esc 关闭并回焦。",
+      "react": {
+        "symbol": "MultiSelector",
+        "baseline": true,
+        "usage": "从 @serein/ui 导入。传 label、options、value 和 onChange，开启 hasSearch 与 hasClear。选项可设 isDisabled，formatValue 可显示数量。"
+      },
+      "native": {
+        "symbol": "MultiSelector",
+        "baseline": false,
+        "usage": "传稳定 id、label、placeholder、(ID, 名称) 列表与 disabled ID 切片。show 或 inline 接收 &mut Vec<T>，用 changed() 判断选中变化。2.0.0 只有单选 Selector。"
+      }
+    },
+    {
+      "id": "time",
+      "title": "时间选择器",
+      "en": "Time picker",
+      "aliases": [
+        "时间",
+        "时间输入",
+        "时间输入框",
+        "时间输入与选择",
+        "时间筛选",
+        "选择时间",
+        "更新时间",
+        "更新不早于",
+        "时分选择",
+        "24 小时",
+        "HH:mm",
+        "time input",
+        "pick time",
+        "updated since",
+        "TimePicker"
+      ],
+      "state": "使用同一天的 24 小时制，范围为 00:00 至 23:59。草稿与确认值分开保存。",
+      "behavior": "清空表示不限制时间。无效内容保留原文，暂停展示结果。鼠标选择时、分后点「确定」。素材库包含边界分钟。",
+      "keyboard": "失焦或 Enter 校验文本。Alt+↓ 打开选择面板，↑ ↓ 调整数值，Enter 确认，Esc 放弃面板改动。",
+      "react": {
+        "symbol": "TimePicker",
+        "baseline": false,
+        "usage": "传 label、value 和 onChange。TimeValue 初始为 {draft: \"\"}。仅使用 committed 筛选，invalid 时显示错误。2.0.1 的 TimeInput 可输入时间，未提供这个组合控件。"
+      },
+      "native": {
+        "symbol": "TimeInput",
+        "baseline": false,
+        "usage": "跨帧保存 TimeInput。show 传入稳定 ID 和名称，draft() 保留输入，value() 返回 Result<Option<&str>, _>。Err 时暂停，Ok(None) 表示无约束。"
+      }
+    },
+    {
+      "id": "commands",
+      "title": "命令面板",
+      "en": "Command palette",
+      "aliases": [
+        "命令",
+        "命令菜单",
+        "操作面板",
+        "快捷操作",
+        "搜索命令",
+        "执行操作",
+        "清除筛选",
+        "Ctrl+K",
+        "command menu",
+        "CommandMenu",
+        "commands",
+        "command search",
+        "clear filters"
+      ],
+      "state": "宿主注册动作、别名与可用条件，组件只呈现可用项。",
+      "behavior": "搜索支持中文名称与英文关键词。空结果或输入法确认不执行。关闭后回到入口，明确跳转的动作聚焦目标。",
+      "keyboard": "桌面 Ctrl+K 打开。Web 用按钮进入，保留浏览器快捷键。↑ ↓ 导航，Enter 执行一次，Esc 关闭。",
+      "react": {
+        "package": "@serein/layouts",
+        "symbol": "CommandMenu",
+        "baseline": true,
+        "usage": "在 @serein/layouts 中使用 useAppKeys 和 CommandMenu。传 commands、close 及每项的 id、label、keywords、run。Web 设 commandShortcut: false。2.0.1 已有面板，须自行排除不可用项并处理浏览器快捷键。"
+      },
+      "native": {
+        "symbol": "CommandMenu",
+        "baseline": false,
+        "usage": "跨帧保存 CommandMenu，在 raw_input_hook 调用 prepare_input。宿主检查弹窗与输入法后调用 open。用 show 绘制一次，按返回的 Command.id 分派操作。"
       }
     }
   ]

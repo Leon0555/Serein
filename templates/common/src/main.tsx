@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, Folders, ListChecks, SlidersHorizontal, Settings2, Layers, BookOpenCheck } from 'lucide-react'
+import { ArrowLeft, Search, Folders, ListChecks, SlidersHorizontal, Settings2, Layers, BookOpenCheck } from 'lucide-react'
 import { defaults, isDesign, themes, type Design } from '@serein/tokens'
-import { SereinProvider, Toast, useSerein, useNotices } from '@serein/ui'
-import { CommandMenu, SidebarLayout, useAppKeys, type NavItem } from '@serein/layouts'
+import { Button, SereinProvider, Toast, useSerein, useNotices } from '@serein/ui'
+import { CommandMenu, SidebarLayout, useAppKeys, type Command, type NavItem } from '@serein/layouts'
 import project from '../project.json'
 import { usePlatform } from './platform'
 import { Preferences } from './preferences'
@@ -31,6 +31,9 @@ function load(): Options {
     }
   } catch { /* A corrupt preference must not prevent startup. */ }
   return initial
+}
+function isCommandSource(value: unknown): value is {commands: Command[]} {
+  return !!value && typeof value === 'object' && 'commands' in value && Array.isArray(value.commands)
 }
 function Root() {
   const [options, setOptions] = useState(load)
@@ -62,16 +65,20 @@ function Shell({ options, update, failed }: {
   const title = assets ? t('素材库','Asset library') : dashboard ? t('进度','Progress') : conversation ? t('记录','Journal') : t('清单','My list')
   const toggle = () => update({ collapsed: !options.collapsed })
   const palette = useAppKeys({
-    commands, settings: settings ? () => navigate('settings') : undefined,
+    commands, commandShortcut: desktop, settings: settings ? () => navigate('settings') : undefined,
     sidebar: compact ? undefined : toggle,
   })
   const items: NavItem<Page>[] = [
     { id: 'home', label: title, icon: assets ? <Folders /> : dashboard ? <Layers /> : conversation ? <BookOpenCheck /> : <ListChecks /> },
   ]
   if (settings) items.push({ id: 'settings', label: t('设置','Settings'), icon: <Settings2 />, footer: true })
+  const contextual: Command[] = page === 'home' && isCommandSource(records) ? records.commands : []
+  const commandButton = commands && (assets || !desktop) && <Button icon={<Search/>} variant="ghost"
+    label={t('命令面板', 'Commands')} isIconOnly={compact}
+    endContent={desktop ? <kbd aria-hidden>Ctrl K</kbd> : undefined} onClick={() => palette.show(true)}/>
   const overlays = <>
     {palette.open && <CommandMenu close={() => palette.show(false)}
-      commands={items.map(({ id, label, icon }) => ({ id, label, icon, run: () => navigate(id) }))} />}
+      commands={[...contextual, ...items.map(({ id, label, icon }) => ({ id, label, icon, run: () => navigate(id) }))]} />}
     {toast && <Toast value={toast} dismiss={dismiss} pending={pending} />}
     {failed && <div className="write-failure" role="alert">{t('偏好尚未保存','Preferences not saved')}
       <button onClick={() => update({})}>{t('重试','Retry')}</button></div>}
@@ -81,13 +88,14 @@ function Shell({ options, update, failed }: {
   const content = page === 'settings' ?
     <Preferences update={update} tray={tray} /> :
     <Workspace layout={project.layout} notify={notify} records={records} />
-  if (compact) return <CompactWindow {...{ brand, desktop, page, navigate }}>{content}{overlays}</CompactWindow>
+  if (compact) return <CompactWindow {...{ brand, desktop, page, navigate, commandButton }}>{content}{overlays}</CompactWindow>
   return <SidebarLayout<Page> desktop={desktop} items={items} current={page} onNavigate={navigate}
     brand={brand} rail={options.rail} collapsed={options.collapsed} onRail={rail => update({ rail })}
-    onToggle={toggle} overlay={overlays}>{content}</SidebarLayout>
+    onToggle={toggle} actions={commandButton} overlay={overlays}>{content}</SidebarLayout>
 }
 
-function CompactWindow({ brand, desktop, page, navigate, children }: {
+function CompactWindow({ brand, desktop, page, navigate, commandButton, children }: {
+  commandButton: ReactNode
   brand: ReactNode; desktop: boolean; page: Page; navigate: (page: Page) => void; children: ReactNode
 }) {
   const { t } = useSerein()
@@ -97,6 +105,7 @@ function CompactWindow({ brand, desktop, page, navigate, children }: {
     {desktop && <div className="title-bar" />}
     <header className="mini-head">
       <div className="brand">{brand}</div>
+      {commandButton}
       {project.features.settings && <button className="icon-button" aria-label={label} title={label}
         onClick={() => navigate(home ? 'settings' : 'home')}>
         {home ? <SlidersHorizontal size={18} /> : <ArrowLeft size={18} />}

@@ -1,7 +1,9 @@
 //! Shared desktop presentation. All application state and actions stay with the caller.
 mod assets;
 mod tree;
-pub use assets::{AssetEntry, AssetLibrary};
+pub use assets::{AssetAction, AssetEntry, AssetFilters, AssetLibrary};
+mod commands;
+pub use commands::{Command, CommandMenu};
 pub use tree::{TreeList, TreeListVariant, TreeNode};
 mod breadcrumbs;
 pub use breadcrumbs::breadcrumbs;
@@ -29,6 +31,8 @@ mod settings;
 mod split;
 mod symbols;
 mod tabs;
+mod time;
+pub use time::TimeInput;
 mod typography;
 #[cfg(windows)]
 mod window;
@@ -41,7 +45,7 @@ pub use feedback::{Notice, NoticeEvent, Status, banner, progress, spinner, statu
 pub use forms::{Composition, Field, Quantity, dialog, dialog_width, footer, form_body, guard_ime};
 pub use menu::{MenuItem, MenuTrigger, action_menu};
 pub use modal::{CloseIntent, DiscardChoice, EditSession, confirm_discard};
-pub use picker::Selector;
+pub use picker::{MultiSelector, Selector};
 pub use rows::{Row, RowAction, Selection, list};
 pub use settings::{setting_row, settings_card};
 pub use split::Split;
@@ -167,6 +171,10 @@ pub enum Icon {
     Archive,
     Table,
     Calendar,
+    Clock,
+    Filter,
+    ClearFilters,
+    Search,
     Plus,
     Sliders,
     Back,

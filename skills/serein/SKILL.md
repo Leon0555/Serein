@@ -37,10 +37,12 @@ node "<tool>" inspect "<已有项目目录>"
 node "<tool>" components --project "<工程目录>"
 node "<tool>" components "文件树" --project "<工程目录>" --json
 node "<tool>" components "面包屑" --target tauri
-node "<tool>" components "翻页" --target native
+node "<tool>" components "多选下拉" --project "<原生工程目录>"
+node "<tool>" components "更新不早于" --target react
+node "<tool>" components "命令面板" --target desktop
 ```
 
-当前索引收录目录树、面包屑和分页器。随包的 `references/browse.md` 提供完整用法。查询精确匹配名称、别名或场景词，省略名称列出全部。分别读取组件和示例的适用结论。若显示「待核对」，先用 `inspect` 核查。未收录的能力还需查实际导出，不能当成不支持，也不要替用户升级。示例路径相对于解压后的套件根目录。
+当前索引收录目录树、面包屑、分页器、可搜索多选、时间选择器与命令面板。随包的 `references/browse.md` 提供完整用法。查询精确匹配名称、别名或场景词，省略名称列出全部。分别读取组件和示例的适用结论。若显示「待核对」，先用 `inspect` 核查。未收录的能力还需查实际导出，不能当成不支持，也不要替用户升级。示例路径相对于解压后的套件根目录。
 
 素材库管理页可直接作为四种宿主的起点。新建时加 `--layout assets`，在 `src/library.json` 替换示例数据。已有工程按组件组合，保留用户的代码与宿主。
 

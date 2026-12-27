@@ -1,5 +1,6 @@
 // Compile the exact TSX files shown in Atelier with only the packaged project installed.
-// Exercise the shared workspace in a browser. Native hosts have their own checks.
+// Exercise the shared workspace in Edge and the generated Electron app. The Tauri
+// renderer receives a window bridge stub here. Its Rust build runs in the Windows job.
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -29,7 +30,8 @@ cpSync(recipes, dest, {recursive:true})
 cpSync(join(root,'tests/browser/src/public-ui.ts'), join(dest,'public-ui.ts'))
 const samples = readdirSync(dest).filter(file=>file.endsWith('.tsx'))
 assert(samples.length >= 12)
-const {chromium} = createRequire(new URL('../../apps/atelier/package.json',import.meta.url))('playwright')
+const atelier = createRequire(new URL('../../apps/atelier/package.json',import.meta.url))
+const {chromium, _electron} = atelier('playwright')
 const {preview} = await import(pathToFileURL(join(dir,'node_modules/vite/dist/node/index.js')).href)
 const browser = await chromium.launch({channel:'msedge',headless:true})
 try {
@@ -146,7 +148,14 @@ async function libraryProjects() {
     task('install','--frozen-lockfile','--ignore-scripts',...(process.argv.includes('--offline')?['--offline']:[]))
     task(target==='tauri'?'build:ui':'build')
     console.log('Asset library:',target,'UI and public TSX example built')
-    if (target!=='react') continue
+    if (target === 'desktop') {
+      await electronKeys(folder)
+      continue
+    }
+    if (target === 'tauri') {
+      await tauriKeys(folder)
+      continue
+    }
     const server=await preview({root:folder,preview:{host:'127.0.0.1',port:0,open:false}})
     const page=await browser.newPage({viewport:{width:1010,height:736}})
     const errors=[]
@@ -164,10 +173,42 @@ async function libraryProjects() {
       assert.equal(await next.count(),0)
       await page.getByRole('treeitem',{name:'品牌',exact:true}).click()
       await page.getByText('角标.png',{exact:true}).waitFor()
-      await page.keyboard.press('Control+k')
-      await page.getByRole('dialog').waitFor()
+      const type = page.getByRole('button',{name:'文件类型',exact:true})
+      const command = page.getByRole('button',{name:'命令面板',exact:true})
+      const time = page.getByRole('textbox',{name:'更新不早于'})
+      await next.click()
+      await next.click()
+      await type.click()
+      await page.getByRole('option',{name:'PNG'}).click()
+      await page.getByPlaceholder('搜索类型').fill('svg')
+      await page.getByRole('option',{name:'SVG'}).click()
       await page.keyboard.press('Escape')
-      await page.getByRole('dialog').waitFor({state:'hidden'})
+      await page.getByText('共 5 项',{exact:true}).waitFor()
+      await time.fill('09:30')
+      await time.press('Enter')
+      await page.getByText('共 3 项',{exact:true}).waitFor()
+      for (const file of ['落霞.svg','启动画面.png','托盘.png']) await page.getByText(file,{exact:true}).waitFor()
+      await time.fill('24:00')
+      await time.press('Tab')
+      await page.getByText('请修正时间后查看结果').waitFor()
+      await time.fill('23:59')
+      await time.press('Tab')
+      await page.getByText('没有匹配的文件').waitFor()
+      const dialog=page.getByRole('dialog')
+      const reserved=await page.evaluate(()=>{
+        const k=new KeyboardEvent('keydown',{key:'k',ctrlKey:true,cancelable:true,bubbles:true})
+        window.dispatchEvent(k)
+        return k.defaultPrevented
+      })
+      assert.equal(reserved,false)
+      assert.equal(await dialog.count(),0)
+      await command.click()
+      await dialog.getByRole('combobox').fill('清除筛选')
+      await dialog.getByRole('option',{name:'清除筛选'}).click()
+      await dialog.waitFor({state:'hidden'})
+      await page.getByText('共 7 项',{exact:true}).waitFor()
+      await page.getByText('角标.png',{exact:true}).waitFor()
+      assert.equal(await time.inputValue(),'')
       await page.setViewportSize({width:580,height:690})
       const more=page.getByRole('button',{name:'显示上级目录'})
       await more.click()
@@ -175,10 +216,85 @@ async function libraryProjects() {
       await page.getByText('此目录为空',{exact:true}).waitFor()
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)
       assert.deepEqual(errors,[])
-      console.log('Browser: asset page, empty folder, pager, keyboard commands and compact menu OK')
+      console.log('Browser: asset page, filter intersection, time validation, menu and browser shortcut OK')
     } finally {
       await page.close()
       await server.close()
     }
   }
+}
+
+async function checkCommandKeys(page) {
+  page.setDefaultTimeout(9000)
+  const time = page.getByRole('textbox',{name:'更新不早于'})
+  const dialog = page.getByRole('dialog')
+  const search = dialog.getByRole('combobox')
+  const type = page.getByRole('button',{name:'文件类型',exact:true})
+  await page.getByText('共 7 项',{exact:true}).waitFor()
+  await page.getByRole('button',{name:'命令面板',exact:true}).waitFor()
+  await type.focus()
+  await page.keyboard.press('Control+k')
+  await search.waitFor()
+  await page.keyboard.press('Control+k')
+  assert.equal(await dialog.count(),1)
+  await search.fill('clear filters')
+  await page.getByText('没有匹配的页面或操作',{exact:true}).waitFor()
+  await search.press('Escape')
+  await dialog.waitFor({state:'hidden'})
+  await page.waitForFunction(el=>document.activeElement===el,await type.elementHandle())
+  await page.keyboard.press('Control+k')
+  await search.fill('updated since')
+  await search.press('Enter')
+  await dialog.waitFor({state:'hidden'})
+  await page.waitForFunction(el=>document.activeElement===el,await time.elementHandle())
+  await time.fill('09:30')
+  await time.press('Tab')
+  await page.getByText('共 5 项',{exact:true}).waitFor()
+  await page.keyboard.press('Control+k')
+  await search.fill('清除筛选')
+  await search.dispatchEvent('keydown',{key:'Enter',code:'Enter',isComposing:true})
+  assert.equal(await dialog.count(),1)
+  await search.press('Enter')
+  await page.getByText('共 7 项',{exact:true}).waitFor()
+  assert.equal(await time.inputValue(),'')
+  await page.keyboard.press('Control+k')
+  await search.fill('extension')
+  await search.press('Enter')
+  const list = page.getByRole('listbox')
+  await list.waitFor()
+  await page.keyboard.press('Control+k')
+  assert.equal(await dialog.count(),0)
+  await list.getByRole('option',{name:'SVG'}).click()
+  await page.keyboard.press('Escape')
+  await page.getByText('共 2 项',{exact:true}).waitFor()
+}
+
+async function electronKeys(folder) {
+  const proc=await _electron.launch({executablePath:atelier('electron'),
+    args:['--user-data-dir='+join(folder,'test-profile'),folder],timeout:28000})
+  try {
+    const page = await proc.firstWindow({timeout:15000})
+    await checkCommandKeys(page)
+    console.log('Electron: generated desktop asset shortcuts OK')
+  } finally { await proc.close() }
+}
+
+// Test the generated Tauri front-end in Edge. Rust compilation is a separate Windows check.
+async function tauriKeys(folder) {
+  const server = await preview({root:folder,preview:{host:'127.0.0.1',port:0,open:false}})
+  const page = await browser.newPage({viewport:{width:1120,height:750}})
+  try {
+    await page.addInitScript(()=>{
+      window.__TAURI__={core:{async invoke(name) {
+        if (name==='app_info') return {id:'local.serein.preview',version:'0.1.0'}
+        if (name==='initial_size'||name==='caption') return
+        if (name==='frame') return {width:innerWidth,height:innerHeight,scale:1,shaped:true,
+          shadow:true,snapped:false,maximized:false}
+        throw Error('Unexpected Tauri command: '+name)
+      }}}
+    })
+    await page.goto(server.resolvedUrls.local[0])
+    await checkCommandKeys(page)
+    console.log('Tauri front-end with mocked window bridge: asset shortcuts OK')
+  } finally { await page.close(); await server.close() }
 }

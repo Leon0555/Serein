@@ -1,34 +1,55 @@
-// Render <Browse /> inside your project's SereinProvider.
+// Render inside SereinProvider. Desktop hosts can opt into the window shortcut.
 import { useState } from 'react'
-import { Breadcrumbs, Pagination, TreeList } from '@serein/ui'
+import { Breadcrumbs, Button, MultiSelector, Pagination, TimePicker, TreeList, type TimeValue } from '@serein/ui'
+import { CommandMenu, useAppKeys } from '@serein/layouts'
 
-const library = { id: 'root', label: '资料库' }
+const root = { id: 'root', label: '资料库' }
 const brand = { id: 'brand', label: '品牌' }
-const names = ['标识', '字标', '封面']
+const files = [
+  { name: '标识.png', type: 'PNG', time: '08:15' },
+  { name: '字标.svg', type: 'SVG', time: '09:30' },
+  { name: '封面.png', type: 'PNG', time: '10:20' },
+]
 
-export default function Browse() {
-  const [folder, select] = useState(brand.id)
-  const [page, setPage] = useState(1)
-  const inBrand = folder === brand.id
-  const navigate = (id: string) => {
-    if (id !== folder) {
-      select(id)
-      setPage(1)
-    }
+export default function Browse({ desktop = false }: { desktop?: boolean } = {}) {
+  const [current, select] = useState(brand.id)
+  const [page, go] = useState(1)
+  const [types, choose] = useState<string[]>([])
+  const [since, edit] = useState<TimeValue>({ draft: '' })
+  const menu = useAppKeys({ commands: true, commandShortcut: desktop })
+  const clear = () => { choose([]); edit({ draft: '' }); go(1) }
+  const active = !!(types.length || since.draft)
+  function navigate(id: string) {
+    if (id !== current) { select(id); go(1) }
   }
-  const size = 2
-  const files = inBrand ? names : []
-  const item = (part: typeof library) => ({
-    ...part, isSelected: part.id === folder, onClick: () => navigate(part.id),
+  const item = (part: typeof root) => ({
+    ...part, isSelected: part.id === current, onClick: () => navigate(part.id),
   })
+  const inBrand = current === brand.id
+  const results = inBrand && !since.invalid ? files.filter(f =>
+    (!types.length || types.includes(f.type)) && (!since.committed || f.time >= since.committed)) : []
+  const size = 2
   return <>
     <TreeList aria-label="目录" items={[{
-      ...item(library), isExpanded: true, children: [item(brand)],
+      ...item(root), isExpanded: true, children: [item(brand)],
     }]}/>
-    <Breadcrumbs items={inBrand ? [library, brand] : [library]} onNavigate={navigate}/>
-    {files.length === 0 ? <p>此目录为空</p> : <>
-      <ul>{files.slice((page - 1) * size, page * size).map(name => <li key={name}>{name}</li>)}</ul>
-      <Pagination label="文件分页" page={page} pageSize={size} totalItems={files.length} onChange={setPage}/>
-    </>}
+    <Breadcrumbs items={inBrand ? [root, brand] : [root]} onNavigate={navigate}/>
+    <MultiSelector label="文件类型" options={['PNG', 'SVG']} value={types}
+      hasSearch hasClear onChange={ids => { choose(ids); go(1) }}/>
+    <TimePicker label="更新不早于" value={since} onChange={next => {
+      edit(next)
+      if (next.committed !== since.committed || next.invalid !== since.invalid) go(1)
+    }}/>
+    <Button label="命令面板" onClick={() => menu.show(true)}/>
+    {menu.open && <CommandMenu close={() => menu.show(false)} commands={[
+      { id: 'clear', label: '清除筛选', keywords: ['clear filters'], disabled: !active, run: clear },
+      { id: 'brand', label: '打开品牌', keywords: ['brand'], run: () => navigate(brand.id) },
+    ]}/>}
+    {since.invalid ? <p role="alert">请输入 00:00 至 23:59 的时间</p> :
+      !results.length ? <p>{inBrand ? '没有匹配的文件' : '此目录为空'}</p> : <>
+        <ul>{results.slice((page-1)*size,page*size).map(f => <li key={f.name}>{f.name} · {f.time}</li>)}</ul>
+        {results.length > size && <Pagination label="文件分页" page={page} pageSize={size}
+          totalItems={results.length} onChange={go}/>}
+      </>}
   </>
 }

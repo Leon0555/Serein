@@ -11,12 +11,127 @@ pub struct AssetEntry {
     pub time: String,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum AssetAction {
+    Clear,
+    Types,
+    Time,
+}
+
+#[derive(Default)]
+pub struct AssetFilters {
+    pending: Option<AssetAction>,
+    pub types: Vec<String>,
+    pub since: super::TimeInput,
+}
+fn extension(name: &str) -> String {
+    name.rsplit_once('.')
+        .filter(|(base, _)| !base.is_empty())
+        .map_or_else(String::new, |(_, ext)| ext.to_uppercase())
+}
+impl AssetFilters {
+    pub fn active(&self) -> bool {
+        !self.types.is_empty() || !self.since.draft().is_empty() || self.since.value() != Ok(None)
+    }
+    /// Queue a host command until the controls' persistent IDs are available.
+    pub fn request(&mut self, action: AssetAction) {
+        self.pending = Some(action);
+    }
+
+    fn show(&mut self, ui: &mut Ui, a: Appearance, files: &[AssetEntry]) -> bool {
+        let mut names = Vec::new();
+        for file in files {
+            let kind = extension(&file.name);
+            if !kind.is_empty() && !names.contains(&kind) {
+                names.push(kind);
+            }
+        }
+        let options: Vec<_> = names.iter().map(|id| (id.clone(), id.as_str())).collect();
+        let action = self.pending.take();
+        let time_id = ui.make_persistent_id("since");
+        let type_id = ui.make_persistent_id("file-types");
+        let clear = |s: &mut Self, ctx: &egui::Context| {
+            s.types.clear();
+            s.since.clear(ctx, time_id);
+        };
+        if action == Some(AssetAction::Clear) {
+            clear(self, ui.ctx());
+        }
+        let width = ui.available_width();
+        let time_width = (width * 0.38).clamp(135., 232.);
+        let bar = ui.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = 8.;
+            let type_width = width - time_width - 16. - a.button as f32;
+            let types = ui
+                .allocate_ui_with_layout(vec2(type_width, 0.), Layout::top_down(Align::Min), |ui| {
+                    ui.set_width(type_width);
+                    let selector = super::MultiSelector {
+                        id: type_id,
+                        label: "文件类型",
+                        placeholder: "全部类型",
+                        options: &options,
+                        disabled: &[],
+                    };
+                    if action == Some(AssetAction::Types) {
+                        selector.open(ui.ctx());
+                    }
+                    selector.show(ui, a, &mut self.types)
+                })
+                .inner;
+            let since = ui
+                .allocate_ui_with_layout(vec2(time_width, 0.), Layout::top_down(Align::Min), |ui| {
+                    ui.set_width(time_width);
+                    let field = self.since.show(ui, a, time_id, "更新不早于");
+                    if action == Some(AssetAction::Time) {
+                        // Register the field before transferring focus from the closing modal.
+                        field.request_focus();
+                    }
+                    field
+                })
+                .inner;
+            let reset = ui
+                .vertical(|ui| {
+                    ui.add_space(
+                        (since.rect.center().y
+                            - ui.next_widget_position().y
+                            - a.button as f32 / 2.)
+                            .max(0.),
+                    );
+                    ui.add_enabled_ui(self.active(), |ui| {
+                        super::icon_button(ui, a, "清除筛选", Icon::ClearFilters)
+                    })
+                    .inner
+                })
+                .inner;
+            if reset.clicked() {
+                clear(self, ui.ctx());
+                types.request_focus();
+                ui.ctx().request_repaint();
+            }
+            action == Some(AssetAction::Clear)
+                || types.changed()
+                || since.changed()
+                || reset.clicked()
+        });
+        ui.add_space(4.);
+        bar.inner
+    }
+    fn matches(&self, item: &AssetEntry) -> bool {
+        (self.types.is_empty() || self.types.contains(&extension(&item.name)))
+            && self
+                .since
+                .value()
+                .is_ok_and(|time| time.is_none_or(|t| item.time.as_str() >= t))
+    }
+}
+
 pub struct AssetLibrary {
     current: String,
     /// Set `tree.variant` to opt into connecting lines without changing navigation.
     pub tree: TreeList,
     width: u16,
     pub pagination: Pagination,
+    pub filters: Option<AssetFilters>,
 }
 impl AssetLibrary {
     pub fn new(root: &TreeNode, current: &str) -> Self {
@@ -27,6 +142,7 @@ impl AssetLibrary {
             tree,
             width: 260,
             pagination: Pagination::new(10),
+            filters: None,
         }
     }
     pub fn current(&self) -> &str {
@@ -41,7 +157,13 @@ impl AssetLibrary {
     }
 
     pub fn show(&mut self, ui: &mut Ui, a: Appearance, root: &TreeNode, files: &[AssetEntry]) {
-        let mut split = Split::new(ui, a, "asset-library", &mut self.width, 395.);
+        let mut split = Split::new(
+            ui,
+            a,
+            "asset-library",
+            &mut self.width,
+            if self.filters.is_some() { 438. } else { 395. },
+        );
         let left = split.list.available_size();
         panel(&mut split.list, a, left, |ui| {
             ui.label(RichText::new("素材目录").strong().size(a.body as f32));
@@ -72,16 +194,43 @@ impl AssetLibrary {
                 self.navigate(root, id);
                 ui.ctx().request_repaint();
             }
+            if let Some(filters) = &mut self.filters
+                && filters.show(ui, a, files)
+            {
+                self.pagination.reset();
+            }
             let rows: Vec<_> = files
                 .iter()
-                .filter(|item| item.folder == self.current)
+                .filter(|item| {
+                    item.folder == self.current
+                        && self.filters.as_ref().is_none_or(|f| f.matches(item))
+                })
                 .collect();
             let visible = self.pagination.range(rows.len());
             file_row(ui, a, None);
+            if self
+                .filters
+                .as_ref()
+                .is_some_and(|f| f.since.value().is_err())
+            {
+                ui.vertical_centered(|ui| {
+                    ui.add_space(45.);
+                    ui.colored_label(color(a.negative), "请修正时间后查看结果");
+                    ui.colored_label(color(a.muted), "请输入 00:00 至 23:59 的时间");
+                });
+                return;
+            }
             if rows.is_empty() {
                 ui.vertical_centered(|ui| {
                     ui.add_space(65.);
-                    ui.label(RichText::new("此目录为空").color(color(a.muted)));
+                    ui.label(
+                        RichText::new(if files.iter().any(|f| f.folder == self.current) {
+                            "没有匹配的文件"
+                        } else {
+                            "此目录为空"
+                        })
+                        .color(color(a.muted)),
+                    );
                 });
                 return;
             }

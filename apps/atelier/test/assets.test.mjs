@@ -92,6 +92,7 @@ await scenario('Asset library · open, switch and copy the two indexed examples'
   await modal.getByText('目录树',{exact:true}).waitFor()
   await modal.getByText('面包屑',{exact:true}).waitFor()
   await modal.getByText('分页器',{exact:true}).waitFor()
+  for (const item of ['可搜索多选','时间选择器','命令面板']) await modal.getByText(item,{exact:true}).waitFor()
   eq((await code.innerText()).includes('from \'@serein/ui\''),true)
   await modal.getByText('Rust 原生',{exact:true}).click()
   eq((await code.innerText()).includes('use serein_native::'),true)
@@ -105,6 +106,10 @@ await scenario('Asset library · open, switch and copy the two indexed examples'
   await entry.click()
   await modal.waitFor()
   eq(await modal.evaluate(n=>{const r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&n.scrollWidth<=n.clientWidth+1}),true)
+  for (const name of ['React','Rust 原生']) {
+    await modal.getByText(name,{exact:true}).click()
+    eq(await modal.locator('.asset-guide-top code').evaluate(n=>n.offsetHeight<24&&n.scrollWidth<=n.clientWidth+1),true)
+  }
 })
 
 await scenario('Asset library · honors the active theme, radii and reduced motion',async({page,nav,pick,text})=>{
