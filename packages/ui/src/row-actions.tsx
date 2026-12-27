@@ -53,7 +53,7 @@ function ActionCell({label, items, trigger, viewport}:{
   </TableCell>
 }
 
-// A data column with renderCell disables Astryx 0.7.25 row windowing. Append a
+// A custom renderCell can disable fixed-height row virtualization. Append a
 // fixed-size cell through the public flat-row plugin, reserving its width in
 // the flexible data column's floor.
 export function rowActionPlugin<T extends Record<string,unknown>>(

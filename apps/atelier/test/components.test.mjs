@@ -81,6 +81,39 @@ await scenario('Library · tree navigation expands by keyboard, selects a file a
   await card.getByText('文稿 / 设计笔记.md',{exact:true}).waitFor()
 })
 
+for (const [tab,label,initial,next] of [
+  ['表单','保存位置','个人空间','共享空间'],
+  ['选择','同步内容','文稿','照片'],
+]) {
+  await scenario('Library · holding Enter or Space preserves the selection in '+label, async ({page,nav}) => {
+    await nav('组件库')
+    await page.getByRole('tab',{name:tab,exact:true}).click()
+    const trigger = page.getByRole('combobox',{name:label})
+    const list = page.getByRole('listbox')
+    await trigger.focus()
+    for (const key of ['Enter','Space']) {
+      try {
+        await page.keyboard.down(key)
+        await list.getByRole('option',{name:initial,selected:true}).waitFor()
+        // A second keydown before keyup reproduces keyboard auto-repeat.
+        await page.keyboard.down(key)
+        eq(await list.isVisible(),true)
+        assert.deepEqual(await list.getByRole('option',{selected:true}).allTextContents(),[initial])
+      } finally {
+        await page.keyboard.up(key)
+      }
+      await page.keyboard.press('Escape')
+      await list.waitFor({state:'hidden'})
+      eq(await trigger.evaluate(el => el === document.activeElement),true)
+    }
+    await page.keyboard.press('Enter')
+    await list.waitFor()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    assert.ok((await trigger.innerText()).includes(next))
+  })
+}
+
 await scenario('Library · date and time accept leap day and withhold stale values on invalid edits', async ({page,nav,b}) => {
   await nav('组件库')
   await page.getByRole('tab',{name:'日期时间',exact:true}).click()
@@ -95,11 +128,14 @@ await scenario('Library · date and time accept leap day and withhold stale valu
   await type(date,'2028-02-29')
   await type(time,'09:30')
   await preview.waitFor()
-  await type(date,'2027-02-29')
-  eq(await date.getAttribute('aria-invalid'),'true')
-  await preview.waitFor({state:'hidden'})
-  await type(date,'2028-02-29')
-  await preview.waitFor()
+  for (const invalid of ['2027-02-29','2026/04/31','meeting 3']) {
+    await type(date,invalid)
+    eq(await date.getAttribute('aria-invalid'),'true',invalid)
+    eq(await date.inputValue(),invalid)
+    await card.getByText('请检查输入',{exact:true}).waitFor()
+    await type(date,'2028-02-29')
+    await preview.waitFor()
+  }
   await type(time,'25:70')
   eq(await time.getAttribute('aria-invalid'),'true')
   await preview.waitFor({state:'hidden'})

@@ -30,6 +30,13 @@ await scenario('Library · inclusive date filters withhold stale results until r
   await card.getByRole('button',{name:'清除 结束日期'}).press('Enter')
   eq(await end.inputValue(),'')
   eq(await rows.count(),3)
+  await type(start,'2028/02/30')
+  eq(await start.getAttribute('aria-invalid'),'true')
+  eq(await start.inputValue(),'2028/02/30')
+  eq(await rows.count(),0)
+  await type(start,'2028/02/29')
+  eq(await start.getAttribute('aria-invalid'),null)
+  eq(await rows.count(),2)
 })
 
 await scenario('Library · both date controls fit a settings card without horizontal overflow', async ({page,nav}) => {

@@ -2,7 +2,7 @@
   "name": "@serein/layouts",
   "private": true,
   "license": "Apache-2.0",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -12,7 +12,7 @@
     "@serein/tokens": "workspace:*",
     "@serein/motion": "workspace:*",
     "@serein/ui": "workspace:*",
-    "@astryxdesign/core": "0.7.25",
+    "@astryxdesign/core": "0.7.36",
     "@stylexjs/stylex": "0.19.2",
     "lucide-react": "0.562.0"
   },

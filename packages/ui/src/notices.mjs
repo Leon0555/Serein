@@ -5,8 +5,8 @@
 import { readFileSync } from 'node:fs'
 
 const reviewed = new Map([
-  ['@astryxdesign/core - 0.7.25 (MIT)', 'astryx'],
-  ['@astryxdesign/theme-neutral - 0.7.25 (MIT)', 'astryx'],
+  ['@astryxdesign/core - 0.7.36 (MIT)', 'astryx'],
+  ['@astryxdesign/theme-neutral - 0.7.36 (MIT)', 'astryx'],
   ['@stylexjs/stylex - 0.19.2 (MIT)', 'stylex'],
 ])
 
