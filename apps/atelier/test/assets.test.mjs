@@ -68,20 +68,29 @@ await scenario('Asset library · compact ancestors stay reachable and Escape res
   eq(await page.getByRole('treeitem',{name:'Serein',exact:true}).getAttribute('aria-selected'),'true')
 })
 
-await scenario('Asset library · returning through the path reveals a hidden ancestor',async({page,nav,pick,text})=>{
-  await nav('布局示例')
-  await pick('素材库')
-  const tree=page.getByRole('tree',{name:'素材目录'})
-  const path=page.getByRole('navigation',{name:'当前路径'})
-  const folder=tree.getByRole('treeitem',{name:'设计',exact:true})
-  await folder.press('ArrowLeft')
-  eq(await folder.getAttribute('aria-expanded'),'false')
-  await text('角标.png').waitFor()
-  await path.getByText('Serein',{exact:true}).click()
-  await text('此目录为空').waitFor()
-  eq(await folder.getAttribute('aria-expanded'),'true')
-  eq(await tree.getByRole('treeitem',{name:'Serein',exact:true}).getAttribute('aria-selected'),'true')
-})
+for(const width of [900,1280]){
+  await scenario(`Asset library · returning through the path reveals a hidden ancestor (${width}px)`,async({proc,page,nav,pick,text})=>{
+    await nav('布局示例')
+    await pick('素材库')
+    // Make both breadcrumb presentations independent of the runner's desktop size.
+    await proc.evaluate(({BrowserWindow},w)=>BrowserWindow.getAllWindows().find(win=>win.isVisible()).setSize(w,700),width)
+    const tree=page.getByRole('tree',{name:'素材目录'})
+    const path=page.getByRole('navigation',{name:'当前路径'})
+    const folder=tree.getByRole('treeitem',{name:'设计',exact:true})
+    await folder.press('ArrowLeft')
+    eq(await folder.getAttribute('aria-expanded'),'false')
+    await text('角标.png').waitFor()
+    if(width===900){
+      await path.getByRole('button',{name:'显示上级目录'}).click()
+      await page.getByRole('menu').getByText('Serein',{exact:true}).click()
+    }else{
+      await path.getByText('Serein',{exact:true}).click()
+    }
+    await text('此目录为空').waitFor()
+    eq(await folder.getAttribute('aria-expanded'),'true')
+    eq(await tree.getByRole('treeitem',{name:'Serein',exact:true}).getAttribute('aria-selected'),'true')
+  })
+}
 
 await scenario('Asset library · open, switch and copy the two indexed examples',async({page,nav,pick,b,modal,proc})=>{
   await nav('布局示例')
