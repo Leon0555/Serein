@@ -1,6 +1,6 @@
 # Serein Native　·　设计预览
 
-**Windows 11 x64**　／　2.1.0-alpha.2 · 本地预览
+**Windows 11 x64**　／　2.1.0
 
 解压后打开 **Serein Native.exe**。程序可独立运行，不需要安装开发工具。Serein Native 使用独立的偏好文件，不读取或写入 Atelier 预设。
 

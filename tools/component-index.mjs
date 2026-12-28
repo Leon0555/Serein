@@ -59,7 +59,7 @@ export function browseGuide(base) {
       assert.match(api,token)
       assert.match(sources[key],token)
       const label=react?pkg+' · '+symbol:'serein_native::ui::'+symbol
-      const note=baseline?'已核验 '+scope.baseline+' 和本次预览。':scope.baseline+' 尚无该入口。'
+      const note=baseline?'已核验 '+scope.baseline+' 和 '+(react?version:nativeVersion)+'。':scope.baseline+' 尚无该入口。'
       lines.push('- `'+label+'`　'+usage+note)
     }
   }

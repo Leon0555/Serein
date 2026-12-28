@@ -1,6 +1,6 @@
 # 在 React 项目中复用 Serein
 
-**Serein 2.1 预览　·　React 组件与工作区接入**　[素材库模板与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
+**Serein 2.1.0　·　React 组件与工作区接入**　[素材库模板与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 

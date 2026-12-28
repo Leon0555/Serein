@@ -19,7 +19,7 @@
 - [React · TSX](../templates/assets/navigation.tsx)　在 SereinProvider 内使用，适用于 Web、Tauri 和 Electron 的 React 界面。在项目的 `SereinProvider` 内渲染 `<Browse />`。
 - [Rust · egui](../templates/assets/navigation.rs)　Windows x64 的 egui 窗口，启用默认 egui 特性。可在独立工程中用作 `src/main.rs`。
 
-示例使用 React 套件 2.1.0-alpha.2 和原生库 2.1.0-alpha.2。组件和示例分别核对版本。运行 `components --project <工程路径> --json` 可查看工程匹配结果。
+示例使用 React 套件 2.1.0 和原生库 2.1.0。组件和示例分别核对版本。运行 `components --project <工程路径> --json` 可查看工程匹配结果。
 
 ## 目录树 · Folder tree
 
@@ -27,7 +27,7 @@
 
 ↑ ↓ 移动，→ 展开或进入子项，← 收起或回到父项，Enter 进入。
 
-- `@serein/ui · TreeList`　传入 items 与 aria-label。每项提供 id、label、isSelected 和 onClick，isExpanded 只指定初始展开。2.1 起默认 noGuides，显式设置 variant="lineGuides" 可显示层级线。2.0.1 默认带线。已核验 2.0.1 和本次预览。
+- `@serein/ui · TreeList`　传入 items 与 aria-label。每项提供 id、label、isSelected 和 onClick，isExpanded 只指定初始展开。2.1 起默认 noGuides，显式设置 variant="lineGuides" 可显示层级线。2.0.1 默认带线。已核验 2.0.1 和 2.1.0。
 - `serein_native::ui::TreeList`　保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。默认 TreeListVariant::NoGuides，设置 tree.variant = TreeListVariant::LineGuides 可显示层级线。2.0.0 尚无该入口。
 
 ## 面包屑 · Breadcrumbs
@@ -45,7 +45,7 @@ Tab 聚焦上级或省略按钮，Enter 打开，方向键选项，Esc 关闭菜
 
 Tab 切换可用按钮，Enter 或空格切换页码。
 
-- `@serein/ui · Pagination`　传入 label、page、pageSize、totalItems 和 onChange。应用保存并校正页码，按校正后的页码切片。已核验 2.0.1 和本次预览。
+- `@serein/ui · Pagination`　传入 label、page、pageSize、totalItems 和 onChange。应用保存并校正页码，按校正后的页码切片。已核验 2.0.1 和 2.1.0。
 - `serein_native::ui::Pagination`　用 new 指定页长。切换目录调用 reset，range(total) 校正并返回有效范围，show 返回本次是否更改页码。2.0.0 尚无该入口。
 
 ## 可搜索多选 · Searchable multi-select
@@ -54,7 +54,7 @@ Tab 切换可用按钮，Enter 或空格切换页码。
 
 Enter 或空格打开，输入关键词查找，↑ ↓ 移动，Enter 切换，Esc 关闭并回焦。
 
-- `@serein/ui · MultiSelector`　从 @serein/ui 导入。传 label、options、value 和 onChange，开启 hasSearch 与 hasClear。选项可设 isDisabled，formatValue 可显示数量。已核验 2.0.1 和本次预览。
+- `@serein/ui · MultiSelector`　从 @serein/ui 导入。传 label、options、value 和 onChange，开启 hasSearch 与 hasClear。选项可设 isDisabled，formatValue 可显示数量。已核验 2.0.1 和 2.1.0。
 - `serein_native::ui::MultiSelector`　传稳定 id、label、placeholder、(ID, 名称) 列表与 disabled ID 切片。show 或 inline 接收 &mut Vec<T>，用 changed() 判断选中变化。2.0.0 只有单选 Selector。2.0.0 尚无该入口。
 
 ## 时间选择器 · Time picker
@@ -72,5 +72,5 @@ Enter 或空格打开，输入关键词查找，↑ ↓ 移动，Enter 切换，
 
 桌面 Ctrl+K 打开。Web 用按钮进入，保留浏览器快捷键。↑ ↓ 导航，Enter 执行一次，Esc 关闭。
 
-- `@serein/layouts · CommandMenu`　在 @serein/layouts 中使用 useAppKeys 和 CommandMenu。传 commands、close 及每项的 id、label、keywords、run。Web 设 commandShortcut: false。2.0.1 已有面板，须自行排除不可用项并处理浏览器快捷键。已核验 2.0.1 和本次预览。
+- `@serein/layouts · CommandMenu`　在 @serein/layouts 中使用 useAppKeys 和 CommandMenu。传 commands、close 及每项的 id、label、keywords、run。Web 设 commandShortcut: false。2.0.1 已有面板，须自行排除不可用项并处理浏览器快捷键。已核验 2.0.1 和 2.1.0。
 - `serein_native::ui::CommandMenu`　跨帧保存 CommandMenu，在 raw_input_hook 调用 prepare_input。宿主检查弹窗与输入法后调用 open。用 show 绘制一次，按返回的 Command.id 分派操作。2.0.0 尚无该入口。

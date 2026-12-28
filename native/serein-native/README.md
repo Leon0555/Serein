@@ -2,7 +2,7 @@
 
 **Beautiful by default.**　生来精致。
 
-`serein-native` 是面向 Windows 11 x64 的 Rust 桌面组件库。当前预览通过 Cargo 本地依赖提供源码，随仓库和通用 Skill 交付。可先在[原生预览](../README.md)里试用，再从下方的最小窗口开始。
+`serein-native` 是面向 Windows 11 x64 的 Rust 桌面组件库。通过 Cargo 本地依赖提供源码，随仓库和通用 Skill 交付。可先在[原生预览](../README.md)里试用，再从下方的最小窗口开始。
 
 [素材库组件示例](../../docs/browse.md)同时演示 `TreeList`、`breadcrumbs`、`Pagination`、`MultiSelector`、`TimeInput` 与 `CommandMenu`。复用整个管理页时，使用 `ui::AssetLibrary` 或在套件创建命令中加 `--layout assets`。
 
@@ -12,7 +12,7 @@
 
 ```toml
 [dependencies]
-serein-native = { version = "=2.1.0-alpha.2", path = "../serein-native" }
+serein-native = { version = "=2.1.0", path = "../serein-native" }
 ```
 
 以下是一个完整窗口。新建 Rust 2024 二进制项目时，可以直接将它用作 `src/main.rs`。
