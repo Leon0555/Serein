@@ -1,6 +1,6 @@
 // Build an portable Windows application. Node and Cargo are build tools only.
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
@@ -90,6 +90,10 @@ if (!process.argv.includes('--check')) {
   assert.equal(Resource.VersionInfo.fromEntries(check)[0].getStringValues({lang,codepage:1200}).ProductVersion,entry.version)
   writeFileSync(join(output,name),built)
   for (const file of ['LICENSE.md','TRADEMARKS.md']) copyFileSync(resolve(workspace,'..',file), join(output,file))
-  copyFileSync(join(project, 'README.md'), join(output, 'README.md'))
+  // Include the standalone records demo when the independent Cargo check built it.
+  const records = join(workspace, '../.cache/cargo-apps/Records.exe')
+  if (existsSync(records)) copyFileSync(records, join(output, 'Records.exe'))
+  const guide = readFileSync(join(project, 'README.md'), 'utf8')
+  writeFileSync(join(output, 'README.md'), guide.replace('**Windows 11 x64**', '**Windows 11 x64**　／　'+entry.version))
   writeFileSync(join(output, 'THIRD-PARTY.txt'), notices)
 }

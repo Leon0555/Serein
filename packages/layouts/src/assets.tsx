@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FileImage, FileText, Folder, FolderOpen, Folders, FilterX } from 'lucide-react'
 import { Breadcrumbs, Button, MultiSelector, Pagination, TimePicker, TreeList, useSerein, type TreeListItemData, type TreeListVariant } from '@serein/ui'
 
+import { SelectionMenu, SelectionToolbar, useSelectionScope, type PageSelection } from './selection'
+import { InlineRename, type AssetEditor } from './editing'
 import type { AssetFilters } from './filters'
 function extension(name: string) {
   const dot = name.lastIndexOf('.')
@@ -29,6 +31,12 @@ function FilterBar({ filters, extensions }: { filters: AssetFilters; extensions:
 export type AssetFolder = { id: string; label: string; children?: readonly AssetFolder[] }
 export type AssetEntry = { id: string; folder: string; name: string; time: string; size: string }
 
+type Column='name'|'size'|'time'
+type Sort={column:Column;descending:boolean}
+function bytes(value:string) {
+  const match=/^([\d.]+)\s*([KMGT]?)I?B$/i.exec(value.trim())
+  return match ? Number(match[1])*1024**' KMGT'.indexOf(match[2].toUpperCase()||' ') : 0
+}
 function pathTo(node: AssetFolder, id: string): AssetFolder[] | undefined {
   if (node.id === id) return [node]
   for (const child of node.children ?? []) {
@@ -38,7 +46,7 @@ function pathTo(node: AssetFolder, id: string): AssetFolder[] | undefined {
 }
 
 /** Application-owned data and current directory. No file system operations. */
-export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, treeVariant, filters }: {
+export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, treeVariant, filters, selection, editor }: {
   root: AssetFolder
   current: string
   onNavigate: (id: string) => void
@@ -46,6 +54,8 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
   pageSize?: number
   treeVariant?: TreeListVariant
   filters?: AssetFilters
+  selection?: PageSelection
+  editor?: AssetEditor
 }) {
   const { t, design } = useSerein()
   const path = pathTo(root, current)
@@ -85,13 +95,54 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
   const since = filters?.time.committed
   const rows = filters?.time.invalid ? [] : folder.filter(file =>
     (!filters?.types.length || filters.types.includes(extension(file.name))) && (!since || file.time >= since))
-  const scope = JSON.stringify([root.id, current, filters?.types, since])
+  const [sort,order]=useState<Sort>()
+  if(sort){
+    const {column,descending}=sort
+    rows.sort((x,y)=>{
+      const diff=column==='size'?bytes(x.size)-bytes(y.size):column==='time'?x.time.localeCompare(y.time):
+        (x.name.toLowerCase()<y.name.toLowerCase()?-1:x.name.toLowerCase()>y.name.toLowerCase()?1:0)
+      return descending?-diff:diff
+    })
+  }
+  const scope = JSON.stringify([root.id, current, filters?.types, since,sort])
   const size = Number.isSafeInteger(pageSize) && pageSize > 0 ? pageSize : 10
   const [position, move] = useState({ scope, page: 1 })
   const page = position.scope === scope ? Math.min(position.page, Math.max(1, Math.ceil(rows.length / size))) : 1
   useEffect(() => {
     if (position.scope !== scope || position.page !== page) move({ scope, page })
   }, [scope, page, position])
+  const visible = rows.slice((page - 1) * size, page * size)
+  useSelectionScope(selection, JSON.stringify([scope,page,size]), visible)
+  const list=useRef<HTMLUListElement>(null)
+  const nextRow=useRef<string|undefined>(undefined)
+  const draft=editor?.draft
+  const target=editor?.target ?? draft?.id
+  useLayoutEffect(()=>{
+    if(!target||!editor)return
+    const position=rows.findIndex(f=>f.id===target)
+    if(position>=0 && Math.floor(position/size)+1!==page){
+      move({scope,page:Math.floor(position/size)+1})
+      return
+    }
+    if(draft)return
+    const button=Array.from(list.current?.querySelectorAll<HTMLButtonElement>('[data-file-id]')??[]).find(b=>b.dataset.fileId===target)
+    if(button && nextRow.current===target)selection?.choose(target,'replace')
+    nextRow.current=undefined
+    button?.focus()
+    editor.focus(undefined)
+  },[target,page,draft?.id])
+  const heading=(column:Column,label:string)=>{
+    const active=sort?.column===column
+    const direction=active?(sort.descending?t('降序','Descending'):t('升序','Ascending')):undefined
+    return <button type="button" aria-pressed={active} title={active&&sort.descending?t('恢复原顺序','Restore original order'):label}
+      aria-label={t('按'+label+'排序','Sort by '+label)} aria-description={direction}
+      onClick={()=>order(!active?{column,descending:false}:sort.descending?undefined:{column,descending:true})}>
+      {label}<span aria-hidden>{active?(sort.descending?'↓':'↑'):'↕'}</span>
+    </button>
+  }
+  const caption = <div className="sr-library-caption">
+    {heading('name',t('文件名','Name'))}{heading('size',t('大小','Size'))}{heading('time',t('更新时间','Updated'))}
+  </div>
   return <div className="sr-library">
     <div className="sr-library-grid">
       <section aria-label={label} className="sr-library-tree">
@@ -100,18 +151,33 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
           items={[item(root)]} density={density[design.density]} variant={treeVariant}/>
       </section>
       <section aria-label={t('素材文件', 'Files')} className="sr-library-files">
-        {path ? <Breadcrumbs items={path} onNavigate={onNavigate}/> : <h3>{t('目录不存在','Folder unavailable')}</h3>}
+        <div>{path ? <Breadcrumbs items={path} onNavigate={onNavigate}/> : <h3>{t('目录不存在','Folder unavailable')}</h3>}
         {filters && <FilterBar filters={filters} extensions={[...new Set(files.map(file => extension(file.name)).filter(Boolean))]}/>}
-        <div className="sr-library-caption">
-          <span>{t('文件名', 'Name')}</span><span>{t('大小', 'Size')}</span><span>{t('更新时间', 'Updated')}</span>
         </div>
-        <ul aria-label={t('文件列表','File list')}>
-          {rows.slice((page - 1) * size, page * size).map(file => {
+        {draft ? <div className="sr-file-actions">{caption}</div> : selection ? <SelectionToolbar selection={selection} removed={editor?.undo.length} group={editor?.undo}>{caption}</SelectionToolbar> : caption}
+        <ul ref={list} aria-label={t('文件列表','File list')}>
+          {visible.map(file => {
             const Icon = /\.(png|svg|jpe?g|webp)$/i.test(file.name) ? FileImage : FileText
-            return <li key={file.id}>
-              <span className="sr-asset-title"><i><Icon size={17} aria-hidden/></i><span title={file.name}>{file.name}</span></span>
+            const editing=editor&&draft?.id===file.id
+            const cells = <>
+              <span className="sr-asset-title"><i><Icon size={17} aria-hidden/></i>{editing?
+                <InlineRename value={draft.name} error={draft.error} onChange={name=>editor.edit({id:file.id,name})}
+                  onSave={()=>editor.save()} onLeave={event=>{
+                    if(!editor.save(false))return false
+                    // Sorting or a changed extension may move the row under the pointer.
+                    const hit=event?.target instanceof Element?event.target.closest<HTMLElement>('[data-file-id]'):null
+                    if(hit && list.current?.contains(hit) && event instanceof MouseEvent &&
+                        event.button===0 && !event.ctrlKey && !event.metaKey && !event.shiftKey){
+                      nextRow.current=hit.dataset.fileId
+                      editor.focus(nextRow.current)
+                    }
+                    return true
+                  }} onCancel={editor.cancel}/>:
+                <span title={file.name}>{file.name}</span>}</span>
               <span>{file.size}</span><span>{file.time}</span>
-            </li>
+            </>
+            return <li className={selection ? "sr-file-selectable" : undefined} key={file.id}>{editing?<div className="sr-file-button sr-editing">{cells}</div>:selection ?
+              <SelectionMenu onRename={editor?()=>editor.rename(file.id):undefined} entry={file} selection={selection}>{cells}</SelectionMenu> : cells}</li>
           })}
         </ul>
         {rows.length > 0 && <footer className="sr-asset-paging">

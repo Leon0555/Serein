@@ -125,13 +125,42 @@ impl AssetFilters {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Column {
+    Name,
+    Size,
+    Time,
+}
+
+fn bytes(value: &str) -> u64 {
+    let mut parts = value.split_whitespace();
+    let n = parts
+        .next()
+        .and_then(|v| v.parse::<f64>().ok())
+        .unwrap_or_default();
+    let power = match parts
+        .next()
+        .unwrap_or_default()
+        .to_ascii_uppercase()
+        .as_str()
+    {
+        "KB" | "KIB" => 1,
+        "MB" | "MIB" => 2,
+        "GB" | "GIB" => 3,
+        "TB" | "TIB" => 4,
+        _ => 0,
+    };
+    (n * 1024_f64.powi(power)) as u64
+}
 pub struct AssetLibrary {
+    sort: Option<(Column, bool)>,
     current: String,
     /// Set `tree.variant` to opt into connecting lines without changing navigation.
     pub tree: TreeList,
     width: u16,
     pub pagination: Pagination,
     pub filters: Option<AssetFilters>,
+    pub selection: Option<super::PageSelection>,
 }
 impl AssetLibrary {
     pub fn new(root: &TreeNode, current: &str) -> Self {
@@ -140,9 +169,11 @@ impl AssetLibrary {
         Self {
             current: current.to_owned(),
             tree,
+            sort: None,
             width: 260,
             pagination: Pagination::new(10),
             filters: None,
+            selection: None,
         }
     }
     pub fn current(&self) -> &str {
@@ -157,6 +188,15 @@ impl AssetLibrary {
     }
 
     pub fn show(&mut self, ui: &mut Ui, a: Appearance, root: &TreeNode, files: &[AssetEntry]) {
+        let mut projected = None;
+        let mut blocked = false;
+        if let Some(e) = self.selection.as_mut().and_then(|s| s.editor.as_mut()) {
+            blocked =
+                !e.leave_on_action(ui) || e.draft.as_ref().is_some_and(|d| d.error().is_some());
+            e.hit_rows.clear();
+            projected = Some(e.project(files));
+        }
+        let files = projected.as_deref().unwrap_or(files);
         let mut split = Split::new(
             ui,
             a,
@@ -164,6 +204,9 @@ impl AssetLibrary {
             &mut self.width,
             if self.filters.is_some() { 438. } else { 395. },
         );
+        if blocked {
+            split.list.disable();
+        }
         let left = split.list.available_size();
         panel(&mut split.list, a, left, |ui| {
             ui.label(RichText::new("素材目录").strong().size(a.body as f32));
@@ -183,6 +226,9 @@ impl AssetLibrary {
         let right = split.detail.available_size();
         panel(&mut split.detail, a, right, |ui| {
             let Some(path) = root.path(&self.current) else {
+                if let Some(s) = &mut self.selection {
+                    s.sync([]);
+                }
                 ui.label("目录不存在");
                 return;
             };
@@ -190,24 +236,70 @@ impl AssetLibrary {
                 .iter()
                 .map(|n| (n.id.as_str(), n.label.as_str()))
                 .collect::<Vec<_>>();
-            if let Some(id) = super::breadcrumbs(ui, a, &crumbs) {
+            let parent = ui
+                .add_enabled_ui(!blocked, |ui| super::breadcrumbs(ui, a, &crumbs))
+                .inner;
+            if let Some(id) = parent {
                 self.navigate(root, id);
                 ui.ctx().request_repaint();
             }
             if let Some(filters) = &mut self.filters
-                && filters.show(ui, a, files)
+                && ui
+                    .add_enabled_ui(!blocked, |ui| filters.show(ui, a, files))
+                    .inner
             {
+                if let Some(s) = &mut self.selection {
+                    s.clear();
+                }
                 self.pagination.reset();
             }
-            let rows: Vec<_> = files
+            let mut rows: Vec<_> = files
                 .iter()
                 .filter(|item| {
                     item.folder == self.current
                         && self.filters.as_ref().is_none_or(|f| f.matches(item))
                 })
                 .collect();
+            if let Some((key, reverse)) = self.sort {
+                rows.sort_by(|x, y| {
+                    let cmp = match key {
+                        Column::Name => x.name.to_lowercase().cmp(&y.name.to_lowercase()),
+                        Column::Size => bytes(&x.size).cmp(&bytes(&y.size)),
+                        Column::Time => x.time.cmp(&y.time),
+                    };
+                    if reverse { cmp.reverse() } else { cmp }
+                });
+            }
+            if let Some(e) = self.selection.as_mut().and_then(|s| s.editor.as_mut())
+                && let Some(id) = &e.restore
+            {
+                if let Some(index) = rows.iter().position(|row| &row.id == id) {
+                    self.pagination
+                        .go_to(index / self.pagination.size() + 1, rows.len())
+                } else {
+                    e.restore = None;
+                }
+            }
             let visible = self.pagination.range(rows.len());
-            file_row(ui, a, None);
+            if let Some(s) = &mut self.selection {
+                s.sync(
+                    rows[visible.clone()]
+                        .iter()
+                        .map(|row| (row.id.clone(), row.name.clone())),
+                );
+                if let Some(key) = s.editor.as_mut().and_then(|e| e.next_row.take()) {
+                    s.select(&key, false, false);
+                }
+            }
+            let before = self.sort;
+            file_row(ui, a, None, self.selection.as_mut(), &mut self.sort);
+            if before != self.sort {
+                self.pagination.reset();
+                if let Some(s) = &mut self.selection {
+                    s.clear();
+                }
+                ui.ctx().request_repaint();
+            }
             if self
                 .filters
                 .as_ref()
@@ -243,7 +335,7 @@ impl AssetLibrary {
                     ui.spacing_mut().item_spacing.y = 0.;
                     let page = &rows[visible];
                     for (i, entry) in page.iter().enumerate() {
-                        file_row(ui, a, Some(entry));
+                        file_row(ui, a, Some(entry), self.selection.as_mut(), &mut self.sort);
                         if i + 1 == page.len() {
                             break;
                         }
@@ -274,14 +366,20 @@ impl AssetLibrary {
                         as f32)
                         * (a.button as f32 + 3.);
                     ui.add_space((ui.available_width() - page_width - 10.).max(0.));
-                    self.pagination.show(ui, a, rows.len());
+                    ui.add_enabled_ui(!blocked, |ui| self.pagination.show(ui, a, rows.len()));
                 },
             );
         });
     }
 }
 // Keep headings and values on identical tab stops. Hide only size in a narrow detail panel.
-fn file_row(ui: &mut Ui, a: Appearance, file: Option<&AssetEntry>) {
+fn file_row(
+    ui: &mut Ui,
+    a: Appearance,
+    file: Option<&AssetEntry>,
+    mut selection: Option<&mut super::PageSelection>,
+    sort: &mut Option<(Column, bool)>,
+) {
     let height = if file.is_some() {
         a.row as f32 + 8.
     } else {
@@ -292,9 +390,142 @@ fn file_row(ui: &mut Ui, a: Appearance, file: Option<&AssetEntry>) {
         ui.painter()
             .rect_filled(rect, a.control_radius as u8, color(a.panel));
     }
-    let inner = rect.shrink2(vec2(12., 0.));
+    let mut inner = rect.shrink2(vec2(12., 0.));
+    if selection.is_some() {
+        inner.max.x -= a.button as f32;
+    }
+    let interactive = selection.is_some() && file.is_some();
+    let mut selected = false;
+    let mut editing = false;
+    if let Some(s) = selection.as_deref_mut() {
+        if let Some(entry) = file {
+            if let Some(e) = &mut s.editor
+                && e.is_editing()
+            {
+                e.hit_rows
+                    .push((rect.intersect(ui.clip_rect()), entry.id.clone()));
+            }
+            editing = s
+                .editor
+                .as_ref()
+                .and_then(|e| e.draft.as_ref())
+                .is_some_and(|d| d.id == entry.id);
+            if !editing
+                && s.editor
+                    .as_ref()
+                    .is_none_or(|e| e.draft.as_ref().is_none_or(|d| d.error().is_none()))
+            {
+                selected = s.row(ui, a, rect, &entry.id, &entry.name);
+            }
+        } else if s.editor.as_ref().is_none_or(|e| !e.is_editing()) {
+            let occupied = !s.ids().is_empty()
+                || s.editor
+                    .as_ref()
+                    .is_some_and(|e| !e.dismissed && !e.undo.is_empty());
+            super::selection_toolbar(ui, a, rect, s);
+            if occupied {
+                return;
+            }
+        }
+    }
+    if file.is_none() {
+        let time = inner.with_min_x(inner.right() - 76.);
+        let size = inner
+            .with_max_x(time.left() - 10.)
+            .with_min_x(time.left() - 90.);
+        let wide = rect.width() >= 370.;
+        let name = inner.with_max_x(if wide { size.left() } else { time.left() } - 8.);
+        for (col, label, bounds) in [
+            (Column::Name, "文件名", name),
+            (Column::Size, "大小", size),
+            (Column::Time, "更新时间", time),
+        ] {
+            if col == Column::Size && !wide {
+                continue;
+            }
+            let response = ui
+                .interact(
+                    bounds.shrink2(vec2(0., 5.)),
+                    ui.make_persistent_id(("sort", col as u8)),
+                    egui::Sense::click(),
+                )
+                .on_hover_cursor(egui::CursorIcon::PointingHand);
+            let active = sort.is_some_and(|(c, _)| c == col);
+            let desc = *sort == Some((col, true));
+            response.widget_info(|| {
+                egui::WidgetInfo::selected(
+                    egui::accesskit::Role::Button,
+                    ui.is_enabled(),
+                    active,
+                    format!("按{label}排序"),
+                )
+            });
+            if active {
+                ui.ctx().accesskit_node_builder(response.id, |node| {
+                    node.set_description(if desc { "降序" } else { "升序" })
+                });
+            }
+            super::focus_ring(ui, a, &response);
+            let (p, align) = if col == Column::Name {
+                (bounds.left_center(), egui::Align2::LEFT_CENTER)
+            } else {
+                (bounds.right_center(), egui::Align2::RIGHT_CENTER)
+            };
+            let arrow = if desc {
+                " ↓"
+            } else if active || response.hovered() {
+                " ↑"
+            } else {
+                ""
+            };
+            ui.painter().text(
+                p,
+                align,
+                if col == Column::Name || arrow.is_empty() {
+                    format!("{label}{arrow}")
+                } else {
+                    format!("{} {label}", arrow.trim())
+                },
+                egui::FontId::proportional(a.caption as f32),
+                color(if active || response.hovered() {
+                    a.accent
+                } else {
+                    a.muted
+                }),
+            );
+            if response.clicked()
+                && selection
+                    .as_ref()
+                    .is_none_or(|s| s.editor.as_ref().is_none_or(|e| !e.is_editing()))
+            {
+                *sort = if desc { None } else { Some((col, active)) };
+            }
+        }
+        return;
+    }
     let mut title = inner;
-    let mut cell = |bounds, align, text: &str, primary: bool| {
+    let mut cell = |bounds: egui::Rect, align, text: &str, primary: bool| {
+        // A single accessible hit target owns the row. Text selection must not
+        // consume clicks on the file name or announce it a second time.
+        if interactive {
+            let ink = color(if primary { a.ink } else { a.muted });
+            let size = if primary { a.body } else { a.caption };
+            let mut job = egui::text::LayoutJob::simple_singleline(
+                text.to_owned(),
+                egui::FontId::proportional(size as f32),
+                ink,
+            );
+            job.wrap = egui::text::TextWrapping::truncate_at_width(bounds.width().max(1.));
+            let galley = ui.painter().layout_job(job);
+            let x = if primary {
+                bounds.left()
+            } else {
+                bounds.right() - galley.size().x
+            };
+            let pos = egui::pos2(x, bounds.center().y - galley.size().y * 0.5);
+            ui.painter().galley(pos, galley, ink);
+            return;
+        }
         let style = if primary {
             RichText::new(text).size(a.body as f32).color(color(a.ink))
         } else {
@@ -305,7 +536,11 @@ fn file_row(ui: &mut Ui, a: Appearance, file: Option<&AssetEntry>) {
         ui.scope_builder(
             egui::UiBuilder::new().max_rect(bounds).layout(align),
             |ui| {
-                ui.add(egui::Label::new(style).truncate());
+                ui.add(
+                    egui::Label::new(style)
+                        .sense(egui::Sense::hover())
+                        .truncate(),
+                );
             },
         );
     };
@@ -322,16 +557,27 @@ fn file_row(ui: &mut Ui, a: Appearance, file: Option<&AssetEntry>) {
         let icon =
             egui::Rect::from_center_size(title.left_center() + vec2(15., 0.), vec2(30., 30.));
         title.min.x += 40.;
-        cell(
-            title,
-            Layout::left_to_right(Align::Center),
-            &entry.name,
-            true,
+        if !editing {
+            cell(
+                title,
+                Layout::left_to_right(Align::Center),
+                &entry.name,
+                true,
+            );
+        }
+        ui.painter().rect_filled(
+            icon,
+            a.control_radius as u8,
+            color(if selected { a.accent } else { a.wash }),
         );
-        ui.painter()
-            .rect_filled(icon, a.control_radius as u8, color(a.wash));
-        symbols::action(ui.painter(), icon.center(), Icon::Document, color(a.accent));
-    } else {
-        cell(title, Layout::left_to_right(Align::Center), "文件名", false);
+        symbols::action(
+            ui.painter(),
+            icon.center(),
+            Icon::Document,
+            color(if selected { a.panel } else { a.accent }),
+        );
+        if editing && let Some(editor) = selection.and_then(|s| s.editor.as_mut()) {
+            editor.edit_row(ui, a, title.with_min_x(title.left() - 9.), entry);
+        }
     }
 }

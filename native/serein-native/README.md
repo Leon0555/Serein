@@ -12,7 +12,7 @@
 
 ```toml
 [dependencies]
-serein-native = { version = "=2.1.0", path = "../serein-native" }
+serein-native = { version = "=2.2.0", path = "../serein-native" }
 ```
 
 以下是一个完整窗口。新建 Rust 2024 二进制项目时，可以直接将它用作 `src/main.rs`。

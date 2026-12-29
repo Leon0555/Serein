@@ -36,24 +36,26 @@ export function components(release, query, options) {
   const scope=result.target==='native'?'native':'react'
   const info=catalog.scopes[scope]
   const version=scope==='native'?release.nativeVersion:release.version
-  const exampleStatus=result.version===version?'available':result.version===info.baseline?'upgrade-required':'unverified'
+  const exampleStatus=result.version===version?'available':[info.baseline,'2.1.0'].includes(result.version)?'upgrade-required':'unverified'
   if (result.source==='project' && exampleStatus==='unverified')
     result.note='当前版本超出索引的核验范围。请先用 inspect <project> 核对。'
   const items=[]
   for (const item of catalog.items) {
     if (!result.target) break
-    const {symbol,baseline,usage,package:pkg=info.package}=item[scope]
+    const {symbol,baseline,usage,package:pkg=info.package,example=info.example}=item[scope]
     const keys=[item.id,item.title,item.en,symbol,...item.aliases]
     if (word && !keys.some(k=>k.toLowerCase()===word)) continue
-    if (!files.has(info.example)) throw Error('Missing example: '+info.example)
-    const verified=baseline?[info.baseline,version]:[version]
+    if (!files.has(example)) throw Error('Missing example: '+example)
+    const verified=[...(baseline?[info.baseline]:[]),...(item.previous?['2.1.0']:[]),version]
     const componentStatus=verified.includes(result.version)?'available':exampleStatus
     const module=scope==='native'?'serein_native::ui::'+symbol:pkg
     items.push({id:item.id,title:item.title,en:item.en,aliases:item.aliases,targets:info.targets,
       package:pkg,module,symbol,host:info.host,verified,componentStatus,usage,
       keyboard:item.keyboard,state:item.state,behavior:item.behavior,
-      example:'assets/library/'+info.example,exampleVersion:version,exampleStatus})
+      example:'assets/library/'+example,exampleVersion:version,exampleStatus})
   }
+  if (items.some(i=>['selection','toolbar','context'].includes(i.id)&&i.componentStatus==='upgrade-required'))
+    result.note='优先查询「数据表格」并复用已有勾选和行操作。确需新版工具栏时再确认升级，保留业务文件与宿主。'
   if (!items.length && result.target) result.note=[result.note,'本期索引未收录这个名称，框架仍可能提供相关能力。'].filter(Boolean).join(' ')
   return {...result,items}
 }

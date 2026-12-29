@@ -1,3 +1,4 @@
+import { ReorderList } from '@serein/layouts'
 import { useId, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react'
@@ -37,7 +38,7 @@ export function Library({notify,actions}:{notify:Notice;actions:HTMLDivElement|n
   const samples={
     button:t('按钮','Button'), fields:t('表单','Form'), choice:t('选择','Choices'), backup:t('设置卡片','Settings'),
     recordFields:t('组合表单','Field groups'), schedule:t('日期时间','Date & time'), attachments:t('文件选择','Files'), filters:t('筛选记录','Filters'),
-    records:t('管理记录','Manage records'), tree:t('树形列表','Tree'), paging:t('分页','Pagination'), menu:t('操作菜单','Actions'),
+    reorder:t('手动排序','Reorder'), records:t('管理记录','Manage records'), tree:t('树形列表','Tree'), paging:t('分页','Pagination'), menu:t('操作菜单','Actions'),
     dialog:t('弹窗','Dialog'), decisions:t('确认与撤销','Confirm & undo'), progress:t('进度反馈','Progress'), states:t('页面状态','Page states'),
   }
   const [revision,restart]=useState(0)
@@ -133,7 +134,7 @@ export function Library({notify,actions}:{notify:Notice;actions:HTMLDivElement|n
     {Object.keys(samples).filter(key=>key!==example).map(key=>
       <div key={key} role="tabpanel" id={group+'-panel-'+key} aria-labelledby={group+'-tab-'+key} hidden/>)}
     <div role="tabpanel" className="content-block" id={group+'-panel-'+example} aria-labelledby={group+'-tab-'+example}>
-    {isRecipe(example)?<Recipe key={example+revision} name={example} notify={notify}/>:example==='states'?<StateSample key={revision} notify={notify}/>:example==='button'?<>
+    {example==='reorder'?<OrderSample key={revision} notify={notify}/>:isRecipe(example)?<Recipe key={example+revision} name={example} notify={notify}/>:example==='states'?<StateSample key={revision} notify={notify}/>:example==='button'?<>
       <div className="specimens" data-paired={view!=='single'}>{previews.map((p,i)=>
         <DesignPreview key={i} design={p.design} scheme={p.scheme} className="button-preview">
           <div className="stage button-stage">
@@ -184,5 +185,25 @@ export function Library({notify,actions}:{notify:Notice;actions:HTMLDivElement|n
       <p>{copy}</p>
       <div className="actions"><Button label={cancel} onClick={()=>setShow(false)}/><Button label={ok} variant="primary" onClick={()=>{setShow(false);notify(t('已确认','Confirmed'))}}/></div>
     </Modal>}
+  </div>
+}
+
+function OrderSample({notify}:{notify:Notice}){
+  const {t}=useSerein()
+  const title=t('章节顺序','Chapter order')
+  const names=[t('封面','Cover'),t('正文','Body'),t('附录','Appendix')]
+  const [order,setOrder]=useState([0,1,2])
+  const [before,remember]=useState<number[]>()
+  const items=order.map(i=>({id:String(i),name:names[i]}))
+  const code=sample(useStateImport+"import { ReorderList } from '@serein/layouts'",
+    '  const [chapters, change] = useState([\n'+items.map(item=>'    '+q(item)+',').join('\n')+'\n  ])\n  return <ReorderList label='+q(title)+' items={chapters} onChange={change}/>')
+  return <div className="inspect-grid">
+    <section className="surface usage">
+      <div className="usage-label"><h2>{title}</h2>
+        <Button label={t('撤销排序','Undo reorder')} size="sm" variant="ghost" icon={<RotateCcw/>}
+          isDisabled={!before} onClick={()=>{if(before)setOrder(before);remember(undefined)}}/></div>
+      <ReorderList label={title} items={items} onChange={next=>{remember(order);setOrder(next.map(item=>Number(item.id)))}}/>
+    </section>
+    <Usage code={code} tip={t('拖动手柄或用上下箭头调整顺序。','Drag a handle or use the move buttons.')} notify={notify}/>
   </div>
 }

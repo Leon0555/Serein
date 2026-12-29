@@ -1,5 +1,9 @@
 //! Shared desktop presentation. All application state and actions stay with the caller.
 mod assets;
+mod selection;
+mod editing;
+pub use editing::{AssetEdits,InlineRename,reorder_list};
+pub use selection::{PageSelection, SelectionAction, selection_toolbar};
 mod tree;
 pub use assets::{AssetAction, AssetEntry, AssetFilters, AssetLibrary};
 mod commands;

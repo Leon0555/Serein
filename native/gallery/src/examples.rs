@@ -8,6 +8,8 @@ use serein_native::{
 
 #[derive(Default)]
 pub struct Examples {
+    order: Vec<(String, String)>,
+    previous: Option<Vec<(String, String)>>,
     disabled: bool,
     busy: bool,
     checked: bool,
@@ -72,6 +74,33 @@ impl Examples {
                 kit::checkbox(ui, a, "主按钮加载中", &mut self.busy);
             });
             ui.add_space(6.);
+        });
+        ui.add_space(15.);
+        section(ui, a, "章节顺序", |ui| {
+            let undo = ui
+                .add_enabled_ui(self.previous.is_some(), |ui| {
+                    kit::button(ui, a, "撤销排序", Button::Quiet, Some(Icon::Undo))
+                })
+                .inner;
+            kit::focus_ring(ui, a, &undo);
+            if undo.clicked()
+                && let Some(previous) = self.previous.take()
+            {
+                self.order = previous;
+            }
+        });
+        kit::settings_card(ui, a, |ui| {
+            if self.order.is_empty() {
+                self.order = ["封面", "正文", "附录"]
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| (i.to_string(), n.to_string()))
+                    .collect();
+            }
+            let before = self.order.clone();
+            if kit::reorder_list(ui, a, &mut self.order) {
+                self.previous = Some(before)
+            }
         });
         ui.add_space(15.);
         section(ui, a, "选择与调节", |_| {});
