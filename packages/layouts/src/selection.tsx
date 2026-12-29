@@ -1,5 +1,5 @@
 /** @jsxRuntime automatic */
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
 import { ContextMenu } from '@astryxdesign/core/ContextMenu'
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu'
 import { CheckCheck, Copy, Ellipsis, X } from 'lucide-react'
@@ -99,24 +99,31 @@ export function SelectionMenu({selection,entry,children,onRename}:{
   </ContextMenu>
 }
 
-export function SelectionToolbar({selection,children,removed=0,group}:{selection:PageSelection;children:ReactNode;removed?:number;group?:readonly string[]}) {
+export function SelectionToolbar({selection,children,removed=0,group,undoRef,moreRef,undoHint}:{
+  selection:PageSelection;children:ReactNode;removed?:number;group?:readonly string[];undoRef?:Ref<HTMLButtonElement>
+  moreRef?:RefObject<HTMLButtonElement|null>; undoHint?:string
+}) {
   const {t}=useSerein()
   const {ids,commands,feedback}=selection
   const [copy,all,clear,rename,remove,undo]=commands
   const count=ids.length
   const [dismissedGroup,dismiss]=useState<readonly string[]>()
   const dismissed=!!group && dismissedGroup===group
+  const local=useRef<HTMLButtonElement>(null)
+  const more=moreRef??local
+  const summary=undoHint??t('已移出 '+removed+' 项',removed+' removed')
+  useLayoutEffect(()=>dismiss(undefined),[group])
   return <div className="sr-file-actions" role="group" aria-label={t('本页操作','Page actions')}>
     <span className={count?'sr-count':'sr-hidden-count'} role="status">
       {t('已选 '+count+' 项',count+' selected')}{feedback&&' · '+feedback}
     </span>
     {!count && (!undo||undo.disabled||dismissed) && children}
-    {!count && undo&&!undo.disabled&&!dismissed && <><span role="status" className="sr-count">{t('已移出 '+removed+' 项',removed+' removed')}</span><Button size="sm" variant="ghost" label={undo.label} icon={undo.icon} onClick={undo.run}/><Button size="sm" variant="ghost" label={t('收起提示','Dismiss notice')} isIconOnly icon={<X/>} onClick={()=>dismiss(group)}/></>}
+    {!count && undo&&!undo.disabled&&!dismissed && <><span role="status" className="sr-count sr-removal" title={summary}>{summary}</span><Button ref={undoRef} size="sm" variant="ghost" label={undo.label} icon={undo.icon} onClick={undo.run}/><Button size="sm" variant="ghost" label={t('收起提示','Dismiss notice')} isIconOnly icon={<X/>} onClick={()=>{dismiss(group); more.current?.focus()}}/></>}
     {count===1 && rename && <Button isIconOnly label={rename.label} icon={rename.icon} size="sm" variant="ghost" onClick={rename.run}/>}
     {count>0 && remove && <Button isIconOnly label={remove.label} icon={remove.icon} size="sm" variant="ghost" onClick={remove.run}/>}
     {count>0 && <Button size="sm" variant="ghost" label={copy.label} icon={copy.icon} onClick={copy.run}/>}
-    {count>0 && <Button size="sm" variant="ghost" label={clear.label} icon={clear.icon} isIconOnly onClick={clear.run}/>}
+    {count>0 && <Button size="sm" variant="ghost" label={clear.label} icon={clear.icon} isIconOnly onClick={()=>{clear.run(); more.current?.focus()}}/>}
     <DropdownMenu hasChevron={false} items={menuItems(commands)}
-      button={{label:t('更多操作','More actions'),size:'sm',variant:'ghost',isIconOnly:true,icon:<Ellipsis/>,isDisabled:!rename&&!count&&all.disabled}}/>
+      button={{ref:more,label:t('更多操作','More actions'),size:'sm',variant:'ghost',isIconOnly:true,icon:<Ellipsis/>,isDisabled:!rename&&!count&&all.disabled}}/>
   </div>
 }

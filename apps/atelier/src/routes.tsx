@@ -19,7 +19,7 @@ function invalid(d:Route,rows:Route[],t:Translate) {
 const clean=(d:Route)=>({...d,name:d.name.trim(),host:d.host.trim()})
 const matches=(r:Route,q:string)=>(r.name+' '+r.host).toLowerCase().includes(q.trim().toLowerCase())
 
-export function useRoutes(notify:Notice){
+export function useRoutes(notify:Notice,withdraw:(owner:object)=>void){
   const {t}=useSerein()
   const [rows,store]=useState<Route[]>([])
   const [active,select]=useState(0)
@@ -34,10 +34,11 @@ export function useRoutes(notify:Notice){
     const entry={key:++serial.current,at:new Date(),kind,label}
     log(list=>[entry,...list.slice(0,49)])
   }
-  const lock=useRef('')
+  const lock=useRef<{message:string;shown:boolean}|null>(null)
   const canLeave=()=>{
     if(!lock.current)return true
-    notify(lock.current)
+    lock.current.shown=true
+    notify(lock.current.message,undefined,lock.current)
     return false
   }
   function add(items:Route[]){
@@ -67,7 +68,7 @@ export function useRoutes(notify:Notice){
     })
   }
   const current=rows.find(row=>row.id===active)
-  return {rows,active,current,select,filter,search,seen,add,remove,lock,canLeave,notify,version,entries,note,
+  return {rows,active,current,select,filter,search,seen,add,remove,lock,canLeave,withdraw,version,entries,note,
     discard:()=>{note('discard',current?.name);refresh(v=>v+1)},
     update:(route:Route)=>{note('save',route.name.trim());store(list=>list.map(r=>r.id===route.id?clean(route):r))},
     running:applied!==null,pending:applied!==null&&JSON.stringify(applied)!==JSON.stringify(rows),
@@ -109,7 +110,9 @@ function AddRoute({model,close}:{model:Model;close:()=>void}){
   </Modal>
 }
 
-function EditRoute({route,model}:{route:Route;model:Model}){
+type Completion='retry'|'discard'|'apply'
+
+function EditRoute({route,model,resume}:{route:Route;model:Model;resume:(step:Completion)=>void}){
   const {t}=useSerein()
   const [failNext,simulate]=useState(false)
   const fault=useRef(false)
@@ -121,14 +124,26 @@ function EditRoute({route,model}:{route:Route;model:Model}){
     if(fail){model.note('failed',route.name);throw Error('sample save declined')}
     model.update(value)
   },420)
+  const retrying=useRef(false)
+  useLayoutEffect(()=>{
+    if(!retrying.current || phase==='saving')return
+    retrying.current=false
+    // Only repair focus lost with the button, never interrupt a newer edit.
+    if(phase==='saved' && document.activeElement===document.body)resume('retry')
+  },[phase,resume])
   const errors=invalid(draft,model.rows,t)
   const guard=!dirty?'':phase==='error'?t('保存失败，请重试或放弃修改','Retry the failed save or discard your changes.'):
     (errors.name||errors.host)?t('请修正标记的内容，或放弃修改','Fix the marked fields or discard your changes.'):
       t('正在自动保存，请稍候','Saving your changes. Please wait.')
   useLayoutEffect(()=>{
-    model.lock.current=guard
-    return ()=>{model.lock.current=''}
-  },[guard,model.lock])
+    if(!guard)return
+    const request={message:guard,shown:false}
+    model.lock.current=request
+    return ()=>{
+      model.lock.current=null
+      if(request.shown)model.withdraw(request)
+    }
+  },[guard,model.lock,model.withdraw])
   function change(patch:Partial<Route>,now=false){
     const value={...draft,...patch}
     const issue=invalid(value,model.rows,t)
@@ -159,9 +174,9 @@ function EditRoute({route,model}:{route:Route;model:Model}){
     </div>
     {phase==='error'&&<div role="alert" className="route-failed">
       <span>{t('模拟保存失败，输入已保留。','Simulated save failed. Your changes are still here.')}</span>
-      <Button label={t('重试','Retry')} onClick={flush} size="sm" variant="secondary"/>
+      <Button label={t('重试','Retry')} onClick={()=>{retrying.current=true;flush()}} size="sm" variant="secondary"/>
     </div>}
-    {(phase==='error'||errors.name||errors.host)&&<button className="sr-link" onClick={model.discard}>{t('放弃修改','Discard changes')}</button>}
+    {(phase==='error'||errors.name||errors.host)&&<button className="sr-link" onClick={()=>{model.discard();resume('discard')}}>{t('放弃修改','Discard changes')}</button>}
     <div className="route-prefs">
       <Row label={toggle}><Switch label={toggle} isLabelHidden value={draft.enabled} onChange={enabled=>change({enabled},true)}/></Row>
       <Row label={fail} icon={<FlaskConical/>}>
@@ -195,6 +210,14 @@ export function Routes({model}:{model:Model}){
   const {t}=useSerein()
   const [adding,open]=useState(false)
   const [history,show]=useState(false)
+  const row=useRef<HTMLButtonElement>(null)
+  const apply=useRef<HTMLButtonElement>(null)
+  const activity=useRef<HTMLButtonElement>(null)
+  function resume(step:Completion){
+    const next=step==='retry'?apply.current:null
+    const target=next??row.current??activity.current
+    target?.focus()
+  }
   const {rows,current,filter,canLeave,search,select}=model
   const visible=rows.filter(r=>matches(r,filter))
   const searching=!!filter.trim()
@@ -214,8 +237,9 @@ export function Routes({model}:{model:Model}){
     <div className="sample-head">
       <h2>{t('模拟网络工具','Network sandbox')}</h2>
       <div className="actions">
-        <IconButton label={t('操作记录','Activity')} variant="ghost" icon={<History/>} onClick={()=>show(true)}/>
-        {model.pending&&<Button label={t('应用修改','Apply changes')} variant="ghost" onClick={()=>{if(canLeave())model.commit()}}/>}
+        <IconButton ref={activity} label={t('操作记录','Activity')} variant="ghost" icon={<History/>} onClick={()=>show(true)}/>
+        {model.pending&&<Button ref={apply} label={t('应用修改','Apply changes')} variant="ghost"
+          onClick={()=>{if(canLeave()){model.commit();resume('apply')}}}/>}
         {(!!rows.length||model.running)&&<Button label={model.running?t('停止模拟','Stop'):t('模拟运行','Start')}
           icon={model.running?<Pause/>:<Play/>} onClick={()=>{if(model.running)model.stop();else if(canLeave())model.commit()}}/>}
         {!!rows.length&&add}
@@ -230,14 +254,14 @@ export function Routes({model}:{model:Model}){
       <TextInput label={t('搜索线路','Find a route')} type="search" isLabelHidden
         hasClear placeholder={t('搜索线路','Find a route')} value={filter} onChange={find}/>
       <div className="routes">
-        {visible.map(r=><button key={r.id} className="route-line" aria-pressed={model.active===r.id}
+        {visible.map(r=><button key={r.id} ref={model.active===r.id?row:undefined} className="route-line" aria-pressed={model.active===r.id}
           title={r.name+' · '+r.host} onClick={()=>{if(canLeave())select(r.id)}}>
           <Globe/><span><strong>{r.name}</strong><small>{r.host}</small></span>
           {!r.enabled&&<Pause aria-label={t('已停用','Disabled')}/>}
         </button>)}
       </div>
     </>}>
-      {current?<EditRoute key={current.id+':'+model.version} route={current} model={model}/>:
+      {current?<EditRoute key={current.id+':'+model.version} route={current} model={model} resume={resume}/>:
         <StatusPanel status="no-results" title={t('没找到匹配的线路','No matching routes')} icon={<Search/>}
           action={searching&&<Button label={t('清除搜索','Clear search')} onClick={()=>find('')}/>}/>}
     </SplitLayout>}

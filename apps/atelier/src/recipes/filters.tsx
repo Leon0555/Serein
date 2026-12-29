@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ListFilter } from 'lucide-react'
 import { Button, DateRangeField, Selector, SettingsCard, useSerein,
   type DateRangeValue, type SelectorOptionType } from '@serein/ui'
 
 export default function FilterRecords() {
   const {t} = useSerein()
+  const task=useRef<HTMLElement>(null)
   const [range, setRange] = useState<DateRangeValue>({})
   const [invalid, markInvalid] = useState(false)
   const [category, choose] = useState<string | null>(null)
@@ -29,9 +30,10 @@ export default function FilterRecords() {
     choose(null)
     // Discard even a rejected draft that never changed the ISO value.
     reset(n => n + 1)
+    task.current?.focus()
   }
 
-  return <SettingsCard title={t('筛选记录', 'Filter records')} icon={<ListFilter />}
+  return <SettingsCard focusRef={task} title={t('筛选记录', 'Filter records')} icon={<ListFilter />}
     footer={<>
       <output>{!invalid && summary}</output>
       <Button label={t('清除筛选', 'Clear filters')} variant="text" onClick={clear}

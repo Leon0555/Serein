@@ -113,8 +113,127 @@ await scenario('The narrow filter view keeps its clear action on screen', async 
   const fits = () => range.evaluate(el => [...el.children].every(field =>
     field.scrollWidth <= field.clientWidth + 1 && field.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1))
   eq(await fits(),true)
-  await page.getByRole('combobox',{name:'Start date'}).fill('2028-02-28')
-  await page.getByRole('combobox',{name:'End date'}).fill('2028-03-01')
+  const start=page.getByRole('combobox',{name:'Start date'})
+  const end=page.getByRole('combobox',{name:'End date'})
+  await start.fill('2028-09-30')
+  await start.press('Tab')
+  for(const date of ['2028-12-31','2028-09-28']){
+    await end.fill(date)
+    await end.press('Tab')
+    eq(await fits(),true)
+    eq(await b('Clear filters').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight-8),true)
+    for(const field of [start,end])eq(await field.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+  }
+  eq(await end.evaluate(el=>el.getAttribute('aria-describedby')?.split(' ').some(id=>
+    document.getElementById(id)?.textContent?.includes('End date must be on or after start date'))),true)
+})
+
+await scenario('Preset focus · follow the neighbor, empty action and restored preset', async ({b,nav,modal})=>{
+  for(const name of ['秋月','春风','初夏']){
+    await b('保存预设').click()
+    await modal.getByRole('textbox').fill(name)
+    await b('保存').click()
+    await modal.waitFor({state:'hidden'})
+  }
+  await nav('我的预设')
+  const act=async(action,target)=>{
+    await b(action).press('Enter')
+    await until(()=>b(target).evaluate(el=>el===document.activeElement),'focus on '+target)
+  }
+  await act('删除预设 春风','应用预设 秋月')
+  await act('删除预设 秋月','应用预设 初夏')
+  await act('删除预设 初夏','保存当前预设')
+  await act('撤销','应用预设 初夏')
+  await act('撤销','应用预设 秋月')
+  await act('撤销','应用预设 春风')
+})
+
+await scenario('Retry focus · progress stays in the export task before the next Tab',async({nav,pick,b,page})=>{
+  await nav('组件库')
+  await pick('进度反馈')
+  await pick('失败')
+  await b('重试').press('Enter')
+  const task=page.getByRole('region',{name:'导出文稿'})
+  eq(await task.evaluate(el=>el===document.activeElement),true)
   await page.keyboard.press('Tab')
-  eq(await fits(),true)
+  eq(await page.getByRole('radio',{name:'导出中'}).evaluate(el=>el===document.activeElement),true)
+})
+
+await scenario('Retry focus · recovery never takes focus back from a new task',async({nav,pick,b,page,text})=>{
+  await nav('组件库')
+  await pick('页面状态')
+  const select=page.getByRole('combobox',{name:'页面状态'})
+  const card=page.locator('.state-card')
+  const focused=locator=>locator.evaluate(el=>el===document.activeElement)
+  for(const [state,action] of [['首次使用','新建文件夹'],['错误','重试'],['离线','重新连接'],['已禁用','开启同步']]){
+    await select.click()
+    await page.getByRole('option',{name:state,exact:true}).click()
+    await b(action).press('Enter')
+    eq(await focused(card),true)
+    if(state==='离线'){
+      await page.keyboard.press('Tab')
+      eq(await focused(select),true)
+    }
+    await text('我的文稿').waitFor()
+    eq(await focused(state==='离线'?select:card),true)
+  }
+})
+
+await scenario('Preset recovery · closing a notice or waiting it out keeps the stack for this session', async ({nav,b,page,modal},restart) => {
+  async function save(name) {
+    await b('保存预设').click()
+    await modal.getByRole('textbox').fill(name)
+    await b('保存').click()
+    await modal.waitFor({state:'hidden'})
+  }
+  const saveInk=()=>b('保存预设').evaluate(el=>getComputedStyle(el).color)
+  const primary=await saveInk()
+  await save('雾灯')
+  await save('海面')
+  await save('山居')
+  await nav('我的预设')
+  eq(await saveInk(),primary)
+  await b('删除预设 海面').press('Enter')
+  await b('删除预设 雾灯').press('Enter')
+  await b('关闭提示').press('Enter')
+  const restore=b('撤销删除')
+  await restore.waitFor()
+  await until(()=>restore.evaluate(el=>document.activeElement===el),'keep the undo entry reachable after a keyboard dismissal')
+  eq(await b('撤销').count(),0)
+  eq(await saveInk(),primary)
+  await nav('工作台')
+  await save('雾灯')
+  await nav('我的预设')
+  await restore.press('Enter')
+  await b('应用预设 雾灯 2').waitFor()
+  await restore.press('Enter')
+  await b('应用预设 海面').waitFor()
+  eq(await page.getByRole('article').getByRole('button',{name:/^应用预设/}).evaluateAll(
+    buttons=>buttons.map(el=>el.getAttribute('aria-label')).join('|')),
+    '应用预设 雾灯|应用预设 山居|应用预设 海面|应用预设 雾灯 2')
+  eq(await restore.count(),0)
+  eq(await saveInk(),primary)
+  // An earlier removal becomes the next recovery target, not a new deletion.
+  await b('删除预设 山居').press('Enter')
+  await b('删除预设 海面').press('Enter')
+  await b('撤销').press('Enter')
+  await b('应用预设 海面').waitFor()
+  eq(await page.getByText('还可恢复「山居」',{exact:true}).count(),1)
+  await b('撤销').press('Enter')
+  await b('应用预设 山居').waitFor()
+  eq(await b('撤销').count(),0)
+  await b('删除预设 海面').press('Enter')
+  await page.mouse.move(140,100)
+  await b('撤销').waitFor({state:'hidden',timeout:9000})
+  await restore.waitFor()
+  await restore.press('Enter')
+  await b('应用预设 海面').waitFor()
+  await b('删除预设 山居').press('Enter')
+  await b('关闭提示').click()
+  await restore.waitFor()
+  const fresh=await restart()
+  await fresh.nav('我的预设')
+  await fresh.b('应用预设 海面').waitFor()
+  eq(await fresh.b('撤销删除').count(),0)
+  eq(await fresh.b('应用预设 山居').count(),0)
 })

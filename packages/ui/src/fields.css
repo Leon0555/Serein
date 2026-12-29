@@ -1,3 +1,12 @@
 .astryx-form-layout,.astryx-form-layout>*,.astryx-input-group{min-width:0}
 .astryx-form-layout[data-direction="vertical"]{gap:calc(var(--scale-pad) * .7)}
 .astryx-input-group>.astryx-input-group-text{font-size:var(--caption-size,13px);color:var(--muted)}
+
+/* Text entry already has a caret and an accent border. Keep Astryx's warning,
+   error and system high-contrast focus indicators independent of this rule. */
+@media (forced-colors:none) {
+  :is(.astryx-text-input,.astryx-text-area,.astryx-number-input,.astryx-date-input,
+      .astryx-time-input,.astryx-input-group):not([data-status]):focus-within {
+    box-shadow:none;
+  }
+}

@@ -392,6 +392,30 @@ fn assets_footer_keeps_total_and_page_buttons_aligned() {
 }
 
 #[test]
+fn accessible_asset_toggles_preserve_other_files_and_remove_only_checked_items() {
+    let mut s = open();
+    for (target, expected, count) in [
+        ("角标.png", false, "已选 1 项"),
+        ("落霞.svg", true, "已选 2 项"),
+        ("落霞.svg", false, "已选 1 项"),
+    ] {
+        s.click(target);
+        assert!(
+            s.selected("角标.png"),
+            "toggling {target} lost the first file"
+        );
+        assert_eq!(s.selected("落霞.svg"), expected);
+        assert!(!s.selected("旧字标.svg"));
+        assert!(shows(&mut s, count));
+    }
+    s.click("移出素材库");
+    assert!(shows(&mut s, "共 6 项"));
+    assert!(!shows(&mut s, "角标.png") && shows(&mut s, "落霞.svg"));
+    s.click("撤销移出");
+    assert!(shows(&mut s, "共 7 项") && shows(&mut s, "角标.png"));
+}
+
+#[test]
 fn page_selection_targets_and_cancel_are_observable() {
     let mut s = open();
     s.click("角标.png");
@@ -524,7 +548,7 @@ fn rename_validates_ime_and_restores_focus() {
             .iter()
             .any(|(id, n)| *id == tree.focus && n.label() == Some("角标.png"))
     );
-    s.click("角标.png");
+    assert!(s.selected("角标.png"));
     s.click("重命名");
     s.replace("新文件名", "新");
     s.paint(vec![Event::Ime(egui::ImeEvent::Preedit {
@@ -670,4 +694,129 @@ fn pointer_target_survives_rename_resort() {
     assert!(s.selected("托盘.png"));
     assert!(!s.selected("旧字标.svg"));
     assert!(!shows(&mut s, "新文件名"));
+}
+
+#[test]
+fn removal_focus_tracks_the_visual_slot_including_empty_results() {
+    let mut s = open();
+    let focused = |s: &mut Screen, label: &str| {
+        s.tree();
+        let tree = s.tree();
+        assert!(
+            tree.nodes
+                .iter()
+                .any(|(id, node)| *id == tree.focus && node.label() == Some(label)),
+            "expected focus on {label}"
+        );
+    };
+    let remove = |s: &mut Screen, name: &str, next: &str| {
+        s.focus_on(name);
+        key_press(s, Key::Space);
+        s.click("移出素材库");
+        focused(s, next);
+        s.click("撤销移出");
+        focused(s, name);
+    };
+    remove(&mut s, "角标.png", "旧字标.svg");
+    remove(&mut s, "旧字标.svg", "落霞.svg");
+    s.click("第 3 页");
+    remove(&mut s, "说明.txt", "托盘.png");
+    s.replace("更新不早于", "17:00");
+    key_press(&mut s, Key::Enter);
+    assert!(shows(&mut s, "共 1 项"));
+    remove(&mut s, "说明.txt", "撤销移出");
+}
+
+#[test]
+fn undo_history_reserves_names_and_preserves_later_edits() {
+    let mut s = open();
+    for label in ["角标.png", "旧字标.svg"] {
+        s.focus_on(label);
+        key_press(&mut s, Key::Space);
+        s.click("移出素材库");
+        s.tree();
+    }
+    assert!(shows(&mut s, "共 5 项"));
+    s.focus_on("落霞.svg");
+    key_press(&mut s, Key::F2);
+    s.replace("新文件名", "角标.png");
+    key_press(&mut s, Key::Enter);
+    assert!(shows(&mut s, "此目录已有同名文件"));
+    s.replace("新文件名", "晨光.svg");
+    key_press(&mut s, Key::Enter);
+    key_press(&mut s, Key::Escape);
+    s.click("撤销移出");
+    assert!(shows(&mut s, "共 6 项"));
+    assert!(shows(&mut s, "还可恢复「角标.png」"));
+    assert!(shows(&mut s, "旧字标.svg"));
+    assert!(!shows(&mut s, "角标.png"));
+    s.click("撤销移出");
+    assert!(shows(&mut s, "共 7 项"));
+    assert!(shows(&mut s, "角标.png") && shows(&mut s, "晨光.svg"));
+    assert!(!shows(&mut s, "撤销移出"));
+}
+
+#[test]
+fn undo_other_brand_names_the_destination_and_keeps_the_current_folder() {
+    let mut s = open();
+    s.click("角标.png");
+    s.click("移出素材库");
+    s.click("归档");
+    for key in [Key::ArrowRight, Key::ArrowRight, Key::Enter] {
+        key_press(&mut s, key);
+    }
+    assert!(shows(&mut s, "旧版标识.svg"));
+    assert!(shows(&mut s, "恢复至 Serein / 品牌"));
+    s.click("撤销移出");
+    assert!(shows(&mut s, "已恢复至 Serein / 品牌"));
+    assert!(shows(&mut s, "旧版标识.svg"));
+    assert!(!shows(&mut s, "角标.png"));
+    let tree = s.tree();
+    assert!(
+        tree.nodes
+            .iter()
+            .any(|(id, n)| *id == tree.focus && n.label() == Some("更多操作"))
+    );
+    // The tree contains two identically labelled Brand rows. Navigate from
+    // the adjacent Icons node to address the original folder unambiguously.
+    s.click("图标");
+    assert!(shows(&mut s, "文件夹.svg"));
+    assert!(!shows(&mut s, "已恢复至 Serein / 品牌"));
+    key_press(&mut s, Key::ArrowUp);
+    key_press(&mut s, Key::Enter);
+    assert!(shows(&mut s, "角标.png"));
+}
+
+#[test]
+fn undo_honors_a_filter_applied_after_removal() {
+    let mut s = open();
+    for file in ["角标.png", "落霞.svg"] {
+        s.focus_on(file);
+        key_press(&mut s, Key::Space);
+    }
+    s.click("移出素材库");
+    assert!(shows(&mut s, "共 5 项"));
+    s.replace("更新不早于", "09:30");
+    key_press(&mut s, Key::Enter);
+    s.click("撤销移出");
+    assert!(shows(&mut s, "共 5 项"));
+    assert!(!shows(&mut s, "角标.png"));
+    let tree = s.tree();
+    assert!(
+        tree.nodes
+            .iter()
+            .any(|(id, n)| *id == tree.focus && n.label() == Some("落霞.svg"))
+    );
+    s.click("清除筛选");
+    assert!(shows(&mut s, "共 7 项"));
+    s.focus_on("角标.png");
+    key_press(&mut s, Key::Space);
+    s.click("移出素材库");
+    s.replace("更新不早于", "23:59");
+    key_press(&mut s, Key::Enter);
+    s.click("撤销移出");
+    assert!(shows(&mut s, "已恢复，不符合当前筛选"));
+    assert!(!shows(&mut s, "角标.png"));
+    s.click("清除筛选");
+    assert!(shows(&mut s, "共 7 项"));
 }

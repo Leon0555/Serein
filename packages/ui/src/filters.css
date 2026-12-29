@@ -1,3 +1,7 @@
 .astryx-form-layout.sr-date-range {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));align-items:start;
+  /* Reserve the localized date, calendar and clear action before sharing a row. */
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(184px,12rem,45%)),1fr));
+  align-items:start;
 }
+.sr-date-range>.astryx-field-status{grid-column:1/-1}

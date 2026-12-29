@@ -51,7 +51,7 @@ export default function RecordSettings() {
         <Switch label={t('限时保留', 'Limit retention')} labelPosition="start" labelSpacing="spread"
           value={limited} onChange={limit} />
         <NumberInput ref={daysInput} label={t('保留时长', 'Retention')} units={unit}
-          value={days} onChange={value => {keep(value); edited()}} hasClear isIntegerOnly isDisabled={!limited}
+          value={days} onChange={value => {keep(value); edited()}} hasClear statusVariant="detached" isIntegerOnly isDisabled={!limited}
           onEntryErrorChange={error => reject(!!error)}
           status={badDays && (checked || rejected)
             ? {type:'error', message:t('请输入 1 至 365 的整数', 'Enter a whole number from 1 to 365')} : undefined} />

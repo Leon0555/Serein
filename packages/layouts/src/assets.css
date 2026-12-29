@@ -48,7 +48,8 @@
 .sr-file-actions{display:flex;align-items:center;gap:4px;background:var(--panel);height:42px;padding-inline:10px 6px;border-radius:var(--radius-control);font-size:var(--caption-size,12px)}
 .sr-file-actions .sr-library-caption{flex:1;min-width:0;padding:0 6px 0 2px;grid-template-columns:minmax(0,1fr) 80px 78px;white-space:nowrap}
 .sr-count{flex:1;font-weight:600;color:var(--accent);white-space:nowrap}
-.sr-hidden-count{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+/* The results already show the correction. Keep the field's own description accessible. */
+.sr-asset-filters .sr-clock .astryx-field-status,.sr-hidden-count{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @container asset-files (width < 370px){
   .sr-file-button,.sr-file-actions .sr-library-caption{grid-template-columns:minmax(0,1fr) 82px;gap:8px}
   .sr-file-button>span:nth-child(2){display:none}
@@ -73,3 +74,6 @@
   .sr-file-actions{gap:0;padding-inline:4px}
   .sr-file-actions .sr-count{font-size:11px;white-space:normal}
 }
+
+.sr-file-actions .sr-removal,.sr-asset-summary{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-asset-summary{flex:1 1 0}

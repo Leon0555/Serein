@@ -42,6 +42,71 @@ test('asset library is an optional layout with the same data in all four hosts',
   }
 })
 
+test('task lookup distinguishes an alias, a related local action and a workbench instruction',()=>{
+  for (const target of targets) {
+    const lookup=term=>JSON.parse(run('components',term,'--target',target,'--json'))
+    const upload=lookup('文件上传')
+    assert.deepEqual(upload.items.map(i=>i.id),['file'])
+    assert.equal(upload.match,'related')
+    assert.match(upload.note,/本地.*上传.*应用/)
+    assert.match(run('components','上传文件','--target',target),/本地.*上传.*应用/)
+    const undo=lookup('撤销删除')
+    assert.equal(undo.match,'exact')
+    assert.deepEqual(undo.items.map(i=>i.id),['undo'])
+    const copy=lookup('复制代码')
+    assert.equal(copy.match,'guide')
+    assert.deepEqual(copy.items,[])
+    assert.match(copy.note,/Atelier.*复制代码/)
+    assert.equal(lookup('树形表格').match,'none')
+  }
+})
+
+test('basic controls resolve to a copyable example for the chosen renderer',()=>{
+  for (const [name,react,native] of [
+    ['按钮','Button','button'],
+    ['输入框','TextInput','Field'],
+    ['搜索框','TextInput','Field'],
+    ['可搜索选择器','Selector','Selector'],
+    ['单选组','RadioList','radios'],
+    ['重试','Banner','status_panel'],
+  ]) {
+    for (const target of ['desktop','native']) {
+      const result=JSON.parse(run('components',name,'--target',target,'--json'))
+      assert.equal(result.match,'exact',name)
+      assert.deepEqual(result.items.map(i=>i.symbol),[target==='native'?native:react],name)
+      const [item]=result.items
+      assert.equal(item.componentStatus,'available')
+      assert.equal(item.exampleStatus,'available')
+      const sample=readFileSync(join(kit,item.example),'utf8')
+      assert.ok(sample.includes(item.symbol))
+      if (name==='重试') assert.match(sample,/重试/)
+      if (name==='搜索框') assert.match(sample,/搜索记录/)
+    }
+  }
+})
+
+test('broad tasks offer bounded choices without replacing precise commands',()=>{
+  for (const target of ['react','native']) {
+    const lookup=term=>JSON.parse(run('components',term,'--target',target,'--json'))
+    for (const [term,ids,hint] of [
+      ['选择',['selector','multi','selection'],/单选.*多选.*文件/],
+      ['删除',['confirm','undo'],/不会.*删除/],
+      ['对话框',['confirm'],target==='native'?/dialog/:/Modal/],
+      ['搜索选择',['selector','multi'],/单选.*多选/],
+      ['筛选',['search','selector','dates'],/关键词.*分类.*日期/],
+      ['分组选择',['radio','multi'],/单选.*多选/],
+    ]) {
+      const result=lookup(term)
+      assert.equal(result.match,'related',term)
+      assert.deepEqual(result.items.map(i=>i.id),ids,term)
+      assert.match(result.note,hint,term)
+    }
+    assert.deepEqual(lookup('  多选  ').items.map(i=>i.id),['multi'])
+    assert.deepEqual(lookup('清除筛选').items.map(i=>i.id),['commands'])
+    assert.deepEqual(lookup(' Searchable Select ').items.map(i=>i.id),['selector'])
+  }
+})
+
 test('offline component lookup prefers the project pin, pairs the correct renderer and never writes',()=>{
   for (const target of targets) {
     const app=join(scratch,'lookup-'+target)
@@ -52,12 +117,14 @@ test('offline component lookup prefers the project pin, pairs the correct render
     assert.equal(result.version,target==='native'?build.nativeVersion:build.version)
     assert.equal(result.source,'project')
     const native=target==='native'
-    assert.deepEqual(result.items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands','selection','context','toolbar','rename','reorder','grid','drawer','dates','confirm','undo','file'])
+    assert.deepEqual(result.items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands','selection','context','toolbar','rename','reorder','grid','drawer','dates','confirm','undo','file','button','input','search','selector','radio','retry'])
     for(const item of result.items) {
       assert.equal(item.package,native?'serein-native':['commands','selection','context','toolbar','rename','reorder'].includes(item.id)?'@serein/layouts':'@serein/ui')
       assert.equal(item.componentStatus,'available')
       assert.equal(item.exampleStatus,'available')
       assert.equal(item.exampleVersion,result.version)
+      assert.ok(item.verified.includes('2.2.0'))
+      assert.equal(item.verified.length,new Set(item.verified).size)
       assert.ok(item.example.endsWith(native?'.rs':'.tsx'))
       assert.ok(readFileSync(join(kit,item.example),'utf8').includes(item.symbol))
       assert.ok(item.keyboard && item.state && item.behavior && item.usage)
@@ -73,7 +140,7 @@ test('offline component lookup prefers the project pin, pairs the correct render
     for(const [term,id] of [['批量操作','toolbar'],['全选本页','selection'],['右键菜单','context'],['F2','rename'],['上移','reorder']]){
       const hits=JSON.parse(run('components',term,'--project',app,'--json')).items
       assert.deepEqual(hits.map(item=>item.id),[id])
-      assert.deepEqual(hits[0].verified,[result.version])
+      assert.deepEqual(hits[0].verified,[...new Set(['2.2.0',result.version])])
     }
     assert.equal(snapshot(app),before)
   }

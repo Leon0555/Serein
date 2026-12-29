@@ -17,6 +17,8 @@ pub struct PageSelection {
     page: Vec<(String, String)>,
     selected: Vec<String>,
     anchor: Option<usize>,
+    pub(super) removed_slot: Option<usize>,
+    pub(super) focus_more: bool,
     pub editor: Option<super::AssetEdits>,
 }
 impl PageSelection {
@@ -98,7 +100,7 @@ impl PageSelection {
                     label: "撤销移出",
                     icon: Icon::Undo,
                     action: SelectionAction::Undo,
-                    enabled: !editor.undo.is_empty(),
+                    enabled: !editor.history.is_empty(),
                 },
             ]);
             if editor.draft.is_some() {
@@ -125,6 +127,10 @@ impl PageSelection {
             }
             SelectionAction::Remove => {
                 if let Some(editor) = &mut self.editor {
+                    self.removed_slot = self
+                        .page
+                        .iter()
+                        .position(|(id, _)| self.selected.contains(id));
                     editor.remove(&self.selected);
                     self.clear()
                 }
@@ -210,10 +216,14 @@ impl PageSelection {
         if context || ((r.clicked() || space) && !repeat && !egui::Popup::is_any_open(ui.ctx())) {
             r.request_focus();
             if !context || !self.selected.iter().any(|id| id == key) {
+                // Windows TogglePattern sends Click to the checkbox. It acts on that
+                // file alone, even when a range modifier is held elsewhere.
+                let toggle = ui
+                    .input(|i| i.has_accesskit_action_request(id, egui::accesskit::Action::Click));
                 self.select(
                     key,
-                    !context && (mods.command || space),
-                    !context && mods.shift,
+                    !context && (toggle || mods.command || space),
+                    !context && !toggle && mods.shift,
                 );
             }
             ui.ctx().request_repaint();
@@ -308,15 +318,21 @@ pub fn selection_toolbar(ui: &mut Ui, a: Appearance, rect: egui::Rect, s: &mut P
                     super::icon_button(ui, a, "更多操作", Icon::More)
                 })
                 .inner;
+            if std::mem::take(&mut s.focus_more) {
+                more.request_focus();
+            }
             if let Some(action) = action_menu(ui, a, &more, MenuTrigger::Click, &items) {
                 s.perform(ui.ctx(), action);
             }
             if let Some(e) = &s.editor
                 && s.selected.is_empty()
                 && !e.dismissed
-                && !e.undo.is_empty()
+                && let Some(batch) = e.history.last()
             {
-                let n = e.undo.len();
+                let summary = e
+                    .undo_hint
+                    .clone()
+                    .unwrap_or_else(|| format!("已移出 {} 项", batch.len()));
                 if super::icon_button(ui, a, "收起提示", Icon::Close).clicked() {
                     if let Some(e) = &mut s.editor {
                         e.dismissed = true;
@@ -324,13 +340,19 @@ pub fn selection_toolbar(ui: &mut Ui, a: Appearance, rect: egui::Rect, s: &mut P
                     more.request_focus();
                 }
                 let undo = super::button(ui, a, "撤销移出", super::Button::Quiet, Some(Icon::Undo));
+                if s.page.is_empty() && s.removed_slot.take().is_some() {
+                    undo.request_focus();
+                }
                 super::focus_ring(ui, a, &undo);
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     ui.add_space(6.);
-                    ui.label(
-                        egui::RichText::new(format!("已移出 {n} 项"))
-                            .size(a.caption as f32)
-                            .color(color(a.muted)),
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(summary)
+                                .size(a.caption as f32)
+                                .color(color(a.muted)),
+                        )
+                        .truncate(),
                     );
                 });
                 if undo.clicked() {

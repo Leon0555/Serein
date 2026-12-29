@@ -9,12 +9,12 @@ import { useItems, Workspace as AssetExample } from './assets-example'
 const MonitorExample=lazy(()=>import('./monitor').then(m=>({default:m.MonitorExample})))
 
 type Layout='side'|'split'|'conversation'|'monitor'|'small'|'assets'
-export function useExamples(notify:Notice){
+export function useExamples(notify:Notice,withdraw:(owner:object)=>void){
   const [active,pick]=useState<Layout>('split')
   const [showCode,openCode]=useState(false)
-  const routes=useRoutes(notify)
+  const routes=useRoutes(notify,withdraw)
   const assets=useItems()
-  return {active,pick,routes,showCode,openCode,assets,notify,canLeave:routes.canLeave}
+  return {active,pick,routes,showCode,openCode,assets,canLeave:routes.canLeave}
 }
 export function Examples({model}:{model:ReturnType<typeof useExamples>}){
   const {t}=useSerein()
@@ -28,7 +28,7 @@ export function Examples({model}:{model:ReturnType<typeof useExamples>}){
         onChange={v=>{if(canLeave())pick(v)}}/></div>
       {active==='assets'&&<Button icon={<Code2/>} label={t('使用示例','Examples')} onClick={()=>openCode(true)} variant="ghost"/>}
     </div>
-    {showCode&&<Suspense fallback={null}><AssetGuide notify={model.notify} close={()=>openCode(false)}/></Suspense>}
+    {showCode&&<Suspense fallback={null}><AssetGuide close={()=>openCode(false)}/></Suspense>}
     <div key={active} className="sr-enter example-area">
       {active==='assets'?<Suspense fallback={loading}><AssetExample records={model.assets}/></Suspense>:active==='split'?<Routes model={model.routes}/>:active==='side'?<Files/>:active==='monitor'?
         <Suspense fallback={<StatusPanel status="loading" title={t('正在载入记录','Loading events')}/>}><MonitorExample/></Suspense>:

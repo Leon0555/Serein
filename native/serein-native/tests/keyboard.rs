@@ -183,3 +183,57 @@ fn multiselect_skips_locked_options_and_preserves_them_when_cleared() {
     };
     assert_eq!(frame(vec![Event::AccessKitActionRequest(clear)]).0, [1]);
 }
+
+#[test]
+fn reorder_focus_is_not_painted_over_by_the_next_row() {
+    let ctx = egui::Context::default();
+    let a = Preferences::default().resolve(false, true);
+    let mut items = ["封面", "正文", "附录"].map(|name| (name.to_owned(), name.to_owned()));
+    let mut draw = |events: Vec<Event>| {
+        ctx.run_ui(
+            egui::RawInput {
+                events,
+                ..Default::default()
+            },
+            |root| {
+                ui::settings_card(root, a, |root| {
+                    ui::reorder_list(root, a, &mut items);
+                });
+            },
+        )
+        .shapes
+    };
+    draw(vec![]);
+    draw(vec![Event::Key {
+        key: Key::Tab,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    }]);
+    let frame = draw(vec![]);
+    let (index, edge) = frame
+        .iter()
+        .enumerate()
+        .find_map(|(i, item)| {
+            if let egui::Shape::Rect(rect) = &item.shape
+                && rect.stroke.color == ui::color(a.accent)
+                && rect.stroke.width > 0.0
+            {
+                return Some((i, rect.rect.center_bottom()));
+            }
+            None
+        })
+        .expect("the first row needs a visible focus indicator");
+    for item in &frame[index + 1..] {
+        if let egui::Shape::Rect(rect) = &item.shape
+            && rect.fill.a() == 255
+            && item.clip_rect.contains(edge)
+        {
+            assert!(
+                !rect.rect.contains(edge),
+                "a later row covers the lower focus edge"
+            );
+        }
+    }
+}

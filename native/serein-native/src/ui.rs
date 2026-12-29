@@ -1,8 +1,8 @@
 //! Shared desktop presentation. All application state and actions stay with the caller.
 mod assets;
-mod selection;
 mod editing;
-pub use editing::{AssetEdits,InlineRename,reorder_list};
+mod selection;
+pub use editing::{AssetEdits, InlineRename, reorder_list};
 pub use selection::{PageSelection, SelectionAction, selection_toolbar};
 mod tree;
 pub use assets::{AssetAction, AssetEntry, AssetFilters, AssetLibrary};
@@ -325,6 +325,17 @@ pub fn button(
     kind: Button,
     icon: Option<Icon>,
 ) -> Response {
+    draw_button(ui, a, label, kind, icon, false)
+}
+
+fn draw_button(
+    ui: &mut Ui,
+    a: Appearance,
+    label: &str,
+    kind: Button,
+    icon: Option<Icon>,
+    busy: bool,
+) -> Response {
     let primary = matches!(kind, Button::Primary | Button::Danger);
     let accent = color(if kind == Button::Danger {
         a.negative
@@ -334,7 +345,7 @@ pub fn button(
     let font = FontId::proportional(a.body as f32);
     let text = ui
         .painter()
-        .layout_no_wrap(label.to_owned(), font, Color32::PLACEHOLDER);
+        .layout_no_wrap(label.to_owned(), font.clone(), Color32::PLACEHOLDER);
     let lead = if icon.is_some() { 22.0 } else { 0.0 };
     let width = if kind == Button::Text {
         text.size().x + lead + 12.
@@ -374,6 +385,32 @@ pub fn button(
             radius,
             color(a.fill).lerp_to_gamma(color(a.ink), 0.05 * (state.hot + state.down)),
         );
+    }
+    if busy {
+        // Measure the action, not the temporary caption. Short actions keep
+        // their width and fall back to the ring with an accessible status.
+        let caption = p.layout_no_wrap("处理中".into(), font, Color32::PLACEHOLDER);
+        let fits = caption.size().x + 34. <= rect.width();
+        let offset = if fits {
+            (caption.size().x + 7.) * 0.5
+        } else {
+            0.
+        };
+        let center = rect.center() - vec2(offset, 0.);
+        feedback::paint_spinner(ui, a, center, 6., ink.gamma_multiply(0.28), ink);
+        if fits {
+            p.galley_with_override_text_color(
+                center + vec2(13., -caption.size().y * 0.5),
+                caption,
+                ink,
+            );
+        }
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            node.set_label(format!("{label}，处理中"));
+            node.set_busy();
+            node.set_disabled();
+        });
+        return response;
     }
     let start = rect.center() - vec2((text.size().x + lead) * 0.5, 0.0);
     if let Some(icon) = icon {

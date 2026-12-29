@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Button, Modal, Row, Switch, TextInput } from '@serein/ui'
 import { edges, type Design, type Edge } from '@serein/tokens'
 import type { WindowMetrics } from '@serein/electron/bridge'
@@ -52,11 +52,24 @@ export function Presets({items,open,apply,remove}:{
   items:Preset[];open:()=>void;apply:(p:Preset)=>void;remove:(p:Preset)=>void
 }){
   const {theme,modes,densities,t}=useNames()
+  const previous=useRef(items)
+  const list=useRef<HTMLDivElement>(null)
+  const empty=useRef<HTMLButtonElement>(null)
+  useLayoutEffect(()=>{
+    const before=previous.current
+    previous.current=items
+    // Only repair lost focus. A user who has moved elsewhere keeps their place.
+    const active=document.activeElement
+    if(before.length===items.length || (active!==document.body && !active?.matches(':disabled')))return
+    if(!items.length){empty.current?.focus();return}
+    const index=items.findIndex((p,i)=>p!==before[i])
+    list.current?.querySelectorAll<HTMLButtonElement>('button.load')[index<0?items.length-1:index]?.focus()
+  },[items])
   if(!items.length) return <div className="empty surface">
     <Bookmark size={34}/><h2>{t('还没有预设',"No presets yet")}</h2><p>{t('保存当前外观，随时切换回来。',"Save this appearance to use it again.")}</p>
-    <Button label={t('保存当前预设',"Save current appearance")} variant="primary" onClick={open} icon={<BookmarkPlus/>}/>
+    <Button ref={empty} label={t('保存当前预设',"Save current appearance")} variant="primary" onClick={open} icon={<BookmarkPlus/>}/>
   </div>
-  return <div className="saved-grid">{items.map(p=><article key={p.name} className="saved surface">
+  return <div ref={list} className="saved-grid">{items.map(p=><article key={p.name} className="saved surface">
     <button className="load" onClick={()=>apply(p)} aria-label={t('应用预设 ',"Apply preset ")+p.name}>
       <Cover design={p.design}/>
       <span className="saved-title">{p.name}</span>

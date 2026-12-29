@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
-import { useLayoutEffect, useState } from 'react'
+import { useId, useLayoutEffect, useState } from 'react'
+import { FieldStatus } from '@astryxdesign/core/Field'
 import { DateInput, type DateInputProps } from '@astryxdesign/core/DateInput'
 import { FormLayout } from './fields'
 import { useSerein } from './provider'
@@ -22,15 +23,18 @@ export function DateRangeField({value, onChange, onInvalidChange, isDisabled}: D
   const [badStart, rejectStart] = useState(false)
   const [badEnd, rejectEnd] = useState(false)
   const {start, end} = value
+  const rangeError = useId()
   const reversed = !!start && !!end && start > end && !badStart && !badEnd
   const invalid = badStart || badEnd || reversed
   useLayoutEffect(() => { onInvalidChange?.(invalid) }, [invalid, onInvalidChange])
 
   return <FormLayout className="sr-date-range" role="group" aria-label={t('日期范围', 'Date range')}>
-    <DateInput controlStyle={{minWidth:0}} label={t('开始日期', 'Start date')} value={start} hasClear isDisabled={isDisabled}
+    <DateInput statusVariant="detached" controlStyle={{minWidth:0}} label={t('开始日期', 'Start date')} value={start} hasClear isDisabled={isDisabled}
       onChange={next => onChange({start:next, end})} onEntryErrorChange={error => rejectStart(!!error)} />
-    <DateInput controlStyle={{minWidth:0}} label={t('结束日期', 'End date')} value={end} hasClear isDisabled={isDisabled}
+    <DateInput statusVariant="detached" controlStyle={{minWidth:0}} label={t('结束日期', 'End date')} value={end} hasClear isDisabled={isDisabled}
       onChange={next => onChange({start, end:next})} onEntryErrorChange={error => rejectEnd(!!error)}
-      status={reversed ? {type:'error', message:t('结束日期不能早于开始日期', 'End date must be on or after start date')} : undefined} />
+      status={reversed ? {type:'error'} : undefined} aria-describedby={reversed ? rangeError : undefined} />
+    {reversed && <FieldStatus id={rangeError} type="error" variant="detached"
+      message={t('结束日期不能早于开始日期', 'End date must be on or after start date')} />}
   </FormLayout>
 }

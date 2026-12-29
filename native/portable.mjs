@@ -90,9 +90,11 @@ if (!process.argv.includes('--check')) {
   assert.equal(Resource.VersionInfo.fromEntries(check)[0].getStringValues({lang,codepage:1200}).ProductVersion,entry.version)
   writeFileSync(join(output,name),built)
   for (const file of ['LICENSE.md','TRADEMARKS.md']) copyFileSync(resolve(workspace,'..',file), join(output,file))
-  // Include the standalone records demo when the independent Cargo check built it.
-  const records = join(workspace, '../.cache/cargo-apps/Records.exe')
-  if (existsSync(records)) copyFileSync(records, join(output, 'Records.exe'))
+  // Include demos built by the independent Cargo check.
+  for (const demo of ['Records.exe', 'Basics.exe']) {
+    const file = join(workspace, '../.cache/cargo-apps', demo)
+    if (existsSync(file)) copyFileSync(file, join(output, demo))
+  }
   const guide = readFileSync(join(project, 'README.md'), 'utf8')
   writeFileSync(join(output, 'README.md'), guide.replace('**Windows 11 x64**', '**Windows 11 x64**　／　'+entry.version))
   writeFileSync(join(output, 'THIRD-PARTY.txt'), notices)

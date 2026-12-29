@@ -20,7 +20,7 @@ function createDesktop({name,appId,html,icon,trayIcons,size='standard',features=
   const entry=pathToFileURL(html).href
   const enabled={
     settings:!!features.settings,commands:!!features.commands,preview:!!features.preview,
-    tray:!!features.tray&&windows&&!!trayIcons,export:formats.length>0,
+    tray:!!features.tray&&windows&&!!trayIcons,export:formats.length>0,recovery:!!features.recovery,
   }
   const flags=Object.keys(enabled).filter(k=>enabled[k]).join(',')
   const styles=new WeakMap()
@@ -171,6 +171,21 @@ function createDesktop({name,appId,html,icon,trayIcons,size='standard',features=
       closeAction=value
       remember(w)
       return closeAction
+    })
+  }
+  if(enabled.recovery){
+    // One opaque slot per app process. Never put recovery data into bounds,
+    // launch arguments or the preview. A replacement window may only read.
+    let snapshot=''
+    ipcMain.handle('serein:read-recovery',event=>{
+      const w=owner(event)
+      if(w!==win&&w!==pending)throw Error('Invalid recovery window')
+      return snapshot
+    })
+    ipcMain.handle('serein:write-recovery',(event,value)=>{
+      owner(event,true)
+      if(typeof value!=='string')throw Error('Invalid recovery data')
+      snapshot=value
     })
   }
   if(enabled.preview)ipcMain.handle('serein:preview',event=>{

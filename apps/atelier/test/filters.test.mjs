@@ -39,14 +39,33 @@ await scenario('Library · inclusive date filters withhold stale results until r
   eq(await rows.count(),2)
 })
 
-await scenario('Library · both date controls fit a settings card without horizontal overflow', async ({page,nav}) => {
+await scenario('Library · both dates stay fully readable in a valid or reversed range', async ({page,nav,proc}) => {
   await nav('组件库')
   await page.getByRole('tab',{name:'筛选记录',exact:true}).click()
   const dates = page.getByRole('group',{name:'日期范围'})
-  await dates.getByRole('combobox',{name:'开始日期'}).fill('2028-02-28')
-  await dates.getByRole('combobox',{name:'结束日期'}).fill('2028-02-29')
-  await page.keyboard.press('Tab')
-  eq(await dates.evaluate(group => group.scrollWidth <= group.clientWidth + 1),true)
+  const start = dates.getByRole('combobox',{name:'开始日期'})
+  const end = dates.getByRole('combobox',{name:'结束日期'})
+  await start.fill('2028-12-30')
+  for (const width of [990,1200,1560]) {
+    await proc.evaluate(({BrowserWindow},w)=>BrowserWindow.getAllWindows()[0].setSize(w,800),width)
+    for (const [date,invalid] of [['2028-12-31',false],['2028-12-11',true]]) {
+      await end.fill(date)
+      await end.press('Tab')
+      eq(await end.getAttribute('aria-invalid'),invalid?'true':null)
+      await page.evaluate(()=>document.fonts.ready.then(()=>true))
+      for (const field of [start,end]) {
+        const [visible,needed] = await field.evaluate(el=>[el.clientWidth,el.scrollWidth])
+        eq(visible+1>=needed,true,`${width}px · ${date} · ${visible}px available for ${needed}px`)
+      }
+      eq(await dates.evaluate(group => group.scrollWidth <= group.clientWidth + 1),true)
+      if(invalid){
+        const note=dates.getByText('结束日期不能早于开始日期',{exact:true})
+        const bounds=await dates.boundingBox(), error=await note.boundingBox(), last=await end.boundingBox()
+        eq(error.y>=last.y+last.height,true)
+        eq(error.x<bounds.x+bounds.width/2,true,'the correction belongs below the whole range')
+      }
+    }
+  }
 })
 
 await scenario('Library · category search handles no matches, keyboard selection, Escape and clearing', async ({page,nav}) => {
@@ -95,6 +114,9 @@ await scenario('Library · clearing all filters restores records even with an un
   await start.press('Tab')
   eq(await start.getAttribute('aria-invalid'),'true')
   await clear.press('Enter')
+  eq(await card.evaluate(el=>el===document.activeElement),true)
+  await page.keyboard.press('Tab')
+  eq(await card.evaluate(el=>el.contains(document.activeElement)),true)
   eq(await start.inputValue(),'')
   eq(await start.getAttribute('aria-invalid'),null)
   eq(await rows.count(),3)

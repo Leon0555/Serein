@@ -98,16 +98,42 @@ await scenario('Asset library · open, switch and copy the two indexed examples'
   const entry=b('使用示例')
   await entry.press('Enter')
   const code=modal.locator('pre')
+  const checkCopyVisible=async()=>{
+    const copy=modal.getByRole('button',{name:'复制代码'})
+    eq(await copy.evaluate(button=>{
+      const box=button.getBoundingClientRect()
+      return [box.top+3,box.bottom-3].every(y=>button.contains(document.elementFromPoint(box.left+box.width/2,y)))
+    }),true)
+  }
+  const checkSymbols=async()=>{
+    await checkCopyVisible()
+    const source=await code.textContent()
+    const symbols=await modal.locator('.asset-symbols code').allTextContents()
+    eq(symbols.filter(symbol=>!source.includes(symbol)).join(', '),'')
+  }
   await modal.getByText('目录树',{exact:true}).waitFor()
   await modal.getByText('面包屑',{exact:true}).waitFor()
   await modal.getByText('分页器',{exact:true}).waitFor()
   for (const item of ['可搜索多选','时间选择器','命令面板']) await modal.getByText(item,{exact:true}).waitFor()
   eq((await code.innerText()).includes('from \'@serein/ui\''),true)
+  await checkSymbols()
   await modal.getByText('Rust 原生',{exact:true}).click()
   eq((await code.innerText()).includes('use serein_native::'),true)
-  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.testCopy=text}})})
-  await modal.getByRole('button',{name:'复制代码'}).click()
+  await checkSymbols()
+  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{
+    if (!window.retryCopy) throw Error('clipboard denied')
+    window.testCopy=text
+  }}})})
+  const copy=modal.getByRole('button',{name:'复制代码'})
+  await copy.click()
+  await modal.getByText(/复制失败/).waitFor()
+  await page.evaluate(()=>{window.retryCopy=true})
+  await copy.press('Enter')
+  await modal.getByText('已复制代码').waitFor()
+  eq(await modal.getByText(/复制失败/).count(),0)
   eq(await page.evaluate(()=>window.testCopy),await code.textContent())
+  await modal.getByText('React',{exact:true}).click()
+  eq(await modal.getByText('已复制代码').count(),0)
   await page.keyboard.press('Escape')
   await modal.waitFor({state:'hidden'})
   eq(await entry.evaluate(n=>document.activeElement===n),true)
@@ -117,6 +143,7 @@ await scenario('Asset library · open, switch and copy the two indexed examples'
   eq(await modal.evaluate(n=>{const r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&n.scrollWidth<=n.clientWidth+1}),true)
   for (const name of ['React','Rust 原生']) {
     await modal.getByText(name,{exact:true}).click()
+    await checkCopyVisible()
     eq(await modal.locator('.asset-guide-top code').evaluate(n=>n.offsetHeight<24&&n.scrollWidth<=n.clientWidth+1),true)
   }
 })

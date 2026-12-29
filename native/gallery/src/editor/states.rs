@@ -12,8 +12,12 @@ impl Preview {
         use Status::*;
         let mut back = false;
         let now = ui.input(|i| i.time);
+        let mut finished = false;
+        let mut loading = None;
+        let mut ready = None;
         if let Some(start) = self.retry_at {
             if now - start >= 1.6 {
+                finished = true;
                 self.status = Ready;
                 self.retry_at = None;
             } else {
@@ -26,7 +30,7 @@ impl Preview {
             if compact {
                 ui.spacing_mut().item_spacing.x = 3.;
             }
-            for (state, label) in [
+            let choices = [
                 (First, "首次使用"),
                 (Loading, "加载中"),
                 (Ready, "正常"),
@@ -35,7 +39,10 @@ impl Preview {
                 (Error, "出错"),
                 (Offline, "离线"),
                 (Disabled, "已禁用"),
-            ] {
+            ];
+            let mut next = None;
+            let mut ids = choices.map(|_| Id::NULL);
+            for (i, (state, label)) in choices.into_iter().enumerate() {
                 let r = kit::button(
                     ui,
                     a,
@@ -47,15 +54,35 @@ impl Preview {
                     },
                     None,
                 );
+                if state == Loading {
+                    loading = Some(r.id);
+                }
+                if state == Ready {
+                    ready = Some(r.id);
+                    // Completing a retry must not pull focus back from another task.
+                    if finished && ui.memory(|m| m.focused() == loading) {
+                        r.request_focus();
+                    }
+                }
                 kit::focus_ring(ui, a, &r);
                 ui.ctx().accesskit_node_builder(r.id, |n| {
                     n.set_role(egui::accesskit::Role::RadioButton);
-                    n.set_selected(self.status == state);
+                    // Like segments(), radio items expose checked state to UI Automation.
+                    n.set_toggled((self.status == state).into());
                 });
+                ids[i] = r.id;
                 if r.clicked() {
-                    self.status = state;
-                    self.retry_at = None;
+                    next = Some(i);
                 }
+                if let Some(to) = kit::choice_key(ui, r.id, i, choices.len()) {
+                    next = Some(to);
+                }
+            }
+            if let Some(i) = next {
+                self.status = choices[i].0;
+                self.retry_at = None;
+                ui.memory_mut(|m| m.request_focus(ids[i]));
+                ui.ctx().request_repaint();
             }
         });
         ui.add_space(7.);
@@ -88,8 +115,16 @@ impl Preview {
                     Error | Offline => {
                         self.status = Loading;
                         self.retry_at = Some(now);
+                        if let Some(id) = loading {
+                            ui.memory_mut(|m| m.request_focus(id));
+                        }
                     }
-                    NoResults => self.status = Ready,
+                    NoResults => {
+                        self.status = Ready;
+                        if let Some(id) = ready {
+                            ui.memory_mut(|m| m.request_focus(id));
+                        }
+                    }
                     _ => back = true,
                 }
             }

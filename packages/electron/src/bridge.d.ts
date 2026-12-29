@@ -8,6 +8,8 @@ export type DesktopHost={
   closeAction?:CloseAction
   setTray?:(enabled:boolean)=>Promise<boolean>
   setCloseAction?:(next:CloseAction)=>Promise<CloseAction>
+  /** Optional, process-local memory for a main window that may be recreated. */
+  recovery?:{read:()=>Promise<string>;write:(value:string)=>Promise<void>}
   comparing:boolean
   edge:'native'|'16'|'18'|'20'
   style:(dark:boolean,edge:DesktopHost['edge'],language:string)=>Promise<WindowMetrics>

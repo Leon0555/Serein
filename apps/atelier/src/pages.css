@@ -33,6 +33,7 @@
 }
 .state-sample{min-height:292px}
 .state-card{width:min(100%,408px)}
+.state-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .state-card>.row{padding:0 20px}
 @media (prefers-reduced-motion:no-preference){
   :root:not([data-motion="off"]) .state-spinner{animation:state-turn 1.2s linear infinite}

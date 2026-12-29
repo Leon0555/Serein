@@ -37,16 +37,24 @@ await scenario('Routes · validate, protect edits, retry, apply, search and undo
   await b('设置').click()
   await text('保存失败，请重试或放弃修改').waitFor()
   eq(await name.inputValue(),newest)
-  await b('重试').click()
+  await b('重试').press('Enter')
   await text('已自动保存').waitFor()
+  eq(await text('保存失败，请重试或放弃修改').count(),0)
+  eq(await b('应用修改').evaluate(el=>document.activeElement===el),true)
   eq(await page.locator('.route-line strong').textContent(),newest)
-  await b('应用修改').click()
+  await page.keyboard.press('Enter')
   await b('应用修改').waitFor({state:'hidden'})
+  const current=page.getByRole('button',{pressed:true,name:/日落工作室/})
+  eq(await current.evaluate(el=>document.activeElement===el),true)
   await name.fill('')
   await b('停止模拟').click()
   await b('模拟运行').waitFor()
   eq(await name.inputValue(),'')
-  await b('放弃修改').click()
+  await b('设置').click()
+  await text('请修正标记的内容，或放弃修改').waitFor()
+  await b('放弃修改').press('Enter')
+  eq(await text('请修正标记的内容，或放弃修改').count(),0)
+  eq(await current.evaluate(el=>document.activeElement===el),true)
   await b('模拟运行').click()
   eq(await name.inputValue(),newest)
   await toggle('启用线路').click()
@@ -150,8 +158,8 @@ await scenario('Commands and preview · search, unique child, restricted actions
   await b('独立预览').click()
   const child=await opened
   await child.getByText('整理文件',{exact:true}).waitFor()
-  assert.deepEqual(await child.evaluate(()=>[window.serein.role,...['preview','setTray','saveText','setCloseAction'].map(k=>k in window.serein)]),
-    ['preview',false,false,false,false])
+  assert.deepEqual(await child.evaluate(()=>[window.serein.role,...['preview','setTray','saveText','setCloseAction','recovery'].map(k=>k in window.serein)]),
+    ['preview',false,false,false,false,false])
   await page.evaluate(()=>window.serein.preview())
   const count=()=>proc.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().length)
   eq(await count(),2)
@@ -210,8 +218,8 @@ await scenario('Settings · dark language changes keep the page visible on every
 })
 
 await scenario('Minimal configuration · omitted features leave no actions or shortcuts',async({page,nav,b,modal})=>{
-  assert.deepEqual(await page.evaluate(()=>[window.serein.settings,window.serein.commands,!!window.serein.preview,!!window.serein.setTray]),
-    [false,false,false,false])
+  assert.deepEqual(await page.evaluate(()=>[window.serein.settings,window.serein.commands,!!window.serein.preview,!!window.serein.setTray,!!window.serein.recovery]),
+    [false,false,false,false,false])
   eq(await b('设置').count(),0)
   await nav('窗口外观');eq(await b('独立预览').count(),0)
   await nav('布局示例');eq(await b('命令面板').count(),0)
@@ -221,7 +229,7 @@ await scenario('Minimal configuration · omitted features leave no actions or sh
   await page.getByRole('heading',{level:1,name:'布局示例',exact:true}).waitFor()
 },{flags:['--atelier-minimal']})
 
-await scenario('Tray · park with zero windows, restore once, keep the icon and release it',async({proc,page,nav,toggle,pick},restart,profile)=>{
+await scenario('Tray · park with zero windows, restore once, keep the icon and release it',async({proc,page,nav,toggle,pick,b,modal},restart,profile)=>{
   // Get a handle to the real Electron Tray. Only the notification-area click
   // is simulated, via its normal callback, so this never takes over the mouse.
   await proc.evaluate(({Tray})=>{
@@ -241,6 +249,18 @@ await scenario('Tray · park with zero windows, restore once, keep the icon and 
     catch{return {}}
   }
   await until(async()=>(await stored()).closeAction==='tray','tray preference saved')
+  await nav('工作台')
+  for(const name of ['听澜','时雨']){
+    await b('保存预设').click()
+    await modal.getByRole('textbox').fill(name)
+    await b('保存').click()
+    await modal.waitFor({state:'hidden'})
+  }
+  await nav('我的预设')
+  for(const name of ['听澜','时雨'])await b('删除预设 '+name).press('Enter')
+  await b('撤销').waitFor()
+  const storedPreferences=await page.evaluate(()=>JSON.stringify(localStorage))
+  assert.doesNotMatch(storedPreferences+JSON.stringify(await stored()),/听澜|时雨/)
   const state=()=>proc.evaluate(({BaseWindow,webContents})=>[BaseWindow.getAllWindows().length,
     webContents.getAllWebContents().length,!globalThis.qaTray.isDestroyed()])
   assert.deepEqual(await state(),[2,1,true])
@@ -255,7 +275,15 @@ await scenario('Tray · park with zero windows, restore once, keep the icon and 
   await restored.getByRole('heading',{level:1,name:'工作台',exact:true}).waitFor()
   await restored.waitForFunction(()=>document.documentElement.dataset.palette==='ocean')
   assert.deepEqual(await state(),[2,1,true])
-  await restored.getByRole('button',{name:'设置',exact:true}).click()
+  const button=name=>restored.getByRole('button',{name,exact:true})
+  await button('我的预设').click()
+  await button('撤销删除').waitFor({timeout:2500})
+  for(const name of ['时雨','听澜']){
+    await button('撤销删除').press('Enter')
+    await button('应用预设 '+name).waitFor({timeout:2500})
+  }
+  eq(await button('撤销删除').count(),0)
+  await button('设置').click()
   const icon=restored.getByRole('switch',{name:'显示托盘图标'})
   eq(await icon.isChecked(),true)
   await icon.click()
@@ -340,4 +368,30 @@ await scenario('Restore · suppress the cached outline and preserve the window a
     eq(await input.inputValue(),'in-progress')
     eq(await page.locator('h1').innerText(),'工作台')
   }
+})
+
+await scenario('Routes · retiring a failed save preserves another route’s undo',async({page,b,box,toggle,text,nav})=>{
+  await nav('布局示例')
+  await b('载入示例').click()
+  const field=box('线路名称')
+  const original=await field.inputValue()
+  await b('删除线路').click()
+  await b('撤销').waitFor()
+  eq(await field.inputValue(),'资料归档')
+  await toggle('模拟下次保存失败').click()
+  await field.fill('存档副本')
+  await b('重试').waitFor()
+  await b('设置').click()
+  const error=text('保存失败，请重试或放弃修改')
+  await error.waitFor()
+  await b('重试').press('Enter')
+  // A user already editing a different field must keep their place.
+  const address=box('目标地址')
+  await address.focus()
+  await text('已自动保存').waitFor()
+  eq(await address.evaluate(el=>document.activeElement===el),true)
+  eq(await error.count(),0)
+  await b('撤销').press('Enter')
+  eq(await field.inputValue(),original)
+  assert.ok((await page.locator('.route-line strong').allTextContents()).includes('存档副本'))
 })

@@ -8,10 +8,10 @@ const read=path=>readFileSync(join(root,path),'utf8').replaceAll('\r\n','\n')
 const doc=join(root,'docs/browse.md')
 
 export function browseGuide(base) {
-  const {items,scopes}=JSON.parse(read('templates/assets/components.json'))
+  const {items,scopes,guides}=JSON.parse(read('templates/assets/components.json'))
   const version=JSON.parse(read('package.json')).version
   const nativeVersion=read('native/serein-native/Cargo.toml').match(/^version = "([^"]+)"/m)[1]
-  assert.deepEqual(items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands','selection','context','toolbar','rename','reorder','grid','drawer','dates','confirm','undo','file'])
+  assert.deepEqual(items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands','selection','context','toolbar','rename','reorder','grid','drawer','dates','confirm','undo','file','button','input','search','selector','radio','retry'])
   assert.deepEqual(scopes.react.targets.slice().sort(),['desktop','react','tauri'])
   assert.deepEqual(scopes.native.targets,['native'])
   assert.equal(scopes.react.package,'@serein/ui')
@@ -27,7 +27,12 @@ export function browseGuide(base) {
     '目录按层级缩进，默认隐藏辅助线。需要显示时，React 整页传入 `treeVariant="lineGuides"`，Rust 整页设置 `library.tree.variant = TreeListVariant::LineGuides`。更改样式会保留选中项和已展开的目录。','',
     '选中第一项，按住 Shift 点击第三项，再按住 Ctrl 点击第二项。右击组内条目会保留两项，右击组外条目改为单选。可从「更多操作」或命令面板全选本页。切页、切目录或提交筛选时清空选择。','',
     'React 的 AssetLibrary 传入 selection，Rust 给 AssetLibrary.selection 赋值 Some(PageSelection::default())。不传时保留旧版浏览行为。2.1.0 可用原六项导航和筛选组件及六项记录管理组件，当前整页示例还需要页内选择接口。','',
-    '编辑示例通过稳定 ID 保存内存改动。文件行按 F2，重名时原稿仍可修改，Esc 回到原行。移出仅隐藏素材，撤销最近一组恢复原顺序。收起移出提示后仍能从「更多操作」撤销。素材库点击文件名、大小或更新时间表头，依次升序、降序和恢复原顺序，先排序再分页。Atelier「组件库 → 手动排序」和 Native「基础组件 → 章节顺序」直接调整短列表，可撤销最近一次移动。','',
+    '编辑示例通过稳定 ID 保存内存改动。文件行按 F2，重名时原稿仍可修改，Esc 回到原行。移出只隐藏素材。收起提示后，可从「更多操作」撤销。','',
+    '从 2.2.1 起，素材按移出的相反顺序逐批恢复。未恢复的文件仍保留原名。切换目录后，工具栏会显示将要恢复到的位置。撤销会保留当前目录和筛选条件，有匹配项时焦点回到首个可见的恢复项，否则会提示恢复位置或筛选原因。','',
+    '点击文件名、大小或更新时间表头，依次升序、降序和恢复原顺序，先排序再分页。Atelier「组件库 → 手动排序」和 Native「基础组件 → 章节顺序」直接调整短列表，可撤销最近一次移动。','',
+    '## 查找组件与示例','',
+    '在独立套件中运行 `node scripts/serein.mjs components "搜索框" --target native --json`。已有工程优先使用 `--project <路径>`。索引按用途组织，同一组件可以有多种用法。','',
+    '先读 `match` 和 `note`。例如「撤销删除」直接命中撤销，「选择」给出相关候选，「文件上传」仅提供本地选择示例，「复制代码」给出 Atelier 操作路径。未知词不等于框架缺少该功能。','',
     '## 可独立编译的用法','',
     '旧工程增加批量操作时，先查询「数据表格」与「批量操作」。表格可直接用已有勾选集合执行归档，不必为此升级。只有需要页内范围选择和联动工具栏时才考虑新接口。','',
     '下方每个用途分别标出组件版本和示例链接。React 示例使用默认导出，在 SereinProvider 内渲染。Rust 记录管理示例可复制到 `src/bin/records.rs` 后执行 `cargo run --bin records`，只有 Windows 示例接入了系统文件选择器。','',
@@ -41,6 +46,7 @@ export function browseGuide(base) {
     const place=react?'在项目的 `SereinProvider` 内渲染 `<Browse />`。':'可在独立工程中用作 `src/main.rs`。'
     lines.push('- ['+label+']('+base+scope.example+')　'+scope.host+place)
   }
+  lines.push('- [Rust · 搜索与恢复]('+base+'basics.rs)　保存为 `src/bin/basics.rs`，运行 `cargo run --bin basics`。搜索「落日」，模拟加载失败，重试后查询和分类保持不变。')
   lines.push('','示例使用 React 套件 '+version+' 和原生库 '+nativeVersion+'。组件和示例分别核对版本。运行 `components --project <工程路径> --json` 可查看工程匹配结果。')
   const names=new Map()
   for(const item of items){
@@ -68,8 +74,21 @@ export function browseGuide(base) {
       const link=recipe && base==='../templates/assets/'?'../'+prefix:base
       assert.match(example?read(prefix+example):sources[key],token)
       const label=react?pkg+' · '+symbol:'serein_native::ui::'+symbol
-      const note=!item.previous?'本示例需 '+(react?version:nativeVersion)+'。':baseline?'已核验 '+scope.baseline+' 和 '+(react?version:nativeVersion)+'。':scope.baseline+' 尚无该入口。'
+      const verified=new Set([...(baseline?[scope.baseline]:[]),...item.priorVersions,react?version:nativeVersion])
+      const note='组件接口已核验 '+[...verified].join('、')+'。'
       lines.push('- `'+label+'`　'+usage+note+(example?' [示例]('+link+example+')':''))
+    }
+  }
+  // Guidance must never shadow a direct lookup or point at a missing example.
+  for(const {terms,ids,note,react,native} of guides) {
+    assert.ok(terms.length && (note || (react && native)))
+    assert.equal(new Set(ids).size,ids.length)
+    for (const id of ids) assert.ok(items.some(i=>i.id===id),'Unknown candidate '+id)
+    for (const term of terms) {
+      const key=term.trim().toLowerCase()
+      assert.ok(key && !names.has(key),'Ambiguous task '+term)
+      assert.ok(!items.some(i=>[i.native.symbol,i.react.symbol].some(s=>s.toLowerCase()===key)),'Task hides export '+term)
+      names.set(key,term)
     }
   }
   return lines.join('\n')+'\n'

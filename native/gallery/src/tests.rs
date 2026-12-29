@@ -347,3 +347,51 @@ fn opening_and_reloading_an_atelier_file_keeps_bad_inputs_out_of_the_preview_and
 
 mod assets;
 mod motion;
+
+#[test]
+fn busy_button_keeps_its_bounds_and_action_name_without_accepting_input() {
+    let mut s = Screen::default();
+    s.click("基础组件");
+    let read = |s: &mut Screen| {
+        let tree = s.tree();
+        let (id, node) = tree
+            .nodes
+            .iter()
+            .find(|(_, node)| {
+                node.role() == egui::accesskit::Role::Button
+                    && node
+                        .label()
+                        .is_some_and(|name| name.starts_with("主要按钮"))
+            })
+            .unwrap();
+        (
+            *id,
+            node.bounds().unwrap(),
+            node.is_busy(),
+            node.is_disabled(),
+            node.label().unwrap().to_owned(),
+        )
+    };
+    let (_, original, _, _, _) = read(&mut s);
+    s.click("主按钮加载中");
+    let (id, busy, working, disabled, name) = read(&mut s);
+    assert!(working && disabled && name.contains("处理中"));
+    assert_eq!(busy, original);
+    s.paint(vec![egui::Event::AccessKitActionRequest(ActionRequest {
+        action: Action::Click,
+        target_node: id,
+        target_tree: TreeId::ROOT,
+        data: None,
+    })]);
+    s.click("主按钮加载中");
+    s.click("禁用按钮");
+    let (_, unavailable, working, disabled, name) = read(&mut s);
+    assert_eq!(unavailable, original);
+    assert!(disabled && !working && name == "主要按钮");
+    s.click("禁用按钮");
+    s.click("主要按钮");
+    assert!(s.tree().nodes.iter().any(|(_, node)| {
+        node.role() == egui::accesskit::Role::Label
+            && node.value() == Some("主要按钮 · 已触发 1 次")
+    }));
+}

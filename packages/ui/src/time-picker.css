@@ -1,5 +1,10 @@
 .sr-clock{display:grid;align-items:end;grid-template-columns:minmax(0,1fr) 28px;gap:4px;min-width:0}
 .sr-clock>*{min-width:0}
+/* Lay the picker trigger beside the editor, even when feedback wraps below it. */
+.sr-clock>.astryx-field{display:contents}
+.sr-clock .astryx-field-label,.sr-clock .astryx-field-status{grid-column:1/-1}
+.sr-clock .astryx-text-input{grid-area:2/1;min-width:0}
+.sr-clock>button{grid-area:2/2}
 .sr-clock>button,.sr-clock-menu button[role=option]{border:0;background:none;color:var(--ink);height:32px;display:grid;place-items:center;border-radius:var(--radius-control)}
 .sr-clock>button{background:var(--panel);border:1px solid var(--hairline);color:var(--muted)}
 .sr-clock>button:disabled{opacity:.45}

@@ -432,28 +432,16 @@ pub fn busy_button(
     kind: super::Button,
     busy: bool,
 ) -> Response {
+    let opacity = ui.opacity();
     let r = ui
-        .add_enabled_ui(!busy, |ui| super::button(ui, a, label, kind, None))
+        .add_enabled_ui(!busy, |ui| {
+            // Suppress activation, preserving the parent surface's contrast.
+            if busy {
+                ui.set_opacity(opacity);
+            }
+            super::draw_button(ui, a, label, kind, None, busy)
+        })
         .inner;
-    if busy {
-        let b = r.rect;
-        let t = if a.soft_ms == 0 {
-            0.5
-        } else {
-            ui.ctx().request_repaint();
-            (ui.input(|i| i.time) * 1.8).fract() as f32
-        };
-        let start = egui::pos2(
-            b.left() + 7. + (b.width() - 14.) * (t - 0.25).max(0.),
-            b.bottom() - 4.,
-        );
-        let end = egui::pos2(
-            b.left() + 7. + (b.width() - 14.) * (t + 0.25).min(1.),
-            b.bottom() - 4.,
-        );
-        ui.painter()
-            .line_segment([start, end], (2., color(a.on_accent)));
-    }
     focus_ring(ui, a, &r);
     r
 }
