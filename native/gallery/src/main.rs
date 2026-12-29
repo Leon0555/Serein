@@ -5,11 +5,17 @@ mod editor;
 mod examples;
 mod inspector;
 mod manager;
+mod monitor_data;
+mod monitor_table;
+mod monitoring;
 mod navigation;
 mod preview;
+mod trends;
 use navigation::Page;
 mod storage;
 use storage::{Profile, Store};
+#[cfg(test)]
+mod monitor_tests;
 #[cfg(test)]
 mod tests;
 
@@ -34,6 +40,8 @@ struct Gallery {
     assets: assets::Assets,
     manager: manager::Manager,
     preview: preview::Preview,
+    trends: trends::Trends,
+    monitoring: monitoring::Monitoring,
     landscape: Option<egui::TextureHandle>,
 }
 
@@ -100,6 +108,7 @@ impl Gallery {
         });
         let blocked = self.editor.editing()
             || self.manager.inspecting()
+            || self.page == Page::Monitoring && self.monitoring.editing()
             || self.page == Page::Assets && self.assets.block_background(ui);
         if blocked {
             // The modal supplies a single scrim. Disabling the background must
@@ -115,6 +124,8 @@ impl Gallery {
             (egui::Key::Num5, Page::Manager),
             (egui::Key::Num6, Page::Preview),
             (egui::Key::Num7, Page::Assets),
+            (egui::Key::Num8, Page::Trends),
+            (egui::Key::Num9, Page::Monitoring),
         ] {
             if !blocked
                 && !egui::Popup::is_any_open(ui.ctx())
@@ -181,6 +192,8 @@ impl Gallery {
                                 appearance::editor(ui, a, &mut self.prefs, &mut self.demo);
                             }
                             Page::Assets => self.assets.show(ui, a),
+                            Page::Trends => self.trends.show(ui, a),
+                            Page::Monitoring => self.monitoring.show(ui, a),
                             Page::Controls => self.examples.show(ui, a),
                             Page::Tokens => self.inspector.show(ui, a),
                             Page::Editor => self.editor.show(ui, a, landscape),
@@ -201,6 +214,9 @@ impl Gallery {
         }
         if self.page == Page::Assets {
             self.assets.overlay(ui.ctx(), a);
+        }
+        if self.page == Page::Monitoring {
+            self.monitoring.overlay(ui.ctx(), a);
         }
         let quit = self.editor.overlay(ui.ctx(), a);
         if let Some(store) = &mut self.store {

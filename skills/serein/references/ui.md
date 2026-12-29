@@ -43,3 +43,7 @@
 | `@serein/motion` | `useMatch`、`useModeChange`、`motion`、`slide`。在现有转场上修改，避免叠加多个入场动画。 |
 
 安装后可在项目内读取 `node_modules/@serein/<包名>/src` 的真实类型与实现。例如 `ui/src/controls.tsx`、`ui/src/grid.tsx`、`layouts/src/panels.tsx`。优先按当前项目锁定版本的签名调用。
+
+## 可选监控模板
+
+使用 `--layout monitoring` 创建含图表包的工程。组件查询、示例和数据口径见[时间与图表](monitoring.md)。普通项目的依赖保持不变。

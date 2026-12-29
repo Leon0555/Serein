@@ -27,14 +27,15 @@ const archives=join(run,'packed')
 mkdirSync(archives)
 pnpm(root,['--filter','./packages/**','pack','--pack-destination',archives])
 // Copy only the versioned source tree. Exclude local installs, tests, saved designs and hidden files.
-function mirror(src,dest) {
+function mirror(src,dest,omit) {
   mkdirSync(dest,{recursive:true})
   for(const entry of readdirSync(src,{withFileTypes:true})){
+    if(entry.name===omit)continue
     if(entry.isSymbolicLink()) throw Error('Refusing linked kit input: '+entry.name)
     if((entry.name.startsWith('.') && !['.gitignore','.gitattributes'].includes(entry.name))||
        ['node_modules','dist','vendor','release','assets','test-results','target','gen'].includes(entry.name)) continue
     const from=join(src,entry.name), to=join(dest,entry.name)
-    if(entry.isDirectory())mirror(from,to)
+    if(entry.isDirectory())mirror(from,to,omit)
     else if(entry.isFile()&&/(\.(cjs|mjs|ts|tsx|html|css|json|md|yaml|gitignore|gitattributes|png|rs|toml|lock))$/.test(entry.name))copyFileSync(from,to)
   }
 }
@@ -43,13 +44,33 @@ copyFileSync(join(root,'LICENSE.md'),join(output,'LICENSE.md'))
 copyFileSync(join(root,'TRADEMARKS.md'),join(output,'TRADEMARKS.md'))
 writeFileSync(join(output,'references/browse.md'),browseGuide('../assets/library/'))
 const asset=join(output,'assets')
-for(const target of ['desktop','tauri','react']){
-  const dest=join(asset,target)
+const monitor=join(root,'templates/monitoring')
+function monitoringFiles(dest,native){
+  const src=join(dest,'src')
+  const base=join(root,native?'native/gallery/src':'apps/atelier/src')
+  const data=native?'monitor_data.rs':'monitor-data.ts'
+  const marker='../../../examples/fixtures/monitoring.json'
+  const source=readFileSync(join(base,data),'utf8')
+  if(source.split(marker).length!==2) throw Error('Missing monitoring data import in '+data)
+  writeFileSync(join(src,data),source.replace(marker,native?'monitoring.json':'./monitoring.json'))
+  copyFileSync(join(root,'examples/fixtures/monitoring.json'),join(src,'monitoring.json'))
+  const files=native?['monitoring.rs','monitor_table.rs','monitor_tests.rs']:['monitoring.tsx','monitoring.css']
+  for(const file of files) copyFileSync(join(base,file),join(src,file))
+  const entry=native?'main.rs':'workspace.tsx'
+  copyFileSync(join(monitor,entry),join(src,entry))
+  const notes=readFileSync(join(monitor,'README.md'),'utf8')
+  const readme=join(dest,'README.md')
+  writeFileSync(readme,(native?'# Serein Native\n\n使用 `cargo run --locked` 启动。':readFileSync(readme,'utf8').trimEnd())+'\n\n'+notes)
+}
+for(const charts of [false,true])for(const target of ['desktop','tauri','react']){
+  const key=charts?target+'-monitoring':target
+  const dest=join(asset,key)
   mirror(join(root,'templates','common'),dest)
   mirror(join(root,'templates',target==='desktop'?'starter':target),dest)
   copyFileSync(join(root,'LICENSE.md'),join(dest,'SEREIN-LICENSE.md'))
   const spec=read(join(dest,'package.json'))
-  const names=parts(target)
+  if(charts)monitoringFiles(dest,false)
+  const names=parts(target,charts)
   const overrides=[]
   mkdirSync(join(dest,'vendor'))
   for(const part of names){
@@ -62,12 +83,12 @@ for(const target of ['desktop','tauri','react']){
     spec.dependencies[name]=specifier
     overrides.push("  '"+name+"': '"+specifier+"'")
   }
-  spec.serein={target,version:release}
+  spec.serein={target,version:release,...(charts?{charts}: {})}
   write(join(dest,'package.json'),spec)
   writeFileSync(join(dest,'pnpm-workspace.yaml'),[
     'allowBuilds:',"  '@astryxdesign/core': false",'  esbuild: false',
     'overrides:',...overrides,''].join('\n'))
-  const lock=join(root,'templates','locks',target+'.yaml')
+  const lock=join(root,'templates','locks',key+'.yaml')
   const src=join(dest,'pnpm-lock.yaml')
   const refresh=options['refresh-locks']
   if(!refresh && !existsSync(lock)) throw Error('First run: pnpm kit --refresh-locks')
@@ -105,11 +126,37 @@ if(!before.includes('version = "='+nativeVersion+'", path = "../../native/serein
   throw Error('Native template and crate versions differ')
 writeFileSync(manifest,before.replace('../../native/serein-native',path))
 write(join(native,'serein.lock'),{target:'native',version:nativeVersion,sha256:fingerprint(native,nativeVersion)})
+// Optional native charts share the core's immutable version directory. One fingerprint
+// covers both crates and a switch can stage them in one operation.
+const withCharts=join(asset,'native-monitoring')
+mirror(native,withCharts,'tests.rs')
+mkdirSync(join(withCharts,path),{recursive:true})
+mirror(lib,join(withCharts,path))
+const chart=join(root,'native/serein-charts')
+const chartDest=join(withCharts,path,'charts')
+mirror(join(chart,'src'),join(chartDest,'src'))
+const chartManifest=readFileSync(join(chart,'Cargo.toml'),'utf8')
+if(!chartManifest.includes('version = "'+nativeVersion+'"')||!chartManifest.includes('path = "../serein-native"'))
+  throw Error('Check chart and core crate versions')
+writeFileSync(join(chartDest,'Cargo.toml'),chartManifest.replace('path = "../serein-native"','path = ".."'))
+writeFileSync(join(withCharts,'Cargo.toml'),readFileSync(manifest,'utf8').replace('[dependencies]',
+  '[dependencies]\nserein-charts = { version = "='+nativeVersion+'", path = "'+path+'/charts" }'))
+const baseLock=readFileSync(join(native,'Cargo.lock'),'utf8').replaceAll('\r\n','\n')
+const mainLock=readFileSync(join(root,'native/Cargo.lock'),'utf8').replaceAll('\r\n','\n')
+const [head,...blocks]=baseLock.split('[[package]]\n')
+const additions=mainLock.split('[[package]]\n').filter(b=>/^name = "(egui_plot|serein-charts)"/.test(b))
+if(additions.length!==2) throw Error('Review chart lock dependencies')
+for(const block of additions)blocks.splice(blocks.findIndex(b=>b>block),0,block)
+const locked=head+blocks.map(b=>'[[package]]\n'+(b.startsWith('name = "serein-starter"\n')?
+  b.replace(' "serein-native",',' "serein-charts",\n "serein-native",'):b)).join('')
+writeFileSync(join(withCharts,'Cargo.lock'),locked)
+monitoringFiles(withCharts,true)
+write(join(withCharts,'serein.lock'),{target:'native',version:nativeVersion,charts:true,sha256:fingerprint(withCharts,nativeVersion)})
 // Use the same data and feature module in the galleries and standalone templates.
 // Normal projects don't receive the optional layout or its sample data.
 const library=join(asset,'library')
 mirror(join(root,'templates/assets'),library)
-const recipes=new Set(JSON.parse(readFileSync(join(library,'components.json'),'utf8')).items.map(item=>item.react.example).filter(Boolean))
+const recipes=new Set(JSON.parse(readFileSync(join(library,'components.json'),'utf8')).items.filter(item=>!item.optional).map(item=>item.react.example).filter(Boolean))
 for(const file of recipes) copyFileSync(join(root,'apps/atelier/src/recipes',file),join(library,file))
 for(const [source,outputName,relative] of [
   ['apps/atelier/src/assets-example.tsx','workspace.tsx','./library.json'],

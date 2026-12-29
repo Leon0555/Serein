@@ -88,7 +88,7 @@ jobs:
           pnpm kit
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           $skill = (Get-Content .cache/serein-kit.json -Raw | ConvertFrom-Json).folder
-          node "$skill/scripts/serein.mjs" create .cache/lumen --target tauri --name Lumen --id serein-lumen --tray
+          node "$skill/scripts/serein.mjs" create .cache/lumen --target tauri --name Lumen --id serein-lumen --tray --layout monitoring
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           node "$skill/scripts/serein.mjs" inspect .cache/lumen
       - name: Verify the MSVC toolchain

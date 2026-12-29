@@ -117,8 +117,16 @@ test('offline component lookup prefers the project pin, pairs the correct render
     assert.equal(result.version,target==='native'?build.nativeVersion:build.version)
     assert.equal(result.source,'project')
     const native=target==='native'
-    assert.deepEqual(result.items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands','selection','context','toolbar','rename','reorder','grid','drawer','dates','confirm','undo','file','button','input','search','selector','radio','retry'])
+    assert.deepEqual(result.items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands','selection','context','toolbar','rename','reorder','grid','drawer','dates','confirm','undo','file','button','input','search','selector','radio','retry','metric','sparkline','progress-ring','trend','bars','donut','time-window'])
     for(const item of result.items) {
+      if(item.optional==='charts'){
+        assert.equal(item.package,native?'serein-charts':'@serein/charts')
+        assert.equal(item.componentStatus,'optional')
+        assert.equal(item.exampleStatus,'optional')
+        assert.ok(!item.verified.includes('2.2.1'))
+        assert.ok(readFileSync(join(kit,item.example),'utf8').includes(item.symbol))
+        continue
+      }
       assert.equal(item.package,native?'serein-native':['commands','selection','context','toolbar','rename','reorder'].includes(item.id)?'@serein/layouts':'@serein/ui')
       assert.equal(item.componentStatus,'available')
       assert.equal(item.exampleStatus,'available')
@@ -140,7 +148,7 @@ test('offline component lookup prefers the project pin, pairs the correct render
     for(const [term,id] of [['批量操作','toolbar'],['全选本页','selection'],['右键菜单','context'],['F2','rename'],['上移','reorder']]){
       const hits=JSON.parse(run('components',term,'--project',app,'--json')).items
       assert.deepEqual(hits.map(item=>item.id),[id])
-      assert.deepEqual(hits[0].verified,[...new Set(['2.2.0',result.version])])
+      assert.deepEqual(hits[0].verified,[...new Set(['2.2.0','2.2.1',result.version])])
     }
     assert.equal(snapshot(app),before)
   }

@@ -1,0 +1,29 @@
+{
+  "name": "@serein/charts",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "2.3.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "@serein/ui": "workspace:*",
+    "echarts": "6.1.0",
+    "lucide-react": "0.562.0"
+  },
+  "peerDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  },
+  "files": [
+    "src"
+  ]
+}

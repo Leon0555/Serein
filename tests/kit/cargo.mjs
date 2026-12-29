@@ -34,9 +34,9 @@ function graph(dir) {
   return metadata.packages.filter(p=>names.has(p.id))
 }
 const allowed = new Set(graph(join(root,'native/gallery')).map(p=>p.id))
-function build(dir,name,output) {
+function build(dir,name,output,localCount=2) {
   const packages=graph(dir)
-  assert.equal(packages.filter(p=>!p.source).length,2)
+  assert.equal(packages.filter(p=>!p.source).length,localCount)
   for(const pkg of packages) {
     if(pkg.source)assert(allowed.has(pkg.id),'Unreviewed dependency: '+pkg.name)
     else assert(inside(dir,pkg.manifest_path),'Local dependency outside application: '+pkg.name)
@@ -95,3 +95,11 @@ const basics=JSON.parse(cli('components','输入框','--project',library,'--json
 copyFileSync(join(skill,basics.example),join(plain,'src/bin/basics.rs'))
 build(plain,'basics','Basics.exe')
 assert(!readFileSync(join(out,'Browse.exe')).equals(readFileSync(join(out,'Counter.exe'))))
+
+const monitor=join(area,'监控')
+cli('create',monitor,'--target','native','--layout','monitoring','--id','serein-monitor')
+const chart=JSON.parse(cli('components','环图','--project',monitor,'--json')).items[0]
+mkdirSync(join(monitor,'src/bin'))
+copyFileSync(join(skill,chart.example),join(monitor,'src/bin/charts.rs'))
+// Build the embedded page and the standalone indexed sample in the same Cargo invocation.
+build(monitor,'serein-monitor','Monitoring.exe',3)

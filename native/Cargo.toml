@@ -1,5 +1,5 @@
 [workspace]
-members = ["serein-native", "gallery"]
+members = ["serein-native", "gallery", "serein-charts"]
 resolver = "3"
 
 [profile.release]

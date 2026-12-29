@@ -24,7 +24,7 @@ function source(release, { project, target }) {
       note:'无法确认工程版本。请用 inspect <project> 核对，指定 --target 只能查看示例。'}
   }
   if (target && target!==pin.target) throw Error('Project target is '+pin.target+'. Check --target.')
-  return {source:'project',target:pin.target,version:pin.version}
+  return {source:'project',target:pin.target,version:pin.version,...(pin.charts?{charts:true}:{})}
 }
 
 // No implied compatibility ranges. A component and a recipe can have different requirements.
@@ -51,22 +51,25 @@ export function components(release, query, options) {
     if (!guide && word && !keys.some(matches)) continue
     if (!files.has(example)) throw Error('Missing example: '+example)
     const verified=[...new Set([...(baseline?[info.baseline]:[]),...item.priorVersions,version])]
-    const componentStatus=verified.includes(result.version)?'available':exampleStatus
-    const module=scope==='native'?'serein_native::ui::'+symbol:pkg
+    const optional=item.optional==='charts'&&result.source==='project'&&!result.charts
+    const componentStatus=optional?'optional':verified.includes(result.version)?'available':exampleStatus
+    const module=scope==='native'?(item.optional==='charts'?'serein_charts::':'serein_native::ui::')+symbol:pkg
     items.push({id:item.id,title:item.title,en:item.en,aliases:item.aliases,targets:info.targets,
-      package:pkg,module,symbol,host:info.host,verified,componentStatus,usage,
+      ...(item.optional?{optional:item.optional}:{}),package:pkg,module,symbol,host:info.host,verified,componentStatus,usage,
       keyboard:item.keyboard,state:item.state,behavior:item.behavior,
-      example:'assets/library/'+example,exampleVersion:version,exampleStatus})
+      example:'assets/library/'+example,exampleVersion:version,exampleStatus:optional?'optional':exampleStatus})
   }
   if (items.some(i=>['selection','toolbar','context'].includes(i.id)&&i.componentStatus==='upgrade-required'))
     result.note='优先查询「数据表格」并复用已有勾选和行操作。确需新版工具栏时再确认升级，保留业务文件与宿主。'
+  if (items.some(i=>i.componentStatus==='optional')&&word&&!guide)
+    result.note='当前工程未引入图表。可用 --layout monitoring 新建独立样例，不要覆盖原工程。'
   const match=!result.target?'unverified':!word?'all':guide?(items.length?'related':'guide'):items.length?'exact':'none'
   const hint=guide ? guide[scope]??guide.note : match==='none' ? '本期索引未收录这个名称，框架仍可能提供相关能力。' : null
   if (hint) result.note=[result.note,hint].filter(Boolean).join(' ')
   return {...result,match,items}
 }
 export function describe({target,version,source,note,match,items}) {
-  const status={available:'可用','upgrade-required':'需升级',unverified:'待核对'}
+  const status={optional:'可选，当前未安装',available:'可用','upgrade-required':'需升级',unverified:'待核对'}
   const origin=source==='kit'?'当前套件':source==='project'?'项目锁定':'项目待核对'
   const lines=[[origin,target,version].filter(Boolean).join(' · ')]
   if (note) lines.push(note)

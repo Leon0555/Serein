@@ -24,3 +24,7 @@ export function Filter() {
 ```
 
 若已有根提供器，只嵌入里面的控件。原生 Vite 可能提示忽略依赖的 `use client` 指令，或某个产物超过 500 kB。对照参考工程的 `vite.config.mjs`，按现有项目的打包方式处理和检查实际加载体积。不要全局屏蔽警告。
+
+## 可选监控模板
+
+使用 `--layout monitoring` 创建含图表包的工程。组件查询、示例和数据口径见[时间与图表](monitoring.md)。普通项目的依赖保持不变。

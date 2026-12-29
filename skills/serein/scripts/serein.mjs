@@ -12,8 +12,8 @@ import { upgrade, rollback, readProject } from './version.mjs'
 const help = [
   'Serein · Node 22.12+ · pnpm 11.25.0',
   '  create <empty-directory> [--name Lumen] [--id lumen] [--target desktop|tauri|react|native]',
-  '         native: [--layout assets] [--theme sunset|ocean|turquoise|iris|nocturne] · cargo run --locked',
-  '         React targets: [--layout sidebar|split|compact|dashboard|conversation|assets] [--locale zh-CN|en]',
+  '         native: [--layout assets|monitoring] [--theme sunset|ocean|turquoise|iris|nocturne] · cargo run --locked',
+  '         React targets: [--layout sidebar|split|compact|dashboard|conversation|assets|monitoring] [--locale zh-CN|en]',
   '         [--theme sunset|ocean|turquoise|iris|nocturne] [--icon path/to/square.png]',
   '         [--no-settings] [--no-commands] [--tray]',
   '  components [name] --project <project> | --target desktop|react|tauri|native [--json]',
@@ -56,16 +56,16 @@ function assets() {
     }
     return map
   }
-  function load(target) {
+  function load(target,charts=false) {
     check(['desktop','tauri','react','native'].includes(target),'Expected --target desktop, tauri, react or native.')
-    const map=verifiedFiles(target)
+    const map=verifiedFiles(charts?target+'-monitoring':target)
     if(target==='native') {
       const pin=JSON.parse(map.get('serein.lock'))
-      check(pin.target===target&&pin.version===nativeVersion,'Inconsistent native kit')
+      check(pin.target===target&&pin.version===nativeVersion&&!!pin.charts===charts,'Inconsistent native kit')
       return {map,pin}
     }
     const pkg=JSON.parse(map.get('package.json'))
-    check(pkg.serein.version===version&&pkg.serein.target===target,'Inconsistent kit manifest')
+    check(pkg.serein.version===version&&pkg.serein.target===target&&!!pkg.serein.charts===charts,'Inconsistent kit manifest')
     return {map,pkg}
   }
   return {version,nativeVersion,load,library:()=>verifiedFiles('library')}
@@ -74,7 +74,7 @@ function assets() {
 function install(project,options) {
   const release=assets()
   const target=options.target??'desktop', desktop=target!=='react'
-  const {map,pkg}=release.load(target)
+  const {map,pkg}=release.load(target,options.layout==='monitoring')
   const name=(options.name??'Lumen').trim()
   const derived=basename(project).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
   const id=options.id??(/^[a-z][a-z0-9-]{0,47}$/.test(derived)?derived:'app-'+sha(project).slice(0,10))
@@ -83,7 +83,7 @@ function install(project,options) {
   check(name && name.length<=64 && !/[\x00-\x1f\x7f]/.test(name),'Use a short application name.')
   const layout=options.layout??(desktop?'sidebar':'compact'),theme=options.theme??'sunset'
   const locale=options.locale??'zh-CN'
-  check(['compact','sidebar','split','dashboard','conversation','assets'].includes(layout),'Unknown layout.')
+  check(['compact','sidebar','split','dashboard','conversation','assets','monitoring'].includes(layout),'Unknown layout.')
   check(['turquoise','ocean','sunset','nocturne','iris'].includes(theme),'Unknown theme.')
   check(['zh-CN','en'].includes(locale),'Expected zh-CN or en.')
   check(!options.tray||(desktop&&!options['no-settings']),'Tray needs a desktop project with settings.')
@@ -182,14 +182,14 @@ try {
       check(!Object.keys(values).length,'Creation flags cannot be used with '+command)
       if(existsSync(join(dir,'serein.lock'))){
         if(command==='inspect')console.log(json(inspectNative(dir)))
-        else if(command==='upgrade')switchNative(dir,assets().load('native'))
+        else if(command==='upgrade')switchNative(dir,assets().load('native',inspectNative(dir).charts))
         else if(command==='rollback')switchNative(dir)
         else throw Error(help)
       }else if(command==='rollback')rollback(dir)
       else{
         const project=readProject(dir)
         if(command==='inspect')console.log(json({name:project.pkg.name,...project.pkg.serein}))
-        else if(command==='upgrade')upgrade(project,assets().load(project.pkg.serein.target))
+        else if(command==='upgrade')upgrade(project,assets().load(project.pkg.serein.target,project.pkg.serein.charts))
         else throw Error(help)
       }
     }
