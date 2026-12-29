@@ -24,6 +24,25 @@ await scenario('Cancel, Escape and close protect the same edited draft', async (
   await until(() => opener.evaluate(el => el === document.activeElement), 'return to opener')
 })
 
+await scenario('Resume editing cannot redirect typing from a newly focused field',async({page,nav,b,box,modal})=>{
+  await nav('布局示例')
+  await b('新增线路').click()
+  const name=box('线路名称'),host=box('目标地址')
+  await name.fill('晨雾')
+  // Focus the destination immediately after the next click, before painting.
+  await host.evaluate(el=>{
+    document.addEventListener('click',()=>queueMicrotask(()=>el.focus()),{once:true})
+  })
+  await page.keyboard.press('Escape')
+  await b('继续编辑').click()
+  await host.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)))
+  await page.keyboard.insertText('studio.example.test')
+  eq(await host.inputValue(),'studio.example.test')
+  eq(await name.inputValue(),'晨雾')
+  await b('添加').click()
+  await modal.waitFor({state:'hidden'})
+})
+
 await scenario('Removing two presets can be undone one at a time without erasing new work', async ({page,nav,b,modal}) => {
   async function save(name, empty = false) {
     await b(empty ? '保存当前预设' : '保存预设').click()

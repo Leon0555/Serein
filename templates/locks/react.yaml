@@ -382,7 +382,7 @@ packages:
     version: 2.3.0
 
   '@serein/ui@file:vendor/serein-ui-2.3.0.tgz':
-    resolution: {integrity: sha512-6/Lia211VcZ0rKBQFfMXrB5s5gytN7s8gsbSWabIX67v6VXCegwMbWTegpnxGqDfFcenF5Y3rt9+By++OKtlxQ==, tarball: file:vendor/serein-ui-2.3.0.tgz}
+    resolution: {integrity: sha512-rFM61ZcQuRuLYXncoeix91eFqv5UVN8fL75lJiz82a3i+ZGMIpaAZrdOkyyuqDavAYWjXtW6RCcXJY0mhGuv0Q==, tarball: file:vendor/serein-ui-2.3.0.tgz}
     version: 2.3.0
     peerDependencies:
       react: 19.3.1
