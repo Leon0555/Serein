@@ -94,7 +94,10 @@ export function ReorderList<T extends Item>({items,onChange,label}:{
               move({key:id,to:i+step})
               requestAnimationFrame(()=>{
                 const group=Array.from(handles.current?.querySelectorAll<HTMLElement>('[data-move-id]')??[]).find(g=>g.dataset.moveId===id)
-                if(group&&!group.contains(document.activeElement))group.querySelector<HTMLButtonElement>('button:enabled')?.focus()
+                // Restore focus only if moving the row left it on the document.
+                // A subsequent keyboard action may already have focused the handle.
+                if(group && group.ownerDocument.activeElement===group.ownerDocument.body)
+                  group.querySelector<HTMLButtonElement>('button:enabled:not([aria-disabled="true"])')?.focus()
               })
             }}/>)}
         </div>}/>)}

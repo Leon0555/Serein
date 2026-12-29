@@ -93,10 +93,20 @@ await scenario('Reorder · move controls, drag handle and keyboard',async ctx=>{
   eq(await b('上移 封面').isDisabled(),true)
   await b('下移 封面').press('Enter')
   await until(async()=> (await order())[0]?.includes('正文'))
+  const handle=b('重新排列 封面')
+  // Move focus after the click but before the next paint, as a fast keyboard user can.
+  await handle.evaluate(el=>{
+    document.addEventListener('click',()=>queueMicrotask(()=>el.focus()),{once:true})
+  })
   await b('上移 封面').click()
   await until(async()=> (await order())[0]?.includes('封面'))
-  const handle=b('重新排列 封面')
+  const keptFocus=await handle.evaluate(async el=>{
+    await new Promise(resolve=>requestAnimationFrame(resolve))
+    return document.activeElement===el
+  })
+  eq(keptFocus,true,'a pending move must not take focus away from the handle')
   await handle.press('Space')
+  await until(async()=>await handle.getAttribute('aria-pressed')==='true','keyboard reorder mode')
   await page.keyboard.press('ArrowDown')
   await until(async()=> (await order())[0]?.includes('正文'),'keyboard move')
   await page.keyboard.press('Escape')

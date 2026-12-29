@@ -1,5 +1,5 @@
 /** @jsxRuntime automatic */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button as AstryxButton, type ButtonProps as CoreButtonProps, type ButtonVariant as CoreButtonVariant } from '@astryxdesign/core/Button'
 import { AlertDialog } from '@astryxdesign/core/AlertDialog'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
@@ -125,11 +125,18 @@ export function Modal({title,close,children,width,size='md',dirty=false}: ModalP
   useDialogReturn()
   const back=useRef<HTMLElement|null>(null)
   const keep=useRef<HTMLButtonElement>(null)
-  useEffect(()=>{if(confirm)keep.current?.focus()},[confirm])
-  function resume(){
-    ask(false)
-    requestAnimationFrame(()=>back.current?.focus())
-  }
+  // Restore focus as the form becomes visible. A later frame could steal
+  // focus from a field the user has already selected.
+  useLayoutEffect(()=>{
+    if(confirm) {
+      keep.current?.focus()
+    } else {
+      const target=back.current
+      back.current=null
+      if(target?.isConnected)target.focus({preventScroll:true})
+    }
+  },[confirm])
+  function resume(){ask(false)}
   function exit() {
     if(confirm)return resume()
     if(!dirty)return close()

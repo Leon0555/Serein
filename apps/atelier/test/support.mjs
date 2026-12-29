@@ -28,10 +28,14 @@ async function start(profile,flags=[]){
   }
   proc.on('window',watch)
   try{
-    const page=await proc.firstWindow({timeout:12500})
+    // Share one startup budget between the window, first render and initial state.
+    // Regular interaction checks still have their own 4100 ms timeout.
+    const deadline=Date.now()+12500
+    const startup=()=>({timeout:Math.max(1,deadline-Date.now())})
+    const page=await proc.firstWindow(startup())
     if(!page.listenerCount('pageerror'))watch(page)
-    await page.getByRole('heading',{level:1}).waitFor()
-    await page.waitForFunction(key=>!!localStorage.getItem(key),stateKey)
+    await page.getByRole('heading',{level:1}).waitFor(startup())
+    await page.waitForFunction(key=>!!localStorage.getItem(key),stateKey,startup())
     const b=n=>page.getByRole('button',{name:n,exact:true})
     const text=n=>page.getByText(n,{exact:true}).first()
     const box=n=>page.getByRole('textbox',{name:n,exact:true})
