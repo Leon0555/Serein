@@ -1,6 +1,6 @@
 # 在 React 项目中复用 Serein
 
-**Serein 2.2.0　·　React 组件与工作区接入**　[素材库模板与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
+**Serein 2.2.1　·　React 组件与工作区接入**　[素材库模板与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
@@ -103,6 +103,7 @@ createRoot(document.getElementById('root')!).render(
 - **编辑**　每条记录使用独立的 `key` 和 [useAutosave](../packages/ui/src/save.ts)。`edit(value)` 默认等待 500 ms，`edit(value, 'now')` 用于开关，`edit(value, 'hold')` 暂停提交不完整输入。输入法组词结束后再提交有效值。`flush()` 适合失焦或回车，`retry()` 供失败后手动重试。
 - **保存**　同一编辑器一次只执行一个写入。较早的请求完成时不会把新草稿标成已保存。写入函数失败时要拒绝 Promise。`dirty` 为真时由业务决定留在原页、等待或放弃。组件卸载会取消未发出的计时任务，不会替业务保存草稿。
 - **应用**　如果软件运行中需要额外确认，已保存的值和运行中的快照分别持有。停止操作独立于编辑校验。[示例](../apps/atelier/src/routes.tsx) 只操作内存。
+- **结果反馈**　2.2.1 的 `useNotices()` 支持为一次操作分配独立对象 `owner`。用 `notify(message, undefined, owner)` 显示提示，重试成功、放弃或离开该操作时调用 `withdraw(owner)`。其他操作的撤销按钮会保留。详见[多栏工作区](../apps/atelier/src/routes.tsx)。
 - **弹窗**　`Modal` 有 sm、md、lg、xl 四档宽度。传入 `dirty` 后，按 Esc 或点击关闭图标会先确认放弃。主动取消按钮是否保留输入由调用方决定。`Toast` 支持撤销，持续错误留在对应字段附近。
 - **页面状态**　[StatusPanel](../apps/atelier/src/states.tsx) 支持首次、载入、正常、空数据、无结果、错误、离线和禁用。正常时直接显示内容。其他状态的按钮由调用方绑定实际恢复动作。
 
@@ -130,6 +131,7 @@ createRoot(document.getElementById('root')!).render(
 参考 [主进程入口](../apps/atelier/electron/main.cjs)、[桥接类型](../packages/electron/src/bridge.d.ts) 和 [窗口适配](../apps/atelier/src/frame.ts)。`createDesktop` 接收应用标识、本地入口、图标及显式能力开关。`size` 可选 `standard`、`compact`、`workspace`、`conversation`。
 
 - `features` 下的 `settings`、`commands`、`tray`、`preview` 可独立关闭。托盘还需配置两个图标，实际是否显示由用户偏好决定。主窗口默认关闭即退出。
+- 2.2.1 的 `features.recovery` 默认关闭。启用后主窗口可用 `window.serein.recovery.read()` 和 `write(text)` 交接一份临时字符串。收至托盘或重建主窗口时，内容留在进程内存中。预览窗口没有此接口。退出应用后清空。Atelier 用它保留可撤销的预设，长期数据仍需单独保存。
 - `preview` 复用一个附属窗口，限制桌面操作。Atelier 使用同源存储同步已保存的外观和语言。新项目自行决定共享哪些数据。
 - `formats` 限制主窗口可请求的文本导出格式。系统对话框由主进程打开。预览窗口不开放导出、托盘或创建新窗口。
 - Windows 18 px 自定义轮廓会配合独立阴影窗口。切换原生外框涉及重新创建窗口。收至托盘会释放页面。需要跨关窗保留的业务数据，应由应用持续保存。

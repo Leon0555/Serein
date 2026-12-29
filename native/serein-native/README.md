@@ -6,13 +6,17 @@
 
 [素材库组件示例](../../docs/browse.md)同时演示 `TreeList`、`breadcrumbs`、`Pagination`、`MultiSelector`、`TimeInput` 与 `CommandMenu`。复用整个管理页时，使用 `ui::AssetLibrary` 或在套件创建命令中加 `--layout assets`。
 
+2.2.1 的 `ui::busy_button` 在任务执行时保持原尺寸并阻止重复操作。宽度足够时显示进度环和「处理中」，短按钮保留进度环。关闭动效后进度环静止。辅助技术可读到原操作名称和处理状态。
+
+素材库里单击文件会替换选择，Ctrl 增减，Shift 连选。空格和 Windows 自动化的 Toggle 都只切换目标文件。宿主可通过 `PageSelection::ids()` 读取操作对象。单选状态使用 SelectionItem 读取，焦点与选中分别判断。
+
 ## 在另一个项目里使用
 
 把 `serein-native` 目录放在应用目录旁，保留 `src/catalog.rs` 设计数据以及原项目的许可与品牌说明。应用只需在自己的 `Cargo.toml` 中增加一项依赖。
 
 ```toml
 [dependencies]
-serein-native = { version = "=2.2.0", path = "../serein-native" }
+serein-native = { version = "=2.2.1", path = "../serein-native" }
 ```
 
 以下是一个完整窗口。新建 Rust 2024 二进制项目时，可以直接将它用作 `src/main.rs`。

@@ -15,9 +15,9 @@ export default function ReadingReminder() {
 
   return <SettingsCard title={t('阅读提醒', 'Reading reminder')} icon={<CalendarClock />}
     footer={<output>{preview}</output>}>
-    <DateInput label={t('提醒日期', 'Date')} value={date} onChange={setDate}
+    <DateInput statusVariant="detached" label={t('提醒日期', 'Date')} value={date} onChange={setDate}
       hasClear weekStartsOn="mon" onEntryErrorChange={error => markDate(!!error)} />
-    <TimeInput label={t('提醒时间', 'Time')} value={time} onChange={setTime}
+    <TimeInput statusVariant="detached" label={t('提醒时间', 'Time')} value={time} onChange={setTime}
       hasClear hourFormat="24h" placeholder="09:30"
       onEntryErrorChange={error => markTime(!!error)} />
   </SettingsCard>

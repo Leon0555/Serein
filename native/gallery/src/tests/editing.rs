@@ -733,3 +733,93 @@ fn a_failed_undo_reopens_the_previous_status_and_preserves_the_command_origin() 
     s.tree();
     assert!(focused(&s.tree(), "更多操作"));
 }
+
+#[test]
+fn feedback_exposes_one_checked_choice_even_after_retry_and_keyboard_changes() {
+    const CHOICES: [&str; 8] = [
+        "首次使用",
+        "加载中",
+        "正常",
+        "无数据",
+        "无匹配",
+        "出错",
+        "离线",
+        "已禁用",
+    ];
+    let expect = |s: &mut Screen, current: &str| {
+        let tree = s.tree();
+        for label in CHOICES {
+            let (_, node) = tree
+                .nodes
+                .iter()
+                .find(|(_, n)| n.role() == Role::RadioButton && n.label() == Some(label))
+                .unwrap();
+            let state = if label == current {
+                Toggled::True
+            } else {
+                Toggled::False
+            };
+            assert_eq!(
+                node.toggled(),
+                Some(state),
+                "{label} while {current} is active"
+            );
+        }
+    };
+    let mut s = Screen::default();
+    s.click("创建与编辑");
+    s.click("状态反馈");
+    expect(&mut s, "正常");
+    for name in CHOICES {
+        s.click(name);
+        expect(&mut s, name);
+    }
+    s.focus_on("离线");
+    key_press(&mut s, Key::Space);
+    expect(&mut s, "离线");
+    key_press(&mut s, Key::ArrowLeft);
+    expect(&mut s, "出错");
+    s.click("重试");
+    expect(&mut s, "加载中");
+    let input = egui::RawInput {
+        time: Some(s.ctx.input(|i| i.time) + 2.0),
+        ..Default::default()
+    };
+    let _ = s.ctx.run_ui(input, |ui| s.gallery.show(ui));
+    expect(&mut s, "正常");
+}
+
+#[test]
+fn retry_focus_follows_the_task_only_while_the_user_stays_there() {
+    let mut s = Screen::default();
+    s.click("创建与编辑");
+    s.click("状态反馈");
+    let focused = |s: &mut Screen, name: &str| {
+        let tree = s.tree();
+        assert!(
+            tree.nodes
+                .iter()
+                .any(|(id, n)| *id == tree.focus && n.label() == Some(name)),
+            "expected focus on {name}"
+        );
+    };
+    for (state, action, leave) in [("离线", "重新连接", false), ("出错", "重试", true)] {
+        s.click(state);
+        s.focus_on(action);
+        key_press(&mut s, Key::Enter);
+        focused(&mut s, "加载中");
+        if leave {
+            s.focus_on("任务进度");
+        }
+        let input = egui::RawInput {
+            time: Some(s.ctx.input(|i| i.time) + 2.0),
+            ..Default::default()
+        };
+        let _ = s.ctx.run_ui(input, |ui| s.gallery.show(ui));
+        assert!(visible(&s.tree(), "查看记录"));
+        focused(&mut s, if leave { "任务进度" } else { "正常" });
+    }
+    s.click("无匹配");
+    s.click("清空筛选");
+    focused(&mut s, "正常");
+}

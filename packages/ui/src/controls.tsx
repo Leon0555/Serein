@@ -153,25 +153,32 @@ export function Modal({title,close,children,width,size='md',dirty=false}: ModalP
 }
 
 export type ToastMessage = { text: string; undo?: () => unknown; feedback?: string }
-export type Notice = (text: string, undo?: ToastMessage['undo']) => void
+export type Notice = (text: string, undo?: ToastMessage['undo'], owner?: object) => void
+type Message = ToastMessage & { owner?: object; feedbackOwner?: object }
 
 /** Show one message at a time. Each undoable change keeps its own turn. */
 export function useNotices() {
-  const [messages, set] = useState<ToastMessage[]>([])
-  const notify = useCallback<Notice>((text, undo) => {
+  const [messages, set] = useState<Message[]>([])
+  const notify = useCallback<Notice>((text, undo, owner) => {
     set(list => {
       const actions = list.filter(message => message.undo)
       // A successful save can coexist with a recent deletion. Keep the undo
       // next to the original action, even if the pointer pauses the toast.
-      if (!undo && actions.length) return [{...actions[0], feedback:text}, ...actions.slice(1)]
-      return [{text, undo}, ...actions]
+      if (!undo && actions.length) return [{...actions[0], feedback:text, feedbackOwner:owner}, ...actions.slice(1)]
+      return [{text, undo, owner}, ...actions]
     })
   }, [])
-  const toast: ToastMessage | undefined = messages[0]
+  // A temporary notice can be attached to a pending undo. Retire only its own
+  // part, even when a later operation is now at the front of the queue.
+  const withdraw = useCallback((owner:object) => set(list => list
+    .filter(m => m.owner !== owner)
+    .map(m => m.feedbackOwner === owner ? {...m, feedback:undefined, feedbackOwner:undefined} : m)
+  ), [])
+  const toast: Message | undefined = messages[0]
   // An undo may post a new notification. Dismiss only the message acted on.
   const dismiss = useCallback(() => set(list => list.filter(m => m !== toast)), [toast])
   const clear = useCallback(() => set([]), [])
-  return {notify, toast, dismiss, clear, pending: messages.filter(m => m.undo).length}
+  return {notify, toast, dismiss, withdraw, clear, pending: messages.filter(m => m.undo).length}
 }
 
 export type ToastProps = { value: ToastMessage; dismiss: () => void; pending?: number }

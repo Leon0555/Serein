@@ -109,10 +109,16 @@ export function useAssetEditor(source:readonly AssetEntry[]) {
   const {t}=useSerein()
   const selection=usePageSelection()
   const [names,setNames]=useState(new Map<string,string>())
-  const [hidden,hide]=useState(new Set<string>())
-  const [undo,setUndo]=useState<string[]>([])
+  const [{history,afterUndo},remember]=useState({history:[] as string[][],afterUndo:false})
+  const hidden=useMemo(()=>new Set(history.flat()),[history])
+  const undo=history.at(-1)??[]
   const [draft,edit]=useState<Draft>()
-  const [target,focus]=useState<string>()
+  const [intent,focus]=useState<string|string[]>()
+  const restoring=Array.isArray(intent)?intent:undefined
+  const target=typeof intent==='string'?intent:restoring?.[0]
+  const first=undo.length?source.find(f=>f.id===undo[0]):undefined
+  const undoFolder=first?.folder
+  const nextName=afterUndo && undo.length===1 && first ? names.get(first.id)??first.name : undefined
   const files=source.filter(f=>!hidden.has(f.id)).map(f=>({...f,name:names.get(f.id)??f.name}))
   const selected=selection.ids
   function rename(id:string) {
@@ -128,7 +134,8 @@ export function useAssetEditor(source:readonly AssetEntry[]) {
     const row=files.find(f=>f.id===id)
     if(!row)return false
     const invalid=!name||/[\\/:*?"<>|\u0000-\u001f]/.test(name)||name.endsWith('.')
-    const duplicate=source.some(f=>(!hidden.has(f.id)||undo.includes(f.id))&&f.folder===row.folder&&f.id!==id&&(names.get(f.id)??f.name).toLowerCase()===name.toLowerCase())
+    // Reserve names in every restorable batch, including earlier removals.
+    const duplicate=source.some(f=>f.folder===row.folder&&f.id!==id&&(names.get(f.id)??f.name).toLowerCase()===name.toLowerCase())
     if(invalid||duplicate){
       edit({...draft,error:invalid?t('请输入有效文件名','Enter a valid file name'):t('此目录已有同名文件','This name is already taken')})
       return false
@@ -142,14 +149,14 @@ export function useAssetEditor(source:readonly AssetEntry[]) {
     {id:'asset-rename',label:t('重命名','Rename'),icon:<Pencil/>,disabled:selected.length!==1,run:()=>rename(selected[0])},
     {id:'asset-remove',label:t('移出素材库','Remove from library'),icon:<Trash2/>,disabled:!selected.length,run:()=>{
       if(draft||!selected.length)return
-      hide(new Set([...hidden,...selected]));setUndo(selected.slice())
+      remember({history:[...history,selected.slice()],afterUndo:false})
     }},
     {id:'asset-undo',label:t('撤销移出','Undo removal'),icon:<Undo2/>,disabled:!undo.length,run:()=>{
       if(draft||!undo.length)return
-      hide(new Set([...hidden].filter(id=>!undo.includes(id))));focus(undo[0]);setUndo([])
+      remember({history:history.slice(0,-1),afterUndo:true});focus(undo)
     }},
   ]
-  return {files,draft,edit,save,rename,undo,target,focus,
+  return {files,draft,edit,save,rename,undo,undoFolder,nextName,afterUndo,restoring,target,focus,
     cancel:()=>{edit(undefined);focus(draft?.id)},
     selection:{...selection,commands:[...selection.commands,...commands].map(cmd=>draft?{...cmd,disabled:true}:cmd)}}
 }

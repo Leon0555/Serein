@@ -85,8 +85,14 @@ pub fn progress(ui: &mut Ui, a: Appearance, label: &str, fraction: Option<f32>) 
     });
 }
 
-pub fn spinner(ui: &mut Ui, a: Appearance, label: &str) {
-    let (rect, r) = ui.allocate_exact_size(vec2(26., 26.), Sense::hover());
+pub(super) fn paint_spinner(
+    ui: &Ui,
+    a: Appearance,
+    center: egui::Pos2,
+    radius: f32,
+    track: egui::Color32,
+    ink: egui::Color32,
+) {
     let t = if a.soft_ms == 0 {
         0.
     } else {
@@ -94,12 +100,16 @@ pub fn spinner(ui: &mut Ui, a: Appearance, label: &str) {
         ui.input(|i| i.time as f32) * 4.
     };
     let arc: Vec<_> = (0..=28)
-        .map(|k| rect.center() + egui::Vec2::angled(t + k as f32 * 0.16) * 10.)
+        .map(|k| center + egui::Vec2::angled(t + k as f32 * 0.16) * radius)
         .collect();
-    ui.painter()
-        .circle_stroke(rect.center(), 10., (2.5, color(a.fill)));
-    ui.painter()
-        .add(egui::Shape::line(arc, (2.5, color(a.accent))));
+    let width = (radius * 0.25).max(1.75);
+    ui.painter().circle_stroke(center, radius, (width, track));
+    ui.painter().add(egui::Shape::line(arc, (width, ink)));
+}
+
+pub fn spinner(ui: &mut Ui, a: Appearance, label: &str) {
+    let (rect, r) = ui.allocate_exact_size(vec2(26., 26.), Sense::hover());
+    paint_spinner(ui, a, rect.center(), 10., color(a.fill), color(a.accent));
     ui.ctx().accesskit_node_builder(r.id, |n| {
         n.set_role(accesskit::Role::ProgressIndicator);
         n.set_label(label);

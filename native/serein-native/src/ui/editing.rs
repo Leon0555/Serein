@@ -8,7 +8,10 @@ pub struct AssetEdits {
     names: HashMap<String, String>,
     hidden: HashSet<String>,
     pub(super) dismissed: bool,
-    pub(super) undo: Vec<String>,
+    pub(super) history: Vec<Vec<String>>,
+    pub(super) restoring: Vec<String>,
+    pub(super) after_undo: bool,
+    pub(super) undo_hint: Option<String>,
     pub(super) draft: Option<InlineRename>,
     pub(super) hit_rows: Vec<(egui::Rect, String)>,
     pub(super) next_row: Option<String>,
@@ -142,7 +145,7 @@ impl AssetEdits {
     pub(super) fn project(&mut self, source: &[AssetEntry]) -> Vec<AssetEntry> {
         self.reserved = source
             .iter()
-            .filter(|f| !self.hidden.contains(&f.id) || self.undo.contains(&f.id))
+            // Every hidden file can be restored and must retain its name.
             .map(|f| {
                 (
                     f.id.clone(),
@@ -160,18 +163,30 @@ impl AssetEdits {
         }
         self.files(source)
     }
+    pub(super) fn reserved_name(&self, id: &str) -> Option<&str> {
+        self.reserved
+            .iter()
+            .find(|f| f.0 == id)
+            .map(|f| f.2.as_str())
+    }
     pub(super) fn remove(&mut self, ids: &[String]) {
         if !ids.is_empty() {
             self.hidden.extend(ids.iter().cloned());
             self.dismissed = false;
-            self.undo = ids.to_vec();
+            self.after_undo = false;
+            self.history.push(ids.to_vec());
         }
     }
     pub(super) fn undo(&mut self) {
-        self.restore = self.undo.first().cloned();
-        for id in self.undo.drain(..) {
-            self.hidden.remove(&id);
+        let Some(batch) = self.history.pop() else {
+            return;
+        };
+        self.dismissed = false;
+        for id in &batch {
+            self.hidden.remove(id);
         }
+        self.after_undo = true;
+        self.restoring = batch;
     }
     fn commit(&mut self) -> bool {
         let Some(d) = &mut self.draft else {
@@ -265,6 +280,7 @@ pub fn reorder_list(ui: &mut Ui, a: Appearance, items: &mut [(String, String)]) 
     let pitch = a.row as f32 + ui.spacing().item_spacing.y;
     let top = ui.next_widget_position().y;
     let mut indicator = None;
+    let mut focused = None;
     for (index, (id, label)) in items.iter().enumerate() {
         let (_, rect) = ui.allocate_space(vec2(ui.available_width(), a.row as f32));
         let handle = rect.with_max_x(rect.right() - 2. * a.button as f32 - 10.);
@@ -301,7 +317,9 @@ pub fn reorder_list(ui: &mut Ui, a: Appearance, items: &mut [(String, String)]) 
             egui::FontId::proportional(a.body as f32),
             color(a.ink),
         );
-        super::focus_ring(ui, a, &drag);
+        if drag.has_focus() {
+            focused = Some(drag.clone());
+        }
         if (drag.dragged() || drag.drag_stopped())
             && let Some(pos) = ui.input(|i| i.pointer.latest_pos())
         {
@@ -331,7 +349,9 @@ pub fn reorder_list(ui: &mut Ui, a: Appearance, items: &mut [(String, String)]) 
             r.widget_info(|| {
                 egui::WidgetInfo::labeled(egui::accesskit::Role::Button, r.enabled(), &name)
             });
-            super::focus_ring(ui, a, &r);
+            if r.has_focus() {
+                focused = Some(r.clone());
+            }
             if r.hovered() {
                 ui.painter()
                     .rect_filled(area, a.control_radius as u8, color(a.wash));
@@ -351,6 +371,10 @@ pub fn reorder_list(ui: &mut Ui, a: Appearance, items: &mut [(String, String)]) 
                 change = Some((index, if up { index - 1 } else { index + 1 }, drag.id));
             }
         }
+    }
+    // Rows touch in a settings card. Paint the one focus ring above all row fills.
+    if let Some(response) = focused {
+        super::focus_ring(ui, a, &response);
     }
     if let Some(y) = indicator {
         ui.painter()

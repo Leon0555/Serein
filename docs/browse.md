@@ -18,7 +18,17 @@
 
 React 的 AssetLibrary 传入 selection，Rust 给 AssetLibrary.selection 赋值 Some(PageSelection::default())。不传时保留旧版浏览行为。2.1.0 可用原六项导航和筛选组件及六项记录管理组件，当前整页示例还需要页内选择接口。
 
-编辑示例通过稳定 ID 保存内存改动。文件行按 F2，重名时原稿仍可修改，Esc 回到原行。移出仅隐藏素材，撤销最近一组恢复原顺序。收起移出提示后仍能从「更多操作」撤销。素材库点击文件名、大小或更新时间表头，依次升序、降序和恢复原顺序，先排序再分页。Atelier「组件库 → 手动排序」和 Native「基础组件 → 章节顺序」直接调整短列表，可撤销最近一次移动。
+编辑示例通过稳定 ID 保存内存改动。文件行按 F2，重名时原稿仍可修改，Esc 回到原行。移出只隐藏素材。收起提示后，可从「更多操作」撤销。
+
+从 2.2.1 起，素材按移出的相反顺序逐批恢复。未恢复的文件仍保留原名。切换目录后，工具栏会显示将要恢复到的位置。撤销会保留当前目录和筛选条件，有匹配项时焦点回到首个可见的恢复项，否则会提示恢复位置或筛选原因。
+
+点击文件名、大小或更新时间表头，依次升序、降序和恢复原顺序，先排序再分页。Atelier「组件库 → 手动排序」和 Native「基础组件 → 章节顺序」直接调整短列表，可撤销最近一次移动。
+
+## 查找组件与示例
+
+在独立套件中运行 `node scripts/serein.mjs components "搜索框" --target native --json`。已有工程优先使用 `--project <路径>`。索引按用途组织，同一组件可以有多种用法。
+
+先读 `match` 和 `note`。例如「撤销删除」直接命中撤销，「选择」给出相关候选，「文件上传」仅提供本地选择示例，「复制代码」给出 Atelier 操作路径。未知词不等于框架缺少该功能。
 
 ## 可独立编译的用法
 
@@ -28,8 +38,9 @@ React 的 AssetLibrary 传入 selection，Rust 给 AssetLibrary.selection 赋值
 
 - [React · TSX](../templates/assets/navigation.tsx)　在 SereinProvider 内使用，适用于 Web、Tauri 和 Electron 的 React 界面。在项目的 `SereinProvider` 内渲染 `<Browse />`。
 - [Rust · egui](../templates/assets/navigation.rs)　Windows x64 的 egui 窗口，启用默认 egui 特性。可在独立工程中用作 `src/main.rs`。
+- [Rust · 搜索与恢复](../templates/assets/basics.rs)　保存为 `src/bin/basics.rs`，运行 `cargo run --bin basics`。搜索「落日」，模拟加载失败，重试后查询和分类保持不变。
 
-示例使用 React 套件 2.2.0 和原生库 2.2.0。组件和示例分别核对版本。运行 `components --project <工程路径> --json` 可查看工程匹配结果。
+示例使用 React 套件 2.2.1 和原生库 2.2.1。组件和示例分别核对版本。运行 `components --project <工程路径> --json` 可查看工程匹配结果。
 
 ## 目录树 · Folder tree
 
@@ -37,8 +48,8 @@ React 的 AssetLibrary 传入 selection，Rust 给 AssetLibrary.selection 赋值
 
 ↑ ↓ 移动，→ 展开或进入子项，← 收起或回到父项，Enter 进入。
 
-- `@serein/ui · TreeList`　传入 items 与 aria-label。每项提供 id、label、isSelected 和 onClick，isExpanded 只指定初始展开。2.1 起默认 noGuides，显式设置 variant="lineGuides" 可显示层级线。2.0.1 默认带线。已核验 2.0.1 和 2.2.0。
-- `serein_native::ui::TreeList`　保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。默认 TreeListVariant::NoGuides，设置 tree.variant = TreeListVariant::LineGuides 可显示层级线。2.0.0 尚无该入口。
+- `@serein/ui · TreeList`　传入 items 与 aria-label。每项提供 id、label、isSelected 和 onClick，isExpanded 只指定初始展开。2.1 起默认 noGuides，显式设置 variant="lineGuides" 可显示层级线。2.0.1 默认带线。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。
+- `serein_native::ui::TreeList`　保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。默认 TreeListVariant::NoGuides，设置 tree.variant = TreeListVariant::LineGuides 可显示层级线。组件接口已核验 2.1.0、2.2.0、2.2.1。
 
 ## 面包屑 · Breadcrumbs
 
@@ -46,8 +57,8 @@ React 的 AssetLibrary 传入 selection，Rust 给 AssetLibrary.selection 赋值
 
 Tab 聚焦上级或省略按钮，Enter 打开，方向键选项，Esc 关闭菜单并回焦。
 
-- `@serein/ui · Breadcrumbs`　传入 items 和 onNavigate。每一段使用唯一 id 和文本 label，最后一段是当前位置。2.0.1 尚无该入口。
-- `serein_native::ui::breadcrumbs`　传入由 (标识, &str) 组成的切片，函数返回 Option<标识>。标识须实现 Copy。2.0.0 尚无该入口。
+- `@serein/ui · Breadcrumbs`　传入 items 和 onNavigate。每一段使用唯一 id 和文本 label，最后一段是当前位置。组件接口已核验 2.1.0、2.2.0、2.2.1。
+- `serein_native::ui::breadcrumbs`　传入由 (标识, &str) 组成的切片，函数返回 Option<标识>。标识须实现 Copy。组件接口已核验 2.1.0、2.2.0、2.2.1。
 
 ## 分页器 · Pagination
 
@@ -55,8 +66,8 @@ Tab 聚焦上级或省略按钮，Enter 打开，方向键选项，Esc 关闭菜
 
 Tab 切换可用按钮，Enter 或空格切换页码。
 
-- `@serein/ui · Pagination`　传入 label、page、pageSize、totalItems 和 onChange。应用保存并校正页码，按校正后的页码切片。已核验 2.0.1 和 2.2.0。
-- `serein_native::ui::Pagination`　用 new 指定页长。切换目录调用 reset，range(total) 校正并返回有效范围，show 返回本次是否更改页码。2.0.0 尚无该入口。
+- `@serein/ui · Pagination`　传入 label、page、pageSize、totalItems 和 onChange。应用保存并校正页码，按校正后的页码切片。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。
+- `serein_native::ui::Pagination`　用 new 指定页长。切换目录调用 reset，range(total) 校正并返回有效范围，show 返回本次是否更改页码。组件接口已核验 2.1.0、2.2.0、2.2.1。
 
 ## 可搜索多选 · Searchable multi-select
 
@@ -64,8 +75,8 @@ Tab 切换可用按钮，Enter 或空格切换页码。
 
 Enter 或空格打开，输入关键词查找，↑ ↓ 移动，Enter 切换，Esc 关闭并回焦。
 
-- `@serein/ui · MultiSelector`　从 @serein/ui 导入。传 label、options、value 和 onChange，开启 hasSearch 与 hasClear。选项可设 isDisabled，formatValue 可显示数量。已核验 2.0.1 和 2.2.0。
-- `serein_native::ui::MultiSelector`　传稳定 id、label、placeholder、(ID, 名称) 列表与 disabled ID 切片。show 或 inline 接收 &mut Vec<T>，用 changed() 判断选中变化。2.0.0 只有单选 Selector。2.0.0 尚无该入口。
+- `@serein/ui · MultiSelector`　从 @serein/ui 导入。传 label、options、value 和 onChange，开启 hasSearch 与 hasClear。选项可设 isDisabled，formatValue 可显示数量。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。
+- `serein_native::ui::MultiSelector`　传稳定 id、label、placeholder、(ID, 名称) 列表与 disabled ID 切片。show 或 inline 接收 &mut Vec<T>，用 changed() 判断选中变化。2.0.0 只有单选 Selector。组件接口已核验 2.1.0、2.2.0、2.2.1。
 
 ## 时间选择器 · Time picker
 
@@ -73,8 +84,8 @@ Enter 或空格打开，输入关键词查找，↑ ↓ 移动，Enter 切换，
 
 失焦或 Enter 校验文本。Alt+↓ 打开选择面板，↑ ↓ 调整数值，Enter 确认，Esc 放弃面板改动。
 
-- `@serein/ui · TimePicker`　传 label、value 和 onChange。TimeValue 初始为 {draft: ""}。仅使用 committed 筛选，invalid 时显示错误。2.0.1 的 TimeInput 可输入时间，未提供这个组合控件。2.0.1 尚无该入口。
-- `serein_native::ui::TimeInput`　跨帧保存 TimeInput。show 传入稳定 ID 和名称，draft() 保留输入，value() 返回 Result<Option<&str>, _>。Err 时暂停，Ok(None) 表示无约束。2.0.0 尚无该入口。
+- `@serein/ui · TimePicker`　传 label、value 和 onChange。TimeValue 初始为 {draft: ""}。仅使用 committed 筛选，invalid 时显示错误。2.0.1 的 TimeInput 可输入时间，未提供这个组合控件。组件接口已核验 2.1.0、2.2.0、2.2.1。
+- `serein_native::ui::TimeInput`　跨帧保存 TimeInput。show 传入稳定 ID 和名称，draft() 保留输入，value() 返回 Result<Option<&str>, _>。Err 时暂停，Ok(None) 表示无约束。组件接口已核验 2.1.0、2.2.0、2.2.1。
 
 ## 命令面板 · Command palette
 
@@ -82,8 +93,8 @@ Enter 或空格打开，输入关键词查找，↑ ↓ 移动，Enter 切换，
 
 桌面 Ctrl+K 打开。Web 用按钮进入，保留浏览器快捷键。↑ ↓ 导航，Enter 执行一次，Esc 关闭。
 
-- `@serein/layouts · CommandMenu`　在 @serein/layouts 中使用 useAppKeys 和 CommandMenu。传 commands、close 及每项的 id、label、keywords、run。Web 设 commandShortcut: false。2.0.1 已有面板，须自行排除不可用项并处理浏览器快捷键。已核验 2.0.1 和 2.2.0。
-- `serein_native::ui::CommandMenu`　跨帧保存 CommandMenu，在 raw_input_hook 调用 prepare_input。宿主检查弹窗与输入法后调用 open。用 show 绘制一次，按返回的 Command.id 分派操作。2.0.0 尚无该入口。
+- `@serein/layouts · CommandMenu`　在 @serein/layouts 中使用 useAppKeys 和 CommandMenu。传 commands、close 及每项的 id、label、keywords、run。Web 设 commandShortcut: false。2.0.1 已有面板，须自行排除不可用项并处理浏览器快捷键。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。
+- `serein_native::ui::CommandMenu`　跨帧保存 CommandMenu，在 raw_input_hook 调用 prepare_input。宿主检查弹窗与输入法后调用 open。用 show 绘制一次，按返回的 Command.id 分派操作。组件接口已核验 2.1.0、2.2.0、2.2.1。
 
 ## 集合选择 · Page selection
 
@@ -91,8 +102,8 @@ Enter 或空格打开，输入关键词查找，↑ ↓ 移动，Enter 切换，
 
 聚焦文件行后用方向键移动，空格增减，Ctrl+A 全选本页，Esc 取消。
 
-- `@serein/layouts · usePageSelection`　用 usePageSelection() 创建状态并传给 AssetLibrary 的 selection，自建列表用 useSelectionScope 传范围键和带 id、name 的当前页。读取 ids，向命令面板合入 commands。本示例需 2.2.0。
-- `serein_native::ui::PageSelection`　把 PageSelection::default() 放入 AssetLibrary.selection 的 Some 中，读取 ids()。独立列表先 sync 当前页，筛选范围改变时 clear。本示例需 2.2.0。
+- `@serein/layouts · usePageSelection`　用 usePageSelection() 创建状态并传给 AssetLibrary 的 selection，自建列表用 useSelectionScope 传范围键和带 id、name 的当前页。读取 ids，向命令面板合入 commands。组件接口已核验 2.2.0、2.2.1。
+- `serein_native::ui::PageSelection`　把 PageSelection::default() 放入 AssetLibrary.selection 的 Some 中，读取 ids()。独立列表先 sync 当前页，筛选范围改变时 clear。Windows 的 Toggle 与空格只切换目标文件。组件接口已核验 2.2.0、2.2.1。
 
 ## 上下文菜单 · Context menu
 
@@ -100,8 +111,8 @@ Enter 或空格打开，输入关键词查找，↑ ↓ 移动，Enter 切换，
 
 Shift+F10 打开，方向键浏览，Enter 执行，Esc 返回。
 
-- `@serein/layouts · SelectionMenu`　SelectionMenu 接收 entry 和同一份 selection，在 li 内包裹只读行内容。普通表格已有行菜单，用 DataGrid 的行操作接口。本示例需 2.2.0。
-- `serein_native::ui::PageSelection`　独立菜单用 action_menu，传 MenuTrigger::Context 和 MenuItem。PageSelection::row 已包含此调用，勿重复绑定。本示例需 2.2.0。
+- `@serein/layouts · SelectionMenu`　SelectionMenu 接收 entry 和同一份 selection，在 li 内包裹只读行内容。普通表格已有行菜单，用 DataGrid 的行操作接口。组件接口已核验 2.2.0、2.2.1。
+- `serein_native::ui::PageSelection`　独立菜单用 action_menu，传 MenuTrigger::Context 和 MenuItem。PageSelection::row 已包含此调用，勿重复绑定。组件接口已核验 2.2.0、2.2.1。
 
 ## 批量工具栏 · Selection toolbar
 
@@ -109,8 +120,8 @@ Shift+F10 打开，方向键浏览，Enter 执行，Esc 返回。
 
 Tab 到更多操作，使用 Enter 打开，方向键选取。
 
-- `@serein/layouts · SelectionToolbar`　给 SelectionToolbar 传 selection，子内容用于未选时的表头。AssetLibrary 传 selection 后已内置该栏。本示例需 2.2.0。
-- `serein_native::ui::selection_toolbar`　为 selection_toolbar 预留固定高度的矩形并传入可变 PageSelection。用 items 和 perform 复用命令。本示例需 2.2.0。
+- `@serein/layouts · SelectionToolbar`　给 SelectionToolbar 传 selection，子内容用于未选时的表头。AssetLibrary 传 selection 后已内置该栏。组件接口已核验 2.2.0、2.2.1。
+- `serein_native::ui::selection_toolbar`　为 selection_toolbar 预留固定高度的矩形并传入可变 PageSelection。用 items 和 perform 复用命令。组件接口已核验 2.2.0、2.2.1。
 
 ## 就地编辑 · Inline rename
 
@@ -118,8 +129,8 @@ Tab 到更多操作，使用 Enter 打开，方向键选取。
 
 文件行 F2 开始，Enter 提交，Esc 取消并回到原行。输入法选词不提交。
 
-- `@serein/layouts · InlineRename`　传 value、error、onChange、onSave 和 onCancel，业务校验在 onSave。可选 onLeave 在外部操作时返回校验是否通过。素材库用 useAssetEditor(files)，传 editor、editor.selection 和 editor.files。本示例需 2.2.0。
-- `serein_native::ui::InlineRename`　跨帧保存 InlineRename::new(id,name)。先用 guard_ime 或 CommandMenu::prepare_input 处理输入法，再按 show 的结果校验、提交或取消。素材库使用 PageSelection.editor = Some(AssetEdits::default())。本示例需 2.2.0。
+- `@serein/layouts · InlineRename`　传 value、error、onChange、onSave 和 onCancel，业务校验在 onSave。可选 onLeave 在外部操作时返回校验是否通过。素材库用 useAssetEditor(files)，传 editor、editor.selection 和 editor.files。组件接口已核验 2.2.0、2.2.1。
+- `serein_native::ui::InlineRename`　跨帧保存 InlineRename::new(id,name)。先用 guard_ime 或 CommandMenu::prepare_input 处理输入法，再按 show 的结果校验、提交或取消。素材库使用 PageSelection.editor = Some(AssetEdits::default())。组件接口已核验 2.2.0、2.2.1。
 
 ## 短列表排序 · Reorder list
 
@@ -127,8 +138,8 @@ Tab 到更多操作，使用 Enter 打开，方向键选取。
 
 可拖动、点上下移按钮或聚焦按钮后按 Enter。React 排序手柄按空格再按方向键，Esc 退出。原生行用 Alt+↑ 或 Alt+↓。
 
-- `@serein/layouts · ReorderList`　传 label、items 和 onChange，条目包含唯一 id 与 name。由父组件持有排序后的数组。本示例需 2.2.0。
-- `serein_native::ui::reorder_list`　在独立 UI 范围中传入 &mut [(String, String)]，元组含 ID 和名称。返回 true 时读取变更后的顺序。本示例需 2.2.0。
+- `@serein/layouts · ReorderList`　传 label、items 和 onChange，条目包含唯一 id 与 name。由父组件持有排序后的数组。组件接口已核验 2.2.0、2.2.1。
+- `serein_native::ui::reorder_list`　在独立 UI 范围中传入 &mut [(String, String)]，元组含 ID 和名称。返回 true 时读取变更后的顺序。组件接口已核验 2.2.0、2.2.1。
 
 ## 数据表格 · Data grid
 
@@ -136,8 +147,8 @@ Tab 到更多操作，使用 Enter 打开，方向键选取。
 
 用 Tab 到达勾选框，空格切换。
 
-- `@serein/ui · DataGrid`　保留既有勾选逻辑，归档前保存受影响的 ID。已核验 2.0.1 和 2.2.0。 [示例](../apps/atelier/src/recipes/records.tsx)
-- `serein_native::ui::DataGrid`　实现 GridRow，把 BTreeSet 传给 show，操作前核对可见范围。已核验 2.0.0 和 2.2.0。 [示例](../templates/assets/records.rs)
+- `@serein/ui · DataGrid`　保留既有勾选逻辑，归档前保存受影响的 ID。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/records.tsx)
+- `serein_native::ui::DataGrid`　实现 GridRow，把 BTreeSet 传给 show，操作前核对可见范围。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/records.rs)
 
 ## 详情抽屉 · Details drawer
 
@@ -145,8 +156,8 @@ Tab 到更多操作，使用 Enter 打开，方向键选取。
 
 Esc 关闭，焦点回到入口。
 
-- `@serein/ui · Drawer`　用 DrawerHeader 标明对象，关闭后恢复触发按钮焦点。已核验 2.0.1 和 2.2.0。 [示例](../apps/atelier/src/recipes/records.tsx)
-- `serein_native::ui::Drawer`　接收 GridEvent::Open 的 key 和 origin，持续调用 show。已核验 2.0.0 和 2.2.0。 [示例](../templates/assets/records.rs)
+- `@serein/ui · Drawer`　用 DrawerHeader 标明对象，关闭后恢复触发按钮焦点。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/records.tsx)
+- `serein_native::ui::Drawer`　接收 GridEvent::Open 的 key 和 origin，持续调用 show。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/records.rs)
 
 ## 日期范围 · Date range
 
@@ -154,8 +165,8 @@ Esc 关闭，焦点回到入口。
 
 键盘输入日期，Tab 切换输入框。
 
-- `@serein/ui · DateRangeField`　监听 onInvalidChange，校验失败时暂停提交。已核验 2.0.1 和 2.2.0。 [示例](../apps/atelier/src/recipes/filters.tsx)
-- `serein_native::ui::DateRangeField`　调用 show_calendar 后检查 validated，再用 contains 筛选。已核验 2.0.0 和 2.2.0。 [示例](../templates/assets/records.rs)
+- `@serein/ui · DateRangeField`　监听 onInvalidChange，校验失败时暂停提交。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/filters.tsx)
+- `serein_native::ui::DateRangeField`　调用 show_calendar 后检查 validated，再用 contains 筛选。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/records.rs)
 
 ## 确认 · Confirmation
 
@@ -163,8 +174,8 @@ Esc 关闭，焦点回到入口。
 
 Esc 取消并保留原稿。
 
-- `@serein/ui · ConfirmDialog`　写明将处理的对象和后果，取消不改变数据。已核验 2.0.1 和 2.2.0。 [示例](../apps/atelier/src/recipes/decisions.tsx)
-- `serein_native::ui::confirm_discard`　仅用于放弃修改，只有 Discard 才丢弃草稿。已核验 2.0.0 和 2.2.0。 [示例](../templates/assets/records.rs)
+- `@serein/ui · ConfirmDialog`　写明将处理的对象和后果，取消不改变数据。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/decisions.tsx)
+- `serein_native::ui::confirm_discard`　仅用于放弃修改，只有 Discard 才丢弃草稿。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/records.rs)
 
 ## 撤销 · Undo
 
@@ -172,8 +183,8 @@ Esc 取消并保留原稿。
 
 用 Tab 定位撤销按钮，按 Enter 执行。
 
-- `@serein/ui · useNotices`　配合 Toast 显示撤销入口，保留原有顺序。已核验 2.0.1 和 2.2.0。 [示例](../apps/atelier/src/recipes/decisions.tsx)
-- `serein_native::ui::Notice`　仅对 NoticeEvent::Action 应用快照，关闭提示不会撤销。已核验 2.0.0 和 2.2.0。 [示例](../templates/assets/records.rs)
+- `@serein/ui · useNotices`　配合 Toast 显示撤销入口，保留原有顺序。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/decisions.tsx)
+- `serein_native::ui::Notice`　仅对 NoticeEvent::Action 应用快照，关闭提示不会撤销。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/records.rs)
 
 ## 文件选择 · File picker
 
@@ -181,5 +192,59 @@ Esc 取消并保留原稿。
 
 键盘激活选择入口，Esc 取消系统对话框。
 
-- `@serein/ui · FileInput`　从选择结果中取得文件，限制允许的类型。已核验 2.0.1 和 2.2.0。 [示例](../apps/atelier/src/recipes/attachments.tsx)
-- `serein_native::ui::file_input`　Windows 使用 eframe::Frame，缺少 FilePicker 时禁用入口。已核验 2.0.0 和 2.2.0。 [示例](../templates/assets/records.rs)
+- `@serein/ui · FileInput`　从选择结果中取得文件，限制允许的类型。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/attachments.tsx)
+- `serein_native::ui::file_input`　Windows 使用 eframe::Frame，缺少 FilePicker 时禁用入口。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/records.rs)
+
+## 按钮 · Button
+
+操作是否可用由当前输入和任务状态决定。一次操作只触发一次。输入无效时保留原值并指出原因。
+
+Tab 定位，按 Enter 或空格执行。
+
+- `@serein/ui · Button`　用 label 描述动作，isDisabled 控制能否执行，onClick 处理试运行。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/backup.tsx)
+- `serein_native::ui::button`　检查 Response::clicked() 后再更新状态，用 focus_ring 保留键盘焦点提示。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/basics.rs)
+
+## 输入框 · Text input
+
+将用户正在编辑的字符串与已确认的值分开保存。验证失败时保留草稿，让用户在原位修正。
+
+用 Tab 定位，输入中文时先完成候选词选择。
+
+- `@serein/ui · TextInput`　通过 value 和 onChange 保存原始内容，关联可读的名称与错误说明。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/fields.tsx)
+- `serein_native::ui::Field`　用固定的 id 和 Field::text 编辑 String。示例在 raw_input_hook 中处理输入法事件，并用输入内容查询记录。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/basics.rs)
+
+## 搜索框 · Search field
+
+查询文字与筛选结果分开存放。搜索只更新可见记录，源数据保持原样。
+
+Tab 聚焦后输入关键词，清空关键词可取消文本筛选。
+
+- `@serein/ui · TextInput`　使用 type="search" 和 hasClear，配合本地数据筛选和空结果提示。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/records.tsx)
+- `serein_native::ui::Field`　用 Field::text 保存查询文字，按记录名称筛选。外部清空时重置输入状态。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/basics.rs)
+
+## 可搜索单选 · Searchable select
+
+只保存一个选项的稳定标识。搜索词属于本次弹出菜单。搜索不应覆盖当前值。需要同时选择多个值时查询「可搜索多选」。
+
+键盘展开后输入文字，用上下键定位，Enter 确认，Esc 关闭。
+
+- `@serein/ui · Selector`　设置 hasSearch，提供 options、value 和 onChange。用 hasClear 清空选择。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/filters.tsx)
+- `serein_native::ui::Selector`　设置 searchable 为 true，传入稳定的选项值和 Option<T>。可显式提供「全部分类」。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/basics.rs)
+
+## 单选组 · Radio group
+
+同一组使用一个当前值。每次切换后仅一项选中，键盘焦点与选中状态分别表达。
+
+用方向键在同组切换，空格选择聚焦项。
+
+- `@serein/ui · RadioList`　为 RadioList 设置可读标签，在 RadioListItem 上提供稳定值。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/sync.tsx)
+- `serein_native::ui::radios`　传入固定组标识、当前值和选项对。选中状态可通过 Windows 单选接口读取。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/basics.rs)
+
+## 重试 · Retry
+
+由应用持有失败原因、重试进度和原任务参数。重试保留输入和筛选。成功后移除旧错误并把焦点交还给可继续操作的位置。
+
+Tab 定位重试按钮，按 Enter 或空格再次执行。
+
+- `@serein/ui · Banner`　用 Banner 的 endContent 放置重试按钮。示例只切换本地进度。组件接口已核验 2.0.1、2.1.0、2.2.0、2.2.1。 [示例](../apps/atelier/src/recipes/progress.tsx)
+- `serein_native::ui::status_panel`　将 Status::Error 和重试动作传给 status_panel。示例演示本地恢复，不发送网络请求。组件接口已核验 2.0.0、2.1.0、2.2.0、2.2.1。 [示例](../templates/assets/basics.rs)

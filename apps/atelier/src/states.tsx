@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CircleAlert, CloudOff, Folder, FolderPlus, LoaderCircle, Search, ShieldOff, Inbox } from 'lucide-react'
 import { Button, Row, Selector, StatusPanel, useSerein, type Notice, type ViewStatus } from '@serein/ui'
 
@@ -27,7 +27,12 @@ export function StateSample({notify}:{notify:Notice}){
   }
   const key=resuming?'loading':status
   const entry=states[key]
-  const reload=()=>{if(['error','offline','disabled'].includes(key))resume(true);else next('ready')}
+  const task=useRef<HTMLDivElement>(null)
+  const reload=()=>{
+    if(['error','offline','disabled'].includes(key))resume(true)
+    else next('ready')
+    task.current?.focus()
+  }
   const label=t('页面状态','Page state')
   const glyph={first:'FolderPlus',loading:'LoaderCircle',ready:'Folder',empty:'Inbox','no-results':'Search',error:'CircleAlert',offline:'CloudOff',disabled:'ShieldOff'}[key]
   const code=sample(iconImport(glyph)+uiImport(entry.action?'Button, StatusPanel':'StatusPanel'),[
@@ -40,7 +45,7 @@ export function StateSample({notify}:{notify:Notice}){
   ].filter(Boolean).join('\n'))
   return <>
     <div className="stage state-sample">
-      <div className="surface state-card">
+      <div ref={task} tabIndex={-1} className="surface state-card" role="group" aria-label={entry.title}>
         <StatusPanel status={key} title={entry.title} icon={entry.icon} detail={entry.detail}
           action={entry.action?<Button label={entry.action} onClick={reload} variant="primary"/>:null}>
           <div className="row"><span className="row-label"><Folder/>{entry.title}</span><span className="subtle">{t('刚刚','Just now')}</span></div>

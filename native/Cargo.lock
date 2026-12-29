@@ -2334,7 +2334,7 @@ dependencies = [
 
 [[package]]
 name = "serein-gallery"
-version = "2.2.0"
+version = "2.2.1"
 dependencies = [
  "image",
  "serde",
@@ -2345,7 +2345,7 @@ dependencies = [
 
 [[package]]
 name = "serein-native"
-version = "2.2.0"
+version = "2.2.1"
 dependencies = [
  "eframe",
  "fontique",

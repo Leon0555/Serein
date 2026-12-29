@@ -47,7 +47,7 @@ export function TimePicker({ value, onChange, ...props }: TimePickerProps) {
     <TextInput {...props} value={value.draft} placeholder="HH:mm" hasClear
       onChange={draft => onChange(draft ? { ...value, draft } : {draft})}
       onBlur={() => commit(value.draft)} onEnter={() => commit(value.draft)}
-      statusVariant="tooltip" status={value.invalid ? { type: 'error',
+      statusVariant="detached" status={value.invalid ? { type: 'error',
         message: t('请输入 00:00 至 23:59 的时间', 'Enter a time from 00:00 to 23:59') } : undefined}
       onKeyDown={e => {
         if (e.altKey && e.key === 'ArrowDown' && !e.nativeEvent.isComposing) {

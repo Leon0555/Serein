@@ -33,20 +33,24 @@ export function components(release, query, options) {
   const files=release.library()
   const catalog=JSON.parse(files.get('components.json'))
   const word=query?.trim().toLowerCase()
+  const matches=key=>key.toLowerCase()===word
+  const guide=result.target && word && catalog.guides.find(g=>g.terms.some(matches))
   const scope=result.target==='native'?'native':'react'
   const info=catalog.scopes[scope]
   const version=scope==='native'?release.nativeVersion:release.version
-  const exampleStatus=result.version===version?'available':[info.baseline,'2.1.0'].includes(result.version)?'upgrade-required':'unverified'
+  const knownPin=result.version===info.baseline || catalog.items.some(item=>item.priorVersions.includes(result.version))
+  const exampleStatus=result.version===version?'available':knownPin?'upgrade-required':'unverified'
   if (result.source==='project' && exampleStatus==='unverified')
     result.note='当前版本超出索引的核验范围。请先用 inspect <project> 核对。'
   const items=[]
-  for (const item of catalog.items) {
+  const candidates=guide ? guide.ids.map(id=>catalog.items.find(item=>item.id===id)) : catalog.items
+  for (const item of candidates) {
     if (!result.target) break
     const {symbol,baseline,usage,package:pkg=info.package,example=info.example}=item[scope]
     const keys=[item.id,item.title,item.en,symbol,...item.aliases]
-    if (word && !keys.some(k=>k.toLowerCase()===word)) continue
+    if (!guide && word && !keys.some(matches)) continue
     if (!files.has(example)) throw Error('Missing example: '+example)
-    const verified=[...(baseline?[info.baseline]:[]),...(item.previous?['2.1.0']:[]),version]
+    const verified=[...new Set([...(baseline?[info.baseline]:[]),...item.priorVersions,version])]
     const componentStatus=verified.includes(result.version)?'available':exampleStatus
     const module=scope==='native'?'serein_native::ui::'+symbol:pkg
     items.push({id:item.id,title:item.title,en:item.en,aliases:item.aliases,targets:info.targets,
@@ -56,14 +60,17 @@ export function components(release, query, options) {
   }
   if (items.some(i=>['selection','toolbar','context'].includes(i.id)&&i.componentStatus==='upgrade-required'))
     result.note='优先查询「数据表格」并复用已有勾选和行操作。确需新版工具栏时再确认升级，保留业务文件与宿主。'
-  if (!items.length && result.target) result.note=[result.note,'本期索引未收录这个名称，框架仍可能提供相关能力。'].filter(Boolean).join(' ')
-  return {...result,items}
+  const match=!result.target?'unverified':!word?'all':guide?(items.length?'related':'guide'):items.length?'exact':'none'
+  const hint=guide ? guide[scope]??guide.note : match==='none' ? '本期索引未收录这个名称，框架仍可能提供相关能力。' : null
+  if (hint) result.note=[result.note,hint].filter(Boolean).join(' ')
+  return {...result,match,items}
 }
-export function describe({target,version,source,note,items}) {
+export function describe({target,version,source,note,match,items}) {
   const status={available:'可用','upgrade-required':'需升级',unverified:'待核对'}
   const origin=source==='kit'?'当前套件':source==='project'?'项目锁定':'项目待核对'
   const lines=[[origin,target,version].filter(Boolean).join(' · ')]
   if (note) lines.push(note)
+  if (match==='related') lines.push('相关组件供参考，请按用途选择。')
   for(const i of items) {
     lines.push('',i.title+' · '+i.symbol+' · '+i.module,
       '组件'+status[i.componentStatus]+'（核验版本 '+i.verified.join('、')+'）',i.host,i.usage,i.state,i.keyboard,i.behavior,

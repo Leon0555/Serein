@@ -21,6 +21,110 @@
       "baseline": "2.0.0"
     }
   },
+  "guides": [
+    {
+      "terms": [
+        "文件上传",
+        "上传文件",
+        "上传附件",
+        "file upload",
+        "upload file"
+      ],
+      "ids": [
+        "file"
+      ],
+      "note": "这里只提供本地文件选择。上传、鉴权和失败重试由应用处理。"
+    },
+    {
+      "terms": [
+        "复制代码",
+        "复制示例",
+        "copy code"
+      ],
+      "ids": [],
+      "note": "在 Serein Atelier 的「布局示例 → 素材库 → 使用示例」切换 React 或 Rust 原生，再点「复制代码」。这是工作台操作，没有独立的代码复制组件。"
+    },
+    {
+      "terms": [
+        "选择",
+        "选择器",
+        "选择控件",
+        "selection control"
+      ],
+      "ids": [
+        "selector",
+        "multi",
+        "selection"
+      ],
+      "note": "下拉单选用「可搜索单选」，多选用「可搜索多选」。同页选择多个文件用「集合选择」。"
+    },
+    {
+      "terms": [
+        "删除",
+        "删除文件",
+        "批量删除",
+        "delete"
+      ],
+      "ids": [
+        "confirm",
+        "undo"
+      ],
+      "note": "确认与撤销组件不会直接删除数据。由应用执行操作并保留可恢复的内容。素材示例仅移出内存中的记录。"
+    },
+    {
+      "terms": [
+        "对话框",
+        "弹窗",
+        "dialog",
+        "modal dialog"
+      ],
+      "ids": [
+        "confirm"
+      ],
+      "react": "确认操作使用 ConfirmDialog。普通表单可使用 @serein/ui 的 Modal，下面的示例只演示确认流程。",
+      "native": "确认放弃草稿使用 confirm_discard。普通表单可使用 serein_native::ui::dialog，下面的示例只演示确认流程。"
+    },
+    {
+      "terms": [
+        "搜索选择",
+        "搜索下拉框",
+        "搜索选项",
+        "searchable picker"
+      ],
+      "ids": [
+        "selector",
+        "multi"
+      ],
+      "note": "只保留一个值时使用单选，允许勾选多个值时使用多选。搜索词只影响候选列表。"
+    },
+    {
+      "terms": [
+        "筛选",
+        "筛选记录",
+        "过滤",
+        "filter",
+        "filters"
+      ],
+      "ids": [
+        "search",
+        "selector",
+        "dates"
+      ],
+      "note": "按关键词查找用「搜索框」，按分类筛选用「可搜索单选」，按起止日期筛选用「日期范围」。"
+    },
+    {
+      "terms": [
+        "分组选择",
+        "选项组",
+        "grouped selection"
+      ],
+      "ids": [
+        "radio",
+        "multi"
+      ],
+      "note": "一组互斥选项可用「单选组」，允许多选可用「可搜索多选」。这两个示例均未演示分组标题或整组勾选。"
+    }
+  ],
   "items": [
     {
       "id": "tree",
@@ -54,7 +158,10 @@
         "baseline": false,
         "usage": "保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。默认 TreeListVariant::NoGuides，设置 tree.variant = TreeListVariant::LineGuides 可显示层级线。"
       },
-      "previous": true
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ]
     },
     {
       "id": "breadcrumbs",
@@ -85,7 +192,10 @@
         "baseline": false,
         "usage": "传入由 (标识, &str) 组成的切片，函数返回 Option<标识>。标识须实现 Copy。"
       },
-      "previous": true
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ]
     },
     {
       "id": "pagination",
@@ -116,7 +226,10 @@
         "baseline": false,
         "usage": "用 new 指定页长。切换目录调用 reset，range(total) 校正并返回有效范围，show 返回本次是否更改页码。"
       },
-      "previous": true
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ]
     },
     {
       "id": "multi",
@@ -151,7 +264,10 @@
         "baseline": false,
         "usage": "传稳定 id、label、placeholder、(ID, 名称) 列表与 disabled ID 切片。show 或 inline 接收 &mut Vec<T>，用 changed() 判断选中变化。2.0.0 只有单选 Selector。"
       },
-      "previous": true
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ]
     },
     {
       "id": "time",
@@ -187,7 +303,10 @@
         "baseline": false,
         "usage": "跨帧保存 TimeInput。show 传入稳定 ID 和名称，draft() 保留输入，value() 返回 Result<Option<&str>, _>。Err 时暂停，Ok(None) 表示无约束。"
       },
-      "previous": true
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ]
     },
     {
       "id": "commands",
@@ -222,10 +341,16 @@
         "baseline": false,
         "usage": "跨帧保存 CommandMenu，在 raw_input_hook 调用 prepare_input。宿主检查弹窗与输入法后调用 open。用 show 绘制一次，按返回的 Command.id 分派操作。"
       },
-      "previous": true
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ]
     },
     {
       "id": "selection",
+      "priorVersions": [
+        "2.2.0"
+      ],
       "title": "集合选择",
       "en": "Page selection",
       "aliases": [
@@ -252,11 +377,14 @@
       "native": {
         "symbol": "PageSelection",
         "baseline": false,
-        "usage": "把 PageSelection::default() 放入 AssetLibrary.selection 的 Some 中，读取 ids()。独立列表先 sync 当前页，筛选范围改变时 clear。"
+        "usage": "把 PageSelection::default() 放入 AssetLibrary.selection 的 Some 中，读取 ids()。独立列表先 sync 当前页，筛选范围改变时 clear。Windows 的 Toggle 与空格只切换目标文件。"
       }
     },
     {
       "id": "context",
+      "priorVersions": [
+        "2.2.0"
+      ],
       "title": "上下文菜单",
       "en": "Context menu",
       "aliases": [
@@ -285,6 +413,9 @@
     },
     {
       "id": "toolbar",
+      "priorVersions": [
+        "2.2.0"
+      ],
       "title": "批量工具栏",
       "en": "Selection toolbar",
       "aliases": [
@@ -314,6 +445,9 @@
     },
     {
       "id": "rename",
+      "priorVersions": [
+        "2.2.0"
+      ],
       "title": "就地编辑",
       "en": "Inline rename",
       "aliases": [
@@ -342,6 +476,9 @@
     },
     {
       "id": "reorder",
+      "priorVersions": [
+        "2.2.0"
+      ],
       "title": "短列表排序",
       "en": "Reorder list",
       "aliases": [
@@ -379,7 +516,10 @@
         "勾选行",
         "给旧项目增加批量操作"
       ],
-      "previous": true,
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
       "state": "按稳定 ID 保存勾选集合。",
       "keyboard": "用 Tab 到达勾选框，空格切换。",
       "behavior": "批量操作读取当前勾选项，不依赖行号。",
@@ -405,7 +545,10 @@
         "侧边详情",
         "抽屉"
       ],
-      "previous": true,
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
       "state": "保存条目 ID 和触发入口。",
       "keyboard": "Esc 关闭，焦点回到入口。",
       "behavior": "打开期间背景不接受编辑。",
@@ -430,7 +573,10 @@
         "日期区间",
         "起止日期"
       ],
-      "previous": true,
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
       "state": "分别保留起止日期草稿。",
       "keyboard": "键盘输入日期，Tab 切换输入框。",
       "behavior": "无效范围保留原稿，修正后再筛选。",
@@ -456,7 +602,10 @@
         "放弃修改",
         "二次确认"
       ],
-      "previous": true,
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
       "state": "记录待确认的操作。",
       "keyboard": "Esc 取消并保留原稿。",
       "behavior": "仅在明确确认后执行。",
@@ -479,9 +628,16 @@
       "en": "Undo",
       "aliases": [
         "撤回",
-        "恢复操作"
+        "恢复操作",
+        "撤销删除",
+        "恢复删除",
+        "撤销移出",
+        "undo delete"
       ],
-      "previous": true,
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
       "state": "保存最近操作前的快照。",
       "keyboard": "用 Tab 定位撤销按钮，按 Enter 执行。",
       "behavior": "状态提示负责入口，业务层恢复数据。",
@@ -507,7 +663,10 @@
         "文件选择器",
         "附件"
       ],
-      "previous": true,
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
       "state": "选中后由宿主管理文件。",
       "keyboard": "键盘激活选择入口，Esc 取消系统对话框。",
       "behavior": "取消时保留已有选择。",
@@ -522,6 +681,205 @@
         "baseline": true,
         "usage": "Windows 使用 eframe::Frame，缺少 FilePicker 时禁用入口。",
         "example": "records.rs"
+      }
+    },
+    {
+      "id": "button",
+      "title": "按钮",
+      "en": "Button",
+      "aliases": [
+        "操作按钮",
+        "主按钮",
+        "操作按键",
+        "action button",
+        "primary button"
+      ],
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
+      "state": "操作是否可用由当前输入和任务状态决定。",
+      "keyboard": "Tab 定位，按 Enter 或空格执行。",
+      "behavior": "一次操作只触发一次。输入无效时保留原值并指出原因。",
+      "react": {
+        "symbol": "Button",
+        "baseline": true,
+        "usage": "用 label 描述动作，isDisabled 控制能否执行，onClick 处理试运行。",
+        "example": "backup.tsx"
+      },
+      "native": {
+        "symbol": "button",
+        "baseline": true,
+        "usage": "检查 Response::clicked() 后再更新状态，用 focus_ring 保留键盘焦点提示。",
+        "example": "basics.rs"
+      }
+    },
+    {
+      "id": "input",
+      "title": "输入框",
+      "en": "Text input",
+      "aliases": [
+        "文本框",
+        "文本输入框",
+        "文本输入",
+        "单行输入",
+        "单行文本",
+        "input field",
+        "text field",
+        "textbox"
+      ],
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
+      "state": "将用户正在编辑的字符串与已确认的值分开保存。",
+      "keyboard": "用 Tab 定位，输入中文时先完成候选词选择。",
+      "behavior": "验证失败时保留草稿，让用户在原位修正。",
+      "react": {
+        "symbol": "TextInput",
+        "baseline": true,
+        "usage": "通过 value 和 onChange 保存原始内容，关联可读的名称与错误说明。",
+        "example": "fields.tsx"
+      },
+      "native": {
+        "symbol": "Field",
+        "baseline": true,
+        "usage": "用固定的 id 和 Field::text 编辑 String。示例在 raw_input_hook 中处理输入法事件，并用输入内容查询记录。",
+        "example": "basics.rs"
+      }
+    },
+    {
+      "id": "search",
+      "title": "搜索框",
+      "en": "Search field",
+      "aliases": [
+        "搜索输入框",
+        "搜索栏",
+        "查找框",
+        "搜索记录",
+        "search box",
+        "search input"
+      ],
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
+      "state": "查询文字与筛选结果分开存放。",
+      "keyboard": "Tab 聚焦后输入关键词，清空关键词可取消文本筛选。",
+      "behavior": "搜索只更新可见记录，源数据保持原样。",
+      "react": {
+        "symbol": "TextInput",
+        "baseline": true,
+        "usage": "使用 type=\"search\" 和 hasClear，配合本地数据筛选和空结果提示。",
+        "example": "records.tsx"
+      },
+      "native": {
+        "symbol": "Field",
+        "baseline": true,
+        "usage": "用 Field::text 保存查询文字，按记录名称筛选。外部清空时重置输入状态。",
+        "example": "basics.rs"
+      }
+    },
+    {
+      "id": "selector",
+      "title": "可搜索单选",
+      "en": "Searchable select",
+      "aliases": [
+        "可搜索选择器",
+        "搜索选择器",
+        "可搜索下拉框",
+        "搜索下拉",
+        "单选下拉",
+        "单选下拉框",
+        "可搜索单选框",
+        "下拉选择器",
+        "single select",
+        "searchable selector",
+        "combobox"
+      ],
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
+      "state": "只保存一个选项的稳定标识。搜索词属于本次弹出菜单。",
+      "keyboard": "键盘展开后输入文字，用上下键定位，Enter 确认，Esc 关闭。",
+      "behavior": "搜索不应覆盖当前值。需要同时选择多个值时查询「可搜索多选」。",
+      "react": {
+        "symbol": "Selector",
+        "baseline": true,
+        "usage": "设置 hasSearch，提供 options、value 和 onChange。用 hasClear 清空选择。",
+        "example": "filters.tsx"
+      },
+      "native": {
+        "symbol": "Selector",
+        "baseline": true,
+        "usage": "设置 searchable 为 true，传入稳定的选项值和 Option<T>。可显式提供「全部分类」。",
+        "example": "basics.rs"
+      }
+    },
+    {
+      "id": "radio",
+      "title": "单选组",
+      "en": "Radio group",
+      "aliases": [
+        "单选",
+        "单选按钮",
+        "单选项",
+        "单选框",
+        "单选列表",
+        "radio",
+        "radio button"
+      ],
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
+      "state": "同一组使用一个当前值。",
+      "keyboard": "用方向键在同组切换，空格选择聚焦项。",
+      "behavior": "每次切换后仅一项选中，键盘焦点与选中状态分别表达。",
+      "react": {
+        "symbol": "RadioList",
+        "baseline": true,
+        "usage": "为 RadioList 设置可读标签，在 RadioListItem 上提供稳定值。",
+        "example": "sync.tsx"
+      },
+      "native": {
+        "symbol": "radios",
+        "baseline": true,
+        "usage": "传入固定组标识、当前值和选项对。选中状态可通过 Windows 单选接口读取。",
+        "example": "basics.rs"
+      }
+    },
+    {
+      "id": "retry",
+      "title": "重试",
+      "en": "Retry",
+      "aliases": [
+        "重新加载",
+        "失败重试",
+        "操作失败",
+        "加载失败",
+        "重试按钮",
+        "retry action"
+      ],
+      "priorVersions": [
+        "2.1.0",
+        "2.2.0"
+      ],
+      "state": "由应用持有失败原因、重试进度和原任务参数。",
+      "keyboard": "Tab 定位重试按钮，按 Enter 或空格再次执行。",
+      "behavior": "重试保留输入和筛选。成功后移除旧错误并把焦点交还给可继续操作的位置。",
+      "react": {
+        "symbol": "Banner",
+        "baseline": true,
+        "usage": "用 Banner 的 endContent 放置重试按钮。示例只切换本地进度。",
+        "example": "progress.tsx"
+      },
+      "native": {
+        "symbol": "status_panel",
+        "baseline": true,
+        "usage": "将 Status::Error 和重试动作传给 status_panel。示例演示本地恢复，不发送网络请求。",
+        "example": "basics.rs"
       }
     }
   ]

@@ -25,7 +25,7 @@ export default function BackupSettings() {
       onChange={v => {rename(v); show('')}}
       status={enabled && empty ? {type:'error', message:t('请输入备份名称', 'Enter a backup name')} : undefined} />
     <NumberInput label={t('备份间隔', 'Interval')} units={t('分钟', 'min')}
-      min={1} max={1440} hasClear isIntegerOnly hasNumberSteppers isDisabled={!enabled}
+      min={1} max={1440} hasClear statusVariant="detached" isIntegerOnly hasNumberSteppers isDisabled={!enabled}
       value={minutes} onChange={v => {setMinutes(v); show('')}}
       onEntryErrorChange={error => setInvalid(!!error)}
       status={enabled && (invalid || minutes === null)

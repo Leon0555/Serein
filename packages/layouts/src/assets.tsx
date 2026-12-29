@@ -24,7 +24,7 @@ function FilterBar({ filters, extensions }: { filters: AssetFilters; extensions:
     <TimePicker ref={filters.timeField} label={t('更新不早于', 'Updated since')}
       value={filters.time} onChange={filters.setTime}/>
     <Button label={t('清除筛选','Clear filters')} variant="ghost" isIconOnly icon={<FilterX/>}
-      isDisabled={!filters.active} onClick={filters.clear}/>
+      isDisabled={!filters.active} onClick={()=>{filters.clear(); filters.typeField.current?.focus()}}/>
   </div>
 }
 
@@ -115,8 +115,42 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
   useSelectionScope(selection, JSON.stringify([scope,page,size]), visible)
   const list=useRef<HTMLUListElement>(null)
   const nextRow=useRef<string|undefined>(undefined)
+  const undoButton=useRef<HTMLButtonElement>(null)
+  const more=useRef<HTMLButtonElement>(null)
+  const [receipt,report]=useState('')
+  const destination=(id?:string)=>id&&id!==current?
+    pathTo(root,id)?.slice(-2).map(node=>node.label).join(' / '):undefined
+  const folderHint=destination(editor?.undoFolder)
+  const undoHint=folderHint ? t('恢复至 '+folderHint,'Restore to '+folderHint) :
+    editor?.nextName ? t('还可恢复「'+editor.nextName+'」','Restore “'+editor.nextName+'”') :
+    editor?.afterUndo ? t('还可恢复 '+editor.undo.length+' 项',editor.undo.length+' more to restore') : undefined
+  useEffect(()=>{
+    if(!receipt)return
+    const timer=setTimeout(()=>report(''),3000)
+    return ()=>clearTimeout(timer)
+  },[receipt])
+  useLayoutEffect(()=>report(''),[scope,editor?.undo.length,selection?.ids.length])
+  const previous=useRef({scope,page,visible,undo:editor?.undo})
+  // Resolve a removal against the old visual order, then focus the same slot in
+  // the new order. A clamped page ends at the predecessor of the removed row.
+  useLayoutEffect(()=>{
+    const before=previous.current
+    if(editor?.undo.length && before.undo!==editor.undo && before.scope===scope){
+      const slot=before.visible.findIndex(file=>editor.undo.includes(file.id))
+      if(slot>=0){
+        const row=visible[page<before.page ? visible.length-1 : Math.min(slot,visible.length-1)]
+        if(row) editor.focus(row.id)
+        else if(selection?.ids.length) return // Wait for the empty toolbar to replace the selection.
+        else undoButton.current?.focus()
+      }
+    }
+    previous.current={scope,page,visible,undo:editor?.undo}
+  })
   const draft=editor?.draft
-  const target=editor?.target ?? draft?.id
+  // A batch can intersect the current filters only in part. Prefer a visible
+  // member without changing the caller's directory, filters or selection.
+  const restoring=editor?.restoring
+  const target=(restoring&&rows.find(f=>restoring.includes(f.id))?.id)??editor?.target??draft?.id
   useLayoutEffect(()=>{
     if(!target||!editor)return
     const position=rows.findIndex(f=>f.id===target)
@@ -128,7 +162,11 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
     const button=Array.from(list.current?.querySelectorAll<HTMLButtonElement>('[data-file-id]')??[]).find(b=>b.dataset.fileId===target)
     if(button && nextRow.current===target)selection?.choose(target,'replace')
     nextRow.current=undefined
-    button?.focus()
+    if(restoring && position<0){
+      const folder=destination(files.find(f=>f.id===target)?.folder)
+      report(folder?t('已恢复至 '+folder,'Restored to '+folder):t('已恢复，不符合当前筛选','Restored outside the current filters'))
+      more.current?.focus()
+    }else button?.focus()
     editor.focus(undefined)
   },[target,page,draft?.id])
   const heading=(column:Column,label:string)=>{
@@ -154,7 +192,7 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
         <div>{path ? <Breadcrumbs items={path} onNavigate={onNavigate}/> : <h3>{t('目录不存在','Folder unavailable')}</h3>}
         {filters && <FilterBar filters={filters} extensions={[...new Set(files.map(file => extension(file.name)).filter(Boolean))]}/>}
         </div>
-        {draft ? <div className="sr-file-actions">{caption}</div> : selection ? <SelectionToolbar selection={selection} removed={editor?.undo.length} group={editor?.undo}>{caption}</SelectionToolbar> : caption}
+        {draft ? <div className="sr-file-actions">{caption}</div> : selection ? <SelectionToolbar selection={selection} undoRef={undoButton} moreRef={more} undoHint={undoHint} removed={editor?.undo.length} group={editor?.undo}>{caption}</SelectionToolbar> : caption}
         <ul ref={list} aria-label={t('文件列表','File list')}>
           {visible.map(file => {
             const Icon = /\.(png|svg|jpe?g|webp)$/i.test(file.name) ? FileImage : FileText
@@ -181,12 +219,12 @@ export function AssetLibrary({ root, current, onNavigate, files, pageSize = 10, 
           })}
         </ul>
         {rows.length > 0 && <footer className="sr-asset-paging">
-          <span role="status">{t('共 ' + rows.length + ' 项', rows.length + (rows.length === 1 ? ' item' : ' items'))}</span>
+          <span className="sr-asset-summary" role="status" title={receipt||undefined}>{receipt||t('共 ' + rows.length + ' 项', rows.length + (rows.length === 1 ? ' item' : ' items'))}</span>
           {rows.length > size && <Pagination size="sm" label={t('文件分页','File pages')} page={page}
             pageSize={size} totalItems={rows.length} onChange={value => move({ scope, page: value })}/>}
         </footer>}
-        {filters?.time.invalid ? <div className="sr-library-empty" role="status"><span>{t('请修正时间后查看结果', 'Correct the time to see results')}</span><small>{t('请输入 00:00 至 23:59 的时间', 'Enter a time from 00:00 to 23:59')}</small></div>
-          : !rows.length && <div className="sr-library-empty" role="status"><FolderOpen size={24} aria-hidden/>{folder.length ? t('没有匹配的文件', 'No matching files') : t('此目录为空','This folder is empty')}</div>}
+        {filters?.time.invalid ? <div className="sr-library-empty" role="status"><span>{t('请修正时间后查看结果', 'Correct the time to see results')}</span><small>{t('请输入 00:00 至 23:59 的时间', 'Enter a time from 00:00 to 23:59')}</small>{receipt&&<small>{receipt}</small>}</div>
+          : !rows.length && <div className="sr-library-empty" role="status"><FolderOpen size={24} aria-hidden/>{folder.length ? t('没有匹配的文件', 'No matching files') : t('此目录为空','This folder is empty')}{receipt&&<small>{receipt}</small>}</div>}
       </section>
     </div>
   </div>

@@ -155,6 +155,7 @@ fn bytes(value: &str) -> u64 {
 pub struct AssetLibrary {
     sort: Option<(Column, bool)>,
     current: String,
+    receipt: Option<(String, f64)>,
     /// Set `tree.variant` to opt into connecting lines without changing navigation.
     pub tree: TreeList,
     width: u16,
@@ -168,6 +169,7 @@ impl AssetLibrary {
         tree.reveal(root, current);
         Self {
             current: current.to_owned(),
+            receipt: None,
             tree,
             sort: None,
             width: 260,
@@ -184,6 +186,7 @@ impl AssetLibrary {
         if self.current != id {
             self.pagination.reset();
             self.current = id.to_owned();
+            self.receipt = None;
         }
     }
 
@@ -196,6 +199,7 @@ impl AssetLibrary {
             e.hit_rows.clear();
             projected = Some(e.project(files));
         }
+        let source = files;
         let files = projected.as_deref().unwrap_or(files);
         let mut split = Split::new(
             ui,
@@ -220,6 +224,7 @@ impl AssetLibrary {
                     if let Some(next) = self.tree.show(ui, a, "folders", root, &self.current) {
                         self.pagination.reset();
                         self.current = next.id.clone();
+                        self.receipt = None;
                     }
                 });
         });
@@ -252,6 +257,7 @@ impl AssetLibrary {
                     s.clear();
                 }
                 self.pagination.reset();
+                self.receipt = None;
             }
             let mut rows: Vec<_> = files
                 .iter()
@@ -270,6 +276,72 @@ impl AssetLibrary {
                     if reverse { cmp.reverse() } else { cmp }
                 });
             }
+            let now = ui.input(|i| i.time);
+            if self
+                .receipt
+                .as_ref()
+                .is_some_and(|(_, until)| now >= *until)
+            {
+                self.receipt = None;
+            }
+            if let Some(s) = &mut self.selection
+                && let Some(e) = &mut s.editor
+            {
+                let destination = |id: &String| {
+                    let folder = &source.iter().find(|f| &f.id == id)?.folder;
+                    if folder == &self.current {
+                        return None;
+                    }
+                    let path = root.path(folder)?;
+                    Some(
+                        path[path.len().saturating_sub(2)..]
+                            .iter()
+                            .map(|part| part.label.as_str())
+                            .collect::<Vec<_>>()
+                            .join(" / "),
+                    )
+                };
+                e.undo_hint = e.history.last().and_then(|batch| {
+                    let id = batch.first()?;
+                    if let Some(path) = destination(id) {
+                        return Some(format!("恢复至 {path}"));
+                    }
+                    if !e.after_undo {
+                        return None;
+                    }
+                    if batch.len() == 1
+                        && let Some(name) = e.reserved_name(id)
+                    {
+                        return Some(format!("还可恢复「{name}」"));
+                    }
+                    Some(format!("还可恢复 {} 项", batch.len()))
+                });
+                if s.removed_slot.is_some() {
+                    self.receipt = None;
+                }
+                if !e.restoring.is_empty() {
+                    let batch = std::mem::take(&mut e.restoring);
+                    // Keep the directory and filters. Focus the first visible restored item.
+                    e.restore = rows
+                        .iter()
+                        .find(|row| batch.contains(&row.id))
+                        .map(|row| row.id.clone());
+                    self.receipt = None;
+                    if e.restore.is_none() {
+                        let message = match destination(&batch[0]) {
+                            Some(path) => format!("已恢复至 {path}"),
+                            None => "已恢复，不符合当前筛选".to_owned(),
+                        };
+                        s.focus_more = true;
+                        self.receipt = Some((message, now + 3.));
+                    }
+                }
+            }
+            let receipt = self.receipt.as_ref().map(|(text, until)| {
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_secs_f64(*until - now));
+                text.as_str()
+            });
             if let Some(e) = self.selection.as_mut().and_then(|s| s.editor.as_mut())
                 && let Some(id) = &e.restore
             {
@@ -280,8 +352,22 @@ impl AssetLibrary {
                     e.restore = None;
                 }
             }
+            let old_page = self.pagination.page();
             let visible = self.pagination.range(rows.len());
             if let Some(s) = &mut self.selection {
+                // Resolve the old slot in the newly sorted and filtered page.
+                // With no rows left the toolbar will focus Undo instead.
+                if !visible.is_empty()
+                    && let Some(slot) = s.removed_slot.take()
+                    && let Some(editor) = &mut s.editor
+                {
+                    let index = if self.pagination.page() < old_page {
+                        visible.end - 1
+                    } else {
+                        (visible.start + slot).min(visible.end - 1)
+                    };
+                    editor.restore = Some(rows[index].id.clone());
+                }
                 s.sync(
                     rows[visible.clone()]
                         .iter()
@@ -309,6 +395,9 @@ impl AssetLibrary {
                     ui.add_space(45.);
                     ui.colored_label(color(a.negative), "请修正时间后查看结果");
                     ui.colored_label(color(a.muted), "请输入 00:00 至 23:59 的时间");
+                    if let Some(text) = receipt {
+                        ui.colored_label(color(a.muted), text);
+                    }
                 });
                 return;
             }
@@ -323,6 +412,9 @@ impl AssetLibrary {
                         })
                         .color(color(a.muted)),
                     );
+                    if let Some(text) = receipt {
+                        ui.colored_label(color(a.muted), text);
+                    }
                 });
                 return;
             }
@@ -356,9 +448,13 @@ impl AssetLibrary {
                 |ui| {
                     ui.add(
                         egui::Label::new(
-                            RichText::new(format!("共 {} 项", rows.len()))
-                                .size(a.caption as f32)
-                                .color(color(a.muted)),
+                            RichText::new(
+                                receipt
+                                    .map(str::to_owned)
+                                    .unwrap_or_else(|| format!("共 {} 项", rows.len())),
+                            )
+                            .size(a.caption as f32)
+                            .color(color(a.muted)),
                         )
                         .truncate(),
                     );
@@ -421,7 +517,7 @@ fn file_row(
             let occupied = !s.ids().is_empty()
                 || s.editor
                     .as_ref()
-                    .is_some_and(|e| !e.dismissed && !e.undo.is_empty());
+                    .is_some_and(|e| !e.dismissed && !e.history.is_empty());
             super::selection_toolbar(ui, a, rect, s);
             if occupied {
                 return;

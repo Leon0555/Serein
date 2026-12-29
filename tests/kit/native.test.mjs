@@ -43,12 +43,24 @@ test('a portable Skill creates a relocatable native Cargo app, isolated from the
   }
 })
 
-// Native is new. Model a compatible previous kit without claiming an earlier release.
+// Other packages (e.g. parking 2.2.1) can have the same version as Serein.
+function setNativeLockVersion(dir, from, to) {
+  const lock = read(dir,'Cargo.lock')
+  const updated = lock.replace(/(^name = "serein-native"\r?\nversion = ")([^"]+)"/m, (_,prefix,version)=>{
+    assert.equal(version,from)
+    return prefix+to+'"'
+  })
+  assert.notEqual(updated,lock)
+  writeFileSync(join(dir,'Cargo.lock'),updated)
+}
+
+// Model a compatible previous kit without claiming an earlier release.
 function earlier(dir) {
   cli(true, 'create', dir, '--target', 'native', '--id', 'brook')
   const pin = json(dir, 'serein.lock'), old = '1.99.0-rc.9'
   renameSync(join(dir, vendor(pin.version)), join(dir, vendor(old)))
-  for (const key of ['Cargo.toml','Cargo.lock',vendor(old)+'/Cargo.toml'])
+  setNativeLockVersion(dir,pin.version,old)
+  for (const key of ['Cargo.toml',vendor(old)+'/Cargo.toml'])
     writeFileSync(join(dir,key), read(dir,key).replaceAll(pin.version,old))
   appendFileSync(join(dir,vendor(old),'src/lib.rs'), '\n// synthetic older library\n')
   writeFileSync(join(dir,'serein.lock'), JSON.stringify({...pin,version:old,sha256:fingerprint(dir,old)}, null, 2)+'\n')
@@ -103,8 +115,7 @@ test('reject modified or mismatched vendor files and unsupported flags without c
   cli(true,'rollback',dir)
   assert.match(cli(false,'rollback',dir), /No matching/)
   assert.equal(read(dir,'Cargo.toml'),manifest)
-  const lock = read(dir,'Cargo.lock')
-  writeFileSync(join(dir,'Cargo.lock'),lock.replace('version = "'+old+'"','version = "9.9.9"'))
+  setNativeLockVersion(dir,old,'9.9.9')
   assert.match(cli(false,'upgrade',dir),/Cargo.lock/)
   assert.equal(read(dir,'Cargo.toml'),manifest)
 })

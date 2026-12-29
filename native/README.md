@@ -2,16 +2,16 @@
 
 **Beautiful by default.**　生来精致。
 
-**2.2.0**　给 Windows 11 x64 的 Rust 应用一套可以直接组合的控件。用普通 Cargo 工程接入，也可以让通用 Skill 创建独立项目。Atelier 的设计值在实际原生控件上预览。
+**2.2.1**　给 Windows 11 x64 的 Rust 应用一套可以直接组合的控件。用普通 Cargo 工程接入，也可以让通用 Skill 创建独立项目。Atelier 的设计值在实际原生控件上预览。
 
-[下载 Windows 稳定版 2.2.0](https://github.com/Leon0555/Serein/releases/download/v2.2.0/Serein-Native-2.2.0-win-x64.zip)　·　[试用指南](gallery/README.md)　·　[接入 Rust 工程](serein-native/README.md)　·　[组件用例](gallery/src/examples.rs)　·　[编辑器源码](gallery/src/editor.rs)　·　[记录管理源码](gallery/src/manager.rs)
+[下载 Windows 稳定版 2.2.1](https://github.com/Leon0555/Serein/releases/download/v2.2.1/Serein-Native-2.2.1-win-x64.zip)　·　[试用指南](gallery/README.md)　·　[接入 Rust 工程](serein-native/README.md)　·　[组件用例](gallery/src/examples.rs)　·　[编辑器源码](gallery/src/editor.rs)　·　[记录管理源码](gallery/src/manager.rs)
 
 ## 交给下一个项目
 
 | 从哪里开始 | 入口 |
 |---|---|
 | 已有 Rust 应用 | [接入库](serein-native/README.md)和[最小窗口](serein-native/examples/minimal.rs)。可只使用设计值，或直接接入 egui 组件 |
-| 新建 Rust 原生应用 | [原生 Skill 指南](../skills/serein/references/native.md)。[下载通用 Skill](https://github.com/Leon0555/Serein/releases/download/v2.2.0/Serein-Agent-Skill-2.2.0.zip)，选择 `--target native` |
+| 新建 Rust 原生应用 | [原生 Skill 指南](../skills/serein/references/native.md)。[下载通用 Skill](https://github.com/Leon0555/Serein/releases/download/v2.2.1/Serein-Agent-Skill-2.2.1.zip)，选择 `--target native` |
 | 素材库 | 按 `Ctrl + 7` 打开[素材库](../docs/browse.md)，试用目录、路径、分页、可搜索多选和时间选择器。用 `Ctrl + K` 搜索并执行命令 |
 | 比较外观 | [设计预览](gallery/README.md#试用设计预览)。在 Atelier 导出设计值 JSON，按 `Ctrl + 6` 在原生控件中检查 |
 

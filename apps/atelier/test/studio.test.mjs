@@ -328,3 +328,45 @@ await scenario('Sizing · 900 × 600 English labels remain visible in each calib
     },words),[])
   }
 })
+
+await scenario('Field focus · one stable edge for the editor, a distinct stop for the color chip',async({page,box,nav,pick})=>{
+  await pick('浅色')
+  const field=box('文件名')
+  const edge=input=>input.evaluate(el=>{
+    const style=getComputedStyle(el.parentElement)
+    return {border:style.borderColor,shadow:style.boxShadow,outline:style.outlineStyle,
+      size:[style.width,style.height].join('x')}
+  })
+  const normal=await edge(field)
+  for (const method of ['click','keyboard']){
+    if (method==='click') await field.click()
+    else {
+      await field.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+    }
+    eq(await field.evaluate(el=>el===document.activeElement),true)
+    await wait(230)
+    const current=await edge(field)
+    assert.notEqual(current.border,normal.border)
+    eq(current.size,normal.size)
+    eq(current.shadow,'none')
+    eq(current.outline,'none')
+  }
+  await nav('主题编辑')
+  const hex=box('强调色')
+  const rest=await edge(hex)
+  await hex.press('Shift+Tab')
+  eq(await page.evaluate(()=>document.activeElement.type),'color')
+  eq(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'solid')
+  eq((await edge(hex)).outline,'none')
+  eq((await edge(hex)).border,rest.border)
+  await page.keyboard.press('Tab')
+  eq(await hex.evaluate(el=>el===document.activeElement),true)
+  const editing=await edge(hex)
+  assert.notEqual(editing.border,rest.border)
+  eq(editing.outline,'none')
+  eq(editing.size,rest.size)
+  await hex.fill('#12')
+  eq(await hex.getAttribute('aria-invalid'),'true')
+  assert.notEqual((await edge(hex)).border,editing.border)
+})

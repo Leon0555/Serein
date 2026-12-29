@@ -40,12 +40,16 @@
 .ink-cell label{font-size:13px;cursor:text}
 .ink-input{gap:8px;background:var(--base);border:1px solid var(--hairline);height:36px;padding:5px 9px 5px 5px;
   border-radius:var(--radius-control);flex:none}
-.ink-input:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.ink-input:has(:where(input:not([type=color])):focus){border-color:var(--accent)}
 .ink-cell[data-invalid=true] .ink-input{border-color:var(--negative);color:var(--negative)}
 .ink-input input{border:none;background:none;margin:0;outline:none;padding:0}
 .ink-input input[type=color]{width:24px;height:24px;cursor:pointer;border-radius:calc(var(--radius-control) - 4px);overflow:clip;
   box-shadow:0 0 0 1px var(--hairline)}
 .ink-input input[type=color]:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+@media (forced-colors:active){
+  .ink-cell .ink-input:has(input:not([type=color]):focus){border-color:Highlight}
+  .ink-input input[type=color]:focus-visible{outline-color:Highlight}
+}
 .ink-input input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 .ink-input input[type=color]::-webkit-color-swatch{border:0}
 .ink-input input:not([type=color]){font:13px var(--mono);width:7.3ch;color:inherit;letter-spacing:.015em}

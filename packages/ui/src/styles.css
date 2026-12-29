@@ -97,6 +97,7 @@ button:disabled{cursor:default}
   border:1px solid var(--hairline);border-radius:var(--radius-card);box-shadow:var(--card-depth);
   overflow-wrap:anywhere;corner-shape:superellipse(1.45);
 }
+.sr-settings-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sr-settings-card>header,.sr-settings-card>footer {display:flex;align-items:center;gap:12px;min-width:0}
 .sr-settings-card>header {min-height:var(--button)}
 .sr-settings-card>footer {border-top:1px solid var(--separator);padding-top:14px;justify-content:flex-end;flex-wrap:wrap}
