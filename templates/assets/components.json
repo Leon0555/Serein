@@ -123,6 +123,27 @@
         "multi"
       ],
       "note": "一组互斥选项可用「单选组」，允许多选可用「可搜索多选」。这两个示例均未演示分组标题或整组勾选。"
+    },
+    {
+      "terms": [
+        "实时监控",
+        "数据可视化",
+        "监控面板",
+        "图表",
+        "monitoring",
+        "charts",
+        "live dashboard"
+      ],
+      "ids": [
+        "metric",
+        "sparkline",
+        "progress-ring",
+        "trend",
+        "bars",
+        "donut",
+        "time-window"
+      ],
+      "note": "图表为可选依赖。新建工程用 --layout monitoring。保留现有 dashboard、宿主和数据源，升级不会自动加入图表。"
     }
   ],
   "items": [
@@ -160,7 +181,8 @@
       },
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ]
     },
     {
@@ -194,7 +216,8 @@
       },
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ]
     },
     {
@@ -228,7 +251,8 @@
       },
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ]
     },
     {
@@ -266,7 +290,8 @@
       },
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ]
     },
     {
@@ -305,7 +330,8 @@
       },
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ]
     },
     {
@@ -343,13 +369,15 @@
       },
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ]
     },
     {
       "id": "selection",
       "priorVersions": [
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "title": "集合选择",
       "en": "Page selection",
@@ -383,7 +411,8 @@
     {
       "id": "context",
       "priorVersions": [
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "title": "上下文菜单",
       "en": "Context menu",
@@ -414,7 +443,8 @@
     {
       "id": "toolbar",
       "priorVersions": [
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "title": "批量工具栏",
       "en": "Selection toolbar",
@@ -446,7 +476,8 @@
     {
       "id": "rename",
       "priorVersions": [
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "title": "就地编辑",
       "en": "Inline rename",
@@ -477,7 +508,8 @@
     {
       "id": "reorder",
       "priorVersions": [
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "title": "短列表排序",
       "en": "Reorder list",
@@ -518,7 +550,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "按稳定 ID 保存勾选集合。",
       "keyboard": "用 Tab 到达勾选框，空格切换。",
@@ -547,7 +580,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "保存条目 ID 和触发入口。",
       "keyboard": "Esc 关闭，焦点回到入口。",
@@ -575,7 +609,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "分别保留起止日期草稿。",
       "keyboard": "键盘输入日期，Tab 切换输入框。",
@@ -604,7 +639,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "记录待确认的操作。",
       "keyboard": "Esc 取消并保留原稿。",
@@ -636,7 +672,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "保存最近操作前的快照。",
       "keyboard": "用 Tab 定位撤销按钮，按 Enter 执行。",
@@ -665,7 +702,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "选中后由宿主管理文件。",
       "keyboard": "键盘激活选择入口，Esc 取消系统对话框。",
@@ -696,7 +734,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "操作是否可用由当前输入和任务状态决定。",
       "keyboard": "Tab 定位，按 Enter 或空格执行。",
@@ -730,7 +769,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "将用户正在编辑的字符串与已确认的值分开保存。",
       "keyboard": "用 Tab 定位，输入中文时先完成候选词选择。",
@@ -762,7 +802,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "查询文字与筛选结果分开存放。",
       "keyboard": "Tab 聚焦后输入关键词，清空关键词可取消文本筛选。",
@@ -799,7 +840,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "只保存一个选项的稳定标识。搜索词属于本次弹出菜单。",
       "keyboard": "键盘展开后输入文字，用上下键定位，Enter 确认，Esc 关闭。",
@@ -832,7 +874,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "同一组使用一个当前值。",
       "keyboard": "用方向键在同组切换，空格选择聚焦项。",
@@ -864,7 +907,8 @@
       ],
       "priorVersions": [
         "2.1.0",
-        "2.2.0"
+        "2.2.0",
+        "2.2.1"
       ],
       "state": "由应用持有失败原因、重试进度和原任务参数。",
       "keyboard": "Tab 定位重试按钮，按 Enter 或空格再次执行。",
@@ -881,6 +925,220 @@
         "usage": "将 Status::Error 和重试动作传给 status_panel。示例演示本地恢复，不发送网络请求。",
         "example": "basics.rs"
       }
+    },
+    {
+      "id": "metric",
+      "title": "指标卡",
+      "en": "Metric card",
+      "optional": "charts",
+      "aliases": [
+        "KPI",
+        "统计卡",
+        "指标",
+        "单值"
+      ],
+      "state": "显示数值、单位、说明与比较基准。",
+      "keyboard": "读数随指标呈现，不额外占用 Tab 焦点。",
+      "behavior": "指标方向由业务指定。缺测不填零，上一期为零时不算涨跌比例。",
+      "react": {
+        "symbol": "MetricCard",
+        "package": "@serein/charts",
+        "example": "charts.tsx",
+        "baseline": false,
+        "usage": "用 label、value、unit 和 caption 表明统计口径。"
+      },
+      "native": {
+        "symbol": "Metric",
+        "package": "serein-charts",
+        "example": "charts.rs",
+        "baseline": false,
+        "usage": "构造 Metric 后调用 show，选择 Detail::Trend 或 Percent。"
+      },
+      "priorVersions": []
+    },
+    {
+      "id": "sparkline",
+      "title": "迷你趋势",
+      "en": "Sparkline",
+      "optional": "charts",
+      "aliases": [
+        "迷你图",
+        "小趋势",
+        "短趋势"
+      ],
+      "state": "配合文本指标使用，与汇总采用相同窗口。",
+      "keyboard": "读数随指标呈现，不额外占用 Tab 焦点。",
+      "behavior": "缺测处断开。精读某点可用趋势图。",
+      "react": {
+        "symbol": "Sparkline",
+        "package": "@serein/charts",
+        "example": "charts.tsx",
+        "baseline": false,
+        "usage": "传 values 和 area，空值用 null。"
+      },
+      "native": {
+        "symbol": "sparkline",
+        "package": "serein-charts",
+        "example": "charts.rs",
+        "baseline": false,
+        "usage": "传入绘制区域、Option 序列和颜色，缺测用 None。"
+      },
+      "priorVersions": []
+    },
+    {
+      "id": "progress-ring",
+      "title": "进度环",
+      "en": "Progress ring",
+      "optional": "charts",
+      "aliases": [
+        "达成率",
+        "百分比进度"
+      ],
+      "state": "单项进度，值按百分数传入。",
+      "keyboard": "读数随指标呈现，不额外占用 Tab 焦点。",
+      "behavior": "分母为零时显示破折号。绘制最多一圈，保留真实数值。",
+      "react": {
+        "symbol": "ProgressRing",
+        "package": "@serein/charts",
+        "example": "charts.tsx",
+        "baseline": false,
+        "usage": "传 label 与 value，在旁边显示实际值。"
+      },
+      "native": {
+        "symbol": "progress_ring",
+        "package": "serein-charts",
+        "example": "charts.rs",
+        "baseline": false,
+        "usage": "传圆心、半径和百分数，用旁边的标签说明口径。"
+      },
+      "priorVersions": []
+    },
+    {
+      "id": "trend",
+      "title": "趋势图",
+      "en": "Trend chart",
+      "optional": "charts",
+      "aliases": [
+        "折线图",
+        "面积图",
+        "双折线",
+        "趋势",
+        "line chart",
+        "area chart"
+      ],
+      "state": "两条非负等间隔序列共用有序且唯一的时间键。",
+      "keyboard": "方向键读数，Home 和 End 到首尾，按 Enter 或空格固定，Esc 释放。",
+      "behavior": "图例只控制显隐，至少保留一条。缺测处断开，可切换数据表。",
+      "react": {
+        "symbol": "TrendChart",
+        "package": "@serein/charts",
+        "example": "charts.tsx",
+        "baseline": false,
+        "usage": "传 times、series 和 unit。可以用 onPin 暂停实时窗口。"
+      },
+      "native": {
+        "symbol": "Trend",
+        "package": "serein-charts",
+        "example": "charts.rs",
+        "baseline": false,
+        "usage": "传入 Trend 和两个 Series，宿主持有 Cursor。"
+      },
+      "priorVersions": []
+    },
+    {
+      "id": "bars",
+      "title": "柱状图",
+      "en": "Bar chart",
+      "optional": "charts",
+      "aliases": [
+        "横条图",
+        "条形图",
+        "竖柱",
+        "堆叠柱状图",
+        "柱图",
+        "堆叠",
+        "分组柱图"
+      ],
+      "state": "每个类别有唯一 ID、标签和两个非负值。",
+      "keyboard": "方向键读数，Home 和 End 到首尾，按 Enter 或空格固定，Esc 释放。",
+      "behavior": "横条、竖柱和堆叠共用类别键，切换视图保留读数。",
+      "react": {
+        "symbol": "BarChart",
+        "package": "@serein/charts",
+        "example": "charts.tsx",
+        "baseline": false,
+        "usage": "传入 items 和 series，向 onPin 传暂停回调。"
+      },
+      "native": {
+        "symbol": "BarChart",
+        "package": "serein-charts",
+        "example": "charts.rs",
+        "baseline": false,
+        "usage": "构造 BarItem 列表并保留 BarView，可读取 reading.pinned()。"
+      },
+      "priorVersions": []
+    },
+    {
+      "id": "donut",
+      "title": "环图",
+      "en": "Donut chart",
+      "optional": "charts",
+      "aliases": [
+        "环形图",
+        "甜甜圈图",
+        "占比图",
+        "圆环图",
+        "构成"
+      ],
+      "state": "三个部分共用一个分母，传实际数量。",
+      "keyboard": "方向键读数，Home 和 End 到首尾，按 Enter 或空格固定，Esc 释放。",
+      "behavior": "悬停标签也能读数。总数为零时不计算比例。",
+      "react": {
+        "symbol": "DonutChart",
+        "package": "@serein/charts",
+        "example": "charts.tsx",
+        "baseline": false,
+        "usage": "传入三个带唯一 ID 的切片，首项可配 center。"
+      },
+      "native": {
+        "symbol": "DonutChart",
+        "package": "serein-charts",
+        "example": "charts.rs",
+        "baseline": false,
+        "usage": "传入三个 Slice，保留 ReadingState。"
+      },
+      "priorVersions": []
+    },
+    {
+      "id": "time-window",
+      "title": "时间范围",
+      "en": "Time window",
+      "optional": "charts",
+      "aliases": [
+        "时间预设",
+        "自定义时间",
+        "时间区间",
+        "暂停实时",
+        "恢复实时"
+      ],
+      "state": "宿主提供显示时区和最新的分钟键。",
+      "keyboard": "Tab 到时间控件，Enter 或空格选择，Esc 退出时间对话框。",
+      "behavior": "历史时间包含首尾分钟。暂停冻结时段，恢复回到最新的预设范围。",
+      "react": {
+        "symbol": "TimeRangePicker",
+        "package": "@serein/charts",
+        "example": "charts.tsx",
+        "baseline": false,
+        "usage": "保留 TimeWindow，用 bounds 生成统一的起止键。"
+      },
+      "native": {
+        "symbol": "TimeRangePicker",
+        "package": "serein-charts",
+        "example": "charts.rs",
+        "baseline": false,
+        "usage": "保留 TimeRangePicker，水平调用 show，最后调用 overlay。"
+      },
+      "priorVersions": []
     }
   ]
 }

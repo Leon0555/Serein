@@ -18,7 +18,7 @@ const cargo = (...args) => execFileSync('cargo', args, {
 const graph = JSON.parse(cargo('metadata', '--locked', '--format-version=1', '--filter-platform', target))
 const selected = new Set(graph.resolve.nodes.map(node => node.id))
 const local = graph.packages.filter(pkg => !pkg.source && selected.has(pkg.id))
-assert.deepEqual(local.map(pkg => pkg.name).sort(), ['serein-native', app].sort())
+assert.deepEqual(local.map(pkg => pkg.name).sort(), ['serein-native', 'serein-charts', app].sort())
 const entry = local.find(pkg => pkg.id === graph.resolve.root)
 assert.equal(entry.name, app)
 // Native can ship independently of Atelier and the JavaScript packages.

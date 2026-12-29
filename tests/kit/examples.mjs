@@ -43,6 +43,7 @@ try {
   run('build')
   await exercise('dashboard')
   await libraryProjects()
+  await monitorProject()
 } finally {
   await browser.close()
 }
@@ -142,7 +143,7 @@ async function libraryProjects() {
     const cli=(...args)=>execFileSync(process.execPath,[tool,...args],{cwd:sandbox,windowsHide:true,encoding:'utf8'})
     cli('create',folder,'--target',target,'--layout','assets','--name','Material','--id','material-'+target)
     const index=JSON.parse(cli('components','--project',folder,'--json'))
-    const examples=new Set(index.items.map(item=>item.example))
+    const examples=new Set(index.items.filter(item=>item.exampleStatus==='available').map(item=>item.example))
     for(const example of examples)
       cpSync(join(root,kit.folder,example),join(folder,'src',example.split('/').pop()))
     const task=(...args)=>execFileSync(process.execPath,[pnpm,...args],{cwd:folder,windowsHide:true,stdio:'inherit'})
@@ -371,4 +372,29 @@ async function tauriKeys(folder) {
     await checkCommandKeys(page)
     console.log('Tauri front-end with mocked window bridge: asset shortcuts OK')
   } finally { await page.close(); await server.close() }
+}
+
+async function monitorProject() {
+  const folder=join(realpathSync.native(sandbox),'monitoring')
+  const cli=(...args)=>execFileSync(process.execPath,[tool,...args],{cwd:sandbox,windowsHide:true,encoding:'utf8'})
+  cli('create',folder,'--target','react','--layout','monitoring','--id','serein-monitor')
+  const example=JSON.parse(cli('components','环图','--project',folder,'--json')).items[0].example
+  cpSync(join(root,kit.folder,example),join(folder,'src/charts.tsx'))
+  const task=(...args)=>execFileSync(process.execPath,[pnpm,...args],{cwd:folder,windowsHide:true,stdio:'inherit'})
+  task('install','--frozen-lockfile','--ignore-scripts',...(process.argv.includes('--offline')?['--offline']:[]))
+  task('build')
+  const notices=readFileSync(join(folder,'dist/THIRD-PARTY.md'),'utf8')
+  assert.ok(notices.includes('Apache ECharts · NOTICE') && notices.includes('licenses/LICENSE-d3'))
+  const server=await preview({root:folder,preview:{host:'127.0.0.1',port:0,open:false}})
+  const page=await browser.newPage({viewport:{width:1120,height:810}})
+  try {
+    await page.goto(server.resolvedUrls.local[0])
+    const chart=page.getByRole('slider',{name:'服务请求'})
+    await chart.press('Enter',{timeout:8000})
+    await page.getByRole('button',{name:'恢复实时',exact:true}).click({timeout:4000})
+    console.log('Monitoring project, indexed TypeScript example and chart notices verified')
+  } finally {
+    await page.close()
+    await server.close()
+  }
 }

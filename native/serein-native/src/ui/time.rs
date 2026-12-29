@@ -12,6 +12,19 @@ pub struct TimeInput {
 }
 
 impl TimeInput {
+    /// Opens a time field with a valid, already committed time of day.
+    pub fn from_minute(minute: usize) -> Self {
+        let draft = format!("{:02}:{:02}", minute / 60 % 24, minute % 60);
+        Self {
+            submitted: draft.clone(),
+            draft,
+            invalid: false,
+        }
+    }
+    pub fn minute(text: &str) -> Option<usize> {
+        parse(text).map(|(h, m)| h as usize * 60 + m as usize)
+    }
+
     pub fn draft(&self) -> &str {
         &self.draft
     }

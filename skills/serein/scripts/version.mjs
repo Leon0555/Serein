@@ -8,7 +8,7 @@ const names=['package.json','pnpm-workspace.yaml','pnpm-lock.yaml']
 const json=data=>JSON.stringify(data,null,2)+'\n'
 const digest=(data,algo='sha256',enc='hex')=>createHash(algo).update(data).digest(enc)
 const check=(v,msg)=>{if(!v)throw Error(msg)}
-export const parts=target=>['tokens','motion','ui','layouts',...(target==='desktop'?['electron']:target==='tauri'?['tauri']:[])]
+export const parts=(target,charts=false)=>['tokens','motion','ui','layouts',...(target==='desktop'?['electron']:target==='tauri'?['tauri']:[]),...(charts?['charts']:[])]
 const spec=(part,version)=>'file:vendor/serein-'+part+'-'+version+'.tgz'
 const under=(dir,name)=>{
   const path=join(dir,name)
@@ -27,14 +27,15 @@ function state(dir) {
 
 function verify(dir,files){
   const pkg=JSON.parse(files[names[0]])
-  const {target,version}=pkg.serein??{}
+  const {target,version,charts}=pkg.serein??{}
+  check(charts===undefined||charts===true,'Invalid chart option.')
   check(['desktop','tauri','react'].includes(target)&&validVersion(version),'Expected an independent Serein project.')
-  for (const adapter of ['electron','tauri']) {
-    check(Object.hasOwn(pkg.dependencies ?? {}, '@serein/'+adapter) === parts(target).includes(adapter),
+  for (const adapter of ['electron','tauri','charts']) {
+    check(Object.hasOwn(pkg.dependencies ?? {}, '@serein/'+adapter) === parts(target,charts).includes(adapter),
       'Project host and framework dependencies differ. Restore the original project target.')
   }
   const vendor=under(dir,'vendor')
-  for(const name of parts(target)){
+  for(const name of parts(target,charts)){
     const ref=spec(name,version)
     const file=join(vendor,ref.slice('file:vendor/'.length))
     check(pkg.dependencies?.['@serein/'+name]===ref&&files[names[1]].split(/\r?\n/).includes("  '@serein/"+name+"': '"+ref+"'"),
@@ -135,7 +136,8 @@ function supplementLock(folder,next,kit){
   return written
 }
 export function upgrade({dir,pkg,files},kit){
-  const {version:current,target}=pkg.serein
+  const {version:current,target,charts}=pkg.serein
+  check(kit.pkg.serein.charts===charts && kit.pkg.serein.target===target,'An upgrade must keep the current target and chart option.')
   const version=kit.pkg.serein.version
   if(version===current){
     for(const [name,body] of kit.map)if(name.startsWith('vendor/'))
@@ -144,7 +146,7 @@ export function upgrade({dir,pkg,files},kit){
   }
   check(newer(version,current),'Select a newer kit or use rollback.')
   const next={...files}
-  for(const part of parts(target)){
+  for(const part of parts(target,charts)){
     const key='@serein/'+part
     pkg.dependencies[key]=kit.pkg.dependencies[key]
     next[names[1]]=next[names[1]].replace(spec(part,current),spec(part,version))

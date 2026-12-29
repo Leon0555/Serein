@@ -1,11 +1,12 @@
 [package]
 name = "serein-gallery"
-version = "2.2.1"
+version = "2.3.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
 
 [dependencies]
+serein-charts = { path = "../serein-charts" }
 serein-native = { path = "../serein-native" }
 image = { version = "0.25", default-features = false, features = ["png"] }
 serde = { version = "1", features = ["derive"] }

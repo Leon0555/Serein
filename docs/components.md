@@ -1,6 +1,6 @@
 # 在 React 项目中复用 Serein
 
-**Serein 2.2.1　·　React 组件与工作区接入**　[素材库模板与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
+**Serein 2.3.0　·　React 组件与工作区接入**　[素材库模板与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
@@ -11,6 +11,7 @@
 | 颜色、圆角与密度 | [@serein/tokens](../packages/tokens/src/index.ts) | 开放的主题、品牌色与默认值 |
 | 动效、系统偏好 | [@serein/motion](../packages/motion/src/index.ts) | 切换时机与业务反馈 |
 | 控件、表格与反馈 | [@serein/ui](../packages/ui/src/index.ts) | 组成表单、校验输入、写入数据 |
+| 图表与时间范围 | [@serein/charts](../packages/charts/src/index.tsx) | [指标与趋势](chart-trends.md)、[数据源与监控窗口](chart-monitoring.md) |
 | 页面结构 | [@serein/layouts](../packages/layouts/src/index.ts) | 品牌、导航、内容、操作和快捷键 |
 | Electron 桌面宿主 | [@serein/electron](../packages/electron/src/index.cjs) | 应用标识、图标、入口、可用功能 |
 | Tauri 桌面宿主 | [@serein/tauri](../packages/tauri/src/index.ts) | Rust 命令、窗口、托盘与[原生入口](../templates/tauri/src-tauri/src/main.rs) |

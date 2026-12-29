@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
-  <a href="docs/preview/2.2.1/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  <a href="docs/preview/2.3.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
 </p>
 
 <p align="center">
@@ -48,13 +48,13 @@ Serein 是面向桌面应用和网站的开源设计系统。React 和 Rust 共�
 
 | 独立下载 | 用途 | 解压后打开 |
 | --- | --- | --- |
-| [**Serein Atelier 2.2.1**](https://github.com/Leon0555/Serein/releases/download/v2.2.1/Serein-Atelier-2.2.1-win-x64.zip) | 调整主题、试用 React 组件、复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
-| [**Serein Native 2.2.1**](https://github.com/Leon0555/Serein/releases/download/v2.2.1/Serein-Native-2.2.1-win-x64.zip) | 试用 Rust 原生控件、编辑器和记录管理，预览设计值 | `Native/Serein Native.exe` |
-| [**通用 Agent Skill 2.2.1**](https://github.com/Leon0555/Serein/releases/download/v2.2.1/Serein-Agent-Skill-2.2.1.zip) | 创建 Electron、Tauri、Web 或 Rust 原生工程，检查版本与升级 | 保留完整的 `serein/`，[安装或使用命令行](docs/reuse.md#安装或迁移技能) |
+| [**Serein Atelier 2.3.0**](https://github.com/Leon0555/Serein/releases/download/v2.3.0/Serein-Atelier-2.3.0-win-x64.zip) | 调整主题、试用 React 组件、复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
+| [**Serein Native 2.3.0**](https://github.com/Leon0555/Serein/releases/download/v2.3.0/Serein-Native-2.3.0-win-x64.zip) | 试用 Rust 原生控件、编辑器和记录管理，预览设计值 | `Native/Serein Native.exe` |
+| [**通用 Agent Skill 2.3.0**](https://github.com/Leon0555/Serein/releases/download/v2.3.0/Serein-Agent-Skill-2.3.0.zip) | 创建 Electron、Tauri、Web 或 Rust 原生工程，检查版本与升级 | 保留完整的 `serein/`，[安装或使用命令行](docs/reuse.md#安装或迁移技能) |
 
 两个 Windows x64 程序都能单独运行，无需安装开发工具。只想创建项目，下载 Skill 即可。
 
-[2.2.1 更新说明](docs/preview/2.2.1/README.md)　·　用[素材库模板](docs/browse.md)完成多选、原位改名与整组撤销，在四种项目中离线查询 23 个用途和对应示例。
+[2.3.0 更新说明](docs/preview/2.3.0/README.md)　·　在 [Atelier 和 Native](docs/chart-monitoring.md) 试用指标、趋势和实时监控。通用 Skill 已收录 [30 个组件用途](docs/browse.md)。
 
 ### 同一套设计，两种界面
 
@@ -127,7 +127,9 @@ pnpm dev
 
 </details>
 
-Electron、Tauri 和 Web 三个 React 模板共用一份清单示例。把 [`src/workspace.tsx`](templates/common/src/workspace.tsx) 换成自己的页面，在 `project.json` 里设置默认外观。生成的项目独立运行，无需启动 Atelier。
+四种宿主都能用 `--layout monitoring` 创建[监控页面](docs/chart-monitoring.md)，也能用 `--layout assets` 创建[素材库](docs/browse.md)。普通项目不会引入图表依赖。
+
+Electron、Tauri 和 Web 三个 React 模板默认共用一份清单示例。把 [`src/workspace.tsx`](templates/common/src/workspace.tsx) 换成自己的页面，在 `project.json` 里设置默认外观。生成的项目独立运行，无需启动 Atelier。
 
 已有 React 项目可以[按需接入组件](skills/serein/references/react.md)，保留现有路由和构建方式。
 
@@ -145,6 +147,7 @@ Electron、Tauri 和 Web 三个 React 模板共用一份清单示例。把 [`src
 | --- | --- |
 | [Tokens](packages/tokens/) · [Motion](packages/motion/) | 主题色、间距、圆角与动效偏好 |
 | [UI](packages/ui/) · [Layouts](packages/layouts/) | 表单、对话框、表格，以及侧栏、分栏、看板、对话和极简布局 |
+| [Charts · React](packages/charts/) · [Rust](native/serein-charts/) | 指标卡、迷你趋势、进度环、趋势图、柱状图、环图与时间范围 |
 | [Electron](packages/electron/) | 桌面窗口、托盘和系统集成 |
 | [Tauri](packages/tauri/) | Windows 桌面宿主、Rust 命令与托盘 |
 | [Serein Native](native/) | Rust 原生桌面组件、独立 Cargo 模板和设计预览 |
@@ -152,7 +155,9 @@ Electron、Tauri 和 Web 三个 React 模板共用一份清单示例。把 [`src
 
 [设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)
 
-[构建与交付](docs/backup.md)　·　[2.2.1 验收记录](docs/preview/2.2.1/README.md)　·　[开发路线](docs/roadmap.md)
+[指标与趋势](docs/chart-trends.md)　·　[实时监控与可选项目模板](docs/chart-monitoring.md)
+
+[构建与交付](docs/backup.md)　·　[2.3.0 版本说明](docs/preview/2.3.0/README.md)　·　[开发路线](docs/roadmap.md)
 
 Electron、Tauri 和 Rust 原生桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
 

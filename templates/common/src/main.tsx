@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, Search, Folders, ListChecks, SlidersHorizontal, Settings2, Layers, BookOpenCheck } from 'lucide-react'
+import { ArrowLeft, Activity, Search, Folders, ListChecks, SlidersHorizontal, Settings2, Layers, BookOpenCheck } from 'lucide-react'
 import { defaults, isDesign, themes, type Design } from '@serein/tokens'
 import { Button, SereinProvider, Toast, useSerein, useNotices } from '@serein/ui'
 import { CommandMenu, SidebarLayout, useAppKeys, type Command, type NavItem } from '@serein/layouts'
@@ -61,15 +61,16 @@ function Shell({ options, update, failed }: {
   const compact = project.layout === 'compact'
   const dashboard = project.layout === 'dashboard'
   const conversation = project.layout === 'conversation'
+  const live = project.layout === 'monitoring'
   const assets = project.layout === 'assets'
-  const title = assets ? t('素材库','Asset library') : dashboard ? t('进度','Progress') : conversation ? t('记录','Journal') : t('清单','My list')
+  const title = live ? t('实时监控','Monitoring') : assets ? t('素材库','Asset library') : dashboard ? t('进度','Progress') : conversation ? t('记录','Journal') : t('清单','My list')
   const toggle = () => update({ collapsed: !options.collapsed })
   const palette = useAppKeys({
     commands, commandShortcut: desktop, settings: settings ? () => navigate('settings') : undefined,
     sidebar: compact ? undefined : toggle,
   })
   const items: NavItem<Page>[] = [
-    { id: 'home', label: title, icon: assets ? <Folders /> : dashboard ? <Layers /> : conversation ? <BookOpenCheck /> : <ListChecks /> },
+    { id: 'home', label: title, icon: live ? <Activity /> : assets ? <Folders /> : dashboard ? <Layers /> : conversation ? <BookOpenCheck /> : <ListChecks /> },
   ]
   if (settings) items.push({ id: 'settings', label: t('设置','Settings'), icon: <Settings2 />, footer: true })
   const contextual: Command[] = page === 'home' && isCommandSource(records) ? records.commands : []

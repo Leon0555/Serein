@@ -1,0 +1,10 @@
+[package]
+name = "serein-charts"
+version = "2.3.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+serein-native = { path = "../serein-native" }
+egui_plot = "=0.39.0"

@@ -6,6 +6,7 @@ import { lstatSync, readFileSync, readdirSync, renameSync, mkdirSync, writeFileS
 const check = (ok, reason) => { if (!ok) throw Error(reason) }
 export const vendor = version => 'vendor/serein-native-' + version
 const reference = version => 'serein-native = { version = "=' + version + '", path = "' + vendor(version) + '" }'
+const chartRef = version => 'serein-charts = { version = "=' + version + '", path = "' + vendor(version) + '/charts" }'
 const read = file => {
   check(lstatSync(file).isFile(), 'Expected a regular file: ' + file)
   return readFileSync(file, 'utf8')
@@ -32,22 +33,28 @@ export function fingerprint(dir, version) {
   return hash.digest('hex')
 }
 
-function dependency(lock) {
+function dependency(lock,name='serein-native') {
   const blocks = lock.replaceAll('\r\n','\n').split('[[package]]\n').slice(1)
-  const found = blocks.filter(block => block.startsWith('name = "serein-native"\n'))
-  check(found.length === 1 && !/^(source|checksum) =/m.test(found[0]), 'Expected one local serein-native in Cargo.lock')
+  const found = blocks.filter(block => block.startsWith('name = "'+name+'"\n'))
+  check(found.length === 1 && !/^(source|checksum) =/m.test(found[0]), 'Expected one local '+name+' in Cargo.lock')
   return found[0].trim()
 }
 
 function verify(dir, toml, lock, pin) {
-  const {target, version, sha256} = pin
+  const {target, version, sha256, charts} = pin
   check(target === 'native' && validVersion(version), 'Unexpected Serein native pin')
   check(toml.split(/\r?\n/).includes(reference(version)), 'Native dependency changed in Cargo.toml')
   check(dependency(lock).split('\n')[1] === 'version = "' + version + '"', 'Native version changed in Cargo.lock')
+  check(charts===undefined || charts===true,'Invalid native chart option')
+  check(/^serein-charts\s*=/m.test(toml)===!!charts,'Native chart option differs from Cargo.toml')
+  if(charts){
+    check(toml.split(/\r?\n/).includes(chartRef(version)),'Native chart dependency changed in Cargo.toml')
+    check(dependency(lock,'serein-charts').split('\n')[1] === 'version = "' + version + '"','Native chart version changed in Cargo.lock')
+  }
   check(sha256 === fingerprint(dir, version), 'Native library changed. Preserve your edits and review vendor before switching.')
   const name = toml.match(/^\[package\]\s+name = "([\w-]+)"/m)?.[1]
   check(name && lock.includes('name = "' + name + '"'), 'Expected a matching Cargo application')
-  return { name, target, version }
+  return { name, target, version, ...(charts ? {charts:true} : {}) }
 }
 
 export function inspectNative(dir) {
@@ -57,7 +64,7 @@ export function inspectNative(dir) {
 
 export function nativeApp(map, {name, id, theme}, options) {
   for (const key of Object.keys(options))
-    check(['target','name','id','theme'].includes(key) || (key === 'layout' && options.layout === 'assets'), 'Unsupported native option: --' + key)
+    check(['target','name','id','theme'].includes(key) || (key === 'layout' && ['assets','monitoring'].includes(options.layout)), 'Unsupported native option: --' + key)
   check(!['build','deps','examples','incremental','test','bench'].includes(id),'Use a distinct --id outside Cargo output folders.')
   for (const key of ['Cargo.toml','Cargo.lock']) {
     const data = map.get(key).toString()
@@ -120,6 +127,7 @@ export function switchNative(dir, kit) {
   let next
   if (kit) {
     next = kit.pin
+    check(next.charts===pin.charts,'An upgrade must keep the native chart option.')
     if (next.version === version) {
       check(pin.sha256 === next.sha256,'Version collision. Native source differs.')
       return console.log('Already using',version)
@@ -134,6 +142,13 @@ export function switchNative(dir, kit) {
     check(manifest.replace(previousVersion,nextVersion) === incoming &&
       dependency(lock).replace(previousVersion,nextVersion) === desired,
       'The native dependency graph changed. Review Cargo.lock manually.')
+    if (pin.charts) {
+      const chartManifest = read(join(dir,vendor(version),'charts/Cargo.toml')).replaceAll('\r\n','\n')
+      const chartNext = kit.map.get(vendor(next.version)+'/charts/Cargo.toml').toString().replaceAll('\r\n','\n')
+      check(chartManifest.replace(previousVersion,nextVersion)===chartNext &&
+        dependency(lock,'serein-charts').replace(previousVersion,nextVersion)===dependency(kit.map.get('Cargo.lock').toString(),'serein-charts'),
+        'The chart dependency graph changed. Review Cargo.lock manually.')
+    }
     if (!lstatSync(store,{throwIfNoEntry:false})) mkdirSync(store)
     directory(store)
     stage(dir,kit)
@@ -144,11 +159,15 @@ export function switchNative(dir, kit) {
     next = state.before
     check(newer(version,next.version),'Invalid native rollback version')
   }
-  const id = 'name = "serein-native"'
+  check(next.charts===pin.charts,'Different native chart option in history.')
   const eol = lock.includes('\r\n') ? '\r\n' : '\n'
-  const entry = v => id+eol+'version = "'+v+'"'
-  const after = [toml.replace(reference(version),reference(next.version)),
-    lock.replace(entry(version),entry(next.version)), json(next)]
+  let manifest=toml, resolved=lock
+  for(const [name,ref] of [['serein-native',reference],...(pin.charts?[['serein-charts',chartRef]]:[])]) {
+    const entry = v => 'name = "'+name+'"'+eol+'version = "'+v+'"'
+    manifest=manifest.replace(ref(version),ref(next.version))
+    resolved=resolved.replace(entry(version),entry(next.version))
+  }
+  const after = [manifest,resolved,json(next)]
   verify(dir,after[0],after[1],next)
   check(paths.every((path,i)=>read(path) === before[i]), 'Project changed during version switch.')
   const previous = lstatSync(history,{throwIfNoEntry:false}) ? read(history) : ''

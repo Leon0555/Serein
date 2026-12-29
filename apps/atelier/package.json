@@ -3,7 +3,7 @@
   "productName": "Serein Atelier",
   "private": true,
   "license": "Apache-2.0",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -15,6 +15,7 @@
     "@serein/tokens": "workspace:*",
     "@serein/motion": "workspace:*",
     "@serein/ui": "workspace:*",
+    "@serein/charts": "workspace:*",
     "@serein/layouts": "workspace:*",
     "@serein/electron": "workspace:*",
     "react": "19.3.1",

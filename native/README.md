@@ -2,17 +2,18 @@
 
 **Beautiful by default.**　生来精致。
 
-**2.2.1**　给 Windows 11 x64 的 Rust 应用一套可以直接组合的控件。用普通 Cargo 工程接入，也可以让通用 Skill 创建独立项目。Atelier 的设计值在实际原生控件上预览。
+**2.3.0**　给 Windows 11 x64 的 Rust 应用一套可以直接组合的控件。用普通 Cargo 工程接入，也可以让通用 Skill 创建独立项目。Atelier 的设计值在实际原生控件上预览。
 
-[下载 Windows 稳定版 2.2.1](https://github.com/Leon0555/Serein/releases/download/v2.2.1/Serein-Native-2.2.1-win-x64.zip)　·　[试用指南](gallery/README.md)　·　[接入 Rust 工程](serein-native/README.md)　·　[组件用例](gallery/src/examples.rs)　·　[编辑器源码](gallery/src/editor.rs)　·　[记录管理源码](gallery/src/manager.rs)
+[下载 Windows 稳定版 2.3.0](https://github.com/Leon0555/Serein/releases/download/v2.3.0/Serein-Native-2.3.0-win-x64.zip)　·　[试用指南](gallery/README.md)　·　[接入 Rust 工程](serein-native/README.md)　·　[组件用例](gallery/src/examples.rs)　·　[编辑器源码](gallery/src/editor.rs)　·　[记录管理源码](gallery/src/manager.rs)
 
 ## 交给下一个项目
 
 | 从哪里开始 | 入口 |
 |---|---|
 | 已有 Rust 应用 | [接入库](serein-native/README.md)和[最小窗口](serein-native/examples/minimal.rs)。可只使用设计值，或直接接入 egui 组件 |
-| 新建 Rust 原生应用 | [原生 Skill 指南](../skills/serein/references/native.md)。[下载通用 Skill](https://github.com/Leon0555/Serein/releases/download/v2.2.1/Serein-Agent-Skill-2.2.1.zip)，选择 `--target native` |
+| 新建 Rust 原生应用 | [原生 Skill 指南](../skills/serein/references/native.md)。[下载通用 Skill](https://github.com/Leon0555/Serein/releases/download/v2.3.0/Serein-Agent-Skill-2.3.0.zip)，选择 `--target native` |
 | 素材库 | 按 `Ctrl + 7` 打开[素材库](../docs/browse.md)，试用目录、路径、分页、可搜索多选和时间选择器。用 `Ctrl + K` 搜索并执行命令 |
+| 比较指标与服务 | 按 `Ctrl + 8` 查看[趋势](../docs/chart-trends.md)，按 `Ctrl + 9` 进入[实时监控](../docs/chart-monitoring.md)。新项目可选择 `--layout monitoring` |
 | 比较外观 | [设计预览](gallery/README.md#试用设计预览)。在 Atelier 导出设计值 JSON，按 `Ctrl + 6` 在原生控件中检查 |
 
 从仓库根目录试用最小窗口及文件名片。前一个命令读入导出的海洋配色，后一个启动原生模板。
@@ -60,6 +61,6 @@ cargo build --locked --release --manifest-path native/Cargo.toml -p serein-galle
 node native/portable.mjs
 ```
 
-检查独立接入时，先执行 `pnpm kit` 和 `pnpm test:kit`，再运行 `node tests/kit/cargo.mjs --release`。此项使用已缓存的 Rust 依赖，在临时目录分别构建普通工程和移动过的生成工程。传入 `--fresh` 可使用全新编译目录。Windows CI 将两个示例和设计文件放进便携版的 `Examples/`，另行打包通用 Skill。
+检查独立接入时，先执行 `pnpm kit` 和 `pnpm test:kit`，再运行 `node tests/kit/cargo.mjs --release`。此项使用已缓存的 Rust 依赖，在临时目录分别构建普通工程和移动过的生成工程。传入 `--fresh` 可使用全新编译目录。Windows CI 将独立示例和设计文件放进便携版的 `Examples/`，另行打包通用 Skill。
 
 共享库不包含 Atelier 的品牌图形或业务数据。预览程序单独引用品牌及主题插画，使用时请遵守[品牌说明](../TRADEMARKS.md)。现有 Electron、Tauri 和 Web 项目保持原来的运行方式。

@@ -2,6 +2,8 @@
 
 `<tool>` 指安装目录中的 `scripts/serein.mjs`。新项目锁定生成时的版本。不要将私有归档、仓库凭据或开发机路径写进公开产物。
 
+图表属于[可选能力](monitoring.md)。`inspect` 显示 `"charts": true` 时，升级和回退会同时切换图表依赖。没有该标记的工程继续使用原有依赖。不可单独改写该标记、文件校验值或版本号。
+
 ## Rust 原生工程
 
 看到根目录的 `serein.lock` 时，按[原生版本维护](native.md#升级和回退)操作。它通过 Cargo 锁定 Rust 库。Tauri 是另一类工程，按下文操作。
@@ -9,7 +11,7 @@
 ## React、Electron 与 Tauri 升级或回退
 
 1. 先看工作树与现有定制，执行 `node "<tool>" inspect .` 和 `node "<tool>" version`。应用版本、框架版本和导出格式独立维护。检查目标版本的兼容性后再升级。安装新版 Skill 不会替已有应用升级。
-2. 在使用者的项目根目录执行 `node "<tool>" upgrade .`。它替换五个桌面包或四个网页包的引用，保留先前归档，记录上一次切换的依赖快照。从 1.0.0 升级时，同时更新未改动的 `vite.config.mjs` 和桌面端 `tools/portable.mjs`，补入两项打包开发依赖。若看到 `Preserved customized build`，对照技能内对应的 `assets/desktop` 或 `assets/react` 手工合并提示的文件及所需依赖。未合并前，自定义脚本可能沿用旧的图标或许可处理。工具不合并新模板里的业务文件。切换前可另存源码快照。
+2. 在使用者的项目根目录执行 `node "<tool>" upgrade .`。它替换五个桌面基础包或四个网页基础包的引用。启用图表时会额外切换一个包。工具保留先前归档，记录上一次切换的依赖快照。从 1.0.0 升级时，同时更新未改动的 `vite.config.mjs` 和桌面端 `tools/portable.mjs`，补入两项打包开发依赖。若看到 `Preserved customized build`，对照技能内对应的 `assets/desktop` 或 `assets/react` 手工合并提示的文件及所需依赖。未合并前，自定义脚本可能沿用旧的图标或许可处理。工具不合并新模板里的业务文件。切换前可另存源码快照。
 3. 执行 `pnpm install --frozen-lockfile` 和 `pnpm build`，检查关键操作与旧偏好。依赖锁失配时先查原因。工具保留额外的常规 npm 依赖，必要时在独立目录离线解析它们。定制的工作区策略、本地路径依赖和不兼容的框架版本需要单独迁移。
 4. 需要退回刚才的版本时执行 `node "<tool>" rollback .`，再冻结安装、构建和验证。恢复依赖清单、锁文件及本次升级变更的原版构建文件，不处理业务数据。升级后若依赖清单被手工改动，先比较 `.serein/rollback.json` 中的记录，避免丢失改动。该目录仅保存本地还原点，不随成品分发。
 
