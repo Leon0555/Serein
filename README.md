@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
-  <a href="docs/preview/2.1.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  <a href="docs/preview/2.2.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
 </p>
 
 <p align="center">
@@ -48,13 +48,13 @@ Serein 是面向桌面应用和网站的开源设计系统。React 和 Rust 共�
 
 | 独立下载 | 用途 | 解压后打开 |
 | --- | --- | --- |
-| [**Serein Atelier 2.1.0**](https://github.com/Leon0555/Serein/releases/download/v2.1.0/Serein-Atelier-2.1.0-win-x64.zip) | 调整主题、试用 React 组件、复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
-| [**Serein Native 2.1.0**](https://github.com/Leon0555/Serein/releases/download/v2.1.0/Serein-Native-2.1.0-win-x64.zip) | 试用 Rust 原生控件、编辑器和记录管理，预览设计值 | `Native/Serein Native.exe` |
-| [**通用 Agent Skill 2.1.0**](https://github.com/Leon0555/Serein/releases/download/v2.1.0/Serein-Agent-Skill-2.1.0.zip) | 创建 Electron、Tauri、Web 或 Rust 原生工程，检查版本与升级 | 保留完整的 `serein/`，[安装或使用命令行](docs/reuse.md#安装或迁移技能) |
+| [**Serein Atelier 2.2.0**](https://github.com/Leon0555/Serein/releases/download/v2.2.0/Serein-Atelier-2.2.0-win-x64.zip) | 调整主题、试用 React 组件、复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
+| [**Serein Native 2.2.0**](https://github.com/Leon0555/Serein/releases/download/v2.2.0/Serein-Native-2.2.0-win-x64.zip) | 试用 Rust 原生控件、编辑器和记录管理，预览设计值 | `Native/Serein Native.exe` |
+| [**通用 Agent Skill 2.2.0**](https://github.com/Leon0555/Serein/releases/download/v2.2.0/Serein-Agent-Skill-2.2.0.zip) | 创建 Electron、Tauri、Web 或 Rust 原生工程，检查版本与升级 | 保留完整的 `serein/`，[安装或使用命令行](docs/reuse.md#安装或迁移技能) |
 
 两个 Windows x64 程序都能单独运行，无需安装开发工具。只想创建项目，下载 Skill 即可。
 
-[2.1.0 更新说明](docs/preview/2.1.0/README.md)　·　用[素材库模板](docs/browse.md)搭建目录、筛选与命令面板，在四种项目中离线查询组件和示例。
+[2.2.0 更新说明](docs/preview/2.2.0/README.md)　·　用[素材库模板](docs/browse.md)完成多选、原位改名与整组撤销，在四种项目中离线查询 17 个用途和对应示例。
 
 ### 同一套设计，两种界面
 
@@ -64,7 +64,7 @@ Serein 是面向桌面应用和网站的开源设计系统。React 和 Rust 共�
 
 Rust 原生窗口由 egui 和 eframe 绘制，无需 WebView。打开随包的 `Native/Examples/`，可以试用由 Skill 创建的文件名片，以及直接接入组件库的 Cargo 计数器。
 
-[六个原生页面](native/gallery/README.md)　·　[跨技术栈设计值](docs/design.md)　·　[最小 Cargo 示例](native/serein-native/examples/minimal.rs)　·　[React 桌面交互](docs/preview/1.4.0/README.md)
+[七个原生页面](native/gallery/README.md)　·　[跨技术栈设计值](docs/design.md)　·　[最小 Cargo 示例](native/serein-native/examples/minimal.rs)　·　[React 桌面交互](docs/preview/1.4.0/README.md)
 
 ### 从源码打开工作台
 
@@ -152,7 +152,7 @@ Electron、Tauri 和 Web 三个 React 模板共用一份清单示例。把 [`src
 
 [设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)
 
-[构建与交付](docs/backup.md)　·　[2.1.0 验收记录](docs/preview/2.1.0/README.md)　·　[开发路线](docs/roadmap.md)
+[构建与交付](docs/backup.md)　·　[2.2.0 验收记录](docs/preview/2.2.0/README.md)　·　[开发路线](docs/roadmap.md)
 
 Electron、Tauri 和 Rust 原生桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
 

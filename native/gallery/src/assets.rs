@@ -9,6 +9,12 @@ struct Data {
     files: Vec<AssetEntry>,
 }
 
+#[derive(Clone, Copy)]
+enum Intent {
+    Filter(AssetAction),
+    Select(kit::SelectionAction),
+}
+
 pub struct Assets {
     data: Data,
     browser: AssetLibrary,
@@ -22,6 +28,9 @@ impl Default for Assets {
                 .expect("embedded asset records");
         let mut browser = AssetLibrary::new(&data.root, "brand");
         browser.pagination = serein_native::ui::Pagination::new(3);
+        let mut selection = kit::PageSelection::default();
+        selection.editor = Some(Default::default());
+        browser.selection = Some(selection);
         browser.filters = Some(Default::default());
         Self {
             data,
@@ -36,7 +45,21 @@ impl Assets {
         self.composing = self.menu.prepare_input(input).handling;
     }
     pub fn block_background(&mut self, ui: &mut egui::Ui) -> bool {
+        if let Some(e) = self
+            .browser
+            .selection
+            .as_mut()
+            .and_then(|s| s.editor.as_mut())
+        {
+            e.leave_on_action(ui);
+        }
         if !self.composing
+            && !self
+                .browser
+                .selection
+                .as_ref()
+                .and_then(|s| s.editor.as_ref())
+                .is_some_and(|e| e.is_editing())
             && !egui::Popup::is_any_open(ui.ctx())
             && ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::K))
         {
@@ -48,7 +71,17 @@ impl Assets {
         if ui.available_width() > 274. {
             kit::shortcut(ui, a, "Ctrl K");
         }
-        let entry = kit::button(ui, a, "命令面板", kit::Button::Quiet, Some(Icon::Search));
+        let editing = self
+            .browser
+            .selection
+            .as_ref()
+            .and_then(|s| s.editor.as_ref())
+            .is_some_and(|e| e.is_editing());
+        let entry = ui
+            .add_enabled_ui(!editing, |ui| {
+                kit::button(ui, a, "命令面板", kit::Button::Quiet, Some(Icon::Search))
+            })
+            .inner;
         kit::focus_ring(ui, a, &entry);
         if entry.clicked() {
             self.menu.open(ui.ctx(), Some(entry.id));
@@ -56,34 +89,50 @@ impl Assets {
     }
     pub fn overlay(&mut self, ctx: &egui::Context, a: Appearance) {
         if let Some(filters) = &mut self.browser.filters {
-            let commands = [
+            let mut commands = vec![
                 Command {
-                    id: AssetAction::Clear,
+                    id: Intent::Filter(AssetAction::Clear),
                     label: "清除筛选",
                     keywords: &["clear filters", "reset"],
                     icon: Icon::ClearFilters,
                     enabled: filters.active(),
                 },
                 Command {
-                    id: AssetAction::Types,
+                    id: Intent::Filter(AssetAction::Types),
                     label: "筛选文件类型",
                     keywords: &["filter by type", "extension"],
                     icon: Icon::Filter,
                     enabled: true,
                 },
                 Command {
-                    id: AssetAction::Time,
+                    id: Intent::Filter(AssetAction::Time),
                     label: "设置更新时间",
                     keywords: &["updated since", "time"],
                     icon: Icon::Clock,
                     enabled: true,
                 },
             ];
+            if let Some(s) = &self.browser.selection {
+                commands.extend(s.items().into_iter().map(|item| Command {
+                    id: Intent::Select(item.action),
+                    label: item.label,
+                    keywords: &[],
+                    icon: item.icon,
+                    enabled: item.enabled,
+                }));
+            }
             if let Some(action) =
                 self.menu
                     .show(ctx, a, egui::Id::unique("asset-commands"), &commands)
             {
-                filters.request(action);
+                match action {
+                    Intent::Filter(f) => filters.request(f),
+                    Intent::Select(a) => {
+                        if let Some(s) = &mut self.browser.selection {
+                            s.perform(ctx, a)
+                        }
+                    }
+                }
             }
         }
     }

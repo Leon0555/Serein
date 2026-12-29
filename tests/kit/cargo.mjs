@@ -88,4 +88,7 @@ const browse=JSON.parse(cli('components','目录树','--project',library,'--json
 mkdirSync(join(plain,'src/bin'))
 copyFileSync(join(skill,browse.example),join(plain,'src/bin/browse.rs'))
 build(plain,'browse','Browse.exe')
+const records=JSON.parse(cli('components','数据表格','--project',library,'--json')).items[0]
+copyFileSync(join(skill,records.example),join(plain,'src/bin/records.rs'))
+build(plain,'records','Records.exe')
 assert(!readFileSync(join(out,'Browse.exe')).equals(readFileSync(join(out,'Counter.exe'))))

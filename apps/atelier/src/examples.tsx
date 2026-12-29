@@ -1,10 +1,10 @@
 import { lazy, Suspense, useState } from 'react'
 import { Code2, FileText, Folder, FolderOpen, MessagesSquare, Send, Star, TextCursorInput } from 'lucide-react'
 import { Button, StatusPanel, Row, Segments, Switch, TextInput, useSerein, type Notice } from '@serein/ui'
-import { useAssetFilters, CompactLayout, ConversationLayout, SidebarLayout, type NavItem } from '@serein/layouts'
+import { CompactLayout, ConversationLayout, SidebarLayout, type NavItem } from '@serein/layouts'
 import { Routes, useRoutes } from './routes'
 const AssetGuide=lazy(()=>import('./asset-guide'))
-const AssetExample=lazy(()=>import('./assets-example').then(m=>({default:m.Workspace})))
+import { useItems, Workspace as AssetExample } from './assets-example'
 
 const MonitorExample=lazy(()=>import('./monitor').then(m=>({default:m.MonitorExample})))
 
@@ -13,9 +13,8 @@ export function useExamples(notify:Notice){
   const [active,pick]=useState<Layout>('split')
   const [showCode,openCode]=useState(false)
   const routes=useRoutes(notify)
-  const [current,navigate]=useState('brand')
-  const filters=useAssetFilters()
-  return {active,pick,routes,showCode,openCode,assets:{ current,navigate,filters,commands:filters.commands },notify,canLeave:routes.canLeave}
+  const assets=useItems()
+  return {active,pick,routes,showCode,openCode,assets,notify,canLeave:routes.canLeave}
 }
 export function Examples({model}:{model:ReturnType<typeof useExamples>}){
   const {t}=useSerein()

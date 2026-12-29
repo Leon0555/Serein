@@ -109,6 +109,8 @@ write(join(native,'serein.lock'),{target:'native',version:nativeVersion,sha256:f
 // Normal projects don't receive the optional layout or its sample data.
 const library=join(asset,'library')
 mirror(join(root,'templates/assets'),library)
+const recipes=new Set(JSON.parse(readFileSync(join(library,'components.json'),'utf8')).items.map(item=>item.react.example).filter(Boolean))
+for(const file of recipes) copyFileSync(join(root,'apps/atelier/src/recipes',file),join(library,file))
 for(const [source,outputName,relative] of [
   ['apps/atelier/src/assets-example.tsx','workspace.tsx','./library.json'],
   ['native/gallery/src/assets.rs','assets.rs','library.json']

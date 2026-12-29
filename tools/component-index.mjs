@@ -11,7 +11,7 @@ export function browseGuide(base) {
   const {items,scopes}=JSON.parse(read('templates/assets/components.json'))
   const version=JSON.parse(read('package.json')).version
   const nativeVersion=read('native/serein-native/Cargo.toml').match(/^version = "([^"]+)"/m)[1]
-  assert.deepEqual(items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands'])
+  assert.deepEqual(items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands','selection','context','toolbar','rename','reorder','grid','drawer','dates','confirm','undo','file'])
   assert.deepEqual(scopes.react.targets.slice().sort(),['desktop','react','tauri'])
   assert.deepEqual(scopes.native.targets,['native'])
   assert.equal(scopes.react.package,'@serein/ui')
@@ -25,7 +25,12 @@ export function browseGuide(base) {
     '- **React**　从 `@serein/layouts` 导入 `AssetLibrary`。传入 `root`、`current`、`files` 和 `onNavigate`，可选 `pageSize`。应用管理目录，组件根据目录与数据量校正页码。','- **Rust 原生**　用 `serein_native::ui::AssetLibrary::new(&root, id)` 初始化，跨帧保存实例。用 `show` 绘制，用 `current` 读取位置。外部跳转调用 `navigate`，可用 `Pagination::new` 设置每页数量。','',
     '需要筛选时，React 用 `useAssetFilters()` 创建状态并传给页面的 `filters`。将 `filters.commands` 合入当前窗口已有的命令面板。Rust 设置 `library.filters = Some(Default::default())`，宿主通过 `AssetFilters::request` 分派 `AssetAction`。关闭命令功能的 React 模板仍可直接清除筛选。','',
     '目录按层级缩进，默认隐藏辅助线。需要显示时，React 整页传入 `treeVariant="lineGuides"`，Rust 整页设置 `library.tree.variant = TreeListVariant::LineGuides`。更改样式会保留选中项和已展开的目录。','',
+    '选中第一项，按住 Shift 点击第三项，再按住 Ctrl 点击第二项。右击组内条目会保留两项，右击组外条目改为单选。可从「更多操作」或命令面板全选本页。切页、切目录或提交筛选时清空选择。','',
+    'React 的 AssetLibrary 传入 selection，Rust 给 AssetLibrary.selection 赋值 Some(PageSelection::default())。不传时保留旧版浏览行为。2.1.0 可用原六项导航和筛选组件及六项记录管理组件，当前整页示例还需要页内选择接口。','',
+    '编辑示例通过稳定 ID 保存内存改动。文件行按 F2，重名时原稿仍可修改，Esc 回到原行。移出仅隐藏素材，撤销最近一组恢复原顺序。收起移出提示后仍能从「更多操作」撤销。素材库点击文件名、大小或更新时间表头，依次升序、降序和恢复原顺序，先排序再分页。Atelier「组件库 → 手动排序」和 Native「基础组件 → 章节顺序」直接调整短列表，可撤销最近一次移动。','',
     '## 可独立编译的用法','',
+    '旧工程增加批量操作时，先查询「数据表格」与「批量操作」。表格可直接用已有勾选集合执行归档，不必为此升级。只有需要页内范围选择和联动工具栏时才考虑新接口。','',
+    '下方每个用途分别标出组件版本和示例链接。React 示例使用默认导出，在 SereinProvider 内渲染。Rust 记录管理示例可复制到 `src/bin/records.rs` 后执行 `cargo run --bin records`，只有 Windows 示例接入了系统文件选择器。','',
   ]
   const sources={}
   for(const [key,scope] of Object.entries(scopes)){
@@ -49,18 +54,22 @@ export function browseGuide(base) {
     for(const [key,scope] of Object.entries(scopes)){
       const {symbol,baseline,usage,package:pkg=scope.package}=item[key]
       const react=key==='react'
-      assert.equal(pkg,react?(item.id==='commands'?'@serein/layouts':'@serein/ui'):'serein-native')
+      assert.equal(pkg,react?(['commands','selection','context','toolbar','rename','reorder'].includes(item.id)?'@serein/layouts':'@serein/ui'):'serein-native')
       assert.match(symbol,/^\w+$/)
       assert.ok(usage && typeof baseline==='boolean')
       const api=!react ? read('native/serein-native/src/ui.rs') : pkg==='@serein/layouts' ?
-        read('packages/layouts/src/commands.tsx') :
-        ['controls','breadcrumbs','time-picker'].map(file=>read('packages/ui/src/'+file+'.tsx')).join('\n')
+        read('packages/layouts/src/commands.tsx')+read('packages/layouts/src/selection.tsx')+read('packages/layouts/src/editing.tsx') :
+        ['controls','breadcrumbs','time-picker','filters','grid'].map(file=>read('packages/ui/src/'+file+'.tsx')).join('\n')
       const token=new RegExp('\\b'+symbol+'\\b')
       assert.match(api,token)
-      assert.match(sources[key],token)
+      const example=item[key].example
+      const recipe=react && example
+      const prefix=recipe?'apps/atelier/src/recipes/':'templates/assets/'
+      const link=recipe && base==='../templates/assets/'?'../'+prefix:base
+      assert.match(example?read(prefix+example):sources[key],token)
       const label=react?pkg+' · '+symbol:'serein_native::ui::'+symbol
-      const note=baseline?'已核验 '+scope.baseline+' 和 '+(react?version:nativeVersion)+'。':scope.baseline+' 尚无该入口。'
-      lines.push('- `'+label+'`　'+usage+note)
+      const note=!item.previous?'本示例需 '+(react?version:nativeVersion)+'。':baseline?'已核验 '+scope.baseline+' 和 '+(react?version:nativeVersion)+'。':scope.baseline+' 尚无该入口。'
+      lines.push('- `'+label+'`　'+usage+note+(example?' [示例]('+link+example+')':''))
     }
   }
   return lines.join('\n')+'\n'

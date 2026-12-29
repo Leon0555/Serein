@@ -53,7 +53,8 @@
         "symbol": "TreeList",
         "baseline": false,
         "usage": "保存 TreeList 状态。用 reveal 定位选中路径，show 接收 TreeNode、稳定的控件标识和当前 ID，返回新选中的节点。默认 TreeListVariant::NoGuides，设置 tree.variant = TreeListVariant::LineGuides 可显示层级线。"
-      }
+      },
+      "previous": true
     },
     {
       "id": "breadcrumbs",
@@ -83,7 +84,8 @@
         "symbol": "breadcrumbs",
         "baseline": false,
         "usage": "传入由 (标识, &str) 组成的切片，函数返回 Option<标识>。标识须实现 Copy。"
-      }
+      },
+      "previous": true
     },
     {
       "id": "pagination",
@@ -113,7 +115,8 @@
         "symbol": "Pagination",
         "baseline": false,
         "usage": "用 new 指定页长。切换目录调用 reset，range(total) 校正并返回有效范围，show 返回本次是否更改页码。"
-      }
+      },
+      "previous": true
     },
     {
       "id": "multi",
@@ -147,7 +150,8 @@
         "symbol": "MultiSelector",
         "baseline": false,
         "usage": "传稳定 id、label、placeholder、(ID, 名称) 列表与 disabled ID 切片。show 或 inline 接收 &mut Vec<T>，用 changed() 判断选中变化。2.0.0 只有单选 Selector。"
-      }
+      },
+      "previous": true
     },
     {
       "id": "time",
@@ -182,7 +186,8 @@
         "symbol": "TimeInput",
         "baseline": false,
         "usage": "跨帧保存 TimeInput。show 传入稳定 ID 和名称，draft() 保留输入，value() 返回 Result<Option<&str>, _>。Err 时暂停，Ok(None) 表示无约束。"
-      }
+      },
+      "previous": true
     },
     {
       "id": "commands",
@@ -216,6 +221,307 @@
         "symbol": "CommandMenu",
         "baseline": false,
         "usage": "跨帧保存 CommandMenu，在 raw_input_hook 调用 prepare_input。宿主检查弹窗与输入法后调用 open。用 show 绘制一次，按返回的 Command.id 分派操作。"
+      },
+      "previous": true
+    },
+    {
+      "id": "selection",
+      "title": "集合选择",
+      "en": "Page selection",
+      "aliases": [
+        "多选文件",
+        "全选本页",
+        "范围选择",
+        "选择与操作",
+        "选择多项",
+        "批量选择",
+        "页内多选",
+        "多选列表",
+        "select all",
+        "range selection"
+      ],
+      "state": "当前页唯一 ID 决定选择，页内顺序决定操作顺序。",
+      "behavior": "单击替换，Ctrl 或 Cmd 增减，Shift 从锚点连续选取。换页、切目录和更改筛选清空。",
+      "keyboard": "聚焦文件行后用方向键移动，空格增减，Ctrl+A 全选本页，Esc 取消。",
+      "react": {
+        "package": "@serein/layouts",
+        "symbol": "usePageSelection",
+        "baseline": false,
+        "usage": "用 usePageSelection() 创建状态并传给 AssetLibrary 的 selection，自建列表用 useSelectionScope 传范围键和带 id、name 的当前页。读取 ids，向命令面板合入 commands。"
+      },
+      "native": {
+        "symbol": "PageSelection",
+        "baseline": false,
+        "usage": "把 PageSelection::default() 放入 AssetLibrary.selection 的 Some 中，读取 ids()。独立列表先 sync 当前页，筛选范围改变时 clear。"
+      }
+    },
+    {
+      "id": "context",
+      "title": "上下文菜单",
+      "en": "Context menu",
+      "aliases": [
+        "右键菜单",
+        "文件操作",
+        "右击",
+        "右键",
+        "Shift+F10",
+        "context menu",
+        "SelectionMenu"
+      ],
+      "state": "右击已选项保留整个集合，组外转为单选。",
+      "behavior": "右键、更多和命令面板共享选择，关闭菜单保留选择。",
+      "keyboard": "Shift+F10 打开，方向键浏览，Enter 执行，Esc 返回。",
+      "react": {
+        "package": "@serein/layouts",
+        "symbol": "SelectionMenu",
+        "baseline": false,
+        "usage": "SelectionMenu 接收 entry 和同一份 selection，在 li 内包裹只读行内容。普通表格已有行菜单，用 DataGrid 的行操作接口。"
+      },
+      "native": {
+        "symbol": "PageSelection",
+        "baseline": false,
+        "usage": "独立菜单用 action_menu，传 MenuTrigger::Context 和 MenuItem。PageSelection::row 已包含此调用，勿重复绑定。"
+      }
+    },
+    {
+      "id": "toolbar",
+      "title": "批量工具栏",
+      "en": "Selection toolbar",
+      "aliases": [
+        "批量操作",
+        "批量操作栏",
+        "更多操作",
+        "复制名称",
+        "工具栏",
+        "操作栏",
+        "批量处理",
+        "bulk actions"
+      ],
+      "state": "固定高度，按已选数量显示操作。",
+      "behavior": "当前示例复制所选名称，不读取磁盘。旧 DataGrid 保留原有勾选，勿叠加页内选择。",
+      "keyboard": "Tab 到更多操作，使用 Enter 打开，方向键选取。",
+      "react": {
+        "package": "@serein/layouts",
+        "symbol": "SelectionToolbar",
+        "baseline": false,
+        "usage": "给 SelectionToolbar 传 selection，子内容用于未选时的表头。AssetLibrary 传 selection 后已内置该栏。"
+      },
+      "native": {
+        "symbol": "selection_toolbar",
+        "baseline": false,
+        "usage": "为 selection_toolbar 预留固定高度的矩形并传入可变 PageSelection。用 items 和 perform 复用命令。"
+      }
+    },
+    {
+      "id": "rename",
+      "title": "就地编辑",
+      "en": "Inline rename",
+      "aliases": [
+        "重命名",
+        "改名",
+        "行内编辑",
+        "文件改名",
+        "F2",
+        "inline edit",
+        "rename"
+      ],
+      "state": "草稿跟随稳定 ID。名字在同一目录内忽略大小写比较，撤销组中的名称仍保留。",
+      "behavior": "只替换名称，保留图标与其他列。素材库点击其他项先提交，失败保留草稿。素材示例只改内存。",
+      "keyboard": "文件行 F2 开始，Enter 提交，Esc 取消并回到原行。输入法选词不提交。",
+      "react": {
+        "package": "@serein/layouts",
+        "symbol": "InlineRename",
+        "baseline": false,
+        "usage": "传 value、error、onChange、onSave 和 onCancel，业务校验在 onSave。可选 onLeave 在外部操作时返回校验是否通过。素材库用 useAssetEditor(files)，传 editor、editor.selection 和 editor.files。"
+      },
+      "native": {
+        "symbol": "InlineRename",
+        "baseline": false,
+        "usage": "跨帧保存 InlineRename::new(id,name)。先用 guard_ime 或 CommandMenu::prepare_input 处理输入法，再按 show 的结果校验、提交或取消。素材库使用 PageSelection.editor = Some(AssetEdits::default())。"
+      }
+    },
+    {
+      "id": "reorder",
+      "title": "短列表排序",
+      "en": "Reorder list",
+      "aliases": [
+        "上移",
+        "下移",
+        "调整顺序",
+        "拖动排序",
+        "拖拽排序",
+        "排序示例",
+        "排序",
+        "reorder",
+        "drag and drop"
+      ],
+      "state": "按稳定 ID 定位条目，按新顺序回读位置。",
+      "behavior": "在原列表调整顺序，首项不能上移，末项不能下移。撤销快照由宿主保存。文件按属性排序使用素材库表头。",
+      "keyboard": "可拖动、点上下移按钮或聚焦按钮后按 Enter。React 排序手柄按空格再按方向键，Esc 退出。原生行用 Alt+↑ 或 Alt+↓。",
+      "react": {
+        "package": "@serein/layouts",
+        "symbol": "ReorderList",
+        "baseline": false,
+        "usage": "传 label、items 和 onChange，条目包含唯一 id 与 name。由父组件持有排序后的数组。"
+      },
+      "native": {
+        "symbol": "reorder_list",
+        "baseline": false,
+        "usage": "在独立 UI 范围中传入 &mut [(String, String)]，元组含 ID 和名称。返回 true 时读取变更后的顺序。"
+      }
+    },
+    {
+      "id": "grid",
+      "title": "数据表格",
+      "en": "Data grid",
+      "aliases": [
+        "表格",
+        "勾选行",
+        "给旧项目增加批量操作"
+      ],
+      "previous": true,
+      "state": "按稳定 ID 保存勾选集合。",
+      "keyboard": "用 Tab 到达勾选框，空格切换。",
+      "behavior": "批量操作读取当前勾选项，不依赖行号。",
+      "react": {
+        "symbol": "DataGrid",
+        "baseline": true,
+        "usage": "保留既有勾选逻辑，归档前保存受影响的 ID。",
+        "example": "records.tsx"
+      },
+      "native": {
+        "symbol": "DataGrid",
+        "baseline": true,
+        "usage": "实现 GridRow，把 BTreeSet 传给 show，操作前核对可见范围。",
+        "example": "records.rs"
+      }
+    },
+    {
+      "id": "drawer",
+      "title": "详情抽屉",
+      "en": "Details drawer",
+      "aliases": [
+        "详情",
+        "侧边详情",
+        "抽屉"
+      ],
+      "previous": true,
+      "state": "保存条目 ID 和触发入口。",
+      "keyboard": "Esc 关闭，焦点回到入口。",
+      "behavior": "打开期间背景不接受编辑。",
+      "react": {
+        "symbol": "Drawer",
+        "baseline": true,
+        "usage": "用 DrawerHeader 标明对象，关闭后恢复触发按钮焦点。",
+        "example": "records.tsx"
+      },
+      "native": {
+        "symbol": "Drawer",
+        "baseline": true,
+        "usage": "接收 GridEvent::Open 的 key 和 origin，持续调用 show。",
+        "example": "records.rs"
+      }
+    },
+    {
+      "id": "dates",
+      "title": "日期范围",
+      "en": "Date range",
+      "aliases": [
+        "日期区间",
+        "起止日期"
+      ],
+      "previous": true,
+      "state": "分别保留起止日期草稿。",
+      "keyboard": "键盘输入日期，Tab 切换输入框。",
+      "behavior": "无效范围保留原稿，修正后再筛选。",
+      "react": {
+        "symbol": "DateRangeField",
+        "baseline": true,
+        "usage": "监听 onInvalidChange，校验失败时暂停提交。",
+        "example": "filters.tsx"
+      },
+      "native": {
+        "symbol": "DateRangeField",
+        "baseline": true,
+        "usage": "调用 show_calendar 后检查 validated，再用 contains 筛选。",
+        "example": "records.rs"
+      }
+    },
+    {
+      "id": "confirm",
+      "title": "确认",
+      "en": "Confirmation",
+      "aliases": [
+        "确认弹窗",
+        "放弃修改",
+        "二次确认"
+      ],
+      "previous": true,
+      "state": "记录待确认的操作。",
+      "keyboard": "Esc 取消并保留原稿。",
+      "behavior": "仅在明确确认后执行。",
+      "react": {
+        "symbol": "ConfirmDialog",
+        "baseline": true,
+        "usage": "写明将处理的对象和后果，取消不改变数据。",
+        "example": "decisions.tsx"
+      },
+      "native": {
+        "symbol": "confirm_discard",
+        "baseline": true,
+        "usage": "仅用于放弃修改，只有 Discard 才丢弃草稿。",
+        "example": "records.rs"
+      }
+    },
+    {
+      "id": "undo",
+      "title": "撤销",
+      "en": "Undo",
+      "aliases": [
+        "撤回",
+        "恢复操作"
+      ],
+      "previous": true,
+      "state": "保存最近操作前的快照。",
+      "keyboard": "用 Tab 定位撤销按钮，按 Enter 执行。",
+      "behavior": "状态提示负责入口，业务层恢复数据。",
+      "react": {
+        "symbol": "useNotices",
+        "baseline": true,
+        "usage": "配合 Toast 显示撤销入口，保留原有顺序。",
+        "example": "decisions.tsx"
+      },
+      "native": {
+        "symbol": "Notice",
+        "baseline": true,
+        "usage": "仅对 NoticeEvent::Action 应用快照，关闭提示不会撤销。",
+        "example": "records.rs"
+      }
+    },
+    {
+      "id": "file",
+      "title": "文件选择",
+      "en": "File picker",
+      "aliases": [
+        "选择文件",
+        "文件选择器",
+        "附件"
+      ],
+      "previous": true,
+      "state": "选中后由宿主管理文件。",
+      "keyboard": "键盘激活选择入口，Esc 取消系统对话框。",
+      "behavior": "取消时保留已有选择。",
+      "react": {
+        "symbol": "FileInput",
+        "baseline": true,
+        "usage": "从选择结果中取得文件，限制允许的类型。",
+        "example": "attachments.tsx"
+      },
+      "native": {
+        "symbol": "file_input",
+        "baseline": true,
+        "usage": "Windows 使用 eframe::Frame，缺少 FilePicker 时禁用入口。",
+        "example": "records.rs"
       }
     }
   ]

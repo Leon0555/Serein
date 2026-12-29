@@ -24,10 +24,11 @@
 .about p{margin-top:3px!important}
 /* Keep all examples discoverable at the minimum window size. */
 .library-tabs{min-width:0;--spacing-3:6px}
-.library-tabs [role=tablist]{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px 3px}
+.library-tabs [role=tablist]{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px 3px}
 .library-tabs [role=tab]{min-width:0;justify-content:center;min-height:34px}
 @container body-area (width < 900px){
   .library-tabs{--spacing-3:3px}
+  .library-tabs [role=tablist]{grid-template-columns:repeat(6,minmax(0,1fr))}
   .library-tabs [role=tab]{font-size:.8125rem}
 }
 .state-sample{min-height:292px}

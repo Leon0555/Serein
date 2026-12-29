@@ -51,7 +51,7 @@ await scenario('Asset commands · contextual, focus-safe, no execution on IME or
   eq(await time.inputValue(),'')
   await page.keyboard.press('Control+k')
   await search.fill('清除筛选')
-  await text('没有匹配的页面或操作').waitFor()
+  await modal.getByText('没有匹配的页面或操作',{exact:true}).waitFor()
   await search.press('Escape')
   await time.fill('09:30')
   await time.press('Tab')
