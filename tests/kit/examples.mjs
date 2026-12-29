@@ -291,7 +291,7 @@ async function checkCommandKeys(page) {
   await page.keyboard.press('Control+k')
   assert.equal(await dialog.count(),1)
   await search.fill('clear filters')
-  await page.getByText('没有匹配的页面或操作',{exact:true}).waitFor()
+  await dialog.getByText('没有匹配的页面或操作',{exact:true}).waitFor()
   await search.press('Escape')
   await dialog.waitFor({state:'hidden'})
   await page.waitForFunction(el=>document.activeElement===el,await type.elementHandle())
