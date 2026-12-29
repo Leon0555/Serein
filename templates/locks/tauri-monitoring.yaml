@@ -382,7 +382,7 @@ packages:
       react-dom: 19.3.1
 
   '@serein/layouts@file:vendor/serein-layouts-2.3.0.tgz':
-    resolution: {integrity: sha512-RPT1pZFouiyf6EWDe3gi1ZcfzHFT4Y6thdn/xwohCQ+/U7f8yBeHlq/Xb0pbvnJk5zlscvDv1Wusr90rHZpnqA==, tarball: file:vendor/serein-layouts-2.3.0.tgz}
+    resolution: {integrity: sha512-b8nnl4QykQtJUll9U6uxAFf0Z2jl49JX3tUziX0Vdbb4+mq6e7+jIvf6m0l6x1RRMzId+j9I0zGbjPGY+CjJvw==, tarball: file:vendor/serein-layouts-2.3.0.tgz}
     version: 2.3.0
     peerDependencies:
       react: 19.3.1
