@@ -112,6 +112,7 @@
       "ids": ["trend"],
       "note": "趋势图需要可选图表包。不要只靠曲线颜色传递信息。"
     },
+    "review": {"labels":["记录检查","Review"],"ids":["activity-log","split"],"note":"拖动调整分栏，切换记录保留草稿，日志可暂停与复制。"},
     "monitoring": {
       "labels": ["监控","Live"],
       "ids": ["metric","trend","time-window"],
@@ -169,6 +170,7 @@
       "ids": ["metric","trend","sparkline"],
       "note": "指标、趋势与迷你趋势使用可选图表包。"
     },
+    "Review": {"labels":["记录检查"],"ids":["activity-log","split"],"note":"Ctrl + 0 检查记录，展开信息、编辑与撤销，暂停跟随日志。"},
     "Monitoring": {
       "labels": ["实时监控"],
       "ids": ["metric","sparkline","progress-ring","trend","bars","donut","time-window"],

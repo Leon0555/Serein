@@ -12,6 +12,8 @@
 
 素材库里单击文件会替换选择，Ctrl 增减，Shift 连选。空格和 Windows 自动化的 Toggle 都只切换目标文件。宿主可通过 `PageSelection::ids()` 读取操作对象。单选状态使用 SelectionItem 读取，焦点与选中分别判断。
 
+Windows 原生界面使用 eframe 的 wgpu 后端和 Direct3D 12。使用默认 NativeOptions 即可。仅使用设计值时可关闭默认特性，不引入渲染依赖。
+
 ## 在另一个项目里使用
 
 把 `serein-native` 目录放在应用目录旁，保留 `src/catalog.rs` 设计数据以及原项目的许可与品牌说明。应用只需在自己的 `Cargo.toml` 中增加一项依赖。

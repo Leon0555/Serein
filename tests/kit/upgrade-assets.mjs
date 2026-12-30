@@ -52,7 +52,7 @@ for(const target of ['react','desktop','tauri','native']){
   assert.equal(state().version,native?kit.nativeVersion:kit.version)
   assert.equal(state().target,target)
   assert.equal(fingerprint(src),business)
-  assert.equal(lookup().items.filter(i=>i.componentStatus==='available' && i.exampleStatus==='available').length,35)
+  assert.equal(lookup().items.filter(i=>i.componentStatus==='available' && i.exampleStatus==='available').length,36)
   current('rollback',dir)
   assert.deepEqual(state(),old)
   assert.equal(fingerprint(src),business)

@@ -105,7 +105,7 @@ test('every label on the component, layout and native pages opens a relevant rou
       }
     }
   }
-  assert.equal(count,59)
+  assert.equal(count,62)
 })
 
 test('code names and common synonyms give a minimal import and a usable next step',()=>{
@@ -165,7 +165,7 @@ test('short task variants keep the entry point, its limits and a path to recover
     const views=locate('记录管理，分栏、空状态与编辑弹窗')
     assert.deepEqual(views.items.map(i=>i.id).sort(),['edit-dialog','split','state'])
     assert.equal(new Set(views.items.map(i=>i.example)).size,1)
-    assert.match(locate('分栏').note,native?/拖动/:/未内置拖动/)
+    assert.match(locate('分栏').note,/拖动/)
     assert.equal(locate('快捷键').items[0].id,'commands')
     assert.match(locate('取消保存').note,/写入/)
     assert.match(locate('开启深色模式').note,/设计|外观/)
@@ -184,10 +184,33 @@ test('one primary file is enough for each complete example, even with a separate
     const prefs=short('给现有项目加一页带开关的设置，改动自动保存，失败后能重试')
     assert.equal(prefs.starter,'assets/library/settings.'+ext)
     assert.match(prefs.note,/只写入内存/)
+    assert.equal(short('记录检查，分栏与操作日志').starter,'assets/library/review.'+ext)
     const split=short('分栏、空状态与编辑弹窗')
     assert.equal(split.starter,'assets/library/inspector.'+ext)
     assert.equal(short('对话框').starter,undefined)
     assert.equal(short('设置开关和进度条').starter,undefined)
     assert.equal(short('指标卡').starter,undefined)
+  }
+})
+
+test('review actions lead to the correct host and a complete recipe',()=>{
+  for(const target of ['native','desktop','tauri','react']){
+    const extension=target==='native'?'rs':'tsx'
+    for(const label of ['回到最新','暂停跟随','复制全部','Jump to latest','Copy all','给日志加个回到最新按钮']){
+      const result=search(label,target)
+      assert.equal(result.items[0]?.example,'assets/library/review.'+extension,label)
+    }
+    for(const label of ['展开列表','收起列表','分隔条','行展开','Record Inspector','做一个可折叠分栏的工作区']){
+      const result=components(release,label,{target,brief:true})
+      assert.equal(result.starter,'assets/library/review.'+extension,label)
+    }
+    assert.equal(search('复制全部密码',target).match,'none')
+  }
+  for(const method of ['new','push','show']){
+    const query='serein_native::ui::ActivityLog::'+method
+    const result=search(query,'native')
+    assert.equal(result.api?.path,query)
+    assert.equal(result.items[0]?.id,'activity-log')
+    assert.equal(search(query,'react').match,'none')
   }
 })

@@ -237,6 +237,10 @@ pub(super) fn action(p: &Painter, c: Pos2, icon: Icon, ink: Color32) {
             p.add(Shape::closed_line(pts, pen));
             line(vec2(-2.8, 2.), vec2(-1.5, 3.6));
         }
+        Icon::ChevronDown => {
+            line(vec2(-4., -2.), vec2(0., 2.));
+            line(vec2(0., 2.), vec2(4., -2.));
+        }
         Icon::Chevron => {
             line(vec2(-2., -4.), vec2(2., 0.));
             line(vec2(2., 0.), vec2(-2., 4.));

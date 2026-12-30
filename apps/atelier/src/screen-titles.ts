@@ -27,6 +27,7 @@ export const layoutTitles = (t: Translate) => ({
   assets: t("素材库", "Assets"),
   conversation: t("对话", "Conversation"),
   trends: t("趋势", "Trends"),
+  review: t("记录检查", "Review"),
   monitoring: t("监控", "Live"),
   monitor: t("仪表盘", "Dashboard"),
   small: t("极简工具", "Utility"),

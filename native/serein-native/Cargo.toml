@@ -1,6 +1,6 @@
 [package]
 name = "serein-native"
-version = "2.4.0"
+version = "2.5.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
@@ -11,14 +11,17 @@ required-features = ["egui"]
 
 [features]
 default = ["egui"]
-egui = ["dep:eframe", "dep:fontique", "dep:raw-window-handle", "dep:windows-sys"]
+egui = ["dep:eframe", "dep:wgpu", "dep:fontique", "dep:raw-window-handle", "dep:windows-sys"]
 
 [dependencies]
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
-eframe = { version = "=0.38.1", optional = true, default-features = false, features = ["glow", "accesskit", "system_fonts", "default_fonts", "clipboard"] }
+eframe = { version = "=0.38.1", optional = true, default-features = false, features = ["wgpu_no_default_features", "accesskit", "system_fonts", "default_fonts", "clipboard"] }
 
 [target.'cfg(windows)'.dependencies]
+# Enable only the Windows presentation backend. The OpenGL framebuffer can
+# render successfully even when the composited Windows client stays white.
+wgpu = { version = "30", optional = true, default-features = false, features = ["dx12", "wgsl"] }
 fontique = { version = "0.13.0", optional = true, default-features = false, features = ["system", "fontconfig-dlopen"] }
 raw-window-handle = { version = "0.6.2", optional = true }
 windows-sys = { version = "0.61.2", optional = true, features = [

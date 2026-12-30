@@ -11,13 +11,15 @@ const Monitoring=lazy(()=>import('./monitoring'))
 const Trends=lazy(()=>import('./trends'))
 const MonitorExample=lazy(()=>import('./monitor').then(m=>({default:m.MonitorExample})))
 
-type Layout='monitoring'|'trends'|'side'|'split'|'conversation'|'monitor'|'small'|'assets'
+import {ReviewPanel,useReview} from './recipes/review'
+type Layout='review'|'monitoring'|'trends'|'side'|'split'|'conversation'|'monitor'|'small'|'assets'
 export function useExamples(notify:Notice,withdraw:(owner:object)=>void){
   const [active,pick]=useState<Layout>('split')
   const [showCode,openCode]=useState(false)
   const routes=useRoutes(notify,withdraw)
   const assets=useItems()
-  return {active,pick,routes,showCode,openCode,assets,canLeave:routes.canLeave}
+  const review=useReview()
+  return {active,pick,routes,showCode,openCode,assets,review,canLeave:routes.canLeave}
 }
 export function Examples({model}:{model:ReturnType<typeof useExamples>}){
   const {t}=useSerein()
@@ -32,7 +34,7 @@ export function Examples({model}:{model:ReturnType<typeof useExamples>}){
     </div>
     {showCode&&<Suspense fallback={null}><AssetGuide close={()=>openCode(false)}/></Suspense>}
     <div key={active} className="sr-enter example-area">
-      {active==='monitoring'?<Suspense fallback={<StatusPanel status="loading" title={t('载入监控','Loading monitoring')}/>}><Monitoring/></Suspense>:active==='trends'?<Suspense fallback={<StatusPanel status="loading" title={t('载入趋势','Loading trends')}/>}><Trends/></Suspense>:active==='assets'?<Suspense fallback={loading}><AssetExample records={model.assets}/></Suspense>:active==='split'?<Routes model={model.routes}/>:active==='side'?<Files/>:active==='monitor'?
+      {active==='review'?<ReviewPanel model={model.review}/>:active==='monitoring'?<Suspense fallback={<StatusPanel status="loading" title={t('载入监控','Loading monitoring')}/>}><Monitoring/></Suspense>:active==='trends'?<Suspense fallback={<StatusPanel status="loading" title={t('载入趋势','Loading trends')}/>}><Trends/></Suspense>:active==='assets'?<Suspense fallback={loading}><AssetExample records={model.assets}/></Suspense>:active==='split'?<Routes model={model.routes}/>:active==='side'?<Files/>:active==='monitor'?
         <Suspense fallback={<StatusPanel status="loading" title={t('正在载入记录','Loading events')}/>}><MonitorExample/></Suspense>:
         active==='conversation'?<Notes/>:<Rename/>}
     </div>

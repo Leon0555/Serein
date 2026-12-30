@@ -43,9 +43,11 @@ node "<tool>" components "serein_native::Autosave" --target native
 ```
 
 1. **找入口。** 先用界面标题、任务短语或区分大小写的代码名查 `--brief --json`。读 `target`、`version`、`match`、`note`。有 `screen` 时可回到对应页面。查精确代码名时优先看 `api.path`、`api.kind` 和 `api.status`。React 的点号分开模块和命名导出。Rust 的 `Button` 是样式枚举，`button` 才绘制按钮。行外观 `Selection` 与集合 `PageSelection` 分开使用。
-2. **选最少的实现。** `exact` 为具体用途，`related` 提供候选，附属接口可能只出现在说明里。`guide` 给出操作路径或接口说明。`none` 时核对宿主、导出名和 [随包索引](references/browse.md)，不要编造组件。省略查询词得到 `all`，共 35 个常规用途和 7 个可选图表用途。
+2. **选最少的实现。** `exact` 为具体用途，`related` 提供候选，附属接口可能只出现在说明里。`guide` 给出操作路径或接口说明。`none` 时核对宿主、导出名和 [随包索引](references/browse.md)，不要编造组件。省略查询词得到 `all`，共 36 个常规用途和 7 个可选图表用途。
 3. **判断兼容。** 分别读 `componentStatus`、`exampleStatus`。只有 `available` 的示例可直接采用。`optional` 指项目未安装可选图表包。遇到 `upgrade-required` 优先用当前版本已有接口组合。`unverified` 时先 `inspect` 并查工程里的接口。保留原宿主、业务入口和锁定版本，未经要求不安装依赖或升级。
-4. **只打开需要的文件。** 用选中项的 `id` 去掉 `--brief` 再查，读取用法、键盘操作、版本和状态约束。返回 `starter` 时先看这份组合示例。其他候选无需逐项打开。按相对套件根目录的 `example` 路径去重。同一份示例可能涵盖多个用途。React 在现有 `SereinProvider` 下渲染默认导出，Rust 可临时放在 `src/bin/` 里试用。只有 2.3.0 及本套件实际核验的示例标记为可直接复制。
+4. **只打开需要的文件。** 用选中项的 `id` 去掉 `--brief` 再查，读取用法、键盘操作、版本和状态约束。返回 `starter` 时先看这份组合示例。其他候选无需逐项打开。按相对套件根目录的 `example` 路径去重。同一份示例可能涵盖多个用途。React 在现有 `SereinProvider` 下渲染默认导出，Rust 可临时放在 `src/bin/` 里试用。对照 exampleStatus，旧版工程不要直接复制新版接口。
+
+记录检查、可调分栏与操作日志查「轻量日志」。复制 review.tsx 或 review.rs。选择记录后编辑备注，切页返回核对草稿，暂停跟随再复制日志。示例仅在内存演练，业务端负责数据源和存储。
 
 设置页优先看 `settings`。示例第一次写入故意失败，只写内存。接入业务时替换写入逻辑，核对失败保稿、键盘重试和实际写入值。记录表格、抽屉查「管理记录」，列表详情、空状态和编辑弹窗共用「分栏」示例。测试放弃后原文不变，焦点回到编辑按钮。
 

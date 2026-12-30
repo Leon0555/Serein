@@ -79,7 +79,7 @@ export function components(release, query, options) {
   if(optional&&word) hints.push('当前工程未引入图表。可用 --layout monitoring 新建独立样例，不要覆盖原工程。')
   if(match==='none')hints.push('未收录这个名称。先核对目标宿主和导出名，再查 references/browse.md。')
   if(api) {
-    const exact=items.find(i=>i.symbol===api.symbol)
+    const exact=items.find(i=>i.symbol===api.symbol||(api.kind==='method'&&api.symbol.startsWith(i.symbol+'::')))
     api.status=exact?.componentStatus??(optional?'optional':[version,...registry.verified].includes(result.version)?'available':'unverified')
   }
   result.note=hints.filter(Boolean).join(' ')||undefined
