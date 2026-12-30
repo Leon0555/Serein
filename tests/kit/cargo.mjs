@@ -93,7 +93,7 @@ copyFileSync(join(skill,records.example),join(plain,'src/bin/records.rs'))
 build(plain,'records','Records.exe')
 const basics=JSON.parse(cli('components','输入框','--project',library,'--json')).items[0]
 copyFileSync(join(skill,basics.example),join(plain,'src/bin/basics.rs'))
-for (const task of ['设置页，使用开关和自动保存，失败后允许重试','记录管理，分栏、空状态与编辑弹窗']) {
+for (const task of ['设置页，使用开关和自动保存，失败后允许重试','记录管理，分栏、空状态与编辑弹窗','记录检查，分栏与操作日志']) {
   const result=JSON.parse(cli('components',task,'--project',library,'--brief','--json'))
   const item=result.items.find(i=>i.example===result.starter)
   assert.equal(item.exampleStatus,'available')

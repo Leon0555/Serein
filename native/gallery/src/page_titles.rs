@@ -12,6 +12,7 @@ impl Page {
             Self::Preview => "设计预览",
             Self::Assets => "素材库",
             Self::Trends => "指标与趋势",
+            Self::Review => "记录检查",
             Self::Monitoring => "实时监控",
         }
     }

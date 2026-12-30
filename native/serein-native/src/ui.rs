@@ -32,6 +32,8 @@ pub use pagination::Pagination;
 mod picker;
 mod rows;
 mod settings;
+mod activity;
+pub use activity::ActivityLog;
 mod split;
 mod symbols;
 mod tabs;
@@ -201,6 +203,7 @@ pub enum Icon {
     Type,
     Paint,
     Chevron,
+    ChevronDown,
 }
 
 #[derive(Clone, Copy, PartialEq)]

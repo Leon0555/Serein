@@ -22,7 +22,8 @@
 | [2.2.0 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v2.2.0) | [素材选择、编辑与恢复](preview/2.2.0/README.md) | 两端支持多选、就地改名与整组撤销，通用 Skill 提供 17 项用途索引 |
 | [2.2.1 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v2.2.1) | [输入、反馈与恢复](https://github.com/Leon0555/Serein/blob/v2.2.1/docs/preview/2.2.1/README.md) | 统一输入焦点，支持逐批撤销，修复原生多选与状态读取。通用 Skill 提供 23 项用途索引 |
 | [2.3.0 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v2.3.0) | [指标、趋势与实时监控](https://github.com/Leon0555/Serein/blob/v2.3.0/docs/preview/2.3.0/README.md) | 四种项目可选监控模板，图表和明细共用时间范围。Skill 提供 30 项用途索引 |
-| [2.4.0 · 已发布](preview/2.4.0/README.md) | 组件发现与 AI 可用性 | 用界面原词或组合任务定位适配当前项目的示例，核对重试写入和取消恢复 |
+| [2.4.0 · 已冻结](preview/2.4.0/README.md) | 组件发现与 AI 可用性 | 用界面原词或组合任务定位适配当前项目的示例，核对重试写入和取消恢复 |
+| [2.5.0 · 已发布](preview/2.5.0/README.md) | 通用桌面组件补全 | 记录检查、分栏调宽、跨记录草稿、移除撤销与日志阅读位置 |
 
 [1.4.0 验收记录](preview/1.4.0/README.md)包含桌面交互、示例复用和三个模板的升级与回退。此前的[常用组件](preview/1.3.0/README.md)和[跨端设计值](preview/1.2.0/README.md)继续保留。
 

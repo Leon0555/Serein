@@ -8,6 +8,8 @@ mod manager;
 mod monitor_data;
 mod monitor_table;
 mod monitoring;
+#[path = "../../../templates/assets/review.rs"]
+mod review;
 mod navigation;
 mod preview;
 mod trends;
@@ -42,6 +44,7 @@ struct Gallery {
     preview: preview::Preview,
     trends: trends::Trends,
     monitoring: monitoring::Monitoring,
+    review: review::Review,
     landscape: Option<egui::TextureHandle>,
 }
 
@@ -76,7 +79,9 @@ impl Gallery {
         self.store.as_mut().unwrap().flush();
     }
     fn prepare_input(&mut self, input: &mut egui::RawInput) {
-        if self.page == Page::Assets {
+        if self.page == Page::Review {
+            self.review.prepare_input(input);
+        } else if self.page == Page::Assets {
             self.assets.prepare_input(input);
         } else if self.page == Page::Manager {
             self.manager.prepare_input(input);
@@ -126,6 +131,7 @@ impl Gallery {
             (egui::Key::Num7, Page::Assets),
             (egui::Key::Num8, Page::Trends),
             (egui::Key::Num9, Page::Monitoring),
+            (egui::Key::Num0, Page::Review),
         ] {
             if !blocked
                 && !egui::Popup::is_any_open(ui.ctx())
@@ -194,6 +200,7 @@ impl Gallery {
                             Page::Assets => self.assets.show(ui, a),
                             Page::Trends => self.trends.show(ui, a),
                             Page::Monitoring => self.monitoring.show(ui, a),
+                            Page::Review => self.review.show(ui, a),
                             Page::Controls => self.examples.show(ui, a),
                             Page::Tokens => self.inspector.show(ui, a),
                             Page::Editor => self.editor.show(ui, a, landscape),
@@ -264,7 +271,7 @@ fn main() -> eframe::Result {
             .with_icon(icon)
             .with_inner_size([1160., 760.])
             .with_min_inner_size([690., 490.]),
-        renderer: eframe::Renderer::Glow,
+        renderer: eframe::Renderer::Wgpu,
         persist_window: false,
         ..Default::default()
     };

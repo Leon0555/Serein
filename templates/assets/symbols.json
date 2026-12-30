@@ -40,6 +40,7 @@
         "SelectionToolbar",
         "SettingsCenter",
         "SidebarLayout",
+        "ActivityLog",
         "SplitLayout",
         "useAppKeys",
         "useAssetEditor",
@@ -293,6 +294,7 @@
         "RowAction",
         "Segment",
         "Selector",
+        "ActivityLog",
         "Split",
         "Surface",
         "TimeInput",
@@ -365,7 +367,7 @@
         "TreeListVariant"
       ],
       "trait": ["FilePicker","GridRow"],
-      "method": ["Field::number","Field::multiline","Split::new"]
+      "method": ["Field::number","Field::multiline","Split::new","ActivityLog::new","ActivityLog::push","ActivityLog::show"]
     },
     "serein_native::ui::motion": {
       "fn": ["feedback","page","towards"],
@@ -714,6 +716,11 @@
         "names": ["TimeWindow"],
         "ids": ["time-window"],
         "note": "时间区间数据。"
+      },
+      {
+        "names": ["ActivityLog::new","ActivityLog::push","ActivityLog::show"],
+        "ids": ["activity-log"],
+        "note": "ActivityLog::new 指定容量，push 追加记录，show 绘制可暂停的日志。"
       },
       {
         "names": ["Split::new"],

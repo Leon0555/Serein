@@ -8,6 +8,10 @@ export function primaryExample(items) {
     const item=items.find(i=>i.id!=='retry')
     return {starter:item.example,note:'先看 '+item.example+'，包含开关、自动保存和失败重试。示例只写入内存，接入时沿用项目的存储方式。'}
   }
+  if(has('activity-log')&&items.every(i=>['activity-log','split','tabs','state','undo'].includes(i.id))){
+    const {example}=items.find(i=>i.id==='activity-log')
+    return {starter:example,note:'先看 '+example+'，包含可调分栏、记录草稿、移除撤销与日志跟随。'}
+  }
   if((has('split')||has('edit-dialog')) && new Set(items.map(i=>i.example)).size===1){
     return {starter:items[0].example,note:'先看 '+items[0].example+'。列表、详情和编辑共用同一组文稿，取消后保留原记录。'}
   }
@@ -91,6 +95,11 @@ function resolve(catalog,registry,scope,target,query,screen){
   if(screen)return related(screen.ids,screen.note)
   const guide=catalog.guides.find(g=>g.terms.some(exact))
   if(guide)return related(guide.ids,guide[scope]??guide.note)
+  // Match explicit compound tasks without treating every mention of a log as an instruction.
+  if(/(?:可折叠|可调宽|可拖动|可收起)分栏.*(?:页面|列表|工作区)/u.test(word))
+    return related(['split','activity-log'],'记录检查示例演示列表折叠、调宽和恢复。')
+  if(/日志.*(?:回到最新|暂停跟随|复制全部)|(?:回到最新|暂停跟随|复制全部).*日志/u.test(word))
+    return related(word.includes('分栏')?['split','activity-log']:['activity-log'],'参见记录检查示例的操作日志。')
   const ids=items.filter(i=>i.terms?.some(t=>word.includes(t))).map(i=>i.id)
   if(ids.length>1)return related(ids.sort((a,b)=>Number(a==='retry')-Number(b==='retry')).slice(0,5),
     '按任务组合已有能力。先检查组件和示例版本，保留宿主的写入与权限逻辑。')

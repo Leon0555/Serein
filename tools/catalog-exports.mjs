@@ -78,7 +78,8 @@ export function checkExports(registry,catalog,screens){
       for(const name of entries){
         if(kind==='method'){
           const [owner,method]=name.split('::')
-          const code=read('native/serein-native/src/ui/'+(owner==='Field'?'forms':'split')+'.rs')
+          const file={Field:'forms',Split:'split',ActivityLog:'activity'}[owner]
+          const code=read('native/serein-native/src/ui/'+file+'.rs')
           assert.ok(kinds.struct.includes(owner)&&code.includes('pub fn '+method+'('),'Missing method '+name)
         }else documented.push([pkg,kind,name].join(' '))
       }

@@ -16,6 +16,7 @@ pub enum Page {
     Assets,
     Trends,
     Monitoring,
+    Review,
 }
 #[path = "page_titles.rs"]
 mod page_titles;
@@ -29,7 +30,7 @@ pub fn sidebar(
     collapsed: &mut bool,
     page: &mut Page,
 ) {
-    let compact = ui.available_height() < 548.;
+    let compact = ui.available_height() < 615.;
     let mut a = a;
     if compact {
         a.row = 46;
@@ -50,29 +51,41 @@ pub fn sidebar(
     // Read one selection throughout a pass, including when clicking an earlier
     // row. Otherwise no row paints the marker on the frame that reverses it.
     let current = *page;
-    for (i, (entry, icon)) in [
-        (Page::Appearance, Icon::Paint),
-        (Page::Controls, Icon::Grid),
-        (Page::Tokens, Icon::Type),
-        (Page::Editor, Icon::Pencil),
-        (Page::Manager, Icon::Table),
-        (Page::Preview, Icon::Layers),
-        (Page::Assets, Icon::Folder),
-        (Page::Trends, Icon::Bolt),
-        (Page::Monitoring, Icon::Clock),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let nav = kit::navigation_item(ui, a, icon, entry.title(), current == entry, small);
-        if !small {
-            kit::tooltip(&nav, |ui| {
-                kit::shortcut(ui, a, &format!("Ctrl + {}", i + 1));
-            });
+    let mut choices = |ui: &mut Ui| {
+        let small = small || ui.clip_rect().width() < 132.;
+        for (i, (entry, icon)) in [
+            (Page::Appearance, Icon::Paint),
+            (Page::Controls, Icon::Grid),
+            (Page::Tokens, Icon::Type),
+            (Page::Editor, Icon::Pencil),
+            (Page::Manager, Icon::Table),
+            (Page::Preview, Icon::Layers),
+            (Page::Assets, Icon::Folder),
+            (Page::Trends, Icon::Bolt),
+            (Page::Monitoring, Icon::Clock),
+            (Page::Review, Icon::Layers),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let nav = kit::navigation_item(ui, a, icon, entry.title(), current == entry, small);
+            if !small {
+                kit::tooltip(&nav, |ui| {
+                    kit::shortcut(ui, a, &format!("Ctrl + {}", (i + 1) % 10));
+                });
+            }
+            if nav.clicked() {
+                *page = entry;
+            }
         }
-        if nav.clicked() {
-            *page = entry;
-        }
+    };
+    let rows = 10. * (a.row as f32 - 6.).clamp(40., 50.) + 9. * ui.spacing().item_spacing.y;
+    if ui.available_height() < rows {
+        egui::ScrollArea::vertical()
+            .id_salt("gallery-pages")
+            .show(ui, choices);
+    } else {
+        choices(ui);
     }
     if !narrow && ui.available_height() >= 40. {
         ui.add_space((ui.available_height() - 50.).max(0.));
