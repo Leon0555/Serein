@@ -1,3 +1,4 @@
+import { libraryTitles } from './screen-titles'
 import { ReorderList } from '@serein/layouts'
 import { useId, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -35,12 +36,7 @@ export function Library({notify,actions}:{notify:Notice;actions:HTMLDivElement|n
   const [choice,choose]=useState('mine')
   const group=useId()
   const [example,select]=useState('button')
-  const samples={
-    button:t('按钮','Button'), fields:t('表单','Form'), choice:t('选择','Choices'), backup:t('设置卡片','Settings'),
-    recordFields:t('组合表单','Field groups'), schedule:t('日期时间','Date & time'), attachments:t('文件选择','Files'), filters:t('筛选记录','Filters'),
-    reorder:t('手动排序','Reorder'), records:t('管理记录','Manage records'), tree:t('树形列表','Tree'), paging:t('分页','Pagination'), menu:t('操作菜单','Actions'),
-    dialog:t('弹窗','Dialog'), decisions:t('确认与撤销','Confirm & undo'), progress:t('进度反馈','Progress'), states:t('页面状态','Page states'),
-  }
+  const samples=libraryTitles(t)
   const [revision,restart]=useState(0)
   const reset=()=>{
     if(example==='button'){

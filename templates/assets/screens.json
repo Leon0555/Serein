@@ -1,0 +1,178 @@
+{
+  "library": {
+    "button": {
+      "labels": ["按钮","Button"],
+      "ids": ["button"],
+      "note": "调整按钮的语义、载入和禁用状态。示例中的按钮可单独复用。"
+    },
+    "fields": {
+      "labels": ["表单","Form"],
+      "ids": ["input","selector","switch"],
+      "note": "用受控输入、选择与开关组成表单。滑块可另查 Range。"
+    },
+    "choice": {
+      "labels": ["选择","Choices"],
+      "ids": ["selector","multi","selection"],
+      "note": "区分单选、多选和列表文件选择。需要单选组时另查 RadioList。"
+    },
+    "backup": {
+      "labels": ["设置卡片","Settings"],
+      "ids": ["settings"],
+      "note": "设置示例演示开关、自动保存和重试。数值校验另见 backup.tsx。"
+    },
+    "recordFields": {
+      "labels": ["组合表单","Field groups"],
+      "ids": ["input","number"],
+      "note": "组合表单用 FormLayout 和 InputGroup。参照 fields.tsx 的输入校验与错误恢复。"
+    },
+    "schedule": {
+      "labels": ["日期时间","Date & time"],
+      "ids": ["date"],
+      "note": "单日和时间输入见 schedule.tsx。日期范围请查 DateRangeField。"
+    },
+    "attachments": {
+      "labels": ["文件选择","Files"],
+      "ids": ["file"],
+      "note": "本地选择、校验与清空。上传由业务实现。"
+    },
+    "filters": {
+      "labels": ["筛选记录","Filters"],
+      "ids": ["search","selector","dates"],
+      "note": "按关键词、分类和日期筛选。"
+    },
+    "reorder": {
+      "labels": ["手动排序","Reorder"],
+      "ids": ["reorder"],
+      "note": "通过键盘或拖动调整次序。按字段排序另查数据表格。"
+    },
+    "records": {
+      "labels": ["管理记录","Manage records"],
+      "ids": ["grid","drawer","undo"],
+      "note": "表格与抽屉见 records.tsx。分栏、空状态和编辑弹窗共用 inspector.tsx。"
+    },
+    "tree": {
+      "labels": ["树形列表","Tree"],
+      "ids": ["tree"],
+      "note": "树与分页共用导航示例。"
+    },
+    "paging": {
+      "labels": ["分页","Pagination"],
+      "ids": ["pagination"],
+      "note": "在导航示例中查看首尾页和页码跳转。"
+    },
+    "menu": {
+      "labels": ["操作菜单","Actions"],
+      "ids": ["menu"],
+      "note": "按钮菜单与快捷键提示见 menu.tsx。"
+    },
+    "dialog": {
+      "labels": ["弹窗","Dialog"],
+      "ids": ["edit-dialog","confirm"],
+      "note": "普通表单用 Modal，确认操作用 ConfirmDialog。"
+    },
+    "decisions": {
+      "labels": ["确认与撤销","Confirm & undo"],
+      "ids": ["confirm","undo"],
+      "note": "确认高影响动作，保留可撤销结果。"
+    },
+    "progress": {
+      "labels": ["进度反馈","Progress"],
+      "ids": ["progress"],
+      "note": "加载、进度与失败恢复见 progress.tsx。"
+    },
+    "states": {
+      "labels": ["页面状态","Page states"],
+      "ids": ["state"],
+      "note": "区分首次、空数据、无结果、失败与离线。"
+    }
+  },
+  "layout": {
+    "side": {
+      "labels": ["侧边导航","Sidebar"],
+      "ids": [],
+      "note": "SidebarLayout 提供侧栏导航。新工程用 --layout sidebar，保留旧工程的路由和宽度偏好。"
+    },
+    "split": {
+      "labels": ["多栏工作区","Workspace"],
+      "ids": ["split"],
+      "note": "用 SplitLayout 设置列表与详情。侧栏宽度与列表宽度分别管理。"
+    },
+    "assets": {
+      "labels": ["素材库","Assets"],
+      "ids": ["tree","selection","rename","undo"],
+      "note": "完整示例在 assets/library/workspace.tsx 和 library.json。新工程可用 --layout assets。"
+    },
+    "conversation": {
+      "labels": ["对话","Conversation"],
+      "ids": [],
+      "note": "ConversationLayout 提供历史、消息与输入区。新工程用 --layout conversation，服务由应用接入。"
+    },
+    "trends": {
+      "labels": ["趋势","Trends"],
+      "ids": ["trend"],
+      "note": "趋势图需要可选图表包。不要只靠曲线颜色传递信息。"
+    },
+    "monitoring": {
+      "labels": ["监控","Live"],
+      "ids": ["metric","trend","time-window"],
+      "note": "新工程用 --layout monitoring。按需使用图表，保留已有数据源。"
+    },
+    "monitor": {
+      "labels": ["仪表盘","Dashboard"],
+      "ids": [],
+      "note": "DashboardLayout 提供普通指标与内容区。新工程用 --layout dashboard，无需安装图表包。"
+    },
+    "small": {
+      "labels": ["极简工具","Utility"],
+      "ids": [],
+      "note": "CompactLayout 提供单一任务、小型工具的布局。新工程用 --layout compact。"
+    }
+  },
+  "native": {
+    "Appearance": {
+      "labels": ["外观设置"],
+      "ids": ["settings","switch","autosave"],
+      "note": "在设置卡片内调整偏好。主题导入见 references/native.md。"
+    },
+    "Controls": {
+      "labels": ["基础组件"],
+      "ids": ["button","input","switch"],
+      "note": "从基本控件开始，按具体用途继续查询。"
+    },
+    "Tokens": {
+      "labels": ["颜色与排版"],
+      "ids": [],
+      "note": "设计值与排版由 Appearance 和 Design 提供。见 references/native.md。"
+    },
+    "Editor": {
+      "labels": ["创建与编辑"],
+      "ids": ["edit-dialog","number","multiline"],
+      "note": "从 EditSession 的草稿进入编辑，保存和取消分别处理。"
+    },
+    "Manager": {
+      "labels": ["记录管理"],
+      "ids": ["grid","drawer","undo"],
+      "note": "表格与抽屉见 records.rs。分栏、空状态和编辑弹窗共用 inspector.rs。"
+    },
+    "Preview": {
+      "labels": ["设计预览"],
+      "ids": [],
+      "note": "从宿主读取设计值，先检查格式，再预览。见 references/native.md。"
+    },
+    "Assets": {
+      "labels": ["素材库"],
+      "ids": ["tree","selection","rename","undo"],
+      "note": "完整示例在 assets/library/assets.rs 和 library.json。新工程可用 --layout assets。"
+    },
+    "Trends": {
+      "labels": ["指标与趋势"],
+      "ids": ["metric","trend","sparkline"],
+      "note": "指标、趋势与迷你趋势使用可选图表包。"
+    },
+    "Monitoring": {
+      "labels": ["实时监控"],
+      "ids": ["metric","sparkline","progress-ring","trend","bars","donut","time-window"],
+      "note": "新工程用 --layout monitoring，现有应用先检查图表依赖。"
+    }
+  }
+}

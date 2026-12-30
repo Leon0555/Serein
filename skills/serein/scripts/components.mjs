@@ -1,3 +1,4 @@
+import {lookup,moduleFor,primaryExample} from './public-api.mjs'
 import { existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { inspectNative } from './native.mjs'
@@ -32,49 +33,77 @@ export function components(release, query, options) {
   const result=source(release,options)
   const files=release.library()
   const catalog=JSON.parse(files.get('components.json'))
-  const word=query?.trim().toLowerCase()
-  const matches=key=>key.toLowerCase()===word
-  const guide=result.target && word && catalog.guides.find(g=>g.terms.some(matches))
   const scope=result.target==='native'?'native':'react'
   const info=catalog.scopes[scope]
+  const word=query?.trim()
+  const registry=JSON.parse(files.get('symbols.json'))
+  const choice=result.target?lookup(catalog,registry,JSON.parse(files.get('screens.json')),scope,result.target,word)
+    :{match:'unverified',items:[]}
   const version=scope==='native'?release.nativeVersion:release.version
   const knownPin=result.version===info.baseline || catalog.items.some(item=>item.priorVersions.includes(result.version))
-  const exampleStatus=result.version===version?'available':knownPin?'upgrade-required':'unverified'
-  if (result.source==='project' && exampleStatus==='unverified')
+  const fallback=knownPin?'upgrade-required':'unverified'
+  if (result.source==='project' && result.version!==version && !knownPin)
     result.note='当前版本超出索引的核验范围。请先用 inspect <project> 核对。'
   const items=[]
-  const candidates=guide ? guide.ids.map(id=>catalog.items.find(item=>item.id===id)) : catalog.items
-  for (const item of candidates) {
-    if (!result.target) break
+  for (const item of choice.items) {
     const {symbol,baseline,usage,package:pkg=info.package,example=info.example}=item[scope]
-    const keys=[item.id,item.title,item.en,symbol,...item.aliases]
-    if (!guide && word && !keys.some(matches)) continue
     if (!files.has(example)) throw Error('Missing example: '+example)
     const verified=[...new Set([...(baseline?[info.baseline]:[]),...item.priorVersions,version])]
     const optional=item.optional==='charts'&&result.source==='project'&&!result.charts
-    const componentStatus=optional?'optional':verified.includes(result.version)?'available':exampleStatus
-    const module=scope==='native'?(item.optional==='charts'?'serein_charts::':'serein_native::ui::')+symbol:pkg
+    const componentStatus=optional?'optional':verified.includes(result.version)?'available':
+      item.olderStatus??fallback
+    const exampleVerified=Object.entries(info.exampleVersions).filter(([,names])=>names.includes(example)).map(([v])=>v)
+    exampleVerified.push(version)
+    const exampleStatus=optional?'optional':exampleVerified.includes(result.version)?'available':componentStatus==='unverified'?'unverified':fallback
+    const module=moduleFor(item[scope],scope,item,info)
     items.push({id:item.id,title:item.title,en:item.en,aliases:item.aliases,targets:info.targets,
       ...(item.optional?{optional:item.optional}:{}),package:pkg,module,symbol,host:info.host,verified,componentStatus,usage,
       keyboard:item.keyboard,state:item.state,behavior:item.behavior,
-      example:'assets/library/'+example,exampleVersion:version,exampleStatus:optional?'optional':exampleStatus})
+      example:'assets/library/'+example,exampleVersion:version,exampleVerified,exampleStatus})
   }
   if (items.some(i=>['selection','toolbar','context'].includes(i.id)&&i.componentStatus==='upgrade-required'))
     result.note='优先查询「数据表格」并复用已有勾选和行操作。确需新版工具栏时再确认升级，保留业务文件与宿主。'
-  if (items.some(i=>i.componentStatus==='optional')&&word&&!guide)
-    result.note='当前工程未引入图表。可用 --layout monitoring 新建独立样例，不要覆盖原工程。'
-  const match=!result.target?'unverified':!word?'all':guide?(items.length?'related':'guide'):items.length?'exact':'none'
-  const hint=guide ? guide[scope]??guide.note : match==='none' ? '本期索引未收录这个名称，框架仍可能提供相关能力。' : null
-  if (hint) result.note=[result.note,hint].filter(Boolean).join(' ')
-  return {...result,match,items}
+  const {match,api}=choice
+  const optional=items.some(i=>i.componentStatus==='optional')||(api?.module.includes('charts')&&result.source==='project'&&!result.charts)
+  const task=match==='related'?primaryExample(items):undefined
+  const hints=[result.note,task?.note??choice.note]
+  if(options.brief && items.length===1 && match==='exact') hints.push(items[0].usage)
+  if(result.source==='project' && word && result.version && result.version!==version){
+    if(items.some(i=>i.componentStatus==='available'&&i.exampleStatus!=='available'))
+      hints.push('保留当前版本，先按 usage 使用已核验接口。整段示例另有版本要求。')
+    if(items.some(i=>i.componentStatus==='unverified'))
+      hints.push('保留宿主与锁定版本。请先 inspect 并核对该版本的公开接口，不要直接升级。')
+    if(items.some(i=>i.exampleStatus==='available'))
+      hints.push('可在现有工程中使用标记为可用的示例，保留当前宿主和版本。')
+  }
+  if(optional&&word) hints.push('当前工程未引入图表。可用 --layout monitoring 新建独立样例，不要覆盖原工程。')
+  if(match==='none')hints.push('未收录这个名称。先核对目标宿主和导出名，再查 references/browse.md。')
+  if(api) {
+    const exact=items.find(i=>i.symbol===api.symbol)
+    api.status=exact?.componentStatus??(optional?'optional':[version,...registry.verified].includes(result.version)?'available':'unverified')
+  }
+  result.note=hints.filter(Boolean).join(' ')||undefined
+  const output={...result,match,api,screen:choice.screen,...(task?{starter:task.starter}:{}),items}
+  if(options.brief){
+    output.items=items.map(({id,title,module,symbol,componentStatus,example,exampleStatus})=>
+      ({id,title,module,symbol,componentStatus,example,exampleStatus}))
+  }
+  return output
 }
-export function describe({target,version,source,note,match,items}) {
+export function describe({target,version,source,note,match,api,screen,items}) {
   const status={optional:'可选，当前未安装',available:'可用','upgrade-required':'需升级',unverified:'待核对'}
   const origin=source==='kit'?'当前套件':source==='project'?'项目锁定':'项目待核对'
   const lines=[[origin,target,version].filter(Boolean).join(' · ')]
+  if(screen)lines.push(({library:'Atelier · 组件库',layout:'Atelier · 布局示例',native:'Serein Native'})[screen.id.split('.')[0]]+' → '+screen.labels.join(' / '))
+  if (api && match!=='exact') lines.push(api.path+' · '+api.kind+' · '+status[api.status])
   if (note) lines.push(note)
   if (match==='related') lines.push('相关组件供参考，请按用途选择。')
   for(const i of items) {
+    if(!i.usage) {
+      lines.push(i.title+' · '+i.symbol+' · '+i.module+' · 组件'+status[i.componentStatus]+
+        ' · 示例'+status[i.exampleStatus]+' · '+i.example)
+      continue
+    }
     lines.push('',i.title+' · '+i.symbol+' · '+i.module,
       '组件'+status[i.componentStatus]+'（核验版本 '+i.verified.join('、')+'）',i.host,i.usage,i.state,i.keyboard,i.behavior,
       '示例'+status[i.exampleStatus]+' · '+i.exampleVersion+' · '+i.example)

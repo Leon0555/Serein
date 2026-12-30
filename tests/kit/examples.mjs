@@ -1,6 +1,7 @@
 // Compile the exact TSX files shown in Atelier with only the packaged project installed.
 // Exercise the shared workspace in Edge and the generated Electron app. The Tauri
 // renderer receives a window bridge stub here. Its Rust build runs in the Windows job.
+import { exerciseDiscovery } from './discovery-ui.mjs'
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -44,6 +45,7 @@ try {
   await exercise('dashboard')
   await libraryProjects()
   await monitorProject()
+  await exerciseDiscovery({browser,dir,tool,run,preview})
 } finally {
   await browser.close()
 }

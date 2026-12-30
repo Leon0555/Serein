@@ -2,6 +2,14 @@
 
 原生模板使用 egui 和 eframe。它适合需要 Rust 直接绘制的桌面工具。若要 React 页面配合 Rust 命令，使用 [Tauri](tauri.md)。
 
+## 设置与文稿
+
+在已有工程查 `components "设置卡片" --project <路径>` 和 `components "分栏" --project <路径>`。示例可用时，分别将 `assets/library/settings.rs` 和 `assets/library/inspector.rs` 放到未被占用的 `src/bin/`，用 `cargo run --locked --bin settings` 或 `cargo run --locked --bin inspector` 试用。保留现有主程序。
+
+- 保存队列从根模块导入 `serein_native::Autosave`。用宿主的时钟和写入结果驱动，失败保留最新草稿，用户明确重试后再写入。示例只改内存。
+- `serein_native::ui::Split::new` 使用持久的列表宽度。编辑使用 `dialog` 和 `EditSession`，按 Esc 先处理日期弹层和输入法，放弃修改后焦点回到原按钮。
+- `Field::number` 和 `Field::multiline` 是方法。数字保留字符串草稿，用 `Quantity` 复核后再提交。
+
 ## 素材库
 
 `create --target native --layout assets` 生成独立的 egui 应用，示例数据位于 `src/library.json`。页面状态由 `src/assets.rs` 保存。已有工程可用 `components --project <目录>` 确认 `serein_native::ui` 的公开入口和可复制用法。目录、筛选与命令的六个入口从 2.1.0 开始提供。2.2.0 增加页内选择、菜单、批量工具栏、就地改名和短列表排序。2.0.0 的 Selector 仅支持单选。可搜索多选用 `MultiSelector`，时间输入用 `TimeInput`，`CommandMenu` 在宿主注册并通过 `prepare_input` 处理输入法和长按。目录树默认使用 `TreeListVariant::NoGuides`。如需辅助线，从 `serein_native::ui` 引入 `TreeListVariant`，设置 `tree.variant = TreeListVariant::LineGuides`。素材库页面通过 `library.tree.variant` 配置。

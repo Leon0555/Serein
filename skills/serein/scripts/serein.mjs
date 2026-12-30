@@ -16,7 +16,7 @@ const help = [
   '         React targets: [--layout sidebar|split|compact|dashboard|conversation|assets|monitoring] [--locale zh-CN|en]',
   '         [--theme sunset|ocean|turquoise|iris|nocturne] [--icon path/to/square.png]',
   '         [--no-settings] [--no-commands] [--tray]',
-  '  components [name] --project <project> | --target desktop|react|tauri|native [--json]',
+  '  components [name] --project <project> | --target desktop|react|tauri|native [--json] [--brief]',
   '  inspect <project>      Verify a local project and print the pinned framework version',
   '  upgrade <project>      Apply the installed kit to a compatible project, preserving its own files',
   '  rollback <project>     Revert the latest upgrade while retaining business code and preferences',
@@ -163,16 +163,16 @@ function writeNew(project,map) {
 try {
   const {values,positionals}=parseArgs({allowPositionals:true,strict:true,options:{
     target:string, name:string, id:string, layout:string, theme:string, locale:string, icon:string,
-    'no-settings':bool,'no-commands':bool,tray:bool,help:bool,project:string,json:bool}})
+    'no-settings':bool,'no-commands':bool,tray:bool,help:bool,project:string,json:bool,brief:bool}})
   const [command,folder]=positionals
   if(values.help||!command)console.log(help)
   else if(command==='components'){
-    check(positionals.length<=2 && Object.keys(values).every(k=>['project','target','json'].includes(k)),
-      'Expected one optional name, --project or --target, and optional --json.')
+    check(positionals.length<=2 && Object.keys(values).every(k=>['project','target','json','brief'].includes(k)),
+      'Expected one optional name, --project or --target, and optional --json or --brief.')
     const result=components(assets(),folder,values)
     console.log(values.json?json(result):describe(result))
   }
-  else if (values.json!==undefined || values.project!==undefined) throw Error('Use --json or --project with components.')
+  else if (values.brief!==undefined || values.json!==undefined || values.project!==undefined) throw Error('Use --brief, --json or --project with components.')
   else if(command==='version')console.log(values.target==='native'?assets().nativeVersion:assets().version)
   else{
     check(folder && positionals.length===2,'Expected one project directory.\n'+help)

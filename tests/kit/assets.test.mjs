@@ -91,7 +91,7 @@ test('broad tasks offer bounded choices without replacing precise commands',()=>
     for (const [term,ids,hint] of [
       ['选择',['selector','multi','selection'],/单选.*多选.*文件/],
       ['删除',['confirm','undo'],/不会.*删除/],
-      ['对话框',['confirm'],target==='native'?/dialog/:/Modal/],
+      ['对话框',['edit-dialog','confirm'],target==='native'?/dialog/:/Modal/],
       ['搜索选择',['selector','multi'],/单选.*多选/],
       ['筛选',['search','selector','dates'],/关键词.*分类.*日期/],
       ['分组选择',['radio','multi'],/单选.*多选/],
@@ -117,7 +117,7 @@ test('offline component lookup prefers the project pin, pairs the correct render
     assert.equal(result.version,target==='native'?build.nativeVersion:build.version)
     assert.equal(result.source,'project')
     const native=target==='native'
-    assert.deepEqual(result.items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands','selection','context','toolbar','rename','reorder','grid','drawer','dates','confirm','undo','file','button','input','search','selector','radio','retry','metric','sparkline','progress-ring','trend','bars','donut','time-window'])
+    assert.deepEqual(result.items.map(i=>i.id),['tree','breadcrumbs','pagination','multi','time','commands','selection','context','toolbar','rename','reorder','grid','drawer','dates','confirm','undo','file','button','input','search','selector','radio','retry','metric','sparkline','progress-ring','trend','bars','donut','time-window','settings','switch','autosave','number','multiline','date','edit-dialog','menu','tabs','state','progress','split'])
     for(const item of result.items) {
       if(item.optional==='charts'){
         assert.equal(item.package,native?'serein-charts':'@serein/charts')
@@ -127,14 +127,15 @@ test('offline component lookup prefers the project pin, pairs the correct render
         assert.ok(readFileSync(join(kit,item.example),'utf8').includes(item.symbol))
         continue
       }
-      assert.equal(item.package,native?'serein-native':['commands','selection','context','toolbar','rename','reorder'].includes(item.id)?'@serein/layouts':'@serein/ui')
+      assert.equal(item.package,native?'serein-native':['commands','selection','context','toolbar','rename','reorder','split'].includes(item.id)?'@serein/layouts':'@serein/ui')
       assert.equal(item.componentStatus,'available')
       assert.equal(item.exampleStatus,'available')
       assert.equal(item.exampleVersion,result.version)
-      assert.ok(item.verified.includes('2.2.0'))
+      assert.ok(item.verified.includes('2.3.0'))
+      if (result.items.indexOf(item)<23) assert.ok(item.verified.includes('2.2.0'))
       assert.equal(item.verified.length,new Set(item.verified).size)
       assert.ok(item.example.endsWith(native?'.rs':'.tsx'))
-      assert.ok(readFileSync(join(kit,item.example),'utf8').includes(item.symbol))
+      assert.ok(readFileSync(join(kit,item.example),'utf8').includes(item.symbol.split('::').at(-1)))
       assert.ok(item.keyboard && item.state && item.behavior && item.usage)
     }
     for(const [term,id] of [['表格','grid'],['详情','drawer'],['日期范围','dates'],['确认','confirm'],['撤销','undo'],['文件选择','file']]){
@@ -148,7 +149,7 @@ test('offline component lookup prefers the project pin, pairs the correct render
     for(const [term,id] of [['批量操作','toolbar'],['全选本页','selection'],['右键菜单','context'],['F2','rename'],['上移','reorder']]){
       const hits=JSON.parse(run('components',term,'--project',app,'--json')).items
       assert.deepEqual(hits.map(item=>item.id),[id])
-      assert.deepEqual(hits[0].verified,[...new Set(['2.2.0','2.2.1',result.version])])
+      assert.deepEqual(hits[0].verified,[...new Set(['2.2.0','2.2.1','2.3.0',result.version])])
     }
     assert.equal(snapshot(app),before)
   }
