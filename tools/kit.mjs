@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { createHash } from 'node:crypto'
 import { fingerprint, vendor } from '../skills/serein/scripts/native.mjs'
-import { browseGuide, checkIndex } from './component-index.mjs'
+import { browseGuide, checkIndex, recipeFiles } from './component-index.mjs'
 import { parts } from '../skills/serein/scripts/version.mjs'
 
 checkIndex()
@@ -156,7 +156,7 @@ write(join(withCharts,'serein.lock'),{target:'native',version:nativeVersion,char
 // Normal projects don't receive the optional layout or its sample data.
 const library=join(asset,'library')
 mirror(join(root,'templates/assets'),library)
-const recipes=new Set(JSON.parse(readFileSync(join(library,'components.json'),'utf8')).items.filter(item=>!item.optional).map(item=>item.react.example).filter(Boolean))
+const recipes=recipeFiles()
 for(const file of recipes) copyFileSync(join(root,'apps/atelier/src/recipes',file),join(library,file))
 for(const [source,outputName,relative] of [
   ['apps/atelier/src/assets-example.tsx','workspace.tsx','./library.json'],

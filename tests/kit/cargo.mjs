@@ -1,7 +1,7 @@
 // A normal Cargo client and a moved Skill project. No repository path in either project.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { join, resolve, relative, isAbsolute, sep } from 'node:path'
+import { basename, join, resolve, relative, isAbsolute, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import { cpSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -93,6 +93,12 @@ copyFileSync(join(skill,records.example),join(plain,'src/bin/records.rs'))
 build(plain,'records','Records.exe')
 const basics=JSON.parse(cli('components','输入框','--project',library,'--json')).items[0]
 copyFileSync(join(skill,basics.example),join(plain,'src/bin/basics.rs'))
+for (const task of ['设置页，使用开关和自动保存，失败后允许重试','记录管理，分栏、空状态与编辑弹窗']) {
+  const result=JSON.parse(cli('components',task,'--project',library,'--brief','--json'))
+  const item=result.items.find(i=>i.example===result.starter)
+  assert.equal(item.exampleStatus,'available')
+  copyFileSync(join(skill,item.example),join(plain,'src/bin',basename(item.example)))
+}
 build(plain,'basics','Basics.exe')
 assert(!readFileSync(join(out,'Browse.exe')).equals(readFileSync(join(out,'Counter.exe'))))
 

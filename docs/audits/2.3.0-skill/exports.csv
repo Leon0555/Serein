@@ -1,0 +1,369 @@
+﻿查询端,统计层,包或模块,公开名,种类,主用途 ID,裸名返回,返回 ID,如何解读,带前缀查询,14 份示例内的导入或限定引用,参考文档同词,处理建议,用途或归属,边界,来源,行
+react,主体,@serein/charts,BarChart,value,bars,exact,bars,直接对应,none,charts.tsx,browse.md,主入口,柱状图,保留现有用途并核实限定名、歧义和版本。,packages/charts/src/index.tsx,197
+react,主体,@serein/charts,bounds,value,,none,,无结果,none,charts.tsx,browse.md,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,packages/charts/src/index.tsx,198
+react,主体,@serein/charts,clock,value,,none,,无结果,none,charts.tsx,,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,packages/charts/src/index.tsx,198
+react,主体,@serein/charts,DonutChart,value,donut,exact,donut,直接对应,none,charts.tsx,browse.md,主入口,环图,保留现有用途并核实限定名、歧义和版本。,packages/charts/src/index.tsx,197
+react,主体,@serein/charts,MetricCard,value,metric,exact,metric,直接对应,none,charts.tsx,browse.md,主入口,指标卡,保留现有用途并核实限定名、歧义和版本。,packages/charts/src/index.tsx,81
+react,主体,@serein/charts,ProgressRing,value,progress-ring,exact,progress-ring,直接对应,none,charts.tsx,browse.md,主入口,进度环,保留现有用途并核实限定名、歧义和版本。,packages/charts/src/index.tsx,50
+react,主体,@serein/charts,selectTime,value,,none,,无结果,none,,,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,packages/charts/src/index.tsx,198
+react,主体,@serein/charts,Sparkline,value,sparkline,exact,sparkline,直接对应,none,charts.tsx,browse.md,主入口,迷你趋势,保留现有用途并核实限定名、歧义和版本。,packages/charts/src/index.tsx,31
+react,主体,@serein/charts,TimeRangePicker,value,time-window,exact,time-window,直接对应,none,charts.tsx,browse.md,主入口,时间范围,保留现有用途并核实限定名、歧义和版本。,packages/charts/src/index.tsx,198
+react,主体,@serein/charts,TrendChart,value,trend,exact,trend,直接对应,none,charts.tsx,browse.md,主入口,趋势图,保留现有用途并核实限定名、歧义和版本。,packages/charts/src/index.tsx,115
+react,主体,@serein/layouts,AssetLibrary,value,,none,,无结果,none,,browse.md / ui.md,关联,素材库,指向素材库模板，关联选择、筛选与编辑，注明业务读写由使用者注入。,packages/layouts/src/assets.tsx,49
+react,主体,@serein/layouts,CommandMenu,value,commands,exact,commands,直接对应,none,navigation.tsx,browse.md / native.md / ui.md,主入口,命令面板,保留现有用途并核实限定名、歧义和版本。,packages/layouts/src/commands.tsx,29
+react,主体,@serein/layouts,CompactLayout,value,,none,,无结果,none,,ui.md,关联,页面布局,指向现有布局说明和模板，区别于可选监控图表。只在确有实现的目标推荐。,packages/layouts/src/panels.tsx,24
+react,主体,@serein/layouts,ConversationLayout,value,,none,,无结果,none,,,关联,页面布局,指向现有布局说明和模板，区别于可选监控图表。只在确有实现的目标推荐。,packages/layouts/src/panels.tsx,11
+react,主体,@serein/layouts,DashboardLayout,value,,none,,无结果,none,,ui.md,关联,页面布局,指向现有布局说明和模板，区别于可选监控图表。只在确有实现的目标推荐。,packages/layouts/src/panels.tsx,19
+react,主体,@serein/layouts,InlineRename,value,rename,exact,rename,直接对应,none,navigation.tsx,browse.md,主入口,就地编辑,保留现有用途并核实限定名、歧义和版本。,packages/layouts/src/editing.tsx,15
+react,主体,@serein/layouts,ReorderList,value,reorder,exact,reorder,直接对应,none,navigation.tsx,browse.md,主入口,短列表排序,保留现有用途并核实限定名、歧义和版本。,packages/layouts/src/editing.tsx,68
+react,主体,@serein/layouts,SelectionMenu,value,context,exact,context,直接对应,none,navigation.tsx,browse.md,主入口,上下文菜单,保留现有用途并核实限定名、歧义和版本。,packages/layouts/src/selection.tsx,69
+react,主体,@serein/layouts,SelectionToolbar,value,toolbar,exact,toolbar,直接对应,none,navigation.tsx,browse.md,主入口,批量工具栏,保留现有用途并核实限定名、歧义和版本。,packages/layouts/src/selection.tsx,102
+react,主体,@serein/layouts,SettingsCenter,value,,none,,无结果,none,,,候选 08,设置卡片与设置行,React 可用 SettingsCenter 组合。原生组合卡片与设置行，注意 Row 在两端语义不同。,packages/layouts/src/panels.tsx,31
+react,主体,@serein/layouts,SidebarLayout,value,,none,,无结果,none,,ui.md,关联,窗口导航,指向已有侧栏或窗口示例，区别于列表详情。按宿主说明快捷键。,packages/layouts/src/sidebar.tsx,15
+react,主体,@serein/layouts,SplitLayout,value,,none,,无结果,none,,ui.md,候选 12,列表与详情分栏,说明 React 指定宽度与原生可调宽的差异。拖动能力分别验证。,packages/layouts/src/panels.tsx,5
+react,主体,@serein/layouts,useAppKeys,value,,none,,无结果,none,navigation.tsx,browse.md / ui.md,关联,窗口导航,指向已有侧栏或窗口示例，区别于列表详情。按宿主说明快捷键。,packages/layouts/src/commands.tsx,8
+react,主体,@serein/layouts,useAssetEditor,value,,none,,无结果,none,,browse.md,关联,素材库,指向素材库模板，关联选择、筛选与编辑，注明业务读写由使用者注入。,packages/layouts/src/editing.tsx,111
+react,主体,@serein/layouts,useAssetFilters,value,,none,,无结果,none,,browse.md / ui.md,关联,素材库,指向素材库模板，关联选择、筛选与编辑，注明业务读写由使用者注入。,packages/layouts/src/filters.tsx,7
+react,主体,@serein/layouts,usePageSelection,value,selection,exact,selection,直接对应,none,navigation.tsx,browse.md,主入口,集合选择,保留现有用途并核实限定名、歧义和版本。,packages/layouts/src/selection.tsx,14
+react,主体,@serein/layouts,useSelectionScope,value,,none,,无结果,none,navigation.tsx,browse.md,关联,素材库,指向素材库模板，关联选择、筛选与编辑，注明业务读写由使用者注入。,packages/layouts/src/selection.tsx,58
+react,主体,@serein/ui,Badge,value,,none,,无结果,none,progress.tsx,ui.md,关联,徽章和状态点,补充状态文字，颜色不能单独承载语义。,packages/ui/src/controls.tsx,242
+react,主体,@serein/ui,Banner,value,retry,exact,retry,直接对应,none,progress.tsx,browse.md / ui.md,主入口,重试,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,243
+react,主体,@serein/ui,Breadcrumbs,value,breadcrumbs,exact,breadcrumbs,直接对应,none,navigation.tsx,browse.md,主入口,面包屑,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/breadcrumbs.tsx,10
+react,主体,@serein/ui,Button,value,button,exact,button,直接对应,none,backup.tsx / decisions.tsx / fields.tsx / filters.tsx / navigation.tsx / progress.tsx / records.tsx / sync.tsx,browse.md / react.md / ui.md,主入口,按钮,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,27
+react,主体,@serein/ui,CheckboxInput,value,,none,,无结果,none,,,候选 01,开关与勾选,开关即刻生效或勾选待提交，由宿主决定。复选框与集合选择分开。,packages/ui/src/controls.tsx,14
+react,主体,@serein/ui,ConfirmDialog,value,confirm,exact,confirm,直接对应,none,decisions.tsx,browse.md / ui.md,主入口,确认,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,84
+react,主体,@serein/ui,DataGrid,value,grid,exact,grid,直接对应,none,records.tsx,browse.md / ui.md,主入口,数据表格,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/grid.tsx,46
+react,主体,@serein/ui,DateInput,value,,none,,无结果,none,,ui.md,候选 04,单日与时间输入,复用原生 time 条目 TimeInput。React TimeInput 与 TimePicker 分列，区别于日期范围。,packages/ui/src/controls.tsx,254
+react,主体,@serein/ui,DateRangeField,value,dates,exact,dates,直接对应,none,filters.tsx,browse.md / ui.md,主入口,日期范围,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/filters.tsx,21
+react,主体,@serein/ui,DesignPreview,value,,none,,无结果,none,,react.md,关联,主题与预览,给出主题入口和预览边界。按目标展示偏好来源。,packages/ui/src/provider.tsx,60
+react,主体,@serein/ui,Drawer,value,drawer,exact,drawer,直接对应,none,records.tsx,browse.md / ui.md,主入口,详情抽屉,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,257
+react,主体,@serein/ui,DrawerHeader,value,,none,,无结果,none,records.tsx,browse.md / ui.md,附属,抽屉结构,跟随抽屉。,packages/ui/src/controls.tsx,257
+react,主体,@serein/ui,DropdownMenu,value,,none,,无结果,none,,ui.md,候选 06,操作菜单与提示,区分按钮菜单、选择上下文、命令面板和提示。显示快捷键不等于注册。,packages/ui/src/controls.tsx,247
+react,主体,@serein/ui,FileInput,value,file,exact,file,直接对应,none,attachments.tsx,browse.md / ui.md,主入口,文件选择,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,252
+react,主体,@serein/ui,FormLayout,value,,none,,无结果,none,fields.tsx,ui.md,关联,表单组合,归到输入与弹窗的组合指引，原生组合方式单列。,packages/ui/src/fields.tsx,3
+react,主体,@serein/ui,IconButton,value,,none,,无结果,none,,,关联,按钮变体,归入按钮，原生 Button 是样式枚举，button 是函数。图标按钮须命名。,packages/ui/src/controls.tsx,12
+react,主体,@serein/ui,InputGroup,value,,none,,无结果,none,fields.tsx,ui.md,关联,表单组合,归到输入与弹窗的组合指引，原生组合方式单列。,packages/ui/src/fields.tsx,4
+react,主体,@serein/ui,InputGroupText,value,,none,,无结果,none,fields.tsx,ui.md,关联,表单组合,归到输入与弹窗的组合指引，原生组合方式单列。,packages/ui/src/fields.tsx,4
+react,主体,@serein/ui,Kbd,value,,none,,无结果,none,,ui.md,候选 06,操作菜单与提示,区分按钮菜单、选择上下文、命令面板和提示。显示快捷键不等于注册。,packages/ui/src/controls.tsx,250
+react,主体,@serein/ui,Modal,value,,none,,无结果,none,,ui.md,候选 05,编辑弹窗,表单编辑、关闭保护和确认删除分别指路。不要把 confirm_discard 当全能确认。,packages/ui/src/controls.tsx,122
+react,主体,@serein/ui,MultiSelector,value,multi,exact,multi,直接对应,none,navigation.tsx / sync.tsx,browse.md / native.md / ui.md,主入口,可搜索多选,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,239
+react,主体,@serein/ui,NumberInput,value,,none,,无结果,none,backup.tsx / fields.tsx,ui.md,候选 02,数字输入,原生核对 Field::number 和 Quantity，区分空值、非法值与范围。,packages/ui/src/controls.tsx,237
+react,主体,@serein/ui,Pagination,value,pagination,exact,pagination,直接对应,none,navigation.tsx,browse.md / ui.md,主入口,分页器,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,251
+react,主体,@serein/ui,ProgressBar,value,,none,,无结果,none,progress.tsx,ui.md,候选 10,进度与加载,标明确定与不定进度。原生不承诺独立骨架屏。区别于可选图表进度环。,packages/ui/src/controls.tsx,244
+react,主体,@serein/ui,RadioList,value,radio,exact,radio,直接对应,none,sync.tsx,browse.md / ui.md,主入口,单选组,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,241
+react,主体,@serein/ui,RadioListItem,value,,none,,无结果,none,sync.tsx,browse.md / ui.md,附属,单选与键盘,归入单选、分段与键盘说明，按实际使用处区分。,packages/ui/src/controls.tsx,241
+react,主体,@serein/ui,Range,value,,none,,无结果,none,,,关联,滑块,设置数值与输入数字分开，按场景推荐封装。,packages/ui/src/controls.tsx,56
+react,主体,@serein/ui,Row,value,,none,,无结果,none,decisions.tsx / records.tsx,,候选 08,设置卡片与设置行,React 可用 SettingsCenter 组合。原生组合卡片与设置行，注意 Row 在两端语义不同。,packages/ui/src/controls.tsx,44
+react,主体,@serein/ui,SegmentedControl,value,,none,,无结果,none,,,关联,分段切换,分段切换与标签页分别说明，不假定 API 一致。,packages/ui/src/controls.tsx,17
+react,主体,@serein/ui,SegmentedControlItem,value,,none,,无结果,none,,,关联,分段切换,分段切换与标签页分别说明，不假定 API 一致。,packages/ui/src/controls.tsx,17
+react,主体,@serein/ui,Segments,value,,none,,无结果,none,progress.tsx,,关联,分段切换,分段切换与标签页分别说明，不假定 API 一致。,packages/ui/src/controls.tsx,48
+react,主体,@serein/ui,Selector,value,selector,exact,selector,直接对应,none,filters.tsx,browse.md / native.md / ui.md,主入口,可搜索单选,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,16
+react,主体,@serein/ui,SereinProvider,value,,none,,无结果,none,,browse.md / monitoring.md / react.md / ui.md,关联,主题与预览,给出主题入口和预览边界。按目标展示偏好来源。,packages/ui/src/provider.tsx,18
+react,主体,@serein/ui,SettingsCard,value,,none,,无结果,none,attachments.tsx / backup.tsx / decisions.tsx / fields.tsx / filters.tsx / progress.tsx / sync.tsx,ui.md,候选 08,设置卡片与设置行,React 可用 SettingsCenter 组合。原生组合卡片与设置行，注意 Row 在两端语义不同。,packages/ui/src/settings-card.tsx,16
+react,主体,@serein/ui,Skeleton,value,,none,,无结果,none,progress.tsx,ui.md,候选 10,进度与加载,标明确定与不定进度。原生不承诺独立骨架屏。区别于可选图表进度环。,packages/ui/src/controls.tsx,246
+react,主体,@serein/ui,Slider,value,,none,,无结果,none,,,关联,滑块,设置数值与输入数字分开，按场景推荐封装。,packages/ui/src/controls.tsx,17
+react,主体,@serein/ui,Spinner,value,,none,,无结果,none,progress.tsx,ui.md,候选 10,进度与加载,标明确定与不定进度。原生不承诺独立骨架屏。区别于可选图表进度环。,packages/ui/src/controls.tsx,245
+react,主体,@serein/ui,StatusDot,value,,none,,无结果,none,,ui.md,关联,徽章和状态点,补充状态文字，颜色不能单独承载语义。,packages/ui/src/controls.tsx,248
+react,主体,@serein/ui,StatusPanel,value,,none,,无结果,none,records.tsx,,候选 09,页面状态,原生沿用 retry 条目的 status_panel。首次、空、无结果、失败、离线分别说明。,packages/ui/src/controls.tsx,227
+react,主体,@serein/ui,Switch,value,,none,,无结果,none,backup.tsx / fields.tsx,ui.md,候选 01,开关与勾选,开关即刻生效或勾选待提交，由宿主决定。复选框与集合选择分开。,packages/ui/src/controls.tsx,15
+react,主体,@serein/ui,Tab,value,,none,,无结果,none,,browse.md / ui.md,候选 07,普通标签页,切换同页内容。多文档会话、拖出窗口另行评估。,packages/ui/src/controls.tsx,238
+react,主体,@serein/ui,TabList,value,,none,,无结果,none,,ui.md,候选 07,普通标签页,切换同页内容。多文档会话、拖出窗口另行评估。,packages/ui/src/controls.tsx,238
+react,主体,@serein/ui,TextArea,value,,none,,无结果,none,sync.tsx,ui.md,候选 03,多行文本,原生沿用已收录的 Field 的 multiline 方法，核对换行与输入法。,packages/ui/src/controls.tsx,240
+react,主体,@serein/ui,TextInput,value,input / search,exact,input / search,直接对应,none,backup.tsx / fields.tsx / records.tsx,browse.md / react.md / ui.md,主入口,输入框、搜索框,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,13
+react,主体,@serein/ui,TimeInput,value,,none,,无结果,none,,browse.md / native.md / ui.md,候选 04,单日与时间输入,复用原生 time 条目 TimeInput。React TimeInput 与 TimePicker 分列，区别于日期范围。,packages/ui/src/controls.tsx,255
+react,主体,@serein/ui,TimePicker,value,time,exact,time,直接对应,none,navigation.tsx,browse.md / ui.md,主入口,时间选择器,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/time-picker.tsx,20
+react,主体,@serein/ui,Toast,value,,none,,无结果,none,decisions.tsx / records.tsx,browse.md / ui.md,关联,通知与反馈,关联现有撤销与重试，区分一次提示和持续错误。,packages/ui/src/controls.tsx,192
+react,主体,@serein/ui,Tooltip,value,,none,,无结果,none,,ui.md,候选 06,操作菜单与提示,区分按钮菜单、选择上下文、命令面板和提示。显示快捷键不等于注册。,packages/ui/src/controls.tsx,249
+react,主体,@serein/ui,TreeList,value,tree,exact,tree,直接对应,none,navigation.tsx,browse.md / ui.md,主入口,目录树,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,22
+react,主体,@serein/ui,useAutosave,value,,none,,无结果,none,,,候选 11,自动保存,原生从 crate 根导入 Autosave，区分保存中、失败、重试和最终写入。持久化由宿主提供。,packages/ui/src/save.ts,9
+react,主体,@serein/ui,useNotices,value,undo,exact,undo,直接对应,none,decisions.tsx / records.tsx,browse.md / ui.md,主入口,撤销,保留现有用途并核实限定名、歧义和版本。,packages/ui/src/controls.tsx,167
+react,主体,@serein/ui,useSerein,value,,none,,无结果,none,attachments.tsx / backup.tsx / decisions.tsx / fields.tsx / filters.tsx / progress.tsx / records.tsx / sync.tsx,ui.md,关联,主题与预览,给出主题入口和预览边界。按目标展示偏好来源。,packages/ui/src/provider.tsx,14
+native,主体,serein_charts,BarChart,struct,bars,exact,bars,直接对应,none,charts.rs,browse.md,主入口,柱状图,保留现有用途并核实限定名、歧义和版本。,native/serein-charts/src/comparison.rs,144
+native,主体,serein_charts,BarItem,struct,,none,,无结果,none,charts.rs,browse.md,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/comparison.rs,139
+native,主体,serein_charts,BarView,struct,,none,,无结果,none,charts.rs,browse.md,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/comparison.rs,149
+native,主体,serein_charts,Better,enum,,none,,无结果,none,,,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/lib.rs,170
+native,主体,serein_charts,clock,fn,,none,,无结果,none,charts.rs,,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/time_window.rs,4
+native,主体,serein_charts,Cursor,struct,,none,,无结果,none,charts.rs,browse.md,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/lib.rs,378
+native,主体,serein_charts,Detail,enum,,none,,无结果,none,charts.rs,browse.md,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/lib.rs,175
+native,主体,serein_charts,DonutChart,struct,donut,exact,donut,直接对应,none,charts.rs,browse.md,主入口,环图,保留现有用途并核实限定名、歧义和版本。,native/serein-charts/src/donut.rs,10
+native,主体,serein_charts,Metric,struct,metric,exact,metric,直接对应,none,charts.rs,browse.md,主入口,指标卡,保留现有用途并核实限定名、歧义和版本。,native/serein-charts/src/lib.rs,185
+native,主体,serein_charts,number,fn,,none,,无结果,none,,,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/lib.rs,24
+native,主体,serein_charts,progress_ring,fn,progress-ring,exact,progress-ring,直接对应,none,charts.rs,browse.md,主入口,进度环,保留现有用途并核实限定名、歧义和版本。,native/serein-charts/src/lib.rs,137
+native,主体,serein_charts,ReadingState,struct,,none,,无结果,none,charts.rs,browse.md,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/comparison.rs,7
+native,主体,serein_charts,Series,struct,,none,,无结果,none,charts.rs,browse.md,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/lib.rs,411
+native,主体,serein_charts,series_color,fn,,none,,无结果,none,,,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/lib.rs,63
+native,主体,serein_charts,Slice,struct,,none,,无结果,none,charts.rs,browse.md,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/donut.rs,5
+native,主体,serein_charts,sparkline,fn,sparkline,exact,sparkline,直接对应,none,charts.rs,browse.md,主入口,迷你趋势,保留现有用途并核实限定名、歧义和版本。,native/serein-charts/src/lib.rs,94
+native,主体,serein_charts,Summary,struct,,none,,无结果,none,,,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/lib.rs,425
+native,主体,serein_charts,TimeRangePicker,struct,time-window,exact,time-window,直接对应,none,charts.rs,browse.md,主入口,时间范围,保留现有用途并核实限定名、歧义和版本。,native/serein-charts/src/time_window.rs,67
+native,主体,serein_charts,TimeWindow,struct,,none,,无结果,none,,browse.md,附属,图表数据与格式化,跟随对应图表用途。仅在选用图表包时引用。,native/serein-charts/src/time_window.rs,10
+native,主体,serein_charts,Trend,struct,trend,exact,trend,直接对应,none,charts.rs,browse.md,主入口,趋势图,保留现有用途并核实限定名、歧义和版本。,native/serein-charts/src/lib.rs,416
+native,主体,serein_native::ui,action_menu,fn,,none,,无结果,none,,browse.md,候选 06,操作菜单与提示,区分按钮菜单、选择上下文、命令面板和提示。显示快捷键不等于注册。,native/serein-native/src/ui/menu.rs,29
+native,主体,serein_native::ui,AssetAction,enum,,none,,无结果,none,,browse.md,关联,素材库,指向素材库模板，关联选择、筛选与编辑，注明业务读写由使用者注入。,native/serein-native/src/ui/assets.rs,15
+native,主体,serein_native::ui,AssetEdits,struct,,none,,无结果,none,,browse.md,关联,素材库,指向素材库模板，关联选择、筛选与编辑，注明业务读写由使用者注入。,native/serein-native/src/ui/editing.rs,7
+native,主体,serein_native::ui,AssetEntry,struct,,none,,无结果,none,,,关联,素材库,指向素材库模板，关联选择、筛选与编辑，注明业务读写由使用者注入。,native/serein-native/src/ui/assets.rs,6
+native,主体,serein_native::ui,AssetFilters,struct,,none,,无结果,none,,browse.md,关联,素材库,指向素材库模板，关联选择、筛选与编辑，注明业务读写由使用者注入。,native/serein-native/src/ui/assets.rs,22
+native,主体,serein_native::ui,AssetLibrary,struct,,none,,无结果,none,,browse.md / ui.md,关联,素材库,指向素材库模板，关联选择、筛选与编辑，注明业务读写由使用者注入。,native/serein-native/src/ui/assets.rs,155
+native,主体,serein_native::ui,badge,fn,,none,,无结果,none,,,关联,徽章和状态点,补充状态文字，颜色不能单独承载语义。,native/serein-native/src/ui/badges.rs,85
+native,主体,serein_native::ui,banner,fn,,none,,无结果,none,,,关联,通知与反馈,关联现有撤销与重试，区分一次提示和持续错误。,native/serein-native/src/ui/feedback.rs,5
+native,主体,serein_native::ui,breadcrumbs,fn,breadcrumbs,exact,breadcrumbs,直接对应,none,navigation.rs,browse.md,主入口,面包屑,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/breadcrumbs.rs,8
+native,主体,serein_native::ui,busy_button,fn,,none,,无结果,none,,,关联,按钮变体,归入按钮，原生 Button 是样式枚举，button 是函数。图标按钮须命名。,native/serein-native/src/ui/controls.rs,428
+native,主体,serein_native::ui,Button,enum,,exact,button,检查同名或关联,none,basics.rs / navigation.rs / records.rs,browse.md / react.md / ui.md,关联,按钮变体,归入按钮，原生 Button 是样式枚举，button 是函数。图标按钮须命名。,native/serein-native/src/ui.rs,207
+native,主体,serein_native::ui,button,fn,button,exact,button,直接对应,none,basics.rs / navigation.rs / records.rs,browse.md,主入口,按钮,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui.rs,321
+native,主体,serein_native::ui,CalendarDate,struct,,none,,无结果,none,records.rs,,候选 04,单日与时间输入,复用原生 time 条目 TimeInput。React TimeInput 与 TimePicker 分列，区别于日期范围。,native/serein-native/src/ui/dates.rs,8
+native,主体,serein_native::ui,card,fn,,none,,无结果,none,basics.rs,browse.md / ui.md,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,269
+native,主体,serein_native::ui,checkbox,fn,,none,,无结果,none,,,候选 01,开关与勾选,开关即刻生效或勾选待提交，由宿主决定。复选框与集合选择分开。,native/serein-native/src/ui/controls.rs,298
+native,主体,serein_native::ui,choice_key,fn,,none,,无结果,none,,,附属,单选与键盘,归入单选、分段与键盘说明，按实际使用处区分。,native/serein-native/src/ui/controls.rs,31
+native,主体,serein_native::ui,CloseIntent,enum,,none,,无结果,none,,,附属,编辑、关闭和输入法,跟随表单、输入或关闭保护的状态和限制。,native/serein-native/src/ui/modal.rs,6
+native,主体,serein_native::ui,color,fn,,none,,无结果,none,basics.rs / charts.rs / navigation.rs / records.rs,,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,253
+native,主体,serein_native::ui,Command,struct,,none,,无结果,none,navigation.rs,browse.md,附属,命令与选择,跟随命令面板与集合选择的参数说明。,native/serein-native/src/ui/commands.rs,7
+native,主体,serein_native::ui,CommandMenu,struct,commands,exact,commands,直接对应,none,navigation.rs,browse.md / native.md / ui.md,主入口,命令面板,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/commands.rs,16
+native,主体,serein_native::ui,Composition,struct,,none,,无结果,none,,,附属,编辑、关闭和输入法,跟随表单、输入或关闭保护的状态和限制。,native/serein-native/src/ui/forms.rs,305
+native,主体,serein_native::ui,confirm_discard,fn,confirm,exact,confirm,直接对应,none,records.rs,browse.md,主入口,确认,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/modal.rs,79
+native,主体,serein_native::ui,DataGrid,struct,grid,exact,grid,直接对应,none,records.rs,browse.md / ui.md,主入口,数据表格,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/grid.rs,75
+native,主体,serein_native::ui,DateInput,struct,,none,,无结果,none,,ui.md,候选 04,单日与时间输入,复用原生 time 条目 TimeInput。React TimeInput 与 TimePicker 分列，区别于日期范围。,native/serein-native/src/ui/dates.rs,79
+native,主体,serein_native::ui,DateRange,struct,,none,,无结果,none,,,附属,日期范围,跟随日期范围，列出错误语义。,native/serein-native/src/ui/dates.rs,67
+native,主体,serein_native::ui,DateRangeError,enum,,none,,无结果,none,,,附属,日期范围,跟随日期范围，列出错误语义。,native/serein-native/src/ui/dates.rs,156
+native,主体,serein_native::ui,DateRangeField,struct,dates,exact,dates,直接对应,none,records.rs,browse.md / ui.md,主入口,日期范围,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/dates.rs,178
+native,主体,serein_native::ui,design_preview,fn,,none,,无结果,none,,,关联,主题与预览,给出主题入口和预览边界。按目标展示偏好来源。,native/serein-native/src/ui.rs,114
+native,主体,serein_native::ui,dialog,fn,,related,confirm,检查同名或关联,none,,,候选 05,编辑弹窗,表单编辑、关闭保护和确认删除分别指路。不要把 confirm_discard 当全能确认。,native/serein-native/src/ui/forms.rs,7
+native,主体,serein_native::ui,dialog_width,fn,,none,,无结果,none,,,候选 05,编辑弹窗,表单编辑、关闭保护和确认删除分别指路。不要把 confirm_discard 当全能确认。,native/serein-native/src/ui/forms.rs,18
+native,主体,serein_native::ui,DiscardChoice,enum,,none,,无结果,none,records.rs,,附属,编辑、关闭和输入法,跟随表单、输入或关闭保护的状态和限制。,native/serein-native/src/ui/modal.rs,73
+native,主体,serein_native::ui,Drawer,struct,drawer,exact,drawer,直接对应,none,records.rs,browse.md / ui.md,主入口,详情抽屉,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/drawer.rs,5
+native,主体,serein_native::ui,EditSession,struct,,none,,无结果,none,,,候选 05,编辑弹窗,表单编辑、关闭保护和确认删除分别指路。不要把 confirm_discard 当全能确认。,native/serein-native/src/ui/modal.rs,11
+native,主体,serein_native::ui,Field,struct,input / search,exact,input / search,直接对应,none,basics.rs,browse.md,主入口,输入框、搜索框,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/forms.rs,101
+native,主体,serein_native::ui,file_input,fn,file,exact,file,直接对应,none,records.rs,browse.md,主入口,文件选择,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/file.rs,19
+native,主体,serein_native::ui,FileKind,enum,,none,,无结果,none,records.rs,,附属,文件选择,跟随文件选择。选文件不包含上传。,native/serein-native/src/ui/file.rs,7
+native,主体,serein_native::ui,FilePicker,trait,,none,,无结果,none,records.rs,browse.md,附属,文件选择,跟随文件选择。选文件不包含上传。,native/serein-native/src/ui/file.rs,12
+native,主体,serein_native::ui,focus_ring,fn,,none,,无结果,none,basics.rs / records.rs,browse.md,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,241
+native,主体,serein_native::ui,focus_visible,fn,,none,,无结果,none,,,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,219
+native,主体,serein_native::ui,footer,fn,,none,,无结果,none,,ui.md,关联,表单组合,归到输入与弹窗的组合指引，原生组合方式单列。,native/serein-native/src/ui/forms.rs,91
+native,主体,serein_native::ui,form_body,fn,,none,,无结果,none,,,关联,表单组合,归到输入与弹窗的组合指引，原生组合方式单列。,native/serein-native/src/ui/forms.rs,52
+native,主体,serein_native::ui,GridCell,enum,,none,,无结果,none,records.rs,,附属,表格数据与事件,跟随数据表格，说明行标识与事件。,native/serein-native/src/ui/grid.rs,13
+native,主体,serein_native::ui,GridColumn,struct,,none,,无结果,none,records.rs,,附属,表格数据与事件,跟随数据表格，说明行标识与事件。,native/serein-native/src/ui/grid.rs,7
+native,主体,serein_native::ui,GridEvent,enum,,none,,无结果,none,records.rs,browse.md,附属,表格数据与事件,跟随数据表格，说明行标识与事件。,native/serein-native/src/ui/grid.rs,70
+native,主体,serein_native::ui,GridRow,trait,,none,,无结果,none,records.rs,browse.md,附属,表格数据与事件,跟随数据表格，说明行标识与事件。,native/serein-native/src/ui/grid.rs,56
+native,主体,serein_native::ui,guard_ime,fn,,none,,无结果,none,basics.rs,browse.md / native.md,附属,编辑、关闭和输入法,跟随表单、输入或关闭保护的状态和限制。,native/serein-native/src/ui/forms.rs,310
+native,主体,serein_native::ui,header,fn,,none,,无结果,none,basics.rs,,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,153
+native,主体,serein_native::ui,Icon,enum,,none,,无结果,none,basics.rs / navigation.rs / records.rs,,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,170
+native,主体,serein_native::ui,icon_button,fn,,none,,无结果,none,,,关联,按钮变体,归入按钮，原生 Button 是样式枚举，button 是函数。图标按钮须命名。,native/serein-native/src/ui/controls.rs,449
+native,主体,serein_native::ui,InlineRename,struct,rename,exact,rename,直接对应,none,navigation.rs,browse.md,主入口,就地编辑,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/editing.rs,22
+native,主体,serein_native::ui,list,fn,,none,,无结果,none,,browse.md,关联,记录与单行选择,选择控件样式 Selection 与多项状态 PageSelection 区分，关联记录和集合选择。,native/serein-native/src/ui/rows.rs,7
+native,主体,serein_native::ui,mark,fn,,none,,无结果,none,,,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,281
+native,主体,serein_native::ui,MenuItem,struct,,none,,无结果,none,records.rs,browse.md,候选 06,操作菜单与提示,区分按钮菜单、选择上下文、命令面板和提示。显示快捷键不等于注册。,native/serein-native/src/ui/menu.rs,13
+native,主体,serein_native::ui,MenuTrigger,enum,,none,,无结果,none,,browse.md,候选 06,操作菜单与提示,区分按钮菜单、选择上下文、命令面板和提示。显示快捷键不等于注册。,native/serein-native/src/ui/menu.rs,8
+native,主体,serein_native::ui,motion,mod,,none,,无结果,none,,react.md / ui.md,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,29
+native,主体,serein_native::ui,MultiSelector,struct,multi,exact,multi,直接对应,none,navigation.rs,browse.md / native.md / ui.md,主入口,可搜索多选,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/picker.rs,26
+native,主体,serein_native::ui,navigation_item,fn,,none,,无结果,none,,,关联,窗口导航,指向已有侧栏或窗口示例，区别于列表详情。按宿主说明快捷键。,native/serein-native/src/ui/workspace.rs,116
+native,主体,serein_native::ui,Notice,struct,undo,exact,undo,直接对应,none,records.rs,browse.md,主入口,撤销,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/feedback.rs,186
+native,主体,serein_native::ui,NoticeEvent,enum,,none,,无结果,none,records.rs,browse.md,关联,通知与反馈,关联现有撤销与重试，区分一次提示和持续错误。,native/serein-native/src/ui/feedback.rs,195
+native,主体,serein_native::ui,page,fn,,none,,无结果,none,,browse.md / ui.md,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,132
+native,主体,serein_native::ui,PageSelection,struct,selection / context,exact,selection / context,直接对应,none,navigation.rs,browse.md,主入口,集合选择、上下文菜单,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/selection.rs,16
+native,主体,serein_native::ui,Pagination,struct,pagination,exact,pagination,直接对应,none,navigation.rs,browse.md / ui.md,主入口,分页器,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/pagination.rs,7
+native,主体,serein_native::ui,panel,fn,,none,,无结果,none,,ui.md,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,424
+native,主体,serein_native::ui,progress,fn,,none,,无结果,none,,browse.md,候选 10,进度与加载,标明确定与不定进度。原生不承诺独立骨架屏。区别于可选图表进度环。,native/serein-native/src/ui/feedback.rs,53
+native,主体,serein_native::ui,Quantity,struct,,none,,无结果,none,,,候选 02,数字输入,原生核对 Field::number 和 Quantity，区分空值、非法值与范围。,native/serein-native/src/ui/forms.rs,287
+native,主体,serein_native::ui,radios,fn,radio,exact,radio,直接对应,none,basics.rs,browse.md,主入口,单选组,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/controls.rs,331
+native,主体,serein_native::ui,range,fn,,none,,无结果,none,,browse.md,关联,滑块,设置数值与输入数字分开，按场景推荐封装。,native/serein-native/src/ui/controls.rs,179
+native,主体,serein_native::ui,reorder_list,fn,reorder,exact,reorder,直接对应,none,navigation.rs,browse.md,主入口,短列表排序,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/editing.rs,277
+native,主体,serein_native::ui,Row,struct,,none,,无结果,none,,,关联,记录与单行选择,选择控件样式 Selection 与多项状态 PageSelection 区分，关联记录和集合选择。,native/serein-native/src/ui/rows.rs,41
+native,主体,serein_native::ui,RowAction,struct,,none,,无结果,none,,,关联,记录与单行选择,选择控件样式 Selection 与多项状态 PageSelection 区分，关联记录和集合选择。,native/serein-native/src/ui/rows.rs,35
+native,主体,serein_native::ui,rule,fn,,none,,无结果,none,,,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,307
+native,主体,serein_native::ui,Segment,struct,,none,,无结果,none,,,关联,分段切换,分段切换与标签页分别说明，不假定 API 一致。,native/serein-native/src/ui/controls.rs,9
+native,主体,serein_native::ui,segments,fn,,none,,无结果,none,,,关联,分段切换,分段切换与标签页分别说明，不假定 API 一致。,native/serein-native/src/ui/controls.rs,62
+native,主体,serein_native::ui,Selection,enum,,exact,selection,检查同名或关联,none,,browse.md,关联,记录与单行选择,选择控件样式 Selection 与多项状态 PageSelection 区分，关联记录和集合选择。,native/serein-native/src/ui/rows.rs,25
+native,主体,serein_native::ui,selection_toolbar,fn,toolbar,exact,toolbar,直接对应,none,navigation.rs,browse.md,主入口,批量工具栏,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/selection.rs,307
+native,主体,serein_native::ui,SelectionAction,enum,,none,,无结果,none,,,附属,命令与选择,跟随命令面板与集合选择的参数说明。,native/serein-native/src/ui/selection.rs,6
+native,主体,serein_native::ui,Selector,struct,selector,exact,selector,直接对应,none,basics.rs,browse.md / native.md / ui.md,主入口,可搜索单选,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/picker.rs,16
+native,主体,serein_native::ui,setting_row,fn,,none,,无结果,none,basics.rs,,候选 08,设置卡片与设置行,React 可用 SettingsCenter 组合。原生组合卡片与设置行，注意 Row 在两端语义不同。,native/serein-native/src/ui/settings.rs,22
+native,主体,serein_native::ui,settings_card,fn,,none,,无结果,none,basics.rs,,候选 08,设置卡片与设置行,React 可用 SettingsCenter 组合。原生组合卡片与设置行，注意 Row 在两端语义不同。,native/serein-native/src/ui/settings.rs,4
+native,主体,serein_native::ui,shortcut,fn,,none,,无结果,none,,,候选 06,操作菜单与提示,区分按钮菜单、选择上下文、命令面板和提示。显示快捷键不等于注册。,native/serein-native/src/ui/workspace.rs,205
+native,主体,serein_native::ui,spinner,fn,,none,,无结果,none,,,候选 10,进度与加载,标明确定与不定进度。原生不承诺独立骨架屏。区别于可选图表进度环。,native/serein-native/src/ui/feedback.rs,110
+native,主体,serein_native::ui,Split,struct,,none,,无结果,none,,,候选 12,列表与详情分栏,说明 React 指定宽度与原生可调宽的差异。拖动能力分别验证。,native/serein-native/src/ui/split.rs,8
+native,主体,serein_native::ui,Status,enum,,none,,无结果,none,basics.rs / records.rs,browse.md,候选 09,页面状态,原生沿用 retry 条目的 status_panel。首次、空、无结果、失败、离线分别说明。,native/serein-native/src/ui/feedback.rs,39
+native,主体,serein_native::ui,status_dot,fn,,none,,无结果,none,,,关联,徽章和状态点,补充状态文字，颜色不能单独承载语义。,native/serein-native/src/ui/badges.rs,88
+native,主体,serein_native::ui,status_panel,fn,retry,exact,retry,直接对应,none,basics.rs / records.rs,browse.md,主入口,重试,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/feedback.rs,122
+native,主体,serein_native::ui,Surface,struct,,none,,无结果,none,basics.rs / charts.rs / navigation.rs / records.rs,native.md,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,67
+native,主体,serein_native::ui,switch,fn,,none,,无结果,none,,,候选 01,开关与勾选,开关即刻生效或勾选待提交，由宿主决定。复选框与集合选择分开。,native/serein-native/src/ui/controls.rs,152
+native,主体,serein_native::ui,tabs,fn,,none,,无结果,none,,,候选 07,普通标签页,切换同页内容。多文档会话、拖出窗口另行评估。,native/serein-native/src/ui/tabs.rs,6
+native,主体,serein_native::ui,TimeInput,struct,time,exact,time,直接对应,none,navigation.rs,browse.md / native.md / ui.md,主入口,时间选择器,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/time.rs,8
+native,主体,serein_native::ui,title,fn,,none,,无结果,none,records.rs,ui.md,基础,绘制和页面结构,保留底层 API 说明，使用组件主题与页面组合。,native/serein-native/src/ui.rs,313
+native,主体,serein_native::ui,Tone,enum,,none,,无结果,none,,,关联,徽章和状态点,补充状态文字，颜色不能单独承载语义。,native/serein-native/src/ui/badges.rs,6
+native,主体,serein_native::ui,tooltip,fn,,none,,无结果,none,,,候选 06,操作菜单与提示,区分按钮菜单、选择上下文、命令面板和提示。显示快捷键不等于注册。,native/serein-native/src/ui/workspace.rs,184
+native,主体,serein_native::ui,TreeList,struct,tree,exact,tree,直接对应,none,navigation.rs,browse.md / ui.md,主入口,目录树,保留现有用途并核实限定名、歧义和版本。,native/serein-native/src/ui/tree.rs,40
+native,主体,serein_native::ui,TreeListVariant,enum,,none,,无结果,none,,browse.md / native.md,附属,树节点与辅助线,跟随目录树。保留无辅助线默认。,native/serein-native/src/ui/tree.rs,32
+native,主体,serein_native::ui,TreeNode,struct,,none,,无结果,none,navigation.rs,browse.md,附属,树节点与辅助线,跟随目录树。保留无辅助线默认。,native/serein-native/src/ui/tree.rs,7
+native,主体,serein_native::ui,Workspace,struct,,none,,无结果,none,basics.rs / navigation.rs / records.rs,,关联,窗口导航,指向已有侧栏或窗口示例，区别于列表详情。按宿主说明快捷键。,native/serein-native/src/ui/workspace.rs,8
+react,补充,@serein/charts,BarItem,type,,none,,无结果,,,browse.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/charts/src/index.tsx,197
+react,补充,@serein/charts,Slice,type,,none,,无结果,,,browse.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/charts/src/index.tsx,197
+react,补充,@serein/charts,TimeWindow,type,,none,,无结果,,charts.tsx,browse.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/charts/src/index.tsx,198
+react,补充,@serein/charts,TrendProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/charts/src/index.tsx,14
+react,补充,@serein/charts,TrendSeries,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/charts/src/index.tsx,7
+react,补充,@serein/charts,TrendSummary,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/charts/src/index.tsx,8
+react,补充,@serein/electron,createDesktop,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/index.cjs,322
+react,补充,@serein/electron/bridge,CloseAction,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/electron/src/bridge.d.ts,2
+react,补充,@serein/electron/bridge,DesktopHost,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/electron/src/bridge.d.ts,3
+react,补充,@serein/electron/bridge,WindowMetrics,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/electron/src/bridge.d.ts,1
+react,补充,@serein/electron/geometry,cornerRegion,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/window.cjs,36
+react,补充,@serein/electron/geometry,fitWindow,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/window.cjs,36
+react,补充,@serein/electron/shadow,createShadow,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/shadow.cjs,198
+react,补充,@serein/electron/shadow,DEPTH,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/shadow.cjs,198
+react,补充,@serein/electron/shadow,INSET,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/shadow.cjs,198
+react,补充,@serein/electron/shadow,layout,value,,none,,无结果,,,browse.md / monitoring.md / native.md / react.md / tauri.md / ui.md,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/shadow.cjs,198
+react,补充,@serein/electron/shadow,PAD,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/shadow.cjs,198
+react,补充,@serein/electron/shadow,paintCorners,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/shadow.cjs,198
+react,补充,@serein/electron/shadow,paintStrips,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/electron/src/shadow.cjs,198
+react,补充,@serein/layouts,AssetEditor,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/layouts/src/editing.tsx,109
+react,补充,@serein/layouts,AssetEntry,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/layouts/src/assets.tsx,32
+react,补充,@serein/layouts,AssetFilters,type,,none,,无结果,,,browse.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/layouts/src/filters.tsx,28
+react,补充,@serein/layouts,AssetFolder,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/layouts/src/assets.tsx,31
+react,补充,@serein/layouts,Command,type,,none,,无结果,,,browse.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/layouts/src/commands.tsx,7
+react,补充,@serein/layouts,NavItem,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/layouts/src/sidebar.tsx,7
+react,补充,@serein/layouts,PageSelection,type,,none,,无结果,,,browse.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/layouts/src/selection.tsx,56
+react,补充,@serein/layouts,SettingsSection,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/layouts/src/panels.tsx,30
+react,补充,@serein/layouts,SidebarProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/layouts/src/sidebar.tsx,8
+react,补充,@serein/motion,decodeMotion,value,,none,,无结果,,,ui.md,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/recipe.ts,38
+react,补充,@serein/motion,encodeMotion,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/recipe.ts,34
+react,补充,@serein/motion,LayoutGroup,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/index.ts,5
+react,补充,@serein/motion,limits,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/recipe.ts,19
+react,补充,@serein/motion,motion,value,,none,,无结果,,,react.md / ui.md,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/index.ts,5
+react,补充,@serein/motion,MotionConfig,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/index.ts,5
+react,补充,@serein/motion,MotionRecipe,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/motion/src/recipe.ts,5
+react,补充,@serein/motion,motionSettings,value,,none,,无结果,,,ui.md,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/recipe.ts,50
+react,补充,@serein/motion,Parameter,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/motion/src/recipe.ts,22
+react,补充,@serein/motion,parameters,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/recipe.ts,23
+react,补充,@serein/motion,recipeDefaults,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/recipe.ts,15
+react,补充,@serein/motion,slide,value,,none,,无结果,,,ui.md,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/index.ts,53
+react,补充,@serein/motion,speeds,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/recipe.ts,3
+react,补充,@serein/motion,targets,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/recipe.ts,4
+react,补充,@serein/motion,useAnimate,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/index.ts,5
+react,补充,@serein/motion,useAppearance,value,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/index.ts,15
+react,补充,@serein/motion,useMatch,value,,none,,无结果,,,ui.md,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/index.ts,7
+react,补充,@serein/motion,useModeChange,value,,none,,无结果,,,ui.md,基础,动效,通过动效与减少动画说明引用。,packages/motion/src/index.ts,25
+react,补充,@serein/tauri,createDesktop,value,,none,,无结果,,,,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/tauri/src/index.ts,32
+react,补充,@serein/tauri,invoke,value,,none,,无结果,,,tauri.md,基础,宿主接口,按 Electron 或 Tauri 接入手册引用。,packages/tauri/src/index.ts,16
+react,补充,@serein/tauri,WindowMetrics,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tauri/src/index.ts,2
+react,补充,@serein/tokens,Brand,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/design.ts,57
+react,补充,@serein/tokens,contrast,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,86
+react,补充,@serein/tokens,Decode,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/codec.ts,5
+react,补充,@serein/tokens,decodeObject,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/codec.ts,7
+react,补充,@serein/tokens,decodeTheme,value,,none,,无结果,,,ui.md,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/codec.ts,26
+react,补充,@serein/tokens,defaults,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,28
+react,补充,@serein/tokens,densities,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,10
+react,补充,@serein/tokens,Design,type,,none,,无结果,,,native.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/design.ts,18
+react,补充,@serein/tokens,DesignFormat,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/export.ts,7
+react,补充,@serein/tokens,designFormat,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/tokens.ts,30
+react,补充,@serein/tokens,DesignTokens,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/tokens.ts,31
+react,补充,@serein/tokens,designTokens,value,,none,,无结果,,,ui.md,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/tokens.ts,35
+react,补充,@serein/tokens,durations,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,13
+react,补充,@serein/tokens,Edge,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/design.ts,16
+react,补充,@serein/tokens,edges,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,12
+react,补充,@serein/tokens,encodeTheme,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/codec.ts,22
+react,补充,@serein/tokens,english,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,46
+react,补充,@serein/tokens,exportDesign,value,,none,,无结果,,,ui.md,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/export.ts,8
+react,补充,@serein/tokens,FileIssue,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/codec.ts,4
+react,补充,@serein/tokens,fileLimit,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/codec.ts,6
+react,补充,@serein/tokens,hexColor,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,64
+react,补充,@serein/tokens,isColors,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,71
+react,补充,@serein/tokens,isDesign,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,36
+react,补充,@serein/tokens,Mode,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/design.ts,17
+react,补充,@serein/tokens,modes,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,9
+react,补充,@serein/tokens,motions,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,11
+react,补充,@serein/tokens,Palette,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/design.ts,60
+react,补充,@serein/tokens,scales,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,52
+react,补充,@serein/tokens,Scheme,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/design.ts,62
+react,补充,@serein/tokens,selected,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,32
+react,补充,@serein/tokens,SemanticColors,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/tokens.ts,32
+react,补充,@serein/tokens,ShadowLayer,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/tokens.ts,33
+react,补充,@serein/tokens,Swatch,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/design.ts,59
+react,补充,@serein/tokens,swatches,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,58
+react,补充,@serein/tokens,ThemeColors,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/design.ts,61
+react,补充,@serein/tokens,themeColors,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,75
+react,补充,@serein/tokens,themeFormat,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/codec.ts,3
+react,补充,@serein/tokens,ThemeID,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/tokens/src/design.ts,15
+react,补充,@serein/tokens,themes,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,1
+react,补充,@serein/tokens,timings,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/design.ts,56
+react,补充,@serein/tokens,variables,value,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,packages/tokens/src/index.ts,4
+react,补充,@serein/ui,BadgeProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,266
+react,补充,@serein/ui,BannerProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,267
+react,补充,@serein/ui,ButtonProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,19
+react,补充,@serein/ui,ButtonVariant,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,18
+react,补充,@serein/ui,CheckboxInputProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,260
+react,补充,@serein/ui,ConfirmDialogProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,73
+react,补充,@serein/ui,Crumb,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/breadcrumbs.tsx,7
+react,补充,@serein/ui,DateInputEntryError,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,254
+react,补充,@serein/ui,DateInputProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,254
+react,补充,@serein/ui,DateRangeFieldProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/filters.tsx,12
+react,补充,@serein/ui,DateRangeValue,type,,none,,无结果,,filters.tsx,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/filters.tsx,11
+react,补充,@serein/ui,DrawerHeaderProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,257
+react,补充,@serein/ui,DrawerProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,257
+react,补充,@serein/ui,DropdownMenuOption,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,271
+react,补充,@serein/ui,DropdownMenuProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,271
+react,补充,@serein/ui,FileInputProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,252
+react,补充,@serein/ui,FormLayoutProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/fields.tsx,3
+react,补充,@serein/ui,GridAction,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/grid.tsx,11
+react,补充,@serein/ui,GridColumn,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/grid.tsx,13
+react,补充,@serein/ui,GridProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/grid.tsx,36
+react,补充,@serein/ui,GridRowActions,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/grid.tsx,11
+react,补充,@serein/ui,IconButtonProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,259
+react,补充,@serein/ui,InputGroupProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/fields.tsx,4
+react,补充,@serein/ui,InputGroupTextProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/fields.tsx,4
+react,补充,@serein/ui,InputStatus,type,,none,,无结果,,fields.tsx,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/fields.tsx,5
+react,补充,@serein/ui,KbdProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,274
+react,补充,@serein/ui,LanguagePack,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/provider.tsx,11
+react,补充,@serein/ui,ModalProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,113
+react,补充,@serein/ui,MultiSelectorProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,263
+react,补充,@serein/ui,Notice,type,,none,,无结果,,,browse.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,163
+react,补充,@serein/ui,NumberInputEntryError,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/fields.tsx,7
+react,补充,@serein/ui,NumberInputProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/fields.tsx,7
+react,补充,@serein/ui,PaginationProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,251
+react,补充,@serein/ui,ProgressBarProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,268
+react,补充,@serein/ui,RadioListItemProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,265
+react,补充,@serein/ui,RadioListProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,265
+react,补充,@serein/ui,SavePhase,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/save.ts,3
+react,补充,@serein/ui,SegmentedControlItemProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,275
+react,补充,@serein/ui,SegmentedControlProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,275
+react,补充,@serein/ui,SelectorOptionType,type,,none,,无结果,,filters.tsx,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/filters.tsx,9
+react,补充,@serein/ui,SelectorProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/filters.tsx,9
+react,补充,@serein/ui,SettingsCardProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/settings-card.tsx,4
+react,补充,@serein/ui,SkeletonProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,270
+react,补充,@serein/ui,SliderProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,276
+react,补充,@serein/ui,SpinnerProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,269
+react,补充,@serein/ui,StatusDotProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,272
+react,补充,@serein/ui,SwitchProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,261
+react,补充,@serein/ui,TabListProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,262
+react,补充,@serein/ui,TabProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,262
+react,补充,@serein/ui,TextAreaProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,264
+react,补充,@serein/ui,TextInputProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/fields.tsx,6
+react,补充,@serein/ui,TimeInputEntryError,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,255
+react,补充,@serein/ui,TimeInputProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,255
+react,补充,@serein/ui,TimePickerProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/time-picker.tsx,12
+react,补充,@serein/ui,TimeValue,type,,none,,无结果,,navigation.tsx,browse.md / ui.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/time-picker.tsx,11
+react,补充,@serein/ui,ToastMessage,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,162
+react,补充,@serein/ui,ToastProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,191
+react,补充,@serein/ui,TooltipProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,273
+react,补充,@serein/ui,Translate,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/provider.tsx,10
+react,补充,@serein/ui,TreeListItemData,type,,none,,无结果,,,ui.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,253
+react,补充,@serein/ui,TreeListProps,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,253
+react,补充,@serein/ui,TreeListVariant,type,,none,,无结果,,,browse.md / native.md,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,253
+react,补充,@serein/ui,ViewStatus,type,,none,,无结果,,,,类型,类型定义,跟随所属接口说明，避免把类型命中当成可渲染组件。,packages/ui/src/controls.tsx,226
+react,补充,@serein/ui/desktop,useDesktop,value,,none,,无结果,,,,关联,桌面扩展,按子路径说明宿主约束。,packages/ui/src/desktop.tsx,17
+react,补充,@serein/ui/notices,completeNotices,value,,none,,无结果,,,,关联,通知子路径,说明与现有通知接口的关系。,packages/ui/src/notices.mjs,15
+react,补充,@serein/ui/notices,sereinNotices,value,,none,,无结果,,,,关联,通知子路径,说明与现有通知接口的关系。,packages/ui/src/notices.mjs,29
+native,补充,serein_native,Appearance,struct,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/design.rs,97
+native,补充,serein_native,Autosave,struct,,none,,无结果,,,,候选 11,自动保存,位于 crate 根。配合 SaveState、Write 和宿主调度，验证失败与重试。,native/serein-native/src/save.rs,20
+native,补充,serein_native,Density,enum,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/design.rs,26
+native,补充,serein_native,Design,struct,,none,,无结果,,,native.md,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/transfer.rs,27
+native,补充,serein_native,DesignError,enum,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/transfer.rs,6
+native,补充,serein_native,Mode,enum,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/design.rs,17
+native,补充,serein_native,Motion,enum,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/design.rs,35
+native,补充,serein_native,Preferences,struct,,none,,无结果,,charts.rs,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/design.rs,46
+native,补充,serein_native,Preset,enum,,none,,无结果,,basics.rs / navigation.rs / records.rs,native.md,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/design.rs,6
+native,补充,serein_native,SaveState,enum,,none,,无结果,,,,附属,自动保存,随 Autosave 解释调度状态与写入，不单列为 UI。,native/serein-native/src/save.rs,6
+native,补充,serein_native,ShadowLayer,struct,,none,,无结果,,,,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/catalog.rs,67
+native,补充,serein_native,ui,mod,,none,,无结果,,basics.rs,browse.md / native.md / react.md / tauri.md / ui.md,基础,设计系统或宿主,通过主题、窗口或接入手册引用。,native/serein-native/src/lib.rs,16
+native,补充,serein_native,Write,struct,,none,,无结果,,,,附属,自动保存,随 Autosave 解释调度状态与写入，不单列为 UI。,native/serein-native/src/save.rs,15
+native,补充,serein_native::ui::motion,Feedback,struct,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,native/serein-native/src/ui/motion.rs,242
+native,补充,serein_native::ui::motion,feedback,fn,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,native/serein-native/src/ui/motion.rs,247
+native,补充,serein_native::ui::motion,page,fn,,none,,无结果,,,browse.md / ui.md,基础,动效,通过动效与减少动画说明引用。,native/serein-native/src/ui/motion.rs,46
+native,补充,serein_native::ui::motion,towards,fn,,none,,无结果,,,,基础,动效,通过动效与减少动画说明引用。,native/serein-native/src/ui/motion.rs,184

@@ -2346,7 +2346,7 @@ dependencies = [
 
 [[package]]
 name = "serein-charts"
-version = "2.3.0"
+version = "2.4.0"
 dependencies = [
  "egui_plot",
  "serein-native",
@@ -2354,7 +2354,7 @@ dependencies = [
 
 [[package]]
 name = "serein-gallery"
-version = "2.3.0"
+version = "2.4.0"
 dependencies = [
  "image",
  "serde",
@@ -2366,7 +2366,7 @@ dependencies = [
 
 [[package]]
 name = "serein-native"
-version = "2.3.0"
+version = "2.4.0"
 dependencies = [
  "eframe",
  "fontique",

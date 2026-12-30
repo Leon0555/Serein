@@ -17,21 +17,8 @@ pub enum Page {
     Trends,
     Monitoring,
 }
-impl Page {
-    pub fn title(self) -> &'static str {
-        match self {
-            Self::Appearance => "外观设置",
-            Self::Controls => "基础组件",
-            Self::Tokens => "颜色与排版",
-            Self::Editor => "创建与编辑",
-            Self::Manager => "记录管理",
-            Self::Preview => "设计预览",
-            Self::Assets => "素材库",
-            Self::Trends => "指标与趋势",
-            Self::Monitoring => "实时监控",
-        }
-    }
-}
+#[path = "page_titles.rs"]
+mod page_titles;
 
 pub fn sidebar(
     ui: &mut Ui,

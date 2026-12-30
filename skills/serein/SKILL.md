@@ -32,34 +32,24 @@ node "<tool>" inspect "<已有项目目录>"
 
 ## 选用组件
 
-在已有项目查询时，优先传工程路径。没有项目时，明确选择界面目标。只有「Rust」这个条件时，先问清是 Tauri 的 React 前端，还是 Rust 原生界面。
+在已有工程里，先用 `--project` 识别宿主、版本和可选依赖。新项目用 `--target`。用户只说 Rust 时，区分 Tauri 的 React 界面和 Rust 原生界面。
 
 ```text
-node "<tool>" components --project "<工程目录>"
-node "<tool>" components "文件树" --project "<工程目录>" --json
-node "<tool>" components "面包屑" --target tauri
-node "<tool>" components "多选下拉" --project "<原生工程目录>"
-node "<tool>" components "更新不早于" --target react
-node "<tool>" components "命令面板" --target desktop
-node "<tool>" components "批量操作" --project "<工程目录>" --json
-node "<tool>" components "搜索框" --target native --json
-node "<tool>" components "文件上传" --target react --json
+node "<tool>" components "加一页带开关的设置，改动自动保存，失败后能重试" --project "<工程目录>" --brief --json
+node "<tool>" components "管理记录" --project "<工程目录>" --brief
+node "<tool>" components "分栏" --project "<工程目录>" --json
+node "<tool>" components "@serein/ui.Switch" --target tauri
+node "<tool>" components "serein_native::Autosave" --target native
 ```
 
-为现有列表增加批量操作时，先 inspect，再查「集合选择」「上下文菜单」「批量操作」。若已有 DataGrid 勾选，复用现有业务 ID，不叠加选择状态。在原生素材库里依次切换 A、B、B，逐次核对选中的文件应为 A、A 与 B、A。批量操作后检查目标和撤销结果。
+1. **找入口。** 先用界面标题、任务短语或区分大小写的代码名查 `--brief --json`。读 `target`、`version`、`match`、`note`。有 `screen` 时可回到对应页面。查精确代码名时优先看 `api.path`、`api.kind` 和 `api.status`。React 的点号分开模块和命名导出。Rust 的 `Button` 是样式枚举，`button` 才绘制按钮。行外观 `Selection` 与集合 `PageSelection` 分开使用。
+2. **选最少的实现。** `exact` 为具体用途，`related` 提供候选，附属接口可能只出现在说明里。`guide` 给出操作路径或接口说明。`none` 时核对宿主、导出名和 [随包索引](references/browse.md)，不要编造组件。省略查询词得到 `all`，共 35 个常规用途和 7 个可选图表用途。
+3. **判断兼容。** 分别读 `componentStatus`、`exampleStatus`。只有 `available` 的示例可直接采用。`optional` 指项目未安装可选图表包。遇到 `upgrade-required` 优先用当前版本已有接口组合。`unverified` 时先 `inspect` 并查工程里的接口。保留原宿主、业务入口和锁定版本，未经要求不安装依赖或升级。
+4. **只打开需要的文件。** 用选中项的 `id` 去掉 `--brief` 再查，读取用法、键盘操作、版本和状态约束。返回 `starter` 时先看这份组合示例。其他候选无需逐项打开。按相对套件根目录的 `example` 路径去重。同一份示例可能涵盖多个用途。React 在现有 `SereinProvider` 下渲染默认导出，Rust 可临时放在 `src/bin/` 里试用。只有 2.3.0 及本套件实际核验的示例标记为可直接复制。
 
-编辑与恢复任务先查「就地编辑」「短列表排序」。素材页复用稳定 ID 和原集合顺序。验证重名保留草稿、Esc 返回原行、撤销后顺序和数量恢复。排序使用独立短列表，核对移动后的位置。
+设置页优先看 `settings`。示例第一次写入故意失败，只写内存。接入业务时替换写入逻辑，核对失败保稿、键盘重试和实际写入值。记录表格、抽屉查「管理记录」，列表详情、空状态和编辑弹窗共用「分栏」示例。测试放弃后原文不变，焦点回到编辑按钮。
 
-离线索引提供 23 个基础用途和 7 个可选图表用途，包含按钮、输入框、搜索框、可搜索单选、单选组和重试。查询名称、别名、导出符号或场景词，省略名称列出全部。随包的 `references/browse.md` 说明用法。多个用途可共用同一组件或示例。
-
-用 `--json` 时先读 `match` 和 `note`，再看 `items`。
-
-- `exact` 命中具体名称，`all` 列出全部。组件与示例各有可用版本，分别检查 `componentStatus` 和 `exampleStatus`。
-- `related` 提供候选。按任务选用，不能据此承诺完整业务能力。例如「文件上传」只指向本地选择，传输由应用实现。「选择」要先区分单选、多选和列表里的文件选择。
-- `optional` 表示该项目没有引入图表包。不要将示例直接复制到未安装依赖的工程，升级也不会自动引入图表。
-- `guide` 只有操作说明，例如「复制代码」指向 Atelier。`none` 表示索引未收录，需核对实际导出。`unverified` 表示无法判断目标。若项目版本或条目待核对，先执行 `inspect`，保留原宿主，不替用户升级。
-
-旧工程增加批量操作时，先查询「数据表格」和「批量操作」。已有勾选集合能满足需求时沿用原接口。2.2.0 和 2.2.1 工程可使用原有 23 个用途的组件接口。图表新增 7 个可选用途。完整示例按当前套件版本核验，复用已有接口时无需为示例升级工程。复制时按相对套件根目录的 `example` 路径去重，React 在 SereinProvider 下渲染默认导出，Rust 原生示例放入独立二进制入口。不要覆盖已有业务入口。
+列表批量操作先查「集合选择」「上下文菜单」「批量操作」。已有 DataGrid 勾选时复用原集合和稳定 ID。就地编辑和短列表排序要验证重名保稿、Esc 返回原行、撤销后顺序与数量恢复。
 
 素材库管理页可直接作为四种宿主的起点。新建时加 `--layout assets`，在 `src/library.json` 替换示例数据。已有工程按组件组合，保留用户的代码与宿主。
 

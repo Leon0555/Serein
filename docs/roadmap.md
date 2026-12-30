@@ -2,9 +2,11 @@
 
 **03 / 03　·　桌面宿主与跨技术栈设计**
 
-[产品需求书](product.md)　·　[架构与设计规范](architecture.md)
+[产品需求书](product.md)　·　[架构与设计规范](architecture.md)　·　[组件设计与交互准则](interaction-principles.md)
 
 **最终验收**　从一个没有本次聊天记录的新对话开始，调用 `$serein` 创建第二个应用。项目可移到独立目录，安装、启动、修改品牌和升级，不需要重新调整每个控件。
+
+[后续路线图 · 2.4 至 2.6](roadmap-next.md)　·　[2.3.0 索引盘点](audits/2.3.0-skill/README.md)　·　[2.4.0 联合验收](preview/2.4.0/README.md)
 
 ## 版本与目标
 
@@ -15,7 +17,12 @@
 | [1.2.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.2.0) | [跨技术栈设计系统](design.md) | 一次修改主题，在 React 和 Rust 两端得到同一套设计值 |
 | [1.3.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.3.0) | 常用组件与可复制示例 | 在工作台完成日期时间输入、选择文件、分页浏览和树形导航 |
 | [1.4.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v1.4.0) | 桌面交互与复用示例 | 在同一页筛选、查看、批量处理记录，并能在出错后恢复 |
-| [2.0.0 · 已发布](https://github.com/Leon0555/Serein/releases/tag/v2.0.0) | Rust 原生桌面组件 | 向 Cargo 项目接入组件，用 Skill 新建独立应用，直接读取 Atelier 设计值 |
+| [2.0.0 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v2.0.0) | Rust 原生桌面组件 | 向 Cargo 项目接入组件，用 Skill 新建独立应用，直接读取 Atelier 设计值 |
+| [2.1.0 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v2.1.0) | [素材库模板与组件索引](preview/2.1.0/README.md) | React 与 Rust 原生界面均可浏览、筛选素材和执行命令，Skill 可按项目版本查询组件与示例 |
+| [2.2.0 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v2.2.0) | [素材选择、编辑与恢复](preview/2.2.0/README.md) | 两端支持多选、就地改名与整组撤销，通用 Skill 提供 17 项用途索引 |
+| [2.2.1 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v2.2.1) | [输入、反馈与恢复](https://github.com/Leon0555/Serein/blob/v2.2.1/docs/preview/2.2.1/README.md) | 统一输入焦点，支持逐批撤销，修复原生多选与状态读取。通用 Skill 提供 23 项用途索引 |
+| [2.3.0 · 已冻结](https://github.com/Leon0555/Serein/releases/tag/v2.3.0) | [指标、趋势与实时监控](https://github.com/Leon0555/Serein/blob/v2.3.0/docs/preview/2.3.0/README.md) | 四种项目可选监控模板，图表和明细共用时间范围。Skill 提供 30 项用途索引 |
+| [2.4.0 · 已发布](preview/2.4.0/README.md) | 组件发现与 AI 可用性 | 用界面原词或组合任务定位适配当前项目的示例，核对重试写入和取消恢复 |
 
 [1.4.0 验收记录](preview/1.4.0/README.md)包含桌面交互、示例复用和三个模板的升级与回退。此前的[常用组件](preview/1.3.0/README.md)和[跨端设计值](preview/1.2.0/README.md)继续保留。
 

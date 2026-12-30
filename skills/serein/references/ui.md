@@ -21,6 +21,10 @@
 
 ## 选组件
 
+从 `components "设置卡片" --project <路径> --brief` 开始。设置示例在 `assets/library/settings.tsx`，使用 `@serein/ui` 的 `SettingsCard`、`Switch`、`CheckboxInput` 和 `useAutosave`。按需把多组卡片放入 `@serein/layouts` 的 `SettingsCenter`。请替换示例中的内存写入与首次失败，保留明确重试。
+
+`assets/library/inspector.tsx` 使用 `@serein/layouts` 的 `SplitLayout`。窄窗口的上下排列依赖名为 `body-area` 的父容器，示例已包含。引入两个包的 `styles.css`。表单有修改时，让取消和 Esc 共用 `Modal` 子函数给出的关闭请求。切换记录后保持各自数据独立。
+
 在 1.4.0 及以后的项目中，优先复用下面四种组合。升级现有项目先用 `inspect` 核对实际版本。保留现有宿主和业务代码。
 
 - 记录管理用 `DataGrid` 的 `rowActions` 统一行菜单、右键和 Shift+F10。通过 `filterKey` 重置滚动位置，筛选时同步清除上次的选择。批量操作限当前结果。用 `Drawer` 与 `DrawerHeader` 展示详情，保留列表和搜索词。

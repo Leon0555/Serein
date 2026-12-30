@@ -1,0 +1,783 @@
+{
+  "packages": {
+    "@serein/charts": {
+      "value": [
+        "BarChart",
+        "DonutChart",
+        "MetricCard",
+        "ProgressRing",
+        "Sparkline",
+        "TimeRangePicker",
+        "TrendChart",
+        "bounds",
+        "clock",
+        "selectTime"
+      ],
+      "type": ["BarItem","Slice","TimeWindow","TrendProps","TrendSeries","TrendSummary"]
+    },
+    "@serein/electron": {
+      "value": ["createDesktop"]
+    },
+    "@serein/electron/geometry": {
+      "value": ["cornerRegion","fitWindow"]
+    },
+    "@serein/electron/shadow": {
+      "value": ["DEPTH","INSET","PAD","createShadow","layout","paintCorners","paintStrips"]
+    },
+    "@serein/electron/bridge": {
+      "type": ["CloseAction","DesktopHost","WindowMetrics"]
+    },
+    "@serein/layouts": {
+      "value": [
+        "AssetLibrary",
+        "CommandMenu",
+        "CompactLayout",
+        "ConversationLayout",
+        "DashboardLayout",
+        "InlineRename",
+        "ReorderList",
+        "SelectionMenu",
+        "SelectionToolbar",
+        "SettingsCenter",
+        "SidebarLayout",
+        "SplitLayout",
+        "useAppKeys",
+        "useAssetEditor",
+        "useAssetFilters",
+        "usePageSelection",
+        "useSelectionScope"
+      ],
+      "type": [
+        "AssetEditor",
+        "AssetEntry",
+        "AssetFilters",
+        "AssetFolder",
+        "Command",
+        "NavItem",
+        "PageSelection",
+        "SettingsSection",
+        "SidebarProps"
+      ]
+    },
+    "@serein/motion": {
+      "value": [
+        "LayoutGroup",
+        "MotionConfig",
+        "decodeMotion",
+        "encodeMotion",
+        "limits",
+        "motion",
+        "motionSettings",
+        "parameters",
+        "recipeDefaults",
+        "slide",
+        "speeds",
+        "targets",
+        "useAnimate",
+        "useAppearance",
+        "useMatch",
+        "useModeChange"
+      ],
+      "type": ["MotionRecipe","Parameter"]
+    },
+    "@serein/tauri": {
+      "value": ["createDesktop","invoke"],
+      "type": ["WindowMetrics"]
+    },
+    "@serein/tokens": {
+      "value": [
+        "contrast",
+        "decodeObject",
+        "decodeTheme",
+        "defaults",
+        "densities",
+        "designFormat",
+        "designTokens",
+        "durations",
+        "edges",
+        "encodeTheme",
+        "english",
+        "exportDesign",
+        "fileLimit",
+        "hexColor",
+        "isColors",
+        "isDesign",
+        "modes",
+        "motions",
+        "scales",
+        "selected",
+        "swatches",
+        "themeColors",
+        "themeFormat",
+        "themes",
+        "timings",
+        "variables"
+      ],
+      "type": [
+        "Brand",
+        "Decode",
+        "Design",
+        "DesignFormat",
+        "DesignTokens",
+        "Edge",
+        "FileIssue",
+        "Mode",
+        "Palette",
+        "Scheme",
+        "SemanticColors",
+        "ShadowLayer",
+        "Swatch",
+        "ThemeColors",
+        "ThemeID"
+      ]
+    },
+    "@serein/ui": {
+      "value": [
+        "Badge",
+        "Banner",
+        "Breadcrumbs",
+        "Button",
+        "CheckboxInput",
+        "ConfirmDialog",
+        "DataGrid",
+        "DateInput",
+        "DateRangeField",
+        "DesignPreview",
+        "Drawer",
+        "DrawerHeader",
+        "DropdownMenu",
+        "FileInput",
+        "FormLayout",
+        "IconButton",
+        "InputGroup",
+        "InputGroupText",
+        "Kbd",
+        "Modal",
+        "MultiSelector",
+        "NumberInput",
+        "Pagination",
+        "ProgressBar",
+        "RadioList",
+        "RadioListItem",
+        "Range",
+        "Row",
+        "SegmentedControl",
+        "SegmentedControlItem",
+        "Segments",
+        "Selector",
+        "SereinProvider",
+        "SettingsCard",
+        "Skeleton",
+        "Slider",
+        "Spinner",
+        "StatusDot",
+        "StatusPanel",
+        "Switch",
+        "Tab",
+        "TabList",
+        "TextArea",
+        "TextInput",
+        "TimeInput",
+        "TimePicker",
+        "Toast",
+        "Tooltip",
+        "TreeList",
+        "useAutosave",
+        "useNotices",
+        "useSerein"
+      ],
+      "type": [
+        "BadgeProps",
+        "BannerProps",
+        "ButtonProps",
+        "ButtonVariant",
+        "CheckboxInputProps",
+        "ConfirmDialogProps",
+        "Crumb",
+        "DateInputEntryError",
+        "DateInputProps",
+        "DateRangeFieldProps",
+        "DateRangeValue",
+        "DrawerHeaderProps",
+        "DrawerProps",
+        "DropdownMenuOption",
+        "DropdownMenuProps",
+        "FileInputProps",
+        "FormLayoutProps",
+        "GridAction",
+        "GridColumn",
+        "GridProps",
+        "GridRowActions",
+        "IconButtonProps",
+        "InputGroupProps",
+        "InputGroupTextProps",
+        "InputStatus",
+        "KbdProps",
+        "LanguagePack",
+        "ModalProps",
+        "MultiSelectorProps",
+        "Notice",
+        "NumberInputEntryError",
+        "NumberInputProps",
+        "PaginationProps",
+        "ProgressBarProps",
+        "RadioListItemProps",
+        "RadioListProps",
+        "SavePhase",
+        "SegmentedControlItemProps",
+        "SegmentedControlProps",
+        "SelectorOptionType",
+        "SelectorProps",
+        "SettingsCardProps",
+        "SkeletonProps",
+        "SliderProps",
+        "SpinnerProps",
+        "StatusDotProps",
+        "SwitchProps",
+        "TabListProps",
+        "TabProps",
+        "TextAreaProps",
+        "TextInputProps",
+        "TimeInputEntryError",
+        "TimeInputProps",
+        "TimePickerProps",
+        "TimeValue",
+        "ToastMessage",
+        "ToastProps",
+        "TooltipProps",
+        "Translate",
+        "TreeListItemData",
+        "TreeListProps",
+        "TreeListVariant",
+        "ViewStatus"
+      ]
+    },
+    "@serein/ui/desktop": {
+      "value": ["useDesktop"]
+    },
+    "@serein/ui/notices": {
+      "value": ["completeNotices","sereinNotices"]
+    },
+    "serein_native": {
+      "mod": ["ui"],
+      "struct": ["Appearance","Autosave","Design","Preferences","ShadowLayer","Write"],
+      "enum": ["Density","DesignError","Mode","Motion","Preset","SaveState"]
+    },
+    "serein_native::ui": {
+      "mod": ["motion"],
+      "struct": [
+        "AssetEdits",
+        "AssetEntry",
+        "AssetFilters",
+        "AssetLibrary",
+        "CalendarDate",
+        "Command",
+        "CommandMenu",
+        "Composition",
+        "DataGrid",
+        "DateInput",
+        "DateRange",
+        "DateRangeField",
+        "Drawer",
+        "EditSession",
+        "Field",
+        "GridColumn",
+        "InlineRename",
+        "MenuItem",
+        "MultiSelector",
+        "Notice",
+        "PageSelection",
+        "Pagination",
+        "Quantity",
+        "Row",
+        "RowAction",
+        "Segment",
+        "Selector",
+        "Split",
+        "Surface",
+        "TimeInput",
+        "TreeList",
+        "TreeNode",
+        "Workspace"
+      ],
+      "fn": [
+        "action_menu",
+        "badge",
+        "banner",
+        "breadcrumbs",
+        "busy_button",
+        "button",
+        "card",
+        "checkbox",
+        "choice_key",
+        "color",
+        "confirm_discard",
+        "design_preview",
+        "dialog",
+        "dialog_width",
+        "file_input",
+        "focus_ring",
+        "focus_visible",
+        "footer",
+        "form_body",
+        "guard_ime",
+        "header",
+        "icon_button",
+        "list",
+        "mark",
+        "navigation_item",
+        "page",
+        "panel",
+        "progress",
+        "radios",
+        "range",
+        "reorder_list",
+        "rule",
+        "segments",
+        "selection_toolbar",
+        "setting_row",
+        "settings_card",
+        "shortcut",
+        "spinner",
+        "status_dot",
+        "status_panel",
+        "switch",
+        "tabs",
+        "title",
+        "tooltip"
+      ],
+      "enum": [
+        "AssetAction",
+        "Button",
+        "CloseIntent",
+        "DateRangeError",
+        "DiscardChoice",
+        "FileKind",
+        "GridCell",
+        "GridEvent",
+        "Icon",
+        "MenuTrigger",
+        "NoticeEvent",
+        "Selection",
+        "SelectionAction",
+        "Status",
+        "Tone",
+        "TreeListVariant"
+      ],
+      "trait": ["FilePicker","GridRow"],
+      "method": ["Field::number","Field::multiline","Split::new"]
+    },
+    "serein_native::ui::motion": {
+      "fn": ["feedback","page","towards"],
+      "struct": ["Feedback"]
+    },
+    "serein_charts": {
+      "fn": ["clock","number","progress_ring","series_color","sparkline"],
+      "enum": ["Better","Detail"],
+      "struct": [
+        "BarChart",
+        "BarItem",
+        "BarView",
+        "Cursor",
+        "DonutChart",
+        "Metric",
+        "ReadingState",
+        "Series",
+        "Slice",
+        "Summary",
+        "TimeRangePicker",
+        "TimeWindow",
+        "Trend"
+      ]
+    }
+  },
+  "related": {
+    "react": [
+      {
+        "names": ["CheckboxInput"],
+        "ids": ["switch"],
+        "note": "勾选用 CheckboxInput，开关用 Switch。设置示例同时提供两者。"
+      },
+      {
+        "names": ["Tab"],
+        "ids": ["tabs"],
+        "note": "标签项与 TabList 和内容面板成组出现。"
+      },
+      {
+        "names": ["TimeInput"],
+        "ids": ["date"],
+        "note": "日期时间表单使用 DateInput 与 TimeInput。独立时间选择器另查 TimePicker。"
+      },
+      {
+        "names": ["Skeleton","Spinner"],
+        "ids": ["progress"],
+        "note": "用 Spinner 表示等待，用 Skeleton 保留加载时的内容轮廓。"
+      },
+      {
+        "names": ["Kbd","Tooltip","StatusDot"],
+        "ids": ["menu"],
+        "note": "操作提示、按键标记与状态点见菜单示例，快捷键需单独绑定。"
+      },
+      {
+        "names": ["SettingsCenter"],
+        "ids": ["settings"],
+        "note": "从 @serein/layouts 组合多个分区，sections 接收标题、标识和内容。示例展示单张设置卡片。"
+      },
+      {
+        "names": ["Row"],
+        "ids": ["settings"],
+        "note": "基础标签行由 label 和 children 组合，设置页也可直接使用 SettingsCard。"
+      },
+      {
+        "names": ["IconButton"],
+        "ids": ["button"],
+        "note": "图标按钮须提供可读名称。按钮示例展示常规操作。"
+      },
+      {
+        "names": ["FormLayout","InputGroup","InputGroupText"],
+        "ids": ["input"],
+        "note": "组合表单参照字段示例。输入组前后缀不替代字段标签。"
+      },
+      {
+        "names": ["Toast"],
+        "ids": ["undo"],
+        "note": "临时反馈与撤销见 decisions.tsx，最终结果仍由页面内容确认。"
+      },
+      {
+        "names": ["DrawerHeader"],
+        "ids": ["drawer"],
+        "note": "作为详情抽屉的标题区域。"
+      },
+      {
+        "names": ["RadioListItem"],
+        "ids": ["radio"],
+        "note": "单选组的子项。"
+      },
+      {
+        "names": ["Badge"],
+        "ids": ["progress"],
+        "note": "状态徽章见进度示例。状态要有可读文字。"
+      },
+      {
+        "names": ["useSelectionScope"],
+        "ids": ["selection"],
+        "note": "关联选择范围，切换范围后清空旧选择。"
+      },
+      {
+        "names": ["useAppKeys","Command"],
+        "ids": ["commands"],
+        "note": "命令由应用注册。快捷键与同名命令共享目标。"
+      },
+      {
+        "names": [
+          "AssetLibrary",
+          "useAssetFilters",
+          "useAssetEditor",
+          "AssetEntry",
+          "AssetFolder",
+          "AssetFilters",
+          "AssetEditor"
+        ],
+        "ids": ["tree","selection","rename"],
+        "note": "素材库使用 assets/library/workspace.tsx 和 library.json。保留宿主的数据与保存逻辑。"
+      },
+      {
+        "names": ["SidebarLayout","NavItem","SidebarProps"],
+        "ids": [],
+        "note": "侧栏布局可折叠、调宽。新工程用 --layout sidebar。列表详情另查 SplitLayout。"
+      },
+      {
+        "names": ["DashboardLayout"],
+        "ids": [],
+        "note": "普通仪表盘使用 --layout dashboard。图表包与监控模板单独选择。"
+      },
+      {
+        "names": ["CompactLayout"],
+        "ids": [],
+        "note": "小工具用 --layout compact。传入 label、children 与 actions。"
+      },
+      {
+        "names": ["ConversationLayout"],
+        "ids": [],
+        "note": "对话布局用 --layout conversation。由宿主负责消息数据。"
+      },
+      {
+        "names": ["SereinProvider","useSerein","DesignPreview"],
+        "ids": [],
+        "note": "主题、预览和偏好见 references/ui.md。优先沿用当前项目的 Provider。"
+      },
+      {
+        "names": ["Range","Slider"],
+        "ids": [],
+        "note": "范围与滑块可参阅 Atelier 的表单示例。数字文本录入另查 NumberInput。"
+      },
+      {
+        "names": ["Segments","SegmentedControl","SegmentedControlItem"],
+        "ids": [],
+        "note": "分段切换设置值。同页内容切换另查 TabList。"
+      },
+      {
+        "names": ["bounds","selectTime","clock","TrendSeries","TrendProps","TrendSummary"],
+        "ids": ["trend"],
+        "note": "可选图表包的配套接口。使用趋势图示例核对输入与单位。"
+      },
+      {
+        "names": ["BarItem"],
+        "ids": ["bars"],
+        "note": "柱状图数据类型。"
+      },
+      {
+        "names": ["Slice"],
+        "ids": ["donut"],
+        "note": "环图数据类型。"
+      },
+      {
+        "names": ["TimeWindow"],
+        "ids": ["time-window"],
+        "note": "时间范围使用同一口径。"
+      }
+    ],
+    "native": [
+      {
+        "names": ["Button"],
+        "ids": ["button"],
+        "note": "Button 是按钮样式枚举，例如 Button::Quiet。绘制时调用小写 button。"
+      },
+      {
+        "names": ["Selection"],
+        "ids": [],
+        "note": "Selection 是行选择外观枚举。集合选择用 PageSelection，当前目录切换后重置范围。"
+      },
+      {
+        "names": ["Row","RowAction","list"],
+        "ids": [],
+        "note": "用行操作与列表组合记录。批量选择另查 PageSelection。"
+      },
+      {
+        "names": ["Quantity"],
+        "ids": ["number"],
+        "note": "配合 Field::number 约束整数范围，输入过程中保留原始字符串。"
+      },
+      {
+        "names": ["checkbox"],
+        "ids": ["switch"],
+        "note": "checkbox 负责勾选，switch 负责开关。两者均接收可变布尔值。"
+      },
+      {
+        "names": ["setting_row"],
+        "ids": ["settings"],
+        "note": "将标签、图标和尾部控件放进 settings_card。"
+      },
+      {
+        "names": ["SaveState","Write"],
+        "ids": ["autosave"],
+        "note": "写入状态和写入请求见 Autosave，写入结果交给 finish 核对。"
+      },
+      {
+        "names": [
+          "EditSession",
+          "CloseIntent",
+          "DiscardChoice",
+          "dialog_width",
+          "form_body",
+          "footer"
+        ],
+        "ids": ["edit-dialog"],
+        "note": "表单草稿与焦点交给 EditSession，关闭时区分取消和放弃。"
+      },
+      {
+        "names": ["guard_ime","Composition"],
+        "ids": ["input"],
+        "note": "输入法组合期间不要将按键当作表单快捷键。"
+      },
+      {
+        "names": ["Status"],
+        "ids": ["state"],
+        "note": "页面状态交给 status_panel，操作结果由业务确认。"
+      },
+      {
+        "names": ["spinner"],
+        "ids": ["progress"],
+        "note": "未知进度可用 spinner 或 progress 传 None。"
+      },
+      {
+        "names": ["MenuItem","MenuTrigger","tooltip","shortcut"],
+        "ids": ["menu"],
+        "note": "按钮菜单用 MenuTrigger::Click，右键场景用 Context。快捷键提示需要另配真实操作。"
+      },
+      {
+        "names": ["DateRange","DateRangeError"],
+        "ids": ["dates"],
+        "note": "日期范围和错误由应用持有。"
+      },
+      {
+        "names": ["CalendarDate"],
+        "ids": ["date"],
+        "note": "日历锚点由应用提供，核对输入后再读取日期。"
+      },
+      {
+        "names": ["TreeListVariant","TreeNode"],
+        "ids": ["tree"],
+        "note": "目录树节点和辅助线配置，默认无辅助线。"
+      },
+      {
+        "names": ["Command"],
+        "ids": ["commands"],
+        "note": "命令定义与命令面板配合。"
+      },
+      {
+        "names": ["FileKind","FilePicker"],
+        "ids": ["file"],
+        "note": "本地文件选择与文件类型。上传仍由应用实现。"
+      },
+      {
+        "names": ["GridCell","GridRow","GridColumn","GridEvent"],
+        "ids": ["grid"],
+        "note": "表格的列、行、单元格与事件接口，保留稳定行标识。"
+      },
+      {
+        "names": [
+          "AssetLibrary",
+          "AssetAction",
+          "AssetEntry",
+          "AssetEdits",
+          "AssetFilters",
+          "SelectionAction"
+        ],
+        "ids": ["tree","selection","rename"],
+        "note": "素材组合示例见 assets/library/assets.rs 和 library.json。由宿主接入持久化。"
+      },
+      {
+        "names": ["busy_button","icon_button"],
+        "ids": ["button"],
+        "note": "按钮变体，保留可读名称及忙碌状态。"
+      },
+      {
+        "names": ["NoticeEvent"],
+        "ids": ["undo"],
+        "note": "撤销意图由宿主处理，显示操作的最终结果。"
+      },
+      {
+        "names": ["banner"],
+        "ids": ["retry"],
+        "note": "横幅适合持续反馈。记录恢复可参考 status_panel。"
+      },
+      {
+        "names": ["Workspace","navigation_item"],
+        "ids": [],
+        "note": "原生窗口与导航，见 references/native.md。列表详情另查 Split。"
+      },
+      {
+        "names": ["segments","Segment","choice_key"],
+        "ids": [],
+        "note": "分段选择和键盘切换。标签页另查 tabs。"
+      },
+      {
+        "names": ["range"],
+        "ids": [],
+        "note": "数值滑块。精确输入另查 Field::number。"
+      },
+      {
+        "names": ["design_preview","Appearance","Preferences","Preset","Design"],
+        "ids": [],
+        "note": "原生预览、主题与设计值见 references/native.md。"
+      },
+      {
+        "names": [
+          "Series",
+          "Cursor",
+          "Detail",
+          "Summary",
+          "ReadingState",
+          "series_color",
+          "clock"
+        ],
+        "ids": ["trend"],
+        "note": "趋势图系列、读数与示例辅助接口。仅在图表包可用时引用。"
+      },
+      {
+        "names": ["BarItem","BarView"],
+        "ids": ["bars"],
+        "note": "柱状图的条目与视图。"
+      },
+      {
+        "names": ["Better","number"],
+        "ids": ["metric"],
+        "note": "指标含义、单位与格式化。"
+      },
+      {
+        "names": ["Slice"],
+        "ids": ["donut"],
+        "note": "环图分段数据。"
+      },
+      {
+        "names": ["TimeWindow"],
+        "ids": ["time-window"],
+        "note": "时间区间数据。"
+      },
+      {
+        "names": ["Split::new"],
+        "ids": ["split"],
+        "note": "新建列表与详情分栏，宿主保留宽度状态。"
+      }
+    ]
+  },
+  "aliases": {
+    "react": {
+      "CheckboxInput": ["复选框","勾选框","多选框"],
+      "SettingsCenter": ["设置中心"],
+      "Row": ["设置行","设置项"],
+      "Tooltip": ["工具提示","气泡提示"],
+      "Kbd": ["快捷键提示"],
+      "StatusDot": ["状态点"],
+      "Badge": ["徽标","徽章"],
+      "Spinner": ["加载指示器"],
+      "Skeleton": ["骨架屏"],
+      "Toast": ["轻提示","消息提示","通知"],
+      "Banner": ["提示条"],
+      "IconButton": ["图标按钮"],
+      "Button": ["加载按钮"],
+      "Range": ["滑块","数值滑块"],
+      "Segments": ["分段控件","视图切换","分段切换"],
+      "FormLayout": ["表单布局"],
+      "InputGroup": ["输入组","输入框分组"],
+      "InputGroupText": ["输入框前缀"],
+      "SidebarLayout": ["侧边栏","侧边栏布局","侧边栏导航"],
+      "DashboardLayout": ["仪表盘布局"],
+      "AssetLibrary": ["素材库管理"],
+      "useAssetFilters": ["素材筛选"],
+      "DesignPreview": ["主题预览"],
+      "Modal": ["打开并编辑详情"],
+      "DropdownMenu": ["更多操作菜单"],
+      "TabList": ["标签切换"],
+      "StatusPanel": ["搜索结果为空"],
+      "ConversationLayout": ["对话布局"]
+    },
+    "native": {
+      "checkbox": ["复选框","勾选框","多选框"],
+      "settings_card": ["设置中心"],
+      "setting_row": ["设置行","设置项"],
+      "tooltip": ["工具提示","气泡提示"],
+      "shortcut": ["快捷键提示"],
+      "status_dot": ["状态点"],
+      "badge": ["徽标","徽章"],
+      "spinner": ["加载指示器"],
+      "Notice": ["轻提示","消息提示","通知"],
+      "banner": ["提示条"],
+      "icon_button": ["图标按钮"],
+      "busy_button": ["加载按钮"],
+      "range": ["滑块","数值滑块"],
+      "segments": ["分段控件","视图切换","分段切换"],
+      "form_body": ["表单布局"],
+      "Workspace": ["侧边栏","侧边栏布局","侧边栏导航","侧边导航"],
+      "AssetLibrary": ["素材库管理"],
+      "AssetFilters": ["素材筛选"],
+      "design_preview": ["主题预览"],
+      "dialog": ["打开并编辑详情"],
+      "action_menu": ["更多操作菜单"],
+      "tabs": ["标签切换"],
+      "status_panel": ["搜索结果为空"]
+    }
+  },
+  "verified": ["2.3.0"]
+}

@@ -9,7 +9,25 @@
       "package": "@serein/ui",
       "host": "在 SereinProvider 内使用，适用于 Web、Tauri 和 Electron 的 React 界面。",
       "example": "navigation.tsx",
-      "baseline": "2.0.1"
+      "baseline": "2.0.1",
+      "exampleVersions": {
+        "2.3.0": [
+          "attachments.tsx",
+          "backup.tsx",
+          "charts.tsx",
+          "decisions.tsx",
+          "fields.tsx",
+          "filters.tsx",
+          "inspector.tsx",
+          "menu.tsx",
+          "navigation.tsx",
+          "progress.tsx",
+          "records.tsx",
+          "schedule.tsx",
+          "settings.tsx",
+          "sync.tsx"
+        ]
+      }
     },
     "native": {
       "targets": [
@@ -18,7 +36,17 @@
       "package": "serein-native",
       "host": "Windows x64 的 egui 窗口，启用默认 egui 特性。",
       "example": "navigation.rs",
-      "baseline": "2.0.0"
+      "baseline": "2.0.0",
+      "exampleVersions": {
+        "2.3.0": [
+          "basics.rs",
+          "charts.rs",
+          "inspector.rs",
+          "navigation.rs",
+          "records.rs",
+          "settings.rs"
+        ]
+      }
     }
   },
   "guides": [
@@ -75,14 +103,14 @@
       "terms": [
         "对话框",
         "弹窗",
-        "dialog",
         "modal dialog"
       ],
       "ids": [
+        "edit-dialog",
         "confirm"
       ],
-      "react": "确认操作使用 ConfirmDialog。普通表单可使用 @serein/ui 的 Modal，下面的示例只演示确认流程。",
-      "native": "确认放弃草稿使用 confirm_discard。普通表单可使用 serein_native::ui::dialog，下面的示例只演示确认流程。"
+      "react": "编辑使用 Modal，确认操作使用 ConfirmDialog。",
+      "native": "编辑使用 dialog。confirm_discard 只处理放弃草稿。"
     },
     {
       "terms": [
@@ -144,6 +172,147 @@
         "time-window"
       ],
       "note": "图表为可选依赖。新建工程用 --layout monitoring。保留现有 dashboard、宿主和数据源，升级不会自动加入图表。"
+    },
+    {
+      "terms": [
+        "管理记录",
+        "记录管理",
+        "manage records",
+        "记录列表"
+      ],
+      "ids": [
+        "grid",
+        "drawer",
+        "undo"
+      ],
+      "note": "表格、抽屉和撤销见记录示例。并排展示时，查询「分栏」「空状态」和「编辑弹窗」，三者可共用一份示例。"
+    },
+    {
+      "terms": [
+        "确认与撤销",
+        "confirm & undo"
+      ],
+      "ids": [
+        "confirm",
+        "undo"
+      ],
+      "note": "先确认影响范围，保留可恢复状态。原生 confirm_discard 专用于放弃修改。"
+    },
+    {
+      "terms": [
+        "显示保存失败并可重试",
+        "保存失败并重试"
+      ],
+      "ids": [
+        "autosave",
+        "retry"
+      ],
+      "note": "用自动保存管理最后成功写入值，失败时显示可重试操作，避免重复提交。"
+    },
+    {
+      "terms": [
+        "图表监控",
+        "仪表盘监控"
+      ],
+      "ids": [
+        "metric",
+        "trend",
+        "time-window"
+      ],
+      "note": "现有项目先核对图表包。新工程可用 --layout monitoring。"
+    },
+    {
+      "terms": [
+        "删除确认",
+        "确认框",
+        "确认放弃修改"
+      ],
+      "ids": [
+        "confirm",
+        "undo"
+      ],
+      "note": "React 可使用 ConfirmDialog。原生 confirm_discard 仅负责放弃草稿，删除操作和恢复由宿主处理。"
+    },
+    {
+      "terms": [
+        "表单",
+        "组合表单",
+        "form",
+        "field groups"
+      ],
+      "ids": [
+        "input",
+        "number",
+        "multiline"
+      ],
+      "note": "按输入字段组合。核对输入法、提交、错误和取消路径。"
+    },
+    {
+      "terms": [
+        "布局示例",
+        "窗口布局",
+        "工作区"
+      ],
+      "ids": [
+        "split",
+        "tabs"
+      ],
+      "note": "先区分页面内的标签和主从布局。多窗口停靠未包含在本示例中。"
+    },
+    {
+      "terms": [
+        "取消保存",
+        "放弃草稿",
+        "取消编辑"
+      ],
+      "ids": [
+        "edit-dialog",
+        "autosave"
+      ],
+      "note": "弹窗可以放弃尚未提交的草稿。已经写入的数据需要宿主单独恢复，关闭弹窗不会撤回已写入的内容。"
+    },
+    {
+      "terms": [
+        "快捷键",
+        "键盘快捷键"
+      ],
+      "ids": [
+        "commands",
+        "menu"
+      ],
+      "note": "命令面板和菜单负责呈现。快捷键提示不会自动注册操作，先确认范围和焦点。"
+    },
+    {
+      "terms": [
+        "开启深色模式",
+        "切换深色模式",
+        "深色模式",
+        "dark mode"
+      ],
+      "ids": [],
+      "react": "修改现有 SereinProvider 的设计值 design.mode，使用 dark、light 或 system。保持原有主题和偏好存储。",
+      "native": "参阅 references/native.md 的外观与设计值说明，保留当前主题和存储方式。"
+    },
+    {
+      "terms": [
+        "组件展示",
+        "浏览组件"
+      ],
+      "ids": [],
+      "react": "打开 Atelier 的「组件库」，用页面标题继续查询。省略名称可列出全部用途。",
+      "native": "打开 Serein Native 的「基础组件」或「创建与编辑」，用页面标题继续查询。"
+    },
+    {
+      "terms": [
+        "列表",
+        "list view"
+      ],
+      "ids": [
+        "grid",
+        "split",
+        "reorder"
+      ],
+      "note": "按字段浏览用表格，左列选择右侧查看用分栏，短列表手动调整次序用排序。"
     }
   ],
   "items": [
@@ -182,7 +351,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ]
     },
     {
@@ -217,7 +387,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ]
     },
     {
@@ -252,7 +423,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ]
     },
     {
@@ -291,7 +463,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ]
     },
     {
@@ -331,7 +504,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ]
     },
     {
@@ -370,14 +544,16 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ]
     },
     {
       "id": "selection",
       "priorVersions": [
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "title": "集合选择",
       "en": "Page selection",
@@ -412,7 +588,8 @@
       "id": "context",
       "priorVersions": [
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "title": "上下文菜单",
       "en": "Context menu",
@@ -444,7 +621,8 @@
       "id": "toolbar",
       "priorVersions": [
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "title": "批量工具栏",
       "en": "Selection toolbar",
@@ -477,7 +655,8 @@
       "id": "rename",
       "priorVersions": [
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "title": "就地编辑",
       "en": "Inline rename",
@@ -509,7 +688,8 @@
       "id": "reorder",
       "priorVersions": [
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "title": "短列表排序",
       "en": "Reorder list",
@@ -522,7 +702,8 @@
         "排序示例",
         "排序",
         "reorder",
-        "drag and drop"
+        "drag and drop",
+        "手动排序"
       ],
       "state": "按稳定 ID 定位条目，按新顺序回读位置。",
       "behavior": "在原列表调整顺序，首项不能上移，末项不能下移。撤销快照由宿主保存。文件按属性排序使用素材库表头。",
@@ -551,7 +732,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "按稳定 ID 保存勾选集合。",
       "keyboard": "用 Tab 到达勾选框，空格切换。",
@@ -581,7 +763,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "保存条目 ID 和触发入口。",
       "keyboard": "Esc 关闭，焦点回到入口。",
@@ -610,7 +793,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "分别保留起止日期草稿。",
       "keyboard": "键盘输入日期，Tab 切换输入框。",
@@ -640,7 +824,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "记录待确认的操作。",
       "keyboard": "Esc 取消并保留原稿。",
@@ -673,7 +858,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "保存最近操作前的快照。",
       "keyboard": "用 Tab 定位撤销按钮，按 Enter 执行。",
@@ -703,7 +889,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "选中后由宿主管理文件。",
       "keyboard": "键盘激活选择入口，Esc 取消系统对话框。",
@@ -735,7 +922,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "操作是否可用由当前输入和任务状态决定。",
       "keyboard": "Tab 定位，按 Enter 或空格执行。",
@@ -770,7 +958,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "将用户正在编辑的字符串与已确认的值分开保存。",
       "keyboard": "用 Tab 定位，输入中文时先完成候选词选择。",
@@ -798,12 +987,14 @@
         "查找框",
         "搜索记录",
         "search box",
-        "search input"
+        "search input",
+        "快速筛选"
       ],
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "查询文字与筛选结果分开存放。",
       "keyboard": "Tab 聚焦后输入关键词，清空关键词可取消文本筛选。",
@@ -841,7 +1032,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "只保存一个选项的稳定标识。搜索词属于本次弹出菜单。",
       "keyboard": "键盘展开后输入文字，用上下键定位，Enter 确认，Esc 关闭。",
@@ -875,7 +1067,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "同一组使用一个当前值。",
       "keyboard": "用方向键在同组切换，空格选择聚焦项。",
@@ -908,7 +1101,8 @@
       "priorVersions": [
         "2.1.0",
         "2.2.0",
-        "2.2.1"
+        "2.2.1",
+        "2.3.0"
       ],
       "state": "由应用持有失败原因、重试进度和原任务参数。",
       "keyboard": "Tab 定位重试按钮，按 Enter 或空格再次执行。",
@@ -924,7 +1118,11 @@
         "baseline": true,
         "usage": "将 Status::Error 和重试动作传给 status_panel。示例演示本地恢复，不发送网络请求。",
         "example": "basics.rs"
-      }
+      },
+      "terms": [
+        "重试",
+        "retry"
+      ]
     },
     {
       "id": "metric",
@@ -954,7 +1152,9 @@
         "baseline": false,
         "usage": "构造 Metric 后调用 show，选择 Detail::Trend 或 Percent。"
       },
-      "priorVersions": []
+      "priorVersions": [
+        "2.3.0"
+      ]
     },
     {
       "id": "sparkline",
@@ -983,7 +1183,9 @@
         "baseline": false,
         "usage": "传入绘制区域、Option 序列和颜色，缺测用 None。"
       },
-      "priorVersions": []
+      "priorVersions": [
+        "2.3.0"
+      ]
     },
     {
       "id": "progress-ring",
@@ -1011,7 +1213,9 @@
         "baseline": false,
         "usage": "传圆心、半径和百分数，用旁边的标签说明口径。"
       },
-      "priorVersions": []
+      "priorVersions": [
+        "2.3.0"
+      ]
     },
     {
       "id": "trend",
@@ -1043,7 +1247,9 @@
         "baseline": false,
         "usage": "传入 Trend 和两个 Series，宿主持有 Cursor。"
       },
-      "priorVersions": []
+      "priorVersions": [
+        "2.3.0"
+      ]
     },
     {
       "id": "bars",
@@ -1076,7 +1282,9 @@
         "baseline": false,
         "usage": "构造 BarItem 列表并保留 BarView，可读取 reading.pinned()。"
       },
-      "priorVersions": []
+      "priorVersions": [
+        "2.3.0"
+      ]
     },
     {
       "id": "donut",
@@ -1107,7 +1315,9 @@
         "baseline": false,
         "usage": "传入三个 Slice，保留 ReadingState。"
       },
-      "priorVersions": []
+      "priorVersions": [
+        "2.3.0"
+      ]
     },
     {
       "id": "time-window",
@@ -1138,7 +1348,495 @@
         "baseline": false,
         "usage": "保留 TimeRangePicker，水平调用 show，最后调用 overlay。"
       },
-      "priorVersions": []
+      "priorVersions": [
+        "2.3.0"
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "设置卡片",
+      "en": "Settings card",
+      "aliases": [
+        "设置页",
+        "设置中心",
+        "设置行",
+        "设置项",
+        "设置",
+        "设置分组",
+        "偏好设置",
+        "settings",
+        "preferences",
+        "settings page"
+      ],
+      "state": "页面持有草稿和已写入的值。关掉提醒保留从属选项。",
+      "keyboard": "Tab 在可用控件间移动，空格切换。重试完成后回到本组。",
+      "behavior": "设置组有可读标题。状态和操作靠近对应字段。",
+      "react": {
+        "symbol": "SettingsCard",
+        "baseline": false,
+        "usage": "在标题的 action 放总开关，children 放设置项，footer 显示写入结果。多组设置可用 @serein/layouts 的 SettingsCenter。",
+        "example": "settings.tsx"
+      },
+      "native": {
+        "symbol": "settings_card",
+        "baseline": false,
+        "usage": "用 settings_card 包含 setting_row，给开关传相同的可读标签。多组设置由应用组合。",
+        "example": "settings.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "设置",
+        "偏好",
+        "settings",
+        "preferences",
+        "设置卡片"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "switch",
+      "title": "开关",
+      "en": "Switch",
+      "aliases": [
+        "切换开关",
+        "开关按钮",
+        "切换按钮",
+        "toggle",
+        "toggle switch"
+      ],
+      "state": "应用持有布尔值。更改后提交，失败时保留草稿。",
+      "keyboard": "Tab 聚焦，空格切换。禁用从属项时跳过它。",
+      "behavior": "即时生效用开关，勾选选项用复选框。不要叠加集合选择状态。",
+      "react": {
+        "symbol": "Switch",
+        "baseline": false,
+        "usage": "传 label、value、onChange。标题已可见时用 isLabelHidden 保留语义。复选用 CheckboxInput。",
+        "example": "settings.tsx"
+      },
+      "native": {
+        "symbol": "switch",
+        "baseline": false,
+        "usage": "在 setting_row 中传入标签与可变 bool。勾选选项用 checkbox。",
+        "example": "settings.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "开关",
+        "switch",
+        "toggle"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "autosave",
+      "title": "自动保存",
+      "en": "Autosave",
+      "aliases": [
+        "自动存储",
+        "保存失败",
+        "保存重试",
+        "保存草稿",
+        "更改后自动保存",
+        "自动保存设置",
+        "auto save",
+        "save changes"
+      ],
+      "state": "草稿与最后成功写入值分开。仅收到宿主成功结果后显示已保存。",
+      "keyboard": "写入失败时用 Tab 聚焦重试，Enter 确认。",
+      "behavior": "示例首次写入模拟失败，重试后只改内存。业务接入须替换写入函数，关闭前显式处理未提交的草稿。",
+      "react": {
+        "symbol": "useAutosave",
+        "baseline": false,
+        "usage": "传初值与异步写入函数。用 draft、phase 和 edit。失败后重试原值用 retry。后续修改先用 hold，用户重试时以 now 提交最新草稿。写入由宿主负责。",
+        "example": "settings.tsx"
+      },
+      "native": {
+        "symbol": "Autosave",
+        "baseline": false,
+        "usage": "从 serein_native 根导入。应用用单调时钟驱动 edit、next 和 finish，失败后 retry。写入和调度由宿主负责。",
+        "module": "serein_native::Autosave",
+        "example": "settings.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "自动保存",
+        "自动存储",
+        "保存失败",
+        "auto save",
+        "autosave"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "number",
+      "title": "数字输入框",
+      "en": "Numeric field",
+      "aliases": [
+        "数字输入",
+        "数字框",
+        "数值输入",
+        "数值输入框",
+        "数量输入",
+        "number input",
+        "number field"
+      ],
+      "state": "草稿与提交数值分开，允许暂时为空。",
+      "keyboard": "聚焦后用上下键调整。中文组词期间保留输入。",
+      "behavior": "检查范围和格式后提交，错误不清空输入。",
+      "react": {
+        "symbol": "NumberInput",
+        "baseline": false,
+        "usage": "传 min、max、value 和 onChange。用 onEntryErrorChange 跟踪暂时无法解析的文本。",
+        "example": "backup.tsx"
+      },
+      "native": {
+        "symbol": "Field::number",
+        "baseline": false,
+        "usage": "调用 Field 的 number 方法，保留 String 草稿。用 Quantity 指定单位与上下限，并在提交前 parse。",
+        "example": "inspector.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "数字输入",
+        "数值输入",
+        "数字框",
+        "number input",
+        "numeric field"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "multiline",
+      "title": "多行文本",
+      "en": "Multiline input",
+      "aliases": [
+        "多行输入框",
+        "多行文本框",
+        "多行输入",
+        "多行备注",
+        "文本域",
+        "备注框",
+        "text area",
+        "multiline"
+      ],
+      "state": "每条记录独立保存文字与换行。",
+      "keyboard": "Enter 换行。提交使用单独按钮，避免截断输入法选词。",
+      "behavior": "取消编辑恢复原文。切换记录时重置输入状态。",
+      "react": {
+        "symbol": "TextArea",
+        "baseline": false,
+        "usage": "传 label、rows、value 和 onChange，使用受控字符串。",
+        "example": "sync.tsx"
+      },
+      "native": {
+        "symbol": "Field::multiline",
+        "baseline": false,
+        "usage": "用 Field 的 multiline 方法传可变 String 与行数。关闭时重置这份草稿对应的输入 ID。",
+        "example": "inspector.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "多行",
+        "备注框",
+        "text area",
+        "multiline"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "date",
+      "title": "日期输入",
+      "en": "Date input",
+      "aliases": [
+        "单个日期",
+        "日期选择器",
+        "日期时间",
+        "单日",
+        "选择日期",
+        "选日期",
+        "日历输入",
+        "date & time",
+        "calendar date"
+      ],
+      "state": "日期与时间分开持有，空值策略由宿主决定。",
+      "keyboard": "Tab 定位字段。日历弹层打开时，Esc 先关闭日历。",
+      "behavior": "单日不同于日期范围。选择时间与输入时间分别按平台核对。",
+      "react": {
+        "symbol": "DateInput",
+        "baseline": false,
+        "usage": "参照同一示例中的 DateInput 与 TimeInput。先用 onEntryErrorChange 确认有效性，范围用 DateRangeField。",
+        "example": "schedule.tsx"
+      },
+      "native": {
+        "symbol": "DateInput",
+        "baseline": false,
+        "usage": "保留 DateInput.text，show 后调用 validated。需要弹出日历用 show_calendar 并提供日期锚点，时分输入另查 TimeInput。",
+        "example": "inspector.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "日期输入",
+        "单日",
+        "单个日期",
+        "date input"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "edit-dialog",
+      "title": "编辑弹窗",
+      "en": "Edit dialog",
+      "aliases": [
+        "表单弹窗",
+        "普通弹窗",
+        "编辑对话框",
+        "模态框",
+        "表单对话框",
+        "关闭保护",
+        "form dialog",
+        "edit modal"
+      ],
+      "state": "在草稿中编辑，只在保存后替换记录。",
+      "keyboard": "打开后聚焦字段。Esc 依次处理子弹层和关闭请求，返回原按钮。",
+      "behavior": "无修改时直接关闭。草稿发生变化时，取消与 Esc 都先确认是否放弃。",
+      "react": {
+        "symbol": "Modal",
+        "baseline": false,
+        "usage": "传 title、close 和 dirty。把取消按钮接到 Modal 子函数提供的关闭请求，确认放弃后再清空草稿。删除确认另用 ConfirmDialog。",
+        "example": "inspector.tsx"
+      },
+      "native": {
+        "symbol": "dialog",
+        "baseline": false,
+        "usage": "配合 EditSession 克隆原值、校验并恢复焦点。丢弃草稿才用 confirm_discard，不能代替通用删除确认。",
+        "example": "inspector.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "编辑弹窗",
+        "表单弹窗",
+        "编辑对话框",
+        "edit dialog"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "menu",
+      "title": "操作菜单",
+      "en": "Action menu",
+      "aliases": [
+        "下拉菜单",
+        "操作下拉",
+        "更多菜单按钮",
+        "菜单按钮",
+        "dropdown menu",
+        "actions"
+      ],
+      "state": "菜单传出操作意图，业务回调由应用提供。",
+      "keyboard": "Enter 打开，方向键选择，Esc 关闭后回到触发入口。",
+      "behavior": "按钮菜单与右键菜单、命令面板分开。显示快捷键不代表已绑定。",
+      "react": {
+        "symbol": "DropdownMenu",
+        "baseline": false,
+        "usage": "使用锚点按钮与菜单项。Tooltip 和 Kbd 展示提示。列表右键另查上下文菜单。",
+        "example": "menu.tsx"
+      },
+      "native": {
+        "symbol": "action_menu",
+        "baseline": false,
+        "usage": "传按钮响应、MenuTrigger::Click 与 MenuItem 数组，按返回的动作更新。右键使用 Context。",
+        "example": "inspector.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "操作菜单",
+        "下拉菜单",
+        "action menu"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "tabs",
+      "title": "标签页",
+      "en": "Tabs",
+      "aliases": [
+        "标签栏",
+        "普通标签",
+        "普通标签页",
+        "切换标签页",
+        "页签",
+        "tab list"
+      ],
+      "state": "当前标签和选中的业务记录独立。",
+      "keyboard": "用方向键切换，在标签栏与内容区之间使用 Tab。",
+      "behavior": "用稳定标识关联标签与面板。这里只切换同页内容。",
+      "react": {
+        "symbol": "TabList",
+        "baseline": false,
+        "usage": "TabList 配合 Tab、role=\"tablist\"、panelId 和内容区 aria-labelledby，隐藏非活动面板。",
+        "example": "inspector.tsx"
+      },
+      "native": {
+        "symbol": "tabs",
+        "baseline": false,
+        "usage": "为组传稳定 key 和当前值，页面内容由宿主按当前标签显示。",
+        "example": "inspector.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "标签页",
+        "页签",
+        "tabs"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "state",
+      "title": "页面状态",
+      "en": "Page states",
+      "aliases": [
+        "空状态",
+        "空白页",
+        "无搜索结果",
+        "搜索结果为空",
+        "无匹配",
+        "离线状态",
+        "错误状态",
+        "首次使用",
+        "页面加载失败",
+        "empty state",
+        "no results",
+        "offline state"
+      ],
+      "state": "区分首次使用、加载、空、无匹配、错误、离线、禁用和就绪。",
+      "keyboard": "提供可用的恢复操作，恢复后回到相关对象。",
+      "behavior": "失败保留筛选和草稿。空数据与无匹配给不同提示。",
+      "react": {
+        "symbol": "StatusPanel",
+        "baseline": false,
+        "usage": "传 status、title，可选 detail 与 action。无数据用 empty，无匹配用 no-results。ready 时展示内容。",
+        "example": "inspector.tsx"
+      },
+      "native": {
+        "symbol": "status_panel",
+        "baseline": false,
+        "usage": "传 Status、标题、说明和可选操作。返回点击意图后由宿主尝试恢复。",
+        "example": "inspector.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "空状态",
+        "无结果",
+        "无匹配",
+        "离线状态",
+        "empty state",
+        "no results",
+        "页面状态"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "progress",
+      "title": "进度条",
+      "en": "Progress bar",
+      "aliases": [
+        "进度反馈",
+        "加载中",
+        "加载动画",
+        "加载指示器",
+        "显示进度",
+        "进度",
+        "progress",
+        "loading indicator"
+      ],
+      "state": "可量化进度与等待状态区分，给出可读状态文字。",
+      "keyboard": "被动进度不抢焦点。失败提供可聚焦的重试操作。",
+      "behavior": "进度条与图表进度环分开。没有可信总数时使用等待状态。",
+      "react": {
+        "symbol": "ProgressBar",
+        "baseline": false,
+        "usage": "明确进度用 ProgressBar，等待可用 Spinner 或 Skeleton。失败与重试沿用 Banner。",
+        "example": "progress.tsx"
+      },
+      "native": {
+        "symbol": "progress",
+        "baseline": false,
+        "usage": "传可读标签和 0 至 1 的 Option<f32>。未知进度用 None 或 spinner。",
+        "example": "inspector.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "进度条",
+        "加载指示器",
+        "progress bar"
+      ],
+      "olderStatus": "unverified"
+    },
+    {
+      "id": "split",
+      "title": "列表详情分栏",
+      "en": "List and detail",
+      "aliases": [
+        "分栏",
+        "列表详情",
+        "双栏布局",
+        "多栏工作区",
+        "分栏布局",
+        "调整分栏宽度",
+        "拖动调整面板",
+        "split view",
+        "split layout",
+        "workspace"
+      ],
+      "state": "选择按稳定记录标识保存。切换布局保留当前记录和草稿。",
+      "keyboard": "保留列表与详情之间的键盘路径，缩窄后仍可到达操作。",
+      "behavior": "宽度参数与拖动调宽的能力按端判断。",
+      "react": {
+        "symbol": "SplitLayout",
+        "baseline": false,
+        "usage": "传 label、list、detailLabel 和 side。列表宽度限定在 210 到 400，未内置拖动手柄。独立使用时，父容器设置 container: body-area / inline-size，以便窄窗上下排列。",
+        "package": "@serein/layouts",
+        "example": "inspector.tsx"
+      },
+      "native": {
+        "symbol": "Split",
+        "baseline": false,
+        "usage": "用 Split::new 传稳定键与可变首栏宽度。分隔条支持拖动或方向键，窄窗自动上下排列。",
+        "example": "inspector.rs"
+      },
+      "priorVersions": [
+        "2.3.0"
+      ],
+      "terms": [
+        "分栏",
+        "列表详情",
+        "双栏",
+        "split view",
+        "split layout"
+      ],
+      "olderStatus": "unverified"
     }
   ]
 }
