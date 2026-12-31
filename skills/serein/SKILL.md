@@ -1,6 +1,6 @@
 ---
 name: serein
-description: Use Serein for a requested Windows Rust native GUI, Electron or Tauri + React app, React website, component integration or kit maintenance when Serein is specified or already present. 用于指定 Serein 或已使用 Serein 的工程。
+description: Create, integrate and maintain Serein UIs for Windows Rust native, Electron, Tauri and React Web. 用于 Serein 项目开发、组件接入与版本维护。要求升级项目中的 Serein、更新组件库或跟进新版时，升级、验证并交付只读复用报告。咨询或预检只读，仅更新本机 Skill 时不改项目。
 license: Apache-2.0
 ---
 
@@ -10,12 +10,16 @@ license: Apache-2.0
 
 ## 选对入口
 
-先看目标目录、项目约定、`Cargo.toml` 和 `package.json`。只讨论方案时无需创建文件。
+先看目标目录、项目约定、`Cargo.toml` 和 `package.json`。
+
+**升级当前项目**　按上下文判断升级意图，不要求固定措辞或版本号。「把本项目使用的 Serein 升级到最新版本」「这里的 Serein 跟一下新版」「把 Serein 依赖升到 2.6.0」都走[项目升级与能力复用审查](references/maintenance.md#项目升级与能力复用审查)。预检通过且无冲突就升级并验证。升级成功或已是目标版本，都主动提交只读复用报告，等用户确认后再实施建议。
+
+区分询问和执行。只查版本、讨论方案、预检或仅更新本机 Skill 时，不改项目。遵守用户指定的范围，例如明确跳过审查。
 
 - **新建项目**　桌面默认 Electron。要求 Rust 原生 GUI、egui 或不依赖 WebView 的 Rust 窗口，走 [native](references/native.md)。Rust 后端搭配 React 或指定 Tauri 时选 [tauri](references/tauri.md)，网页选 react。只说“用 Rust”且没有现有工程可判断时，先问是否需要 React 页面。目标目录须为空或尚不存在。
 - **已有 Rust 工程**　按[原生接入](references/native.md)在原有 Cargo 工程使用本地库。遇到现有 Tauri 或其他 GUI 框架，保留原宿主，先说明可复用范围。
 - **已有 React 工程**　按[组件接入](references/react.md)按需合并组件，保留路由、构建方式和包管理器，无需引入 Electron。
-- **已有 Serein 工程**　若根目录有 `serein.lock` 或 `package.json` 含 `serein` 字段，先执行 `inspect`。仅在明确要求切换版本时，按[版本维护](references/maintenance.md)操作。升级保留宿主、业务代码和品牌。
+- **已有 Serein 工程**　有 `serein.lock` 或 `package.json` 中的 `serein` 字段时先用 `inspect` 核对版本。普通开发沿用锁定版本。
 - **图表与监控**　查阅[时间与图表](references/monitoring.md)。先确认现有项目是否已带图表包，按需选择 `--layout monitoring`，保留已有 `dashboard`。
 - **React 主题和页面**　查阅[布局与组件](references/ui.md)，优先沿用现有入口、主题和偏好。
 
