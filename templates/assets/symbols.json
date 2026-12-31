@@ -788,5 +788,13 @@
       "status_panel": ["搜索结果为空"]
     }
   },
-  "verified": ["2.3.0"]
+  "verified": ["2.3.0","2.4.0","2.5.0","2.5.1"],
+  "introduced": {
+    "@serein/layouts.ActivityLog": "2.5.0",
+    "serein_native::ui::ActivityLog": "2.5.0",
+    "serein_native::ui::ActivityLog::new": "2.5.0",
+    "serein_native::ui::ActivityLog::push": "2.5.0",
+    "serein_native::ui::ActivityLog::show": "2.5.0",
+    "serein_native::ui::segment_row": "2.5.1"
+  }
 }

@@ -1,3 +1,4 @@
+import { applyFiles, planSwitch, readHistory } from './changes.mjs'
 import { validVersion, newer } from './versions.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { join, dirname } from 'node:path'
@@ -40,7 +41,7 @@ function dependency(lock,name='serein-native') {
   return found[0].trim()
 }
 
-function verify(dir, toml, lock, pin) {
+function verify(dir, toml, lock, pin, stagedHash) {
   const {target, version, sha256, charts} = pin
   check(target === 'native' && validVersion(version), 'Unexpected Serein native pin')
   check(toml.split(/\r?\n/).includes(reference(version)), 'Native dependency changed in Cargo.toml')
@@ -51,7 +52,7 @@ function verify(dir, toml, lock, pin) {
     check(toml.split(/\r?\n/).includes(chartRef(version)),'Native chart dependency changed in Cargo.toml')
     check(dependency(lock,'serein-charts').split('\n')[1] === 'version = "' + version + '"','Native chart version changed in Cargo.lock')
   }
-  check(sha256 === fingerprint(dir, version), 'Native library changed. Preserve your edits and review vendor before switching.')
+  check(sha256 === (stagedHash ?? fingerprint(dir, version)), 'Native library changed. Preserve your edits and review vendor before switching.')
   const name = toml.match(/^\[package\]\s+name = "([\w-]+)"/m)?.[1]
   check(name && lock.includes('name = "' + name + '"'), 'Expected a matching Cargo application')
   return { name, target, version, ...(charts ? {charts:true} : {}) }
@@ -64,7 +65,7 @@ export function inspectNative(dir) {
 
 export function nativeApp(map, {name, id, theme}, options) {
   for (const key of Object.keys(options))
-    check(['target','name','id','theme'].includes(key) || (key === 'layout' && ['assets','monitoring'].includes(options.layout)), 'Unsupported native option: --' + key)
+    check(['target','name','id','theme','icon'].includes(key) || (key === 'layout' && ['assets','monitoring'].includes(options.layout)), 'Unsupported native option: --' + key)
   check(!['build','deps','examples','incremental','test','bench'].includes(id),'Use a distinct --id outside Cargo output folders.')
   for (const key of ['Cargo.toml','Cargo.lock']) {
     const data = map.get(key).toString()
@@ -107,30 +108,23 @@ function stage(dir, {map, pin}) {
 }
 
 const json = value => JSON.stringify(value,null,2)+'\n'
-function swap(file, data) {
-  const tmp = file+'.'+randomUUID()+'.tmp'
-  writeFileSync(tmp,data,{flag:'wx'})
-  renameSync(tmp,file)
-}
-
 // Never run user-controlled build scripts, restore user files from a backup,
 // or replace a whole application lock with the starter's dependency graph.
-export function switchNative(dir, kit) {
+export function switchNative(dir, kit, dryRun=false) {
   directory(dir)
-  const paths = ['Cargo.toml','Cargo.lock','serein.lock'].map(file=>join(dir,file))
-  const before = paths.map(read)
-  const [toml,lock,raw] = before
-  const pin = JSON.parse(raw)
+  const before = Object.fromEntries(['Cargo.toml','Cargo.lock','serein.lock'].map(file=>[file,read(join(dir,file))]))
+  const toml=before['Cargo.toml'], lock=before['Cargo.lock']
+  const pin = JSON.parse(before['serein.lock'])
   const {version} = verify(dir,toml,lock,pin)
-  const store = join(dir,'.serein')
-  const history = join(store,'native-rollback.json')
-  let next
+  const plan=planSwitch(kit?'upgrade':'rollback','native',version,kit?.pin.version,
+    pin.charts?['serein-native','serein-charts']:['serein-native'],dryRun)
+  let next,previous
   if (kit) {
     next = kit.pin
     check(next.charts===pin.charts,'An upgrade must keep the native chart option.')
     if (next.version === version) {
       check(pin.sha256 === next.sha256,'Version collision. Native source differs.')
-      return console.log('Already using',version)
+      return plan
     }
     check(newer(next.version,version),'Select a newer native kit or use rollback.')
     // Names in Cargo.lock alone cannot distinguish e.g. two different eframe pins.
@@ -149,11 +143,14 @@ export function switchNative(dir, kit) {
         dependency(lock,'serein-charts').replace(previousVersion,nextVersion)===dependency(kit.map.get('Cargo.lock').toString(),'serein-charts'),
         'The chart dependency graph changed. Review Cargo.lock manually.')
     }
-    if (!lstatSync(store,{throwIfNoEntry:false})) mkdirSync(store)
-    directory(store)
-    stage(dir,kit)
+    previous=readHistory(dir,plan)
+    if(previous!==null) {
+      const last=JSON.parse(previous)
+      check([last.expected,last.before].some(entry=>entry?.version===version && entry.sha256===pin.sha256),
+        'Existing restore point diverged. Archive '+plan.restorePoint+' before proceeding.')
+    }
   } else {
-    const state = JSON.parse(read(join(directory(store),'native-rollback.json')))
+    const state = JSON.parse(readHistory(dir,plan))
     check(state.expected.version === version && state.expected.sha256 === pin.sha256,
       'No matching native upgrade to roll back.')
     next = state.before
@@ -167,22 +164,25 @@ export function switchNative(dir, kit) {
     manifest=manifest.replace(ref(version),ref(next.version))
     resolved=resolved.replace(entry(version),entry(next.version))
   }
-  const after = [manifest,resolved,json(next)]
-  verify(dir,after[0],after[1],next)
-  check(paths.every((path,i)=>read(path) === before[i]), 'Project changed during version switch.')
-  const previous = lstatSync(history,{throwIfNoEntry:false}) ? read(history) : ''
-  if (kit) swap(history,json({before:pin,expected:next}))
-  let written = 0
-  try {
-    for (let i=0;i<paths.length;i++) {
-      swap(paths[i],after[i])
-      written++
-    }
-    inspectNative(dir)
-  } catch (error) {
-    for (let i=written-1;i>=0;i--) swap(paths[i],before[i])
-    if (kit && previous) swap(history,previous)
-    throw error
+  const after={'Cargo.toml':manifest,'Cargo.lock':resolved,'serein.lock':json(next)}
+  const folder=vendor(next.version)
+  const install=kit && !lstatSync(join(dir,folder),{throwIfNoEntry:false})
+  verify(dir,manifest,resolved,next,install?kit.pin.sha256:undefined)
+  if(kit) {
+    before[plan.restorePoint]=previous
+    after[plan.restorePoint]=json({before:pin,expected:next})
   }
-  console.log('Serein native',version,'→',next.version)
+  const edits=Object.keys(after).filter(key=>after[key]!==before[key])
+  plan.to=next.version
+  plan.changes=install?[folder+'/',...edits]:edits
+  if(dryRun)return plan
+  if(kit){
+    mkdirSync(join(dir,'.serein'),{recursive:true})
+    directory(join(dir,'.serein'))
+    stage(dir,kit)
+    verify(dir,manifest,resolved,next)
+  }
+  applyFiles(dir,before,after,edits,()=>inspectNative(dir))
+  plan.status='applied'
+  return plan
 }

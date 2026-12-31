@@ -5,6 +5,7 @@ import { basename, join, resolve, relative, isAbsolute, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import { cpSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { createRequire } from 'node:module'
 
 const root = resolve(import.meta.dirname,'../..')
 const area = mkdtempSync(join(tmpdir(),'Serein-cargo-'))
@@ -61,6 +62,26 @@ renameSync(generated,client)
 assert.equal(JSON.parse(cli('inspect',client)).version,config.nativeVersion)
 console.log(run(client,'cargo',['test',...flags,'-q']).trim())
 build(client,'serein-lumen-native','Lumen.exe')
+
+if (target.includes('windows')) {
+  const require=createRequire(join(root,'apps/atelier/package.json'))
+  const {NtExecutable,NtExecutableResource,Resource}=require('resedit')
+  const exe=NtExecutable.from(readFileSync(join(out,'Lumen.exe')))
+  const {entries}=NtExecutableResource.from(exe)
+  const groups=Resource.IconGroupEntry.fromEntries(entries)
+  assert.equal(groups.length,1,'The generated Windows application needs its own icon group')
+  // A group entry encodes 256 as zero. Check the actual embedded PNG dimensions.
+  const sizes=groups[0].getIconItemsFromEntries(entries).map(icon=>{
+    const bytes=Buffer.from(icon.bin)
+    assert.equal(bytes.toString('hex',0,8),'89504e470d0a1a0a')
+    const size=bytes.readUInt32BE(16)
+    assert.equal(bytes.readUInt32BE(20),size)
+    assert.equal(icon.width||256,size)
+    return size
+  })
+  for(const size of [16,32,48,256])assert.ok(sizes.includes(size),'Missing Windows icon '+size)
+}
+
 
 const plain=join(area,'ordinary Cargo')
 const crate=join(plain,'serein-native')

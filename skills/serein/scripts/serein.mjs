@@ -6,20 +6,23 @@ import { fileURLToPath } from 'node:url'
 import { existsSync, readFileSync, writeFileSync, mkdirSync, lstatSync, readdirSync } from 'node:fs'
 import { inspectNative, nativeApp, switchNative } from './native.mjs'
 import { components, describe } from './components.mjs'
+import { describeSwitch, recoveryStatus } from './changes.mjs'
 import { validVersion } from './versions.mjs'
+import { readIcon, displayName, themeName, htmlName, brand, describeBrand } from './brand.mjs'
 import { upgrade, rollback, readProject } from './version.mjs'
 
 const help = [
   'Serein · Node 22.12+ · pnpm 11.25.0',
   '  create <empty-directory> [--name Lumen] [--id lumen] [--target desktop|tauri|react|native]',
-  '         native: [--layout assets|monitoring] [--theme sunset|ocean|turquoise|iris|nocturne] · cargo run --locked',
+  '         native: [--layout assets|monitoring] [--icon path/to/square.png] [--theme sunset|ocean|turquoise|iris|nocturne] · cargo run --locked',
   '         React targets: [--layout sidebar|split|compact|dashboard|conversation|assets|monitoring] [--locale zh-CN|en]',
   '         [--theme sunset|ocean|turquoise|iris|nocturne] [--icon path/to/square.png]',
   '         [--no-settings] [--no-commands] [--tray]',
   '  components [name] --project <project> | --target desktop|react|tauri|native [--json] [--brief]',
+  '  brand <project> [--name NAME] [--icon square.png] [--theme THEME] [--dry-run] [--json]',
   '  inspect <project>      Verify a local project and print the pinned framework version',
-  '  upgrade <project>      Apply the installed kit to a compatible project, preserving its own files',
-  '  rollback <project>     Revert the latest upgrade while retaining business code and preferences',
+  '  upgrade <project> [--dry-run] [--json]    Apply the installed kit to a compatible project, preserving its own files',
+  '  rollback <project> [--dry-run] [--json]   Revert the latest upgrade while retaining business code and preferences',
   '  version [--target native]   Show the kit or native crate version',
   'No installation, publication or network request is performed by create.',
 ].join('\n')
@@ -75,18 +78,17 @@ function install(project,options) {
   const release=assets()
   const target=options.target??'desktop', desktop=target!=='react'
   const {map,pkg}=release.load(target,options.layout==='monitoring')
-  const name=(options.name??'Lumen').trim()
+  const name=displayName(options.name??'Lumen')
   const derived=basename(project).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
   const id=options.id??(/^[a-z][a-z0-9-]{0,47}$/.test(derived)?derived:'app-'+sha(project).slice(0,10))
   check(/^[a-z][a-z0-9-]{0,47}$/.test(id) && !/^(con|prn|aux|nul|com\d|lpt\d|electron|node_modules)$/i.test(id),
     'Use a distinct lowercase --id starting with a letter, then letters, numbers or hyphens (max 48).')
-  check(name && name.length<=64 && !/[\x00-\x1f\x7f]/.test(name),'Use a short application name.')
-  const layout=options.layout??(desktop?'sidebar':'compact'),theme=options.theme??'sunset'
+  const layout=options.layout??(desktop?'sidebar':'compact'),theme=themeName(options.theme??'sunset')
   const locale=options.locale??'zh-CN'
   check(['compact','sidebar','split','dashboard','conversation','assets','monitoring'].includes(layout),'Unknown layout.')
-  check(['turquoise','ocean','sunset','nocturne','iris'].includes(theme),'Unknown theme.')
   check(['zh-CN','en'].includes(locale),'Expected zh-CN or en.')
   check(!options.tray||(desktop&&!options['no-settings']),'Tray needs a desktop project with settings.')
+  if(options.icon!==undefined)map.set('public/app.png',readIcon(options.icon))
   if (layout==='assets') {
     const library=release.library()
     const entries=target==='native' ? ['main.rs','assets.rs'] : ['workspace.tsx']
@@ -117,7 +119,7 @@ function install(project,options) {
     settings:!options['no-settings'],commands:!options['no-commands'],tray:!!options.tray}}
   map.set('project.json',json(config))
   map.set('package.json',json(pkg))
-  const title=name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+  const title=htmlName(name)
   map.set('index.html',map.get('index.html').toString().replace('<title>Lumen</title>',()=>'<title>'+title+'</title>')
     .replace('lang="zh-CN"','lang="'+locale+'"'))
   if (target === 'tauri') {
@@ -133,15 +135,6 @@ function install(project,options) {
     map.set(file, json(config))
     map.set('index.html', map.get('index.html').replace("connect-src 'none'", "connect-src ipc: http://ipc.localhost"))
     map.set('.gitignore', map.get('.gitignore').toString().trimEnd() + '\nsrc-tauri/target/\nsrc-tauri/gen/\nsrc-tauri/icons/app.ico\n')
-  }
-  if(options.icon){
-    const stat=lstatSync(options.icon)
-    check(stat.isFile() && stat.size<=4*1024*1024,'Use a local PNG smaller than 4 MiB.')
-    const data=readFileSync(options.icon)
-    const size=data.length>=32?data.readUInt32BE(16):0
-    check(data.subarray(0,8).toString('hex')==='89504e470d0a1a0a' && data.toString('ascii',12,16)==='IHDR'
-      && size>=32 && size<=2048 && size===data.readUInt32BE(20),'Expected a square PNG from 32 to 2048 pixels.')
-    map.set('public/app.png',data)
   }
   writeNew(project,map)
   readProject(project)
@@ -163,7 +156,7 @@ function writeNew(project,map) {
 try {
   const {values,positionals}=parseArgs({allowPositionals:true,strict:true,options:{
     target:string, name:string, id:string, layout:string, theme:string, locale:string, icon:string,
-    'no-settings':bool,'no-commands':bool,tray:bool,help:bool,project:string,json:bool,brief:bool}})
+    'dry-run':bool,'no-settings':bool,'no-commands':bool,tray:bool,help:bool,project:string,json:bool,brief:bool}})
   const [command,folder]=positionals
   if(values.help||!command)console.log(help)
   else if(command==='components'){
@@ -172,26 +165,51 @@ try {
     const result=components(assets(),folder,values)
     console.log(values.json?json(result):describe(result))
   }
-  else if (values.brief!==undefined || values.json!==undefined || values.project!==undefined) throw Error('Use --brief, --json or --project with components.')
+  else if(command==='brand') {
+    check(folder && positionals.length===2 && Object.keys(values).every(k=>['name','theme','icon','dry-run','json'].includes(k)),
+      'Expected brand <project> [--name NAME] [--theme THEME] [--icon PNG] [--dry-run] [--json].')
+    const dir=resolve(folder)
+    const project=existsSync(join(dir,'serein.lock')) ? inspectNative(dir) : readProject(dir).pkg
+    const info=brand(dir,project.serein?{name:project.name,...project.serein}:project,values)
+    console.log(values.json?json(info):describeBrand(info))
+  }
+  else if(command==='upgrade'||command==='rollback') {
+    check(folder && positionals.length===2,'Expected one project directory.\n'+help)
+    check(Object.keys(values).every(k=>['dry-run','json'].includes(k)),'Creation flags cannot be used with '+command)
+    const dir=resolve(folder), dryRun=!!values['dry-run']
+    let result
+    if(existsSync(join(dir,'serein.lock'))) {
+      const kit=command==='upgrade'?assets().load('native',inspectNative(dir).charts):undefined
+      result=switchNative(dir,kit,dryRun)
+    } else if(command==='rollback')result=rollback(dir,dryRun)
+    else {
+      const project=readProject(dir)
+      result=upgrade(project,assets().load(project.pkg.serein.target,project.pkg.serein.charts),dryRun)
+    }
+    if(command==='upgrade')
+      result.rollback=recoveryStatus(result,()=>result.target==='native'?switchNative(dir,undefined,true):rollback(dir,true))
+    console.log(values.json?json(result):describeSwitch(result))
+  }
+  else if(values['dry-run']!==undefined) throw Error('Use --dry-run with brand, upgrade or rollback.')
+  else if(values.brief!==undefined || values.json!==undefined || values.project!==undefined) throw Error('Use --brief, --json or --project with components.')
   else if(command==='version')console.log(values.target==='native'?assets().nativeVersion:assets().version)
   else{
     check(folder && positionals.length===2,'Expected one project directory.\n'+help)
     const dir=resolve(folder)
     if(command==='create')install(dir,values)
-    else{
+    else if(command==='inspect') {
       check(!Object.keys(values).length,'Creation flags cannot be used with '+command)
-      if(existsSync(join(dir,'serein.lock'))){
-        if(command==='inspect')console.log(json(inspectNative(dir)))
-        else if(command==='upgrade')switchNative(dir,assets().load('native',inspectNative(dir).charts))
-        else if(command==='rollback')switchNative(dir)
-        else throw Error(help)
-      }else if(command==='rollback')rollback(dir)
+      if(existsSync(join(dir,'serein.lock')))console.log(json(inspectNative(dir)))
       else{
-        const project=readProject(dir)
-        if(command==='inspect')console.log(json({name:project.pkg.name,...project.pkg.serein}))
-        else if(command==='upgrade')upgrade(project,assets().load(project.pkg.serein.target,project.pkg.serein.charts))
-        else throw Error(help)
+        const {pkg}=readProject(dir)
+        console.log(json({name:pkg.name,...pkg.serein}))
       }
-    }
+    } else throw Error(help)
   }
-}catch(error){console.error('Serein:',error.message);process.exitCode=1}
+}catch(error){
+  const args=process.argv.slice(2)
+  if(['brand','upgrade','rollback'].includes(args[0])&&args.includes('--json'))
+    console.log(json({action:args[0],dryRun:args.includes('--dry-run'),status:'blocked',reason:error.message}))
+  else console.error('Serein:',error.message)
+  process.exitCode=1
+}

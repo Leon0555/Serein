@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { join, resolve, relative, dirname, sep } from 'node:path'
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, cpSync, mkdirSync } from 'node:fs'
+import { mkdtempSync, renameSync, readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, cpSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -163,4 +163,181 @@ test('desktop upgrade · stock packaging follows the kit, custom builds and edit
   assert.equal(from(custom,vite),saved)
   good('rollback',custom)
   assert.equal(from(custom,vite),saved)
+})
+
+test('one PNG and display name travel with each independent app without changing its identity',()=>{
+  const icon=join(root,'apps/atelier/assets/brand/app.png')
+  for (const target of ['native','desktop','tauri','react']) {
+    const dir=join(scratch,'brand '+target)
+    good('create',dir,'--target',target,'--name','雾岸 & Pine','--id','mist-bay','--theme','ocean','--icon',icon)
+    assert.deepEqual(readFileSync(join(dir,'public/app.png')),readFileSync(icon))
+    assert.equal(json(dir,'project.json').name,'雾岸 & Pine')
+    assert.equal(json(dir,'project.json').theme,'ocean')
+    assert.equal(JSON.parse(good('inspect',dir)).name,'mist-bay')
+  }
+  const broken=join(scratch,'truncated.png')
+  writeFileSync(broken,readFileSync(icon).subarray(0,40))
+  const dest=join(scratch,'invalid brand')
+  assert.match(bad('create',dest,'--target','native','--icon',broken),/PNG/)
+  assert.equal(existsSync(dest),false)
+})
+
+test('brand previews and synchronizes the displayed name, icon and theme without editing identity, preferences or business files',()=>{
+  const icon=join(root,'apps/atelier/assets/brand/app.png')
+  for(const target of ['desktop','tauri','react','native']){
+    const dir=join(scratch,'rename '+target)
+    good('create',dir,'--target',target,'--id','harbour','--name','旧港')
+    writeFileSync(join(dir,'my-settings.json'),'{"mode":"dark"}')
+    const before=fileHashes(dir)
+    const args=['brand',dir,'--name','潮汐 & <灯塔>','--theme','iris','--icon',icon,'--json']
+    const plan=JSON.parse(good(...args,'--dry-run'))
+    assert.equal(plan.id,'harbour')
+    assert.equal(plan.target,target)
+    assert.ok(plan.changes.includes('project.json'))
+    assert.deepEqual(fileHashes(dir),before)
+    const result=JSON.parse(good(...args))
+    assert.deepEqual(result.changes,plan.changes)
+    const after=fileHashes(dir)
+    for(const [key,value] of Object.entries(before)){
+      if(!plan.changes.includes(key.split(sep).join('/')))assert.equal(after[key],value,key)
+    }
+    assert.equal(JSON.parse(good('inspect',dir)).name,'harbour')
+    assert.equal(json(dir,'project.json').name,'潮汐 & <灯塔>')
+    assert.equal(json(dir,'project.json').theme,'iris')
+    assert.equal(after[join('public','app.png')],sha(readFileSync(icon)))
+    if(target!=='native')assert.match(from(dir,'index.html'),/<title>潮汐 &amp; &lt;灯塔&gt;<\/title>/)
+    if(['desktop','tauri'].includes(target))assert.equal(json(dir,'package.json').productName,'潮汐 & <灯塔>')
+    if(target==='tauri'){
+      const conf=json(dir,'src-tauri/tauri.conf.json')
+      assert.equal(conf.identifier,'local.serein.harbour')
+      assert.equal(conf.productName,'潮汐 & <灯塔>')
+      assert.equal(conf.app.windows[0].title,'潮汐 & <灯塔>')
+    }
+    const check=JSON.parse(good('brand',dir,'--json'))
+    assert.deepEqual(check.issues,[])
+    assert.deepEqual(JSON.parse(good(...args)).changes,[])
+    assert.deepEqual(fileHashes(dir),after)
+  }
+})
+
+test('maintenance preflight is read-only through conflicts, upgrade, a later rename and rollback',()=>{
+  const oldTool=join(root,json(root,'.cache/serein-test-kit.json').folder,'scripts/serein.mjs')
+  const dir=join(scratch,'计划和还原')
+  runner(oldTool,true,'create',dir,'--id','north','--name','北岸')
+  const check=cmd=>JSON.parse(good(cmd,dir,'--dry-run','--json'))
+  const before=fileHashes(dir)
+  const plan=check('upgrade')
+  assert.equal(plan.status,'ready')
+  assert.equal(plan.from,'1.0.0')
+  assert.equal(plan.to,build.version)
+  assert.equal(plan.target,'desktop')
+  assert.ok(plan.dependencies.includes('@serein/electron'))
+  assert.ok(plan.dependencies.includes('resedit'))
+  for(const name of ['package.json','pnpm-lock.yaml','tools/portable.mjs','.serein/rollback.json'])
+    assert.ok(plan.changes.includes(name),name)
+  assert.equal(existsSync(join(dir,'.serein')),false)
+  assert.deepEqual(fileHashes(dir),before)
+  const nextArchive=plan.changes.filter(n=>n.startsWith('vendor/')).at(-1)
+  const blocked=join(scratch,'collision')
+  cpSync(dir,blocked,{recursive:true})
+  writeFileSync(join(blocked,nextArchive),'bespoke archive')
+  const custom=fileHashes(blocked)
+  for(const flags of [['--dry-run'],[]]){
+    const conflict=spawnSync(process.execPath,[tool,'upgrade',blocked,'--json',...flags],{encoding:'utf8',windowsHide:true})
+    assert.equal(conflict.status,1)
+    const report=JSON.parse(conflict.stdout)
+    assert.equal(report.status,'blocked')
+    assert.ok(report.reason.includes(nextArchive))
+    assert.deepEqual(fileHashes(blocked),custom)
+    assert.equal(existsSync(join(blocked,'.serein')),false)
+  }
+  const applied=JSON.parse(good('upgrade',dir,'--json'))
+  assert.deepEqual(applied.changes,plan.changes)
+  assert.equal(applied.status,'applied')
+  assert.equal(check('upgrade').status,'unchanged')
+  good('brand',dir,'--name','南岸','--theme','ocean')
+  const snapshot=fileHashes(dir)
+  const revert=check('rollback')
+  assert.equal(revert.from,build.version)
+  assert.equal(revert.to,'1.0.0')
+  assert.deepEqual(fileHashes(dir),snapshot)
+  assert.equal(JSON.parse(good('rollback',dir,'--json')).status,'applied')
+  assert.equal(json(dir,'package.json').productName,'南岸')
+  assert.equal(json(dir,'project.json').theme,'ocean')
+  assert.equal(json(dir,'package.json').name,'north')
+  assert.equal(json(dir,'package.json').serein.version,'1.0.0')
+  assert.match(bad('rollback',dir,'--dry-run'),/No matching/)
+  assert.equal(check('upgrade').status,'ready')
+})
+
+test('version check separates a future recovery point from a verified rollback and a blocked one',()=>{
+  const dir=join(scratch,'recovery')
+  const previous=join(root,json(root,'.cache/serein-test-kit.json').folder,'scripts/serein.mjs')
+  runner(previous,true,'create',dir,'--target','react')
+  const preflight=()=>JSON.parse(good('upgrade',dir,'--json','--dry-run'))
+  assert.deepEqual(preflight().rollback,{status:'after-upgrade',to:'1.0.0'})
+  good('upgrade',dir)
+  assert.deepEqual(preflight().rollback,{status:'ready',to:'1.0.0'})
+  appendFileSync(join(dir,'package.json'),'\n')
+  const changed=fileHashes(dir)
+  const report=preflight()
+  assert.equal(report.status,'unchanged')
+  assert.equal(report.rollback.status,'blocked')
+  assert.match(report.rollback.reason,/package.json/)
+  assert.deepEqual(fileHashes(dir),changed)
+})
+
+test('brand diagnoses divergent titles and a missing icon without resetting a custom Tauri identifier',()=>{
+  const dir=join(scratch,'tauri brand review')
+  good('create',dir,'--target','tauri','--name','清川','--id','clear-water')
+  const file='src-tauri/tauri.conf.json'
+  const config=json(dir,file)
+  config.identifier='org.example.product'
+  config.app.windows[0].title='Old name'
+  config.app.windows.push({label:'tools',title:'工具'})
+  writeFileSync(join(dir,file),JSON.stringify(config))
+  const asset=join(dir,'public/app.png'),original=join(dir,'public/saved.png')
+  renameSync(asset,original)
+  const before=fileHashes(dir)
+  const report=JSON.parse(good('brand',dir,'--json'))
+  assert.equal(report.issues.length,2)
+  assert.match(report.issues.join(' '),/app.png/)
+  assert.match(report.issues.join(' '),/标题/)
+  assert.deepEqual(fileHashes(dir),before)
+  good('brand',dir,'--name','清川','--icon',original)
+  assert.deepEqual(JSON.parse(good('brand',dir,'--json')).issues,[])
+  const after=json(dir,file)
+  assert.equal(after.identifier,config.identifier)
+  assert.deepEqual(after.app.windows[1],config.app.windows[1])
+  assert.equal(after.app.windows[0].title,'清川')
+  assert.deepEqual(readFileSync(asset),readFileSync(original))
+})
+
+test('an interrupted upgrade restores the original files and the previous recovery point',()=>{
+  const dir=join(scratch,'interrupted')
+  const previous=join(root,json(root,'.cache/serein-test-kit.json').folder,'scripts/serein.mjs')
+  runner(previous,true,'create',dir,'--target','react')
+  // A test-only child simulates a sharing violation after package.json has been replaced.
+  const fault=`import fs from 'node:fs'
+    import {syncBuiltinESMExports} from 'node:module'
+    import {basename} from 'node:path'
+    const rename=fs.renameSync
+    fs.renameSync=function(from,to) {
+      if(basename(to)==='pnpm-lock.yaml')throw Error('simulated file in use')
+      return rename(from,to)
+    }
+    syncBuiltinESMExports()`
+  function interrupted(){
+    const snapshot=fileHashes(dir)
+    const out=spawnSync(process.execPath,['--import','data:text/javascript,'+encodeURIComponent(fault),
+      tool,'upgrade',dir,'--json'],{cwd:scratch,encoding:'utf8',windowsHide:true})
+    assert.equal(out.status,1)
+    assert.match(JSON.parse(out.stdout).reason,/simulated file in use/)
+    assert.deepEqual(fileHashes(dir),snapshot)
+    assert.equal(JSON.parse(good('inspect',dir)).version,'1.0.0')
+  }
+  interrupted()
+  good('upgrade',dir)
+  good('rollback',dir)
+  interrupted()
 })

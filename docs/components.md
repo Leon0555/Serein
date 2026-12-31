@@ -1,10 +1,10 @@
 # 在 React 项目中复用 Serein
 
-**Serein 2.5.1　·　React 组件与工作区接入**　[组件索引与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
+**Serein 2.6.0　·　React 组件与工作区接入**　[组件索引与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
-在 2.5.1 套件中，用 `components "设置页、开关、自动保存" --project . --brief --json` 查现有工程。若有 `starter`，从这一个文件开始。只有关联项时，先核对 `api` 里的准确导出名和用途，按需查看完整示例。
+在 2.6.0 套件中，用 `components "设置页、开关、自动保存" --project . --brief --json` 查现有工程。若有 `starter`，从这一个文件开始。只有关联项时，先核对 `api` 里的准确导出名和用途，按需查看完整示例。
 
 先看 [最小 React 应用](../tests/browser/src/main.tsx)。它和 [Atelier](../apps/atelier/src/main.tsx) 共用控件、布局和动效。前者在普通浏览器运行，后者多了一层 Electron 桌面能力。
 
