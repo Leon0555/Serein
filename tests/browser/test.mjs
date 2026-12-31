@@ -141,6 +141,31 @@ test('Browser only · independent consumer, interactions and serial writes',{tim
       assert.equal(await offset('leaf'),left)
       assert.equal(await tree.locator('[aria-selected=true] [data-folder-id=leaf]').count(),1)
     })
+    await t.test('Standalone segments keep equal targets across wrapping, keys and pointer input',async()=>{
+      await page.goto('https://serein.invalid/?segments')
+      const density=page.getByRole('radiogroup',{name:'Density'})
+      const read=async()=>density.evaluate(group=>{
+        const label=group.previousElementSibling.getBoundingClientRect()
+        const buttons=[...group.querySelectorAll('[role=radio]')]
+        return {stacked:label.bottom<=group.getBoundingClientRect().top,
+          widths:buttons.map(b=>b.getBoundingClientRect().width),
+          fits:buttons.every(b=>[...b.querySelectorAll('span')].every(s=>s.scrollWidth<=s.clientWidth+1))}
+      })
+      const wide=await read()
+      assert.equal(wide.stacked,false)
+      assert.ok(wide.fits&&wide.widths.length===3&&Math.max(...wide.widths)-Math.min(...wide.widths)<1)
+      await page.setViewportSize({width:365,height:520})
+      assert.deepEqual(await read(),{...wide,stacked:true})
+      await density.getByRole('radio',{name:'Comfortable'}).click()
+      await page.keyboard.press('ArrowLeft')
+      await density.getByRole('radio',{name:'Standard',checked:true}).waitFor()
+      assert.deepEqual(await read(),{...wide,stacked:true})
+      const icons=page.getByRole('radiogroup',{name:'Mode'})
+      await icons.getByRole('radio',{name:'Dark'}).click()
+      await icons.getByRole('radio',{name:'Dark',checked:true}).waitFor()
+      const widths=await icons.getByRole('radio').evaluateAll(list=>list.map(e=>e.getBoundingClientRect().width))
+      assert.ok(widths.length===2&&Math.abs(widths[0]-widths[1])<1)
+    })
     assert.deepEqual(events,[])
   }finally{
     if(events.length)console.log(events.slice(0,5))

@@ -21,7 +21,11 @@ pub fn breadcrumbs<K: Copy>(ui: &mut Ui, a: Appearance, path: &[(K, &str)]) -> O
         || path.iter().map(|(_, s)| measure(s) + 30.).sum::<f32>() > width;
     let count = if !compact {
         parents.len()
-    } else if parents.is_empty() || width < 240. || measure(parents[0].1) > width * 0.38 {
+    } else if parents.is_empty()
+        || width < 240.
+        || measure(parents[0].1) > width * 0.38
+        || measure(parents[0].1) + measure(last) + 94. > width
+    {
         0
     } else {
         1

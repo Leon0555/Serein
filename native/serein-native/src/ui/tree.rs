@@ -99,7 +99,7 @@ impl TreeList {
                 let toggle = r.clicked()
                     && branch
                     && r.interact_pointer_pos()
-                        .is_some_and(|p| (p.x - start.x).abs() <= 11.);
+                        .is_some_and(|p| (p.x - start.x).abs() <= 12.);
                 if r.clicked() {
                     r.request_focus();
                     if !toggle && !active {

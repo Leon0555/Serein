@@ -1,6 +1,6 @@
 import { version } from '../package.json'
 import { useState } from 'react'
-import { Moon, Sun, Monitor, PanelLeft, RotateCcw, Search } from 'lucide-react'
+import { Moon, Sun, Monitor, RotateCcw, Search } from 'lucide-react'
 import { Button, Range, Row, Segments, Switch } from '@serein/ui'
 import { SettingsCenter } from '@serein/layouts'
 import type { Mode } from '@serein/tokens'
@@ -64,7 +64,7 @@ export function Preferences({state,patch,chooseMode,reset,commands}:{
     {id:'appearance',title:t('外观','Appearance'),content:<>
       <Row label={mode}><div className="choice wide"><Segments label={mode} values={modes}
         icons={{system:<Monitor/>,light:<Sun/>,dark:<Moon/>}} value={state.design.mode} onChange={chooseMode}/></div></Row>
-      <Row label={expand} icon={<PanelLeft/>}><Switch label={expand} isLabelHidden value={!state.collapsed} onChange={v=>patch({collapsed:!v})}/></Row>
+      <Row label={expand}><Switch label={expand} isLabelHidden value={!state.collapsed} onChange={v=>patch({collapsed:!v})}/></Row>
       <Row label={width}><Range label={width} min={168} max={320} value={state.rail} onChange={rail=>patch({rail})}/></Row>
       <Row label={t('工作台外观','Workspace appearance')}><Button label={t('恢复默认','Reset')} icon={<RotateCcw/>} onClick={reset}/></Row>
     </>},

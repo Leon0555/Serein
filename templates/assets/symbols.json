@@ -335,6 +335,7 @@
         "range",
         "reorder_list",
         "rule",
+        "segment_row",
         "segments",
         "selection_toolbar",
         "setting_row",
@@ -516,7 +517,7 @@
       {
         "names": ["Segments","SegmentedControl","SegmentedControlItem"],
         "ids": [],
-        "note": "分段切换设置值。同页内容切换另查 TabList。"
+        "note": "互斥设置用 Segments。同组等宽，按最长标签与图标留白，窄窗整组换行。页面导航另查 TabList。"
       },
       {
         "names": ["bounds","selectTime","clock","TrendSeries","TrendProps","TrendSummary"],
@@ -670,9 +671,9 @@
         "note": "原生窗口与导航，见 references/native.md。列表详情另查 Split。"
       },
       {
-        "names": ["segments","Segment","choice_key"],
+        "names": ["segments","segment_row","Segment","choice_key"],
         "ids": [],
-        "note": "分段选择和键盘切换。标签页另查 tabs。"
+        "note": "互斥设置用 segments。同组等宽，按最长标签与图标留白。2.5.1 起用 segment_row 在窄窗将整组移到标题下。标签页另查 tabs。"
       },
       {
         "names": ["range"],
@@ -745,7 +746,7 @@
       "IconButton": ["图标按钮"],
       "Button": ["加载按钮"],
       "Range": ["滑块","数值滑块"],
-      "Segments": ["分段控件","视图切换","分段切换"],
+      "Segments": ["分段控制器","分段控件","分段选择","等宽分段","视图切换","分段切换","segmented control"],
       "FormLayout": ["表单布局"],
       "InputGroup": ["输入组","输入框分组"],
       "InputGroupText": ["输入框前缀"],
@@ -774,7 +775,8 @@
       "icon_button": ["图标按钮"],
       "busy_button": ["加载按钮"],
       "range": ["滑块","数值滑块"],
-      "segments": ["分段控件","视图切换","分段切换"],
+      "segment_row": ["分段设置行"],
+      "segments": ["分段控制器","分段控件","分段选择","等宽分段","视图切换","分段切换","segmented control"],
       "form_body": ["表单布局"],
       "Workspace": ["侧边栏","侧边栏布局","侧边栏导航","侧边导航"],
       "AssetLibrary": ["素材库管理"],

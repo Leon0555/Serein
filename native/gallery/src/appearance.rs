@@ -143,38 +143,38 @@ pub fn tuning(ui: &mut Ui, a: Appearance, prefs: &mut Preferences) {
     section(ui, a, "界面调节", |_| {});
     ui.add_space(5.);
     kit::settings_card(ui, a, |ui| {
-        kit::setting_row(ui, a, Icon::Sliders, "界面密度", false, |ui| {
-            kit::segments(
-                ui,
-                a,
-                "density",
-                &mut prefs.density,
-                &[
-                    Segment::new(Density::Compact, "紧凑"),
-                    Segment::new(Density::Standard, "标准"),
-                    Segment::new(Density::Relaxed, "舒适"),
-                ],
-            );
-        });
+        kit::segment_row(
+            ui,
+            a,
+            "density",
+            (Icon::Sliders, "界面密度"),
+            false,
+            &mut prefs.density,
+            &[
+                Segment::new(Density::Compact, "紧凑"),
+                Segment::new(Density::Standard, "标准"),
+                Segment::new(Density::Relaxed, "舒适"),
+            ],
+        );
         kit::setting_row(ui, a, Icon::Radius, "卡片圆角", false, |ui| {
             kit::range(ui, a, "卡片圆角", &mut prefs.card, 8..=24, "px");
         });
         kit::setting_row(ui, a, Icon::Box, "控件圆角", false, |ui| {
             kit::range(ui, a, "控件圆角", &mut prefs.control, 4..=16, "px");
         });
-        kit::setting_row(ui, a, Icon::Bolt, "动效", false, |ui| {
-            kit::segments(
-                ui,
-                a,
-                "motion",
-                &mut prefs.motion,
-                &[
-                    Segment::new(Motion::Lively, "灵动"),
-                    Segment::new(Motion::Soft, "轻盈"),
-                    Segment::new(Motion::Off, "关闭"),
-                ],
-            );
-        });
+        kit::segment_row(
+            ui,
+            a,
+            "motion",
+            (Icon::Bolt, "动效"),
+            false,
+            &mut prefs.motion,
+            &[
+                Segment::new(Motion::Lively, "灵动"),
+                Segment::new(Motion::Soft, "轻盈"),
+                Segment::new(Motion::Off, "关闭"),
+            ],
+        );
         kit::setting_row(ui, a, Icon::Layers, "卡片阴影", true, |ui| {
             kit::switch(ui, a, "卡片阴影", &mut prefs.shadows);
         });

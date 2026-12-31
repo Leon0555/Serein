@@ -24,7 +24,7 @@
   font-size:13px;font-variant-numeric:tabular-nums
 }
 .sc-heading,.sc-readout{justify-content:space-between}
-.sc-heading h3{font-size:17px;font-weight:640;color:var(--ink);margin:0;letter-spacing:-.25px}
+.sc-heading h3{font-size:var(--sc-group-title,17px);font-weight:640;color:var(--ink);margin:0;letter-spacing:-.25px}
 .sc-heading .sc-tools{gap:8px}
 .sc-readout{font-size:12px;white-space:nowrap;gap:14px}
 .sc-readout b,.sc-slices b,.sc-bar-row b{font-weight:560;color:var(--ink)}
@@ -56,7 +56,7 @@
 .sc-slices b{margin-left:auto}
 .sc-donut .sc-readout{padding-top:5px;border-top:1px solid var(--separator)}
 @container(max-width:350px){
-  .sc-heading h3{font-size:15px}
+  .sc-heading h3{font-size:var(--sc-group-title,15px)}
   .sc-heading .sc-presets button,.sc-stack{padding-inline:7px;font-size:12px}
   .sc-bar-row,.sc-slices>div{font-size:12px}
   .sc-slices>div{gap:5px}

@@ -1,9 +1,9 @@
 import { useState, useRef, type ChangeEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, Sun, Moon } from 'lucide-react'
 import { decodeTheme, defaults, fileLimit, type Design } from '@serein/tokens'
 import { decodeMotion, motion, motionSettings, type MotionRecipe } from '@serein/motion'
-import { SereinProvider, Button, Modal, TextInput, type ButtonProps, type ButtonVariant, useAutosave, useSerein } from '@serein/ui'
+import { SereinProvider, Segments, Row, Button, Modal, TextInput, type ButtonProps, type ButtonVariant, useAutosave, useSerein } from '@serein/ui'
 import { CompactLayout, SplitLayout, useAppKeys, CommandMenu, AssetLibrary } from '@serein/layouts'
 import '@serein/ui/styles.css'
 import '@serein/layouts/styles.css'
@@ -98,10 +98,23 @@ function TreeProbe(){
   </>
 }
 
+function SegmentProbe(){
+  const [density,setDensity]=useState<'compact'|'standard'|'relaxed'>('standard')
+  const [light,setLight]=useState<'light'|'dark'>('light')
+  return <>
+    <Row label="Interface density">
+      <Segments label="Density" values={{compact:'Compact',standard:'Standard',relaxed:'Comfortable'}}
+        value={density} onChange={setDensity}/>
+    </Row>
+    <Segments compact label="Mode" values={{light:'Light',dark:'Dark'}}
+      icons={{light:<Sun/>,dark:<Moon/>}} value={light} onChange={setLight}/>
+  </>
+}
+
 function App(){
   const [design,set]=useState<Design>({...defaults,theme:'turquoise'})
   return <SereinProvider design={design} locale="en">
-    {location.search==='?tree'?<TreeProbe/>:<>
+    {location.search==='?tree'?<TreeProbe/>:location.search==='?segments'?<SegmentProbe/>:<>
       <Notebook/>
       <Appearance apply={set}/>
     </>}

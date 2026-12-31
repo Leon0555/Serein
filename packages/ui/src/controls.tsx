@@ -47,7 +47,8 @@ export function Row({icon,label,children}: {icon?:ReactNode;label:string;childre
 
 export function Segments<T extends string>({label,values,value,onChange,icons,compact=false}:
   {label:string;values:Record<T,string>;value:T;onChange:(next:T)=>void;icons?:Record<T,ReactNode>;compact?:boolean}) {
-  return <SegmentedControl label={label} value={value} size="md" layout={icons ? 'hug':'fill'} onChange={v=>onChange(v as T)}>
+  return <SegmentedControl label={label} value={value} size="md" layout="fill"
+    className={icons && !compact ? 'sr-segments sr-segments-icons' : 'sr-segments'} onChange={v=>onChange(v as T)}>
     {(Object.keys(values) as T[]).map(k=><SegmentedControlItem key={k} label={values[k]} value={k}
       isLabelHidden={compact} icon={icons?.[k]}/>)}
   </SegmentedControl>
