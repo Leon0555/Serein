@@ -54,6 +54,9 @@
 .ink-input input[type=color]::-webkit-color-swatch{border:0}
 .ink-input input:not([type=color]){font:13px var(--mono);width:7.3ch;color:inherit;letter-spacing:.015em}
 .studio-size .range,.studio-size .choice{width:clamp(250px,50%,420px)}
+.studio-size:lang(en) .row:has(.choice){flex-wrap:wrap;gap:4px 10px;padding-block:6px}
+.studio-size:lang(en) .choice{width:clamp(min(100%,300px),50%,420px)}
+.studio-size:lang(en) .choice .astryx-segmented-control-item{padding-inline:8px}
 .contrast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .contrast-item{padding:14px 16px;background:var(--panel);border:1px solid var(--hairline);color:var(--ink);
   border-radius:var(--radius-card);gap:12px;text-align:left}

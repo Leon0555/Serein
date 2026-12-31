@@ -3,7 +3,7 @@
 .content-block>.setting-list+h2{margin-top:9px}
 .content-block .row{min-height:calc(var(--row) + 9px)}
 .content-block .range{width:clamp(240px,44%,410px)}
-.choice.wide{width:288px;display:flex;justify-content:flex-end}
+.choice.wide{width:min(100%,312px);display:flex;justify-content:flex-end}
 .code{font:13px/1.75 'Cascadia Mono',Consolas,monospace;color:var(--ink);background:var(--panel);
   padding:16px;border-radius:var(--radius-control);white-space:pre-wrap;overflow-wrap:anywhere;
   max-height:calc(100dvh - 220px);overflow:auto;user-select:text}

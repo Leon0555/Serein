@@ -117,19 +117,19 @@ impl Examples {
                     &[(0, "PNG"), (1, "JPG"), (2, "SVG")],
                 );
             });
-            kit::setting_row(ui, a, Icon::Grid, "分段选择", false, |ui| {
-                kit::segments(
-                    ui,
-                    a,
-                    "layout",
-                    &mut self.selection,
-                    &[
-                        Segment::new(0, "列表"),
-                        Segment::new(1, "网格"),
-                        Segment::new(2, "详情"),
-                    ],
-                );
-            });
+            kit::segment_row(
+                ui,
+                a,
+                "layout",
+                (Icon::Grid, "分段选择"),
+                false,
+                &mut self.selection,
+                &[
+                    Segment::new(0, "列表"),
+                    Segment::new(1, "网格"),
+                    Segment::new(2, "详情"),
+                ],
+            );
             kit::setting_row(ui, a, Icon::Sliders, "滑块", false, |ui| {
                 kit::range(ui, a, "缩放比例", &mut self.number, 0..=100, "%");
             });

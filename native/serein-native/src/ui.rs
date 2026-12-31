@@ -53,7 +53,7 @@ pub use menu::{MenuItem, MenuTrigger, action_menu};
 pub use modal::{CloseIntent, DiscardChoice, EditSession, confirm_discard};
 pub use picker::{MultiSelector, Selector};
 pub use rows::{Row, RowAction, Selection, list};
-pub use settings::{setting_row, settings_card};
+pub use settings::{segment_row, setting_row, settings_card};
 pub use split::Split;
 pub use tabs::tabs;
 pub use workspace::{Workspace, navigation_item, shortcut, tooltip};

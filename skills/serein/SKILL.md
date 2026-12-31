@@ -19,6 +19,8 @@ license: Apache-2.0
 - **图表与监控**　查阅[时间与图表](references/monitoring.md)。先确认现有项目是否已带图表包，按需选择 `--layout monitoring`，保留已有 `dashboard`。
 - **React 主题和页面**　查阅[布局与组件](references/ui.md)，优先沿用现有入口、主题和偏好。
 
+- **分段控制器**　同组互斥选项等宽等高，按最长标签、图标和内边距预留空间。空间不足时将整组移到行标题下方。普通操作按钮与导航标签按内容排版。详见 [React](references/ui.md#桌面视觉与密度) 与 [Rust 原生](references/native.md#原生视觉与密度)。
+
 ## 定位套件
 
 以此 `SKILL.md` 所在目录为基准。下文的 `<tool>` 表示该目录中 `scripts/serein.mjs` 的绝对路径，执行前替换占位符并保留路径引号。命令从用户选定的工作区运行，无需特定助手、固定安装目录或专用命令。

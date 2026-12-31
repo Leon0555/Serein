@@ -48,6 +48,13 @@ button:disabled{cursor:default}
 .row-label{gap:10px;white-space:nowrap;font-weight:500}
 .row-label svg,.sheet h3 svg{width:17px;height:17px;color:var(--muted);stroke-width:1.8}
 .choice,.range{width:clamp(170px,53%,226px);min-width:0}
+/* Astryx fill handles a fixed track. Intrinsic groups use one fraction per
+   option so the longest label sizes every cell before the row wraps. */
+.row:has(>.sr-segments){flex-wrap:wrap;row-gap:4px;padding-block:6px}
+.row>.sr-segments,.astryx-segmented-control.sr-segments-icons{
+  display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  width:max-content;max-width:100%
+}
 .range{display:grid;grid-template-columns:minmax(0,1fr) 53px;align-items:center;gap:11px}
 .range>span{display:flex;justify-content:center;align-items:baseline;gap:3px;color:var(--ink);background:var(--elevated);border-radius:8px;
   font-size:var(--caption-size,13px);font-variant-numeric:tabular-nums;border:1px solid var(--hairline);padding:5px 0}

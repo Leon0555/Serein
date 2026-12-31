@@ -33,7 +33,7 @@ body{line-height:1.5}
 .detail .actions{justify-content:flex-start;margin-top:22px}
 .metric{padding:var(--scale-pad);display:grid;gap:10px}
 .metric strong{font-size:25px;line-height:1.2}
-.sr-settings .row .astryx-segmented-control{flex:0 1 346px;max-width:346px;min-width:0}
+.sr-settings .row .sr-segments{flex:none;min-width:min(100%,346px)}
 .themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .themes button{display:flex;flex-direction:column;gap:8px;align-items:center;min-width:0;
   padding:12px 4px;font-size:13px;border:1px solid var(--hairline);background:var(--panel);

@@ -108,6 +108,18 @@ test('every label on the component, layout and native pages opens a relevant rou
   assert.equal(count,62)
 })
 
+test('segmented choices lead to the right host API and equal-width guidance',()=>{
+  for(const target of ['desktop','tauri','react','native']){
+    for(const word of ['分段控制器','分段控件','segmented control']){
+      const result=search(word,target)
+      assert.equal(result.api?.symbol,target==='native'?'segments':'Segments')
+      assert.match(result.note,/等宽.*最长.*窄窗/)
+    }
+  }
+  assert.equal(search('分段设置行','native').api?.path,'serein_native::ui::segment_row')
+  assert.equal(search('分段设置行','react').match,'none')
+})
+
 test('code names and common synonyms give a minimal import and a usable next step',()=>{
   for(const [word,target,symbol] of [
     ['勾选框','tauri','CheckboxInput'],['复选框','native','checkbox'],

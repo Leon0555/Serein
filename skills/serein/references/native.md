@@ -6,6 +6,8 @@
 
 界面密度沿用 Appearance 的 row、button 与间距，保持同组文字和并排标题的基线。用逻辑单位检查相邻行的起点。树节点随缩进预留至少 24 个逻辑单位宽的展开区，长标签提供键盘焦点提示。路径空间不足时先折叠上级目录，避免挤掉当前名称。
 
+同一设置的互斥值用 `serein_native::ui::segments`，同组等宽等高，宽度按最长标签及图标留白计算。2.5.1 起，有行标题时用 `ui::segment_row(ui, a, "mode", (Icon::Monitor, "明暗模式"), false, &mut mode, &items)`。空间不足时整组移到标题下方，保留稳定键和从左到右的顺序。整行仍放不下时改用选择器。用长标签、方向键和鼠标核对高亮、焦点与点击区域。独立操作按钮与导航标签保持自然宽度。
+
 ## 设置与文稿
 
 在已有工程查 `components "设置卡片" --project <路径>` 和 `components "分栏" --project <路径>`。示例可用时，分别将 `assets/library/settings.rs` 和 `assets/library/inspector.rs` 放到未被占用的 `src/bin/`，用 `cargo run --locked --bin settings` 或 `cargo run --locked --bin inspector` 试用。保留现有主程序。

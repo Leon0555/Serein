@@ -57,6 +57,22 @@ pub fn choice_key(ui: &Ui, id: egui::Id, index: usize, count: usize) -> Option<u
     })
 }
 
+/// Measure once for the whole row, including icon space and both track insets.
+pub(super) fn segments_width<T>(ui: &Ui, a: Appearance, items: &[Segment<'_, T>]) -> f32 {
+    let font = FontId::proportional(a.body as f32);
+    let longest = items
+        .iter()
+        .map(|item| {
+            let text = ui
+                .painter()
+                .layout_no_wrap(item.text.into(), font.clone(), color(a.ink));
+            // 16-point icon, 4-point gap and 12 points of padding per side.
+            text.size().x + if item.icon.is_some() { 44. } else { 28. }
+        })
+        .fold(54.0_f32, f32::max);
+    longest * items.len() as f32 + 8.
+}
+
 /// The group key remains stable across translations. Options are read from left
 /// to right, including when the control itself is right aligned.
 pub fn segments<T: Copy + Eq>(
@@ -66,28 +82,29 @@ pub fn segments<T: Copy + Eq>(
     selected: &mut T,
     items: &[Segment<'_, T>],
 ) -> Response {
+    let width = segments_width(ui, a, items);
+    segments_at_width(ui, a, key, selected, items, width)
+}
+
+pub(super) fn segments_at_width<T: Copy + Eq>(
+    ui: &mut Ui,
+    a: Appearance,
+    key: impl egui::AsIdSalt,
+    selected: &mut T,
+    items: &[Segment<'_, T>],
+    preferred_width: f32,
+) -> Response {
     let id = ui.scope_id().with(key);
     let font = FontId::proportional(a.body as f32);
-    let widths: Vec<_> = items
-        .iter()
-        .map(|item| {
-            let text =
-                ui.painter()
-                    .layout_no_wrap(item.text.to_owned(), font.clone(), color(a.ink));
-            (text.size().x + if item.icon.is_some() { 40.0 } else { 28.0 }).max(54.0)
-        })
-        .collect();
-    let sum = widths.iter().sum::<f32>().max(1.);
-    let width = (sum + 8.).min(ui.available_width());
+    let width = preferred_width.min(ui.available_width());
     let (rect, mut group) = ui.allocate_exact_size(vec2(width, a.button as f32), Sense::hover());
     let radius = a.control_radius as u8;
     ui.painter().rect_filled(rect, radius, color(a.fill));
-    let mut x = rect.left() + 4.;
+    let step = (rect.width() - 8.).max(0.) / items.len().max(1) as f32;
     let mut choice = None;
-    for (i, (item, w)) in items.iter().zip(widths).enumerate() {
-        let size = vec2(w * (width - 8.).max(0.) / sum, rect.height() - 8.);
-        let r = Rect::from_min_size(egui::pos2(x, rect.top() + 4.), size);
-        x += r.width();
+    for (i, item) in items.iter().enumerate() {
+        let start = rect.min + vec2(4. + step * i as f32, 4.);
+        let r = Rect::from_min_size(start, vec2(step, rect.height() - 8.));
         let response = ui
             .interact(r.expand2(vec2(0., 3.)), id.with(i), Sense::click())
             .on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -120,21 +137,30 @@ pub fn segments<T: Copy + Eq>(
             p.rect_filled(r, round, color(a.hovered).gamma_multiply(state.hot));
         }
         let ink = color(if active { a.ink } else { a.nav_ink });
-        let mut label = r.center();
         let p = p.with_clip_rect(r.intersect(p.clip_rect()));
-        if let Some(icon) = item.icon
-            && r.width() >= item.text.chars().count() as f32 * a.body as f32 + 28.
-        {
-            let half = ui
-                .painter()
-                .layout_no_wrap(item.text.to_owned(), font.clone(), ink)
-                .size()
-                .x
-                * 0.5;
-            symbols::action(&p, r.center() - vec2(half + 3., 0.), icon, ink);
-            label.x += 10.;
+        let icon_space = if item.icon.is_some() { 20. } else { 0. };
+        let mut job = egui::text::LayoutJob::simple_singleline(item.text.into(), font.clone(), ink);
+        job.wrap =
+            egui::text::TextWrapping::truncate_at_width((r.width() - icon_space - 4.).max(1.));
+        let text = p.layout_job(job);
+        if text.elided {
+            super::tooltip(&response, |ui| {
+                ui.label(item.text);
+            });
         }
-        p.text(label, Align2::CENTER_CENTER, item.text, font.clone(), ink);
+        if let Some(icon) = item.icon {
+            symbols::action(
+                &p,
+                r.center() - vec2(text.size().x / 2. + 3., 0.),
+                icon,
+                ink,
+            );
+        }
+        p.galley(
+            r.center() + vec2(icon_space / 2., 0.) - text.size() / 2.,
+            text,
+            ink,
+        );
         focus_ring(ui, a, &response);
     }
     if let Some(next) = choice {

@@ -39,6 +39,90 @@ fn a_keyboard_user_can_identify_a_button_without_a_pointer() {
 }
 
 #[test]
+fn segments_share_the_longest_label_width_and_stay_put_across_selection() {
+    let ctx = egui::Context::default();
+    let a = Preferences::default().resolve(false, true);
+    let measure = |width: f32, mut selected: u8| {
+        let mut cells = Vec::new();
+        let _ = ctx.run_ui(Default::default(), |root| {
+            root.set_width(width);
+            let id = root.scope_id().with("segments");
+            let group = ui::segments(
+                root,
+                a,
+                "segments",
+                &mut selected,
+                &[
+                    ui::Segment::new(0, "Compact"),
+                    ui::Segment::new(1, "Standard"),
+                    ui::Segment::new(2, "Comfortable").icon(Icon::Sun),
+                ],
+            );
+            cells = (0_usize..3)
+                .map(|i| root.ctx().read_response(id.with(i)).unwrap().rect)
+                .collect();
+            assert!(group.rect.width() <= width + 0.01);
+            assert!(
+                cells
+                    .iter()
+                    .all(|r| (r.height() - cells[0].height()).abs() < 0.01)
+            );
+            if width >= 600. {
+                let name = root.painter().layout_no_wrap(
+                    "Comfortable".into(),
+                    egui::FontId::proportional(a.body as f32),
+                    egui::Color32::WHITE,
+                );
+                assert!(cells[0].width() >= name.size().x + 20.);
+            }
+            assert!(cells.iter().all(|r| group.rect.contains_rect(*r)));
+            assert!(
+                cells
+                    .iter()
+                    .all(|r| (r.width() - cells[0].width()).abs() < 0.01)
+            );
+            assert!((cells[2].right() - group.rect.right() + 4.).abs() < 0.01);
+        });
+        cells
+    };
+    let wide = measure(600., 0);
+    assert_eq!(wide, measure(600., 2));
+    let narrow = measure(252., 1);
+    assert!(wide[0].width() > narrow[0].width());
+}
+
+#[test]
+fn a_localized_group_moves_below_its_label_before_any_choice_is_squeezed() {
+    let ctx = egui::Context::default();
+    let a = Preferences::default().resolve(false, true);
+    let show = |width| {
+        let mut group = egui::Rect::NOTHING;
+        let _ = ctx.run_ui(Default::default(), |root| {
+            root.set_width(width);
+            group = ui::segment_row(
+                root,
+                a,
+                "density",
+                (Icon::Sliders, "Interface density"),
+                false,
+                &mut 0,
+                &[
+                    ui::Segment::new(0, "Compact"),
+                    ui::Segment::new(1, "Standard"),
+                    ui::Segment::new(2, "Comfortable"),
+                ],
+            )
+            .rect;
+        });
+        group
+    };
+    let wide = show(600.);
+    let narrow = show(wide.width() + 8.);
+    assert!((wide.width() - narrow.width()).abs() < 0.1);
+    assert!(narrow.top() > wide.top() + 12.);
+}
+
+#[test]
 fn mouse_selects_appearance_without_an_outline_and_arrows_restore_it() {
     let ctx = egui::Context::default();
     let a = Preferences::default().resolve(false, true);
