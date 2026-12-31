@@ -5,6 +5,15 @@ use std::{
     path::{Path, PathBuf},
 };
 
+pub fn viewport() -> serein_native::egui::ViewportBuilder {
+    let icon = serein_native::eframe::icon_data::from_png_bytes(include_bytes!(concat!(
+        env!("OUT_DIR"),
+        "/window.png"
+    )))
+    .expect("Embedded window icon");
+    serein_native::egui::ViewportBuilder::default().with_icon(icon)
+}
+
 pub fn preferences() -> PathBuf {
     std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)

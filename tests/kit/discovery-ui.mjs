@@ -29,7 +29,7 @@ import Inspector from './inspector'
 createRoot(document.getElementById('root')!).render(
   <SereinProvider design={defaults} locale="zh-CN">
     <main style={{maxWidth:850,margin:'0 auto',padding:'clamp(18px,4vw,48px)',containerType:'inline-size'}}>
-      <div style={{color:'var(--accent)',fontWeight:600,letterSpacing:1}}>Serein　/　2.5.1</div>
+      <div style={{color:'var(--accent)',fontWeight:600,letterSpacing:1}}>Serein　/　2.6.0</div>
       <h1 style={{margin:'8px 0 18px',fontSize:26}}>提醒设置</h1>
       <Settings/>
       <h2 style={{margin:'32px 0 14px',fontSize:20}}>文稿</h2>

@@ -108,6 +108,21 @@ cargo run --locked --manifest-path ./LumenNative/Cargo.toml
 
 生成工程内有版本化 Rust 源码和独立 `Cargo.lock`。应用的构建与运行无需工作台或 JS 环境。既有工程接入、兼容升级和回退见[原生说明](../skills/serein/references/native.md)。
 
+## 检查品牌和预览变更
+
+以下命令使用 **2.6.0 预览套件**，可与正式版并存。把 `$tool` 指向预览包解压后的 `serein/scripts/serein.mjs`。进入现有模板工程后按需运行。
+
+~~~powershell
+node "$tool" brand .
+node "$tool" brand . --name "清川" --theme ocean --icon "./logo.png" --dry-run
+node "$tool" upgrade . --dry-run
+node "$tool" rollback . --dry-run
+~~~
+
+`brand .` 检查显示名、默认主题和图标。提供要改的参数并确认文件范围后，去掉 `--dry-run` 才会写入。应用 ID 和已保存的用户偏好保持原值。四种新工程都能在创建时用 `--icon` 指定方形 PNG。旧版 Rust 工程需要[合并图标入口](../skills/serein/references/native.md#窗口与应用图标)。
+
+升级前看版本、依赖、改动文件和回退记录。查看结构化结果时附加 `--json`。出现冲突请保留定制，按[维护说明](../skills/serein/references/maintenance.md)逐项处理。示例与检查点见[2.6.0 联合验收](preview/2.6.0/README.md)。
+
 ## 升级、回退与交付
 
 以下命令适用于三类 React 工程。Rust 原生工程使用 [Cargo 版本维护流程](../skills/serein/references/native.md#升级和回退)。

@@ -55,9 +55,9 @@ function setNativeLockVersion(dir, from, to) {
 }
 
 // Model a compatible previous kit without claiming an earlier release.
-function earlier(dir) {
+function earlier(dir,old='1.99.0-rc.9') {
   cli(true, 'create', dir, '--target', 'native', '--id', 'brook')
-  const pin = json(dir, 'serein.lock'), old = '1.99.0-rc.9'
+  const pin = json(dir, 'serein.lock')
   renameSync(join(dir, vendor(pin.version)), join(dir, vendor(old)))
   setNativeLockVersion(dir,pin.version,old)
   for (const key of ['Cargo.toml',vendor(old)+'/Cargo.toml'])
@@ -132,4 +132,50 @@ test('refuse a different Cargo dependency graph, even if the direct crate names 
   const before = ['Cargo.toml','Cargo.lock','serein.lock'].map(file=>read(dir,file))
   assert.match(cli(false,'upgrade',dir),/dependency graph/)
   assert.deepEqual(['Cargo.toml','Cargo.lock','serein.lock'].map(file=>read(dir,file)),before)
+})
+
+// Only the project pin is simulated here. No API from this fixture is linked.
+test('a pinned project distinguishes shipped segments from the later setting row', () => {
+  const dir = join(scratch,'pinned settings')
+  earlier(dir,'2.5.0')
+  const lookup = word => JSON.parse(cli(true,'components',word,'--project',dir,'--brief','--json'))
+  assert.equal(lookup('分段控制器').api.status, 'available')
+  const row = lookup('serein_native::ui::segment_row')
+  assert.equal(row.api.status,'upgrade-required')
+  assert.match(row.note,/2\.5\.1/)
+  assert.match(row.note,/segments/)
+  assert.equal(lookup('分段设置行').api.status,row.api.status)
+  assert.equal(lookup('设置卡片').items[0].exampleStatus,'available')
+  assert.equal(lookup('指标卡').items[0].componentStatus,'optional')
+  assert.equal(JSON.parse(cli(true,'inspect',dir)).version,'2.5.0')
+})
+
+test('native preflight checks the same recovery point and edits as the actual switch, with no writes',()=>{
+  const dir=join(scratch,'native check')
+  const from=earlier(dir,'2.5.1')
+  const check=cmd=>JSON.parse(cli(true,cmd,dir,'--dry-run','--json'))
+  const plan=check('upgrade')
+  assert.equal(plan.from,from)
+  assert.equal(plan.to,kit.nativeVersion)
+  assert.equal(plan.target,'native')
+  assert.equal(plan.status,'ready')
+  assert.ok(plan.changes.includes('Cargo.lock'))
+  assert.ok(plan.changes.includes('serein.lock'))
+  assert.deepEqual(plan.dependencies,['serein-native'])
+  assert.equal(plan.restorePoint,'.serein/native-rollback.json')
+  assert.equal(existsSync(join(dir,'.serein')),false)
+  assert.equal(existsSync(join(dir,vendor(kit.nativeVersion))),false)
+  const applied=JSON.parse(cli(true,'upgrade',dir,'--json'))
+  assert.equal(applied.status,'applied')
+  assert.deepEqual(applied.changes,plan.changes)
+  assert.equal(check('upgrade').status,'unchanged')
+  appendFileSync(join(dir,'src/main.rs'),'\n// after the upgrade')
+  const revert=check('rollback')
+  assert.equal(revert.to,from)
+  assert.equal(revert.from,kit.nativeVersion)
+  assert.equal(json(dir,'serein.lock').version,kit.nativeVersion)
+  cli(true,'rollback',dir)
+  assert.equal(json(dir,'serein.lock').version,from)
+  assert.match(read(dir,'src/main.rs'),/after the upgrade/)
+  assert.match(cli(false,'rollback',dir,'--dry-run'), /No matching/)
 })

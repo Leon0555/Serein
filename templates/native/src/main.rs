@@ -210,7 +210,7 @@ fn main() -> eframe::Result {
     let project: Project =
         serde_json::from_str(include_str!("../project.json")).expect("project.json");
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
+        viewport: host::viewport()
             .with_inner_size([624., 374.])
             .with_min_inner_size([520., 360.]),
         persist_window: false,

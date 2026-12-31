@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { parseArgs } from 'node:util'
 
 const root=resolve(import.meta.dirname,'../..')
-const {values}=parseArgs({options:{existing:{type:'boolean'},'registry-cache':{type:'string'},online:{type:'boolean'},baseline:{type:'boolean'},'store-dir':{type:'string'},kit:{type:'string'},react:{type:'boolean'}}})
+const {values}=parseArgs({options:{existing:{type:'boolean'},'registry-cache':{type:'string'},online:{type:'boolean'},baseline:{type:'boolean'},previous:{type:'string'},'store-dir':{type:'string'},kit:{type:'string'},react:{type:'boolean'}}})
 const area=mkdtempSync(join(tmpdir(),'Serein-standalone-'))
 console.log('QA area',area)
 const read=(path)=>readFileSync(path,'utf8')
@@ -19,7 +19,7 @@ const sha=file=>createHash('sha256').update(readFileSync(file)).digest('hex')
 const {chromium,_electron}=createRequire(join(root,'apps/atelier/package.json'))('playwright')
 const current=values.kit?resolve(values.kit):join(root,json(join(root,'.cache/serein-kit.json')).folder)
 const version=json(join(current,'assets/index.json')).version
-const old=values.baseline?join(root,json(join(root,'.cache/serein-test-kit.json')).folder):null
+const old=values.previous?resolve(values.previous):values.baseline?join(root,json(join(root,'.cache/serein-test-kit.json')).folder):null
 const local=join(area,'tool')
 cpSync(current,local,{recursive:true})
 const scripts=join(local,'scripts/serein.mjs')
@@ -97,7 +97,10 @@ async function action(page,first,shot,language=true){
     await button(page,'删除 '+label).click()
     await button(page,'撤销').click()
     await button(page,label).waitFor()
-    await page.keyboard.press('Control+k')
+    // The web template leaves Ctrl+K to the browser. Older starters only had a shortcut.
+    const commands=button(page,'命令面板')
+    if(values.react && await commands.count())await commands.click()
+    else await page.keyboard.press('Control+k')
     await page.getByLabel('搜索页面或操作',{exact:true}).first().waitFor()
     await page.keyboard.press('Escape')
     await wait(360)
@@ -109,6 +112,7 @@ async function action(page,first,shot,language=true){
     if(language)await page.getByText('English',{exact:true}).click()
     await button(page,language?'My list':'清单').click()
   }
+  if(values.previous && !first && !shot.endsWith('reload'))assert.equal(await page.title(),'清川')
   await button(page,label).waitFor()
   const current=await page.evaluate(()=>[document.documentElement.lang,document.documentElement.dataset.palette,
     document.documentElement.dataset.scheme,document.documentElement.dataset.density,
@@ -194,6 +198,13 @@ console.log(invoke(area,old?join(original,'scripts/serein.mjs'):scripts,'create'
 const source=join(project,'src/workspace.tsx')
 appendFileSync(source,'\n// This edit belongs to the product.\n')
 const originalSource=sha(source)
+function rebrand(rename){
+  if(!values.previous)return
+  const args=['brand',project,'--name',rename?'清川':'白桦','--theme',rename?'ocean':'turquoise','--json']
+  const plan=JSON.parse(invoke(project,scripts,...args,'--dry-run'))
+  assert.deepEqual(JSON.parse(invoke(project,scripts,...args)).changes,plan.changes)
+  assert.equal(plan.id,appId)
+}
 const manifests=['package.json','pnpm-workspace.yaml','pnpm-lock.yaml','project.json','public/app.png']
 const fingerprints=()=>manifests.map(key=>sha(join(project,key)))
 const pinned=fingerprints()
@@ -224,6 +235,7 @@ if(values.react){
     if (old) {
       assert.deepEqual(fingerprints(), pinned)
       console.log(invoke(project,scripts,'upgrade',project).trim())
+      rebrand(true)
       await open(version, false, 'react-upgraded')
       console.log(invoke(project,scripts,'rollback',project).trim())
       await open(initial, false, 'react-restored')
@@ -245,7 +257,7 @@ if(values.react){
         const {contextIsolation,sandbox,nodeIntegration}=window.webContents.getLastWebPreferences()
         return [app.getName(),app.getVersion(),app.getPath('userData'),contextIsolation,sandbox,nodeIntegration,window.getSize()]
       })
-      assert.deepEqual(state.slice(0,6),['白桦','0.1.0',session,true,true,false])
+      assert.deepEqual(state.slice(0,6),[values.previous&&!first?'清川':'白桦','0.1.0',session,true,true,false])
       if(first)await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1024,700))
       else assert.deepEqual(state[6],[1024,700])
       await action(page,first,label)
@@ -262,6 +274,7 @@ if(values.react){
     await open(initial,true,'before')
     assert.deepEqual(fingerprints(),pinned)
     console.log(invoke(project,scripts,'upgrade',project).trim())
+    rebrand(true)
     await open(version,false,'upgraded')
     console.log(invoke(project,scripts,'rollback',project).trim())
     await open(initial,false,'restored')
@@ -270,6 +283,7 @@ if(values.react){
   }
   assert.ok(requireApp.resolve('@serein/electron').startsWith(project))
 }
+rebrand(false)
 assert.deepEqual(fingerprints(),pinned)
 console.log('Verified project manifest, lock, icon, preferences, user content and custom source.')
 

@@ -1,8 +1,10 @@
 import { validVersion, newer } from './versions.mjs'
 import { join } from 'node:path'
-import { createHash, randomUUID } from 'node:crypto'
+import { applyFiles, planSwitch, readHistory } from './changes.mjs'
+import { tmpdir } from 'node:os'
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, lstatSync, readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, lstatSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 
 const names=['package.json','pnpm-workspace.yaml','pnpm-lock.yaml']
 const json=data=>JSON.stringify(data,null,2)+'\n'
@@ -25,7 +27,7 @@ function state(dir) {
   return Object.fromEntries(names.map(n=>[n,text(dir,n)]))
 }
 
-function verify(dir,files){
+function verify(dir,files,incoming={}){
   const pkg=JSON.parse(files[names[0]])
   const {target,version,charts}=pkg.serein??{}
   check(charts===undefined||charts===true,'Invalid chart option.')
@@ -40,9 +42,10 @@ function verify(dir,files){
     const file=join(vendor,ref.slice('file:vendor/'.length))
     check(pkg.dependencies?.['@serein/'+name]===ref&&files[names[1]].split(/\r?\n/).includes("  '@serein/"+name+"': '"+ref+"'"),
       'Framework references changed for '+name+'. Review them before switching.')
-    check(lstatSync(file).isFile(),'Expected a local package for '+name)
-    const hash=digest(readFileSync(file),'sha512','base64')
-    check(files[names[2]].includes('integrity: sha512-'+hash+', tarball: '+ref+'}'),'Locked package does not match '+name)
+    const body=incoming[ref.slice(5)]
+    check(body||lstatSync(file).isFile(),'Expected a local package for '+name)
+    const hash=digest(body??readFileSync(file),'sha512','base64')
+    check(files[names[2]].includes('integrity: sha512-'+hash+', tarball: '+ref+'}'),'Locked package does not match '+ref.slice(5))
   }
   return pkg
 }
@@ -51,11 +54,6 @@ export function readProject(dir){
   return {dir,files,pkg:verify(dir,files)}
 }
 
-function swap(path,data){
-  const tmp=path+'.'+randomUUID()+'.tmp'
-  writeFileSync(tmp,data,{flag:'wx'})
-  renameSync(tmp,path)
-}
 // The 1.0.0 generator copied these two build files into the user's project.
 // Only migrate pristine copies. Never merge changes into product code.
 const stock100 = {
@@ -63,7 +61,7 @@ const stock100 = {
   'tools/portable.mjs': '99d5db2997c5ff806e4d896005c405cd897706902e61d1de467d4b7e2e36858b',
 }
 const original = (name,body) => digest(body.replaceAll('\r\n','\n')) === stock100[name]
-function migrateBuild(dir, pkg, files, next, kit) {
+function migrateBuild(dir, pkg, files, next, kit, plan) {
   if (pkg.serein.version !== '1.0.0') return
   for (const name of Object.keys(stock100)) {
     if (!kit.map.has(name)) continue
@@ -73,40 +71,30 @@ function migrateBuild(dir, pkg, files, next, kit) {
     const deps = ['png-to-ico','resedit']
     if (!original(name,before) || (desktop && (!pkg.devDependencies || deps.some(dep =>
       pkg.dependencies[dep] || (pkg.devDependencies[dep] && pkg.devDependencies[dep] !== kit.pkg.devDependencies[dep]))))) {
-      console.warn('Preserved customized build. Review and merge manually: '+name)
+      plan.warnings.push('Preserved customized build. Review and merge manually: '+name)
       continue
     }
-    if (desktop) for (const dep of deps) pkg.devDependencies[dep] = kit.pkg.devDependencies[dep]
+    if (desktop) for (const dep of deps) {
+      if(pkg.devDependencies[dep]!==kit.pkg.devDependencies[dep])plan.dependencies.push(dep)
+      pkg.devDependencies[dep] = kit.pkg.devDependencies[dep]
+    }
     files[name] = before
     next[name] = kit.map.get(name).toString()
   }
 }
 
-function commit(dir,before,after){
-  const changes=Object.keys(before).filter(name=>before[name]!==after[name])
-  const done=[]
-  try{
-    for(const name of changes) {
-      check(text(dir,name)===before[name],'Concurrent edit: '+name)
-      swap(join(dir,name),after[name])
-      done.push(name)
-    }
-    readProject(dir)
-  }catch(err){
-    for(const name of done.reverse()){
-      if(text(dir,name)===after[name]) swap(join(dir,name),before[name])
-    }
-    throw err
-  }
+// Resolve in an isolated, temporary folder. Preflight never creates a project cache.
+function supplementLock(next,kit){
+  const stage=mkdtempSync(join(tmpdir(),'serein-lock-'))
+  try {return resolveLock(stage,next,kit)}
+  finally {rmSync(stage,{recursive:true,force:true})}
 }
-function supplementLock(folder,next,kit){
-  // Re-resolve a project with its own registry dependencies offline, away from app code or hooks.
-  const stage=mkdtempSync(join(folder,'lock-'))
+function resolveLock(stage,next,kit){
   const data=JSON.parse(next[names[0]])
   const {dependencies,devDependencies,optionalDependencies,peerDependencies}=data
   const extra={dependencies,devDependencies,optionalDependencies,peerDependencies}
   for(const deps of Object.values(extra))for(const [name,value] of Object.entries(deps||{})){
-    if(name.startsWith('@serein/'))continue
+    if(name.startsWith('@serein/')&&value===kit.pkg.dependencies[name])continue
     check(typeof value==='string'&&!/[:/\\]/.test(value),'Update local or custom dependencies manually: '+name)
   }
   writeFileSync(join(stage,names[0]),json({name:'serein-lock',private:true,...extra,packageManager:kit.pkg.packageManager}))
@@ -116,7 +104,7 @@ function supplementLock(folder,next,kit){
   mkdirSync(join(stage,'vendor'))
   for(const [file,contents] of kit.map)if(file.startsWith('vendor/'))writeFileSync(join(stage,file),contents)
   const args=['install','--offline','--ignore-scripts','--lockfile-only','--no-frozen-lockfile','--ignore-pnpmfile']
-  const opts={cwd:stage,windowsHide:true,stdio:'inherit'}
+  const opts={cwd:stage,windowsHide:true,stdio:'pipe'}
   if(process.platform==='win32')execFileSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c','pnpm.cmd '+args.join(' ')],opts)
   else execFileSync('pnpm',args,opts)
   const written=text(stage,names[2])
@@ -135,14 +123,25 @@ function supplementLock(folder,next,kit){
   for(const [name,value] of previous)check(after.get(name)===value,'Would change a direct dependency: '+name)
   return written
 }
-export function upgrade({dir,pkg,files},kit){
+// A display-name change is independent of dependencies. Compare against the exact
+// original bytes after substituting only the managed field. All other edits block.
+function retainedName(current, previous, expected) {
+  const old=JSON.parse(previous), now=JSON.parse(current)
+  if(!old.productName || typeof now.productName!=='string' || now.productName===old.productName || json(now)!==current)return
+  const restored=json({...now,productName:old.productName})
+  if(digest(restored)===expected || restored===previous)return now.productName
+}
+
+export function upgrade({dir,pkg,files},kit,dryRun=false){
   const {version:current,target,charts}=pkg.serein
   check(kit.pkg.serein.charts===charts && kit.pkg.serein.target===target,'An upgrade must keep the current target and chart option.')
   const version=kit.pkg.serein.version
+  const deps=parts(target,charts).map(part=>'@serein/'+part)
+  const plan=planSwitch('upgrade',target,current,version,deps,dryRun)
   if(version===current){
     for(const [name,body] of kit.map)if(name.startsWith('vendor/'))
-      check(readFileSync(join(dir,name)).equals(body),'Version collision. Refusing different content at '+version+'.')
-    return console.log('Already using',current)
+      check(readFileSync(join(dir,name)).equals(body),'Version collision. Refusing different content at '+version+': '+name)
+    return plan
   }
   check(newer(version,current),'Select a newer kit or use rollback.')
   const next={...files}
@@ -151,54 +150,79 @@ export function upgrade({dir,pkg,files},kit){
     pkg.dependencies[key]=kit.pkg.dependencies[key]
     next[names[1]]=next[names[1]].replace(spec(part,current),spec(part,version))
   }
-  migrateBuild(dir,pkg,files,next,kit)
+  migrateBuild(dir,pkg,files,next,kit,plan)
   pkg.serein.version=version
   next[names[0]]=json(pkg)
-  const store=under(dir,'.serein')
-  mkdirSync(store,{recursive:true})
-  // Keep custom dependencies. A stock template can use the already verified lock without running a subprocess.
+  const history=readHistory(dir,plan)
+  if(history!==null){
+    const {before,expected}=JSON.parse(history)
+    if(!names.every(n=>expected?.[n]===digest(files[n])||before?.[n]===files[n]||
+      (n==='package.json'&&before?.[n]&&retainedName(files[n],before[n],expected?.[n]))))
+      throw Error('Existing restore point diverged. Archive '+plan.restorePoint+' before proceeding.')
+  }
+  // A stock template uses the verified lock, without starting a subprocess.
   const sameDeps=['dependencies','devDependencies','optionalDependencies','peerDependencies'].every(key=>{
     const sorted=obj=>JSON.stringify(Object.entries(obj??{}).sort(([a],[b])=>a.localeCompare(b)))
     return sorted(pkg[key])===sorted(kit.pkg[key])
   })
   const stock=kit.map.get(names[1]).toString()
-  check(next[names[1]].replaceAll('\r\n','\n')===stock,'Review custom workspace settings manually. No config changed.')
-  check(!pkg.pnpm && pkg.packageManager===kit.pkg.packageManager,'Review custom package manager settings manually.')
+  check(next[names[1]].replaceAll('\r\n','\n')===stock,'Review custom workspace settings manually: pnpm-workspace.yaml. No config changed.')
+  check(!pkg.pnpm && pkg.packageManager===kit.pkg.packageManager,'Review custom package manager settings manually: package.json.')
   if(sameDeps) next[names[2]]=kit.map.get(names[2]).toString()
-  else next[names[2]]=supplementLock(store,next,kit)
+  else {
+    plan.warnings.push('含额外依赖。已在临时目录离线解析，保留原有直接依赖版本。')
+    next[names[2]]=supplementLock(next,kit)
+  }
+  const backup={before:{...files},expected:Object.fromEntries(Object.keys(next).map(n=>[n,digest(next[n])]))}
+  // Check every incoming archive before touching the destination.
+  const incoming={}
   for(const [file,data] of kit.map)if(file.startsWith('vendor/')){
-    const dest=join(dir,file)
-    if(existsSync(dest))check(lstatSync(dest).isFile()&&readFileSync(dest).equals(data),'Version collision: '+file)
-    else writeFileSync(dest,data,{flag:'wx'})
+    const dest=join(dir,file),stat=lstatSync(dest,{throwIfNoEntry:false})
+    if(stat)check(stat.isFile()&&readFileSync(dest).equals(data),'Version collision: '+file)
+    else incoming[file]=data
   }
-  verify(dir,next)
-  const backup={before:files,expected:Object.fromEntries(Object.keys(next).map(n=>[n,digest(next[n])]))}
-  const backupPath=join(store,'rollback.json')
-  if(existsSync(backupPath)){
-    const previous=JSON.parse(text(store,'rollback.json'))
-    if(!names.every(n=>previous.expected?.[n]===digest(files[n])||previous.before?.[n]===files[n]))
-      throw Error('Existing restore point diverged. Archive .serein/rollback.json before proceeding.')
-  }
-  swap(backupPath,json(backup))
-  commit(dir,files,next)
-  console.log('Serein',current,'→',version,'· run pnpm install --frozen-lockfile and pnpm build.')
+  verify(dir,next,incoming)
+  const edits=Object.keys(files).filter(key=>files[key]!==next[key])
+  plan.changes=[...Object.keys(incoming),plan.restorePoint,...edits]
+  if(dryRun)return plan
+  mkdirSync(under(dir,'.serein'),{recursive:true})
+  for(const key of Object.keys(incoming))files[key]=null
+  files[plan.restorePoint]=history
+  applyFiles(dir,files,{...next,...incoming,[plan.restorePoint]:json(backup)},plan.changes,()=>readProject(dir))
+  plan.status='applied'
+  return plan
 }
-export function rollback(dir){
-  const files=state(dir)
-  const {before,expected}=JSON.parse(text(under(dir,'.serein'),'rollback.json'))
-  for (const name of Object.keys(stock100)) {
-    if (!Object.hasOwn(before,name)) continue
+
+export function rollback(dir,dryRun=false){
+  const {files,pkg}=readProject(dir)
+  const {target,version,charts}=pkg.serein
+  const plan=planSwitch('rollback',target,version,undefined,parts(target,charts).map(part=>'@serein/'+part),dryRun)
+  const {before,expected}=JSON.parse(readHistory(dir,plan))
+  for(const name of Object.keys(stock100)) {
+    if(!Object.hasOwn(before,name))continue
     check(original(name,before[name]),'Invalid stock build restore point: '+name)
-    if (name.startsWith('tools/')) under(dir,'tools')
+    if(name.startsWith('tools/'))under(dir,'tools')
     files[name]=text(dir,name)
   }
+  const retained=retainedName(files[names[0]],before[names[0]],expected[names[0]])
   for(const name of Object.keys(files)){
-    check(files[name]===before[name]||digest(files[name])===expected[name],
+    check(files[name]===before[name]||digest(files[name])===expected[name]||(name===names[0]&&retained),
       name+' has changed since upgrade. Review it before restoring.')
   }
   const old=verify(dir,before)
-  check(JSON.parse(files[names[0]]).serein?.target === old.serein.target,
-    'Restore point belongs to another host. No changes made.')
-  commit(dir,files,before)
-  console.log('Restored Serein',old.serein.version,'· run pnpm install --frozen-lockfile and pnpm build.')
+  check(target===old.serein.target && charts===old.serein.charts,
+    'Restore point belongs to another host or chart configuration. No changes made.')
+  check(newer(version,old.serein.version),'No matching upgrade to roll back.')
+  if(retained){
+    before[names[0]]=json({...old,productName:retained})
+    plan.warnings.push('保留升级后修改的应用名称。')
+  }
+  for(const name of ['png-to-ico','resedit'])
+    if(pkg.devDependencies?.[name]!==old.devDependencies?.[name])plan.dependencies.push(name)
+  plan.to=old.serein.version
+  plan.changes=Object.keys(files).filter(name=>files[name]!==before[name])
+  if(dryRun)return plan
+  applyFiles(dir,files,before,plan.changes,()=>readProject(dir))
+  plan.status='applied'
+  return plan
 }

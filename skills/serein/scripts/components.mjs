@@ -1,6 +1,7 @@
 import {lookup,moduleFor,primaryExample} from './public-api.mjs'
 import { existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
+import { newer } from './versions.mjs'
 import { inspectNative } from './native.mjs'
 import { readProject } from './version.mjs'
 
@@ -80,7 +81,19 @@ export function components(release, query, options) {
   if(match==='none')hints.push('未收录这个名称。先核对目标宿主和导出名，再查 references/browse.md。')
   if(api) {
     const exact=items.find(i=>i.symbol===api.symbol||(api.kind==='method'&&api.symbol.startsWith(i.symbol+'::')))
-    api.status=exact?.componentStatus??(optional?'optional':[version,...registry.verified].includes(result.version)?'available':'unverified')
+    // A known release may predate a particular export. Never infer support for an unknown pin.
+    const since=registry.introduced[api.path]
+    if(since)api.since=since
+    const checked=result.version===version || registry.verified.includes(result.version)
+    api.status=optional?'optional':exact?.componentStatus??(!checked?'unverified':
+      since&&newer(since,result.version)?'upgrade-required':'available')
+    if(api.status==='upgrade-required' && since) {
+      // The generic guide can describe APIs unavailable in this specific project.
+      hints[1]=undefined
+      hints.push(api.path+' 从 '+since+' 起可用。'+(api.symbol==='segment_row'?
+        '当前项目可先用 segments，将标题置于整组选项上方，保留原版本。':
+        '可沿用现有列表，仅在需要完整日志能力时再确认升级。'))
+    }
   }
   result.note=hints.filter(Boolean).join(' ')||undefined
   const output={...result,match,api,screen:choice.screen,...(task?{starter:task.starter}:{}),items}
