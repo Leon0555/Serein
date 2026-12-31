@@ -128,7 +128,7 @@
 .sr-events strong{color:var(--muted);font-weight:500}
 .sr-events [data-level=warn] strong{color:var(--accent)}
 .sr-events [data-level=error] strong{color:var(--danger,#c34444)}
-.sr-events [role=region] button[aria-label]{color:var(--accent);font-size:12px;padding:4px;cursor:pointer}
+.sr-events [role=region] button[aria-label]{color:var(--accent);font-size:13px;line-height:20px;white-space:nowrap;padding:4px;cursor:pointer}
 .sr-events [role=region] button{background:none;border:0}
 .sr-inspect{container:body-area / inline-size;display:grid;gap:14px}
 .sr-inspect .sr-split{min-height:420px}
@@ -141,6 +141,7 @@
 .sr-inspect summary:focus-visible{outline-color:var(--accent)}
 
 .sr-review-row{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:4px;align-items:center}
+.sr-review-row .astryx-button.sr-auto-size{padding-block:calc(var(--scale-pad) / 2 - 2px)}
 .sr-review-row button[aria-expanded]{display:grid;place-items:center;width:32px;height:32px;color:var(--muted);cursor:pointer;background:none;border:none;border-radius:var(--radius-control)}
 .sr-review-row button[aria-expanded]:hover{background:var(--base);color:var(--ink)}
 .sr-review-row button[aria-expanded=true] svg{transform:rotate(90deg)}

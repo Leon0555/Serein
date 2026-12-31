@@ -133,6 +133,7 @@ test('offline component lookup prefers the project pin, pairs the correct render
       assert.equal(item.exampleVersion,result.version)
       assert.equal(item.verified.includes('2.3.0'),item.id!=='activity-log')
       if (result.items.indexOf(item)<23) assert.ok(item.verified.includes('2.2.0'))
+      assert.ok(item.verified.includes('2.5.0'))
       assert.equal(item.verified.length,new Set(item.verified).size)
       assert.ok(item.example.endsWith(native?'.rs':'.tsx'))
       assert.ok(readFileSync(join(kit,item.example),'utf8').includes(item.symbol.split('::').at(-1)))
@@ -149,7 +150,7 @@ test('offline component lookup prefers the project pin, pairs the correct render
     for(const [term,id] of [['批量操作','toolbar'],['全选本页','selection'],['右键菜单','context'],['F2','rename'],['上移','reorder']]){
       const hits=JSON.parse(run('components',term,'--project',app,'--json')).items
       assert.deepEqual(hits.map(item=>item.id),[id])
-      assert.deepEqual(hits[0].verified,[...new Set(['2.2.0','2.2.1','2.3.0','2.4.0',result.version])])
+      assert.deepEqual(hits[0].verified,[...new Set(['2.2.0','2.2.1','2.3.0','2.4.0','2.5.0',result.version])])
     }
     assert.equal(snapshot(app),before)
   }

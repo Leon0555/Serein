@@ -10,7 +10,7 @@
 .sm-badge[data-tone=live]:before{background:var(--positive,#238563);box-shadow:0 0 0 3px color-mix(in srgb,var(--positive,#238563) 12%,transparent)}
 .sm-badge[data-tone=muted]{color:var(--muted)}
 .sm-source{width:126px}
-.sm-panels{display:grid;gap:16px;grid-template-columns:minmax(0,1.21fr) minmax(0,1fr)}
+.sm-panels{--sc-group-title:17px;display:grid;gap:16px;grid-template-columns:minmax(0,1.21fr) minmax(0,1fr)}
 .sm-metrics{
   background:var(--panel);border-radius:var(--radius-card);display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));padding:15px 0;
@@ -40,7 +40,7 @@
   .sm-toolbar .sc-ranges{order:3;width:100%;justify-content:space-between}
   .sm-toolbar .sc-presets{flex:1}
   .sm-toolbar .sc-presets button{flex:1}
-  .sm-panels{gap:12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .sm-panels{--sc-group-title:15px;gap:12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
   .sm-panels .sc-trend-card{padding:14px}
 }
 @container(max-width:649px){

@@ -31,7 +31,12 @@ html,body,#root,#root>[data-astryx-theme]{background:transparent}
 @keyframes appear{from{opacity:0;transform:scale(.8)}}
 .two-col{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:24px;margin-top:calc(var(--gap) - 4px)}
 .tuning,.preview{min-width:0;display:flex;flex-direction:column}
-.tuning-rows{display:grid;flex:1;grid-template-rows:repeat(5,minmax(max(calc(var(--row) + 10px),clamp(56px,8.8vh,76px)),1fr))}
+/* Keep the two panels aligned without flattening the three density levels. */
+.tuning-rows{
+  --base-track:clamp(56px,8.8vh,76px);
+  --track:calc(var(--base-track) + var(--scale-pad) - 20px);
+  display:grid;flex:1;grid-template-rows:repeat(5,minmax(var(--track),1fr))
+}
 .stage{display:grid;place-items:center;background-color:color-mix(in srgb,var(--rail-bg) 52%,var(--base));
   background-image:radial-gradient(color-mix(in srgb,var(--ink) 13%,transparent) .85px,transparent 1.1px);
   background-size:15px 15px;background-position:center center;min-width:0;flex:1;padding:26px 18px}
@@ -63,7 +68,7 @@ html,body,#root,#root>[data-astryx-theme]{background:transparent}
     padding-block:calc(var(--small-padding,16px) + var(--density-offset));
     row-gap:calc(var(--small-gap,11px) + var(--density-offset));
   }
-  .tuning-rows{grid-template-rows:repeat(5,minmax(50px,1fr))}.row{min-height:50px}
+  .tuning-rows{--base-track:50px}.tuning-rows .row{min-height:var(--track)}
 }
 @media(max-height:635px){
   :root{--gap:14px}.page{padding-top:8px;padding-bottom:12px}.painting{height:66px}
@@ -86,9 +91,11 @@ html,body,#root,#root>[data-astryx-theme]{background:transparent}
 .sr-settings kbd,.page-head kbd{font:12px var(--font);color:var(--muted);letter-spacing:.3px}
 .sr-settings [role=alert]{color:var(--negative);padding-block:10px}
 [lang=en] .tuning-rows .row-label svg{display:none}
-[lang=en] .tuning-rows .choice{width:min(70%,274px);min-width:0}
+/* Let the option text set the minimum width before wrapping the whole control. */
+[lang=en] .tuning-rows .row:has(.choice){flex-wrap:wrap;align-content:center;gap:3px 10px;padding-block:4px}
+[lang=en] .tuning-rows .choice{width:max-content;min-width:min(100%,274px);max-width:100%}
+[lang=en] .tuning-rows .astryx-segmented-control-item{flex-basis:auto;padding-inline:8px}
 @container body-area (width < 910px){
-  [lang=en] .tuning-rows .row:has(.choice){flex-wrap:wrap;align-content:center;gap:3px;padding-block:6px}
   [lang=en] .tuning-rows .choice{width:100%}
 }
 @media(max-height:660px){

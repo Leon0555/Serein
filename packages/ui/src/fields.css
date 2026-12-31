@@ -2,6 +2,9 @@
 .astryx-form-layout[data-direction="vertical"]{gap:calc(var(--scale-pad) * .7)}
 .astryx-input-group>.astryx-input-group-text{font-size:var(--caption-size,13px);color:var(--muted)}
 
+.astryx-field .astryx-field-label{color:var(--ink)}
+.astryx-field .astryx-field-label + .astryx-text{font-size:13px;line-height:20px}
+
 /* Text entry already has a caret and an accent border. Keep Astryx's warning,
    error and system high-contrast focus indicators independent of this rule. */
 @media (forced-colors:none) {

@@ -65,7 +65,9 @@ button:disabled{cursor:default}
 .toast button{display:grid;place-items:center;flex:none;font-size:var(--caption-size,13px);min-height:24px;min-width:24px;font-weight:600}
 .toast button:hover{text-decoration:underline}
 .toast button:focus-visible{outline-color:currentColor}
-.dialog-body{display:flex;flex-direction:column;gap:18px;padding:2px 16px 16px}
+/* Astryx already insets both slots by 16px. Apply the remaining gutter just once. */
+.astryx-dialog:has(.dialog-body) .astryx-dialog-header{padding-inline:8px}
+.dialog-body{display:flex;flex-direction:column;gap:18px;padding:2px 8px 8px}
 .dialog-body .actions{padding-top:4px}
 .dialog-body .preset-hero{height:122px}
 .dialog-body p{color:var(--nav-ink)}
@@ -110,7 +112,14 @@ button:disabled{cursor:default}
 .sr-settings-icon svg {width:19px;height:19px}
 .sr-settings-fields {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--scale-pad) * .7)}
 
-.sr-crumbs{min-width:0;width:100%}
+/* Grow the pointer target without shifting the tree labels or the 16px glyph. */
+.astryx-tree-list .astryx-tree-list-chevron{position:relative}
+.astryx-tree-list .astryx-tree-list-chevron::after{content:"";position:absolute;inset:-4px}
+.sr-crumbs{min-width:0;width:100%;position:relative}
+.sr-crumb-label:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.sr-crumb-full{position:absolute;inset-inline:0;top:100%;z-index:2;overflow-wrap:anywhere;
+  padding:8px 12px;border:1px solid var(--hairline);border-radius:var(--radius-control);
+  background:var(--elevated);color:var(--ink);box-shadow:var(--card-depth)}
 .sr-crumb-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sr-crumbs [aria-current=page]{font-weight:600;color:var(--ink)}
 .sr-crumb-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
