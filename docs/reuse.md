@@ -1,6 +1,6 @@
 # 用 Serein 开始下一个项目
 
-[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[2.5.1 更新说明](preview/2.5.1/README.md)　·　[使用许可](../LICENSE.md)
+[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[2.6.0 更新说明](preview/2.6.0/README.md)　·　[使用许可](../LICENSE.md)
 
 ## 选一个入口
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | 看控件、调整外观、比较两种方案 | 打开 Serein Atelier。可以[导出设计参数](design.md)、复制代码。 |
 | 新建 React 桌面或网页项目 | 完整的 Serein 套件、Node.js 和 pnpm。可以使用支持 Agent Skills 的工具，也能直接运行脚本。 |
-| 从可筛选的目录页开始 | 用 2.5.1 套件创建[素材库](browse.md)项目。选择 `--layout assets`，在 `src/library.json` 替换示例数据 |
+| 从可筛选的目录页开始 | 用 2.6.0 套件创建[素材库](browse.md)项目。选择 `--layout assets`，在 `src/library.json` 替换示例数据 |
 | 创建数据看板 | 选择 `--layout monitoring`，从[监控示例](chart-monitoring.md)开始。已有项目先用 `inspect` 核对是否带有图表依赖 |
 | 用 Rust 直接绘制窗口 | 选 [Serein Native](../native/README.md)。新建工程用通用 Skill 的 `--target native`，已有项目可直接依赖 Cargo 本地源码 |
 | 新建带 Rust 后端的桌面应用 | 使用 [Tauri 模板](../skills/serein/references/tauri.md)，准备 Windows x64 开发环境。 |
@@ -29,9 +29,9 @@
 
 ### 取得完整套件
 
-**[下载通用 Agent Skill 2.5.1](https://github.com/Leon0555/Serein/releases/download/v2.5.1/Serein-Agent-Skill-2.5.1.zip)**　内含独立脚本、Electron、Tauri、React 网页和 Rust 原生四套模板，以及本地组件归档和原生库源码。无需安装 Atelier。
+**[下载通用 Agent Skill 2.6.0](https://github.com/Leon0555/Serein/releases/download/v2.6.0/Serein-Agent-Skill-2.6.0.zip)**　内含独立脚本、Electron、Tauri、React 网页和 Rust 原生四套模板，以及本地组件归档和原生库源码。无需安装 Atelier。
 
-建议使用 Node.js 24 和 pnpm 11.25.0。完整解压后，在能看到 `serein/` 文件夹的位置运行 `node ./serein/scripts/serein.mjs version`，应显示 `2.5.1`。要构建 Tauri 应用，请先准备 [Rust 与 Windows 构建工具](../skills/serein/references/tauri.md)。
+建议使用 Node.js 24 和 pnpm 11.25.0。完整解压后，在能看到 `serein/` 文件夹的位置运行 `node ./serein/scripts/serein.mjs version`，应显示 `2.6.0`。要构建 Tauri 应用，请先准备 [Rust 与 Windows 构建工具](../skills/serein/references/tauri.md)。
 
 **从源码构建**　在 Serein 仓库根目录运行 `pnpm kit`。从下列命令输出的路径取得整个 `serein/` 文件夹。
 
@@ -63,7 +63,7 @@ node "$tool" version
 
 ## 在已有项目里找组件
 
-使用 2.5.1 套件时，先查询当前工程。以下命令只读取工程信息。2.3.0 套件沿用原来的参数。
+使用 2.6.0 套件时，先查询当前工程。以下命令只读取工程信息。2.3.0 套件沿用原来的参数。
 
 ```powershell
 node "$tool" components "加一页带开关的设置，改动自动保存，失败后能重试" --project . --brief
@@ -110,7 +110,7 @@ cargo run --locked --manifest-path ./LumenNative/Cargo.toml
 
 ## 检查品牌和预览变更
 
-以下命令使用 **2.6.0 预览套件**，可与正式版并存。把 `$tool` 指向预览包解压后的 `serein/scripts/serein.mjs`。进入现有模板工程后按需运行。
+以下命令从 **2.6.0** 起提供。把 `$tool` 指向解压后的 `serein/scripts/serein.mjs`。进入现有模板工程后按需运行。
 
 ~~~powershell
 node "$tool" brand .
@@ -121,7 +121,7 @@ node "$tool" rollback . --dry-run
 
 `brand .` 检查显示名、默认主题和图标。提供要改的参数并确认文件范围后，去掉 `--dry-run` 才会写入。应用 ID 和已保存的用户偏好保持原值。四种新工程都能在创建时用 `--icon` 指定方形 PNG。旧版 Rust 工程需要[合并图标入口](../skills/serein/references/native.md#窗口与应用图标)。
 
-升级前看版本、依赖、改动文件和回退记录。查看结构化结果时附加 `--json`。出现冲突请保留定制，按[维护说明](../skills/serein/references/maintenance.md)逐项处理。示例与检查点见[2.6.0 联合验收](preview/2.6.0/README.md)。
+升级前看版本、依赖、改动文件和回退记录。查看结构化结果时附加 `--json`。出现冲突请保留定制，按[维护说明](../skills/serein/references/maintenance.md)逐项处理。示例与检查点见[2.6.0 使用示例](preview/2.6.0/README.md)。
 
 ## 升级、回退与交付
 

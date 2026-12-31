@@ -4,7 +4,7 @@
 
 [复用指南](../../reuse.md)　·　[维护说明](../../../skills/serein/references/maintenance.md)　·　[原生图标](../../../skills/serein/references/native.md#窗口与应用图标)
 
-## 一次验收三件事
+## 在自己的项目中试用
 
 下面的示例使用 PowerShell。把 `$tool` 指向 2.6.0 套件的 `serein/scripts/serein.mjs`。测试旧版本时对已生成的独立工程操作。查询、检查与预览都无需安装依赖。
 
@@ -48,12 +48,14 @@ node "$tool" inspect .
 
 ## 验证记录
 
+以下是独立工程的本地验证结果。Windows x64 的 MSVC 构建与测试见 [Windows checks](https://github.com/Leon0555/Serein/actions/workflows/windows.yml) 和 [Serein Native](https://github.com/Leon0555/Serein/actions/workflows/native.yml)。
+
 | 覆盖范围 | 结果 |
 | --- | --- |
 | 2.4.0、2.5.0、2.5.1 套件 | 在四种宿主核对分段选项、设置示例，复核 Rust 原生新增接口的版本边界 |
 | 四种宿主的素材库与监控项目 | 八个独立项目从 2.5.1 升至 2.6.0，再回到 2.5.1。两次预检均未改写项目，回退保留后续业务编辑 |
 | Electron 和 React Web | 实际运行清单，编辑、撤销、切换偏好，更名后重新构建并回退。清单、界面语言、主题、明暗与密度保留 |
-| Tauri | 构建 React 前端，核对图标、标题、应用标识和依赖回退。原生窗口与 MSVC 构建待 Windows CI |
+| Tauri | 构建 React 前端，核对图标、标题、应用标识和依赖回退 |
 | Rust 原生 | Windows x64 GNU 实编旧工程升级与回退。新模板核对 Windows 图标资源、窗口标题、切换明暗与重新打开 |
 | 失败恢复 | 同名归档冲突和依赖被改时停止。测试子进程模拟锁文件无法替换，原文件及既有恢复点保留 |
 

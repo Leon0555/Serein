@@ -1,6 +1,6 @@
 # Serein 后续版本路线图
 
-**2.5.1 已冻结 · 2.6.0 本地预览**　[版本记录](roadmap.md)　·　[组件设计与交互准则](interaction-principles.md)　·　[组件手册](components.md)
+**2.5.1 已冻结 · 2.6.0 已发布**　[版本记录](roadmap.md)　·　[组件设计与交互准则](interaction-principles.md)　·　[组件手册](components.md)
 
 **Beautiful by default. 生来精致。**　**Looks good. Feels right. 悦目，亦顺手。**
 
@@ -39,7 +39,7 @@ A、B 是每个版本的框架要求，从 2.2.0 的第一批组件开始。C �
 
 [2.5.1 已冻结](https://github.com/Leon0555/Serein/releases/tag/v2.5.1)。Atelier、Serein Native 和通用 Skill 分包交付。Electron、Tauri、Web 共用 React，Rust 原生沿用 egui。四种工程按需加入[监控模板](chart-monitoring.md)。
 
-本轮使用 [2.6.0 预览](preview/2.6.0/README.md)完成旧工程接手、品牌定制与版本切换。组件清单见[用途索引](browse.md)，操作见[项目复用指南](reuse.md)。
+[2.6.0](preview/2.6.0/README.md) 支持在已有工程中查询可用接口、定制品牌和预览版本切换。组件清单见[用途索引](browse.md)，操作见[项目复用指南](reuse.md)。
 
 | 版本 | 主题 | 要解决的实际问题 | 交付边界 |
 | --- | --- | --- | --- |
