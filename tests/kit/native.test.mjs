@@ -134,6 +134,25 @@ test('refuse a different Cargo dependency graph, even if the direct crate names 
   assert.deepEqual(['Cargo.toml','Cargo.lock','serein.lock'].map(file=>read(dir,file)),before)
 })
 
+test('frame bindings do not excuse any other Windows feature change', () => {
+  const dir = join(scratch, 'unexpected windows features')
+  const old = earlier(dir,'2.6.0')
+  const file = join(dir,vendor(old),'Cargo.toml')
+  const original = readFileSync(file,'utf8')
+  const prior = original.replace(/\r?\n    "Win32_Graphics_Gdi", "Win32_UI_Shell", "Win32_UI_Input_KeyboardAndMouse", /, ' ')
+  assert.notEqual(original,prior)
+  const pin = json(dir,'serein.lock')
+  const setManifest = text => {
+    writeFileSync(file,text)
+    writeFileSync(join(dir,'serein.lock'),JSON.stringify({...pin,sha256:fingerprint(dir,old)}))
+  }
+  setManifest(prior)
+  assert.equal(JSON.parse(cli(true,'upgrade',dir,'--dry-run','--json')).status,'ready')
+  setManifest(prior.replace('Win32_Graphics_Dwm','Win32_Graphics_Gdi'))
+  assert.match(cli(false,'upgrade',dir,'--dry-run'),/dependency graph/)
+  assert.equal(json(dir,'serein.lock').version,old)
+})
+
 // Only the project pin is simulated here. No API from this fixture is linked.
 test('a pinned project distinguishes shipped segments from the later setting row', () => {
   const dir = join(scratch,'pinned settings')
