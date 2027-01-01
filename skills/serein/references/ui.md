@@ -43,7 +43,7 @@
 | `@serein/ui` | 加载用 `Skeleton` 或 `Spinner`，进度可量化时用 `ProgressBar`。状态用 `Badge`、`StatusDot`，需处理的问题用 `Banner` 给出恢复动作。 |
 | `@serein/ui` | `Modal` 用 `title`、`close`、`dirty`、`size`。有未提交输入时让用户决定是否放弃。轻操作用 `notify(内容, 撤销回调)`。错误就近展示。 |
 | `@serein/ui` | `DataGrid` 使用稳定的 `id`、`rowKey`、`columns`。列用 `key`、`label`、`width`。普通文本默认 100 行起虚拟化。使用 `render` 的列按常规方式显示。 |
-| `@serein/layouts` | `SidebarLayout` 接收导航、品牌和侧栏偏好。列表和详情用 `SplitLayout`，摘要和表格用 `DashboardLayout`，小工具用 `CompactLayout`。 |
+| `@serein/layouts` | `SidebarLayout` 接收导航、品牌和侧栏偏好。2.6.3 起用 `SidebarOptions` 配置窗口布局和侧栏配色，详见 react.md。列表和详情用 `SplitLayout`，摘要和表格用 `DashboardLayout`，小工具用 `CompactLayout`。 |
 | `@serein/motion` | `useMatch`、`useModeChange`、`motion`、`slide`。在现有转场上修改，避免叠加多个入场动画。 |
 
 安装后可在项目内读取 `node_modules/@serein/<包名>/src` 的真实类型与实现。例如 `ui/src/controls.tsx`、`ui/src/grid.tsx`、`layouts/src/panels.tsx`。优先按当前项目锁定版本的签名调用。

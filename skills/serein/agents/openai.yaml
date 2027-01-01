@@ -1,4 +1,4 @@
 interface:
   display_name: "Serein"
-  short_description: "用 Serein 创建 Rust 原生窗口、React 桌面和网页项目，维护组件版本"
+  short_description: "用 Serein 创建 Rust 原生、React 桌面与网页项目，升级依赖并审查组件复用"
   default_prompt: "用 $serein 在新目录创建一个海洋主题的阅读记录桌面应用，并验证构建。"

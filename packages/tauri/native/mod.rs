@@ -2,7 +2,10 @@
 mod outline;
 
 use serde::{Deserialize, Serialize};
-use std::sync::Mutex;
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Mutex,
+};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -41,7 +44,34 @@ impl Preferences {
 #[derive(Default)]
 struct Desktop {
     tray_allowed: bool,
+    revealed: AtomicBool,
+    system_frame: AtomicBool,
     current: Mutex<(Preferences, bool)>,
+}
+
+// Independent of the renderer and of the IPC handshake. A failed WebView
+// must still have a system close button. Never reopen a parked tray window.
+fn arm_startup_guard(app: AppHandle) {
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(12));
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            let state = handle.state::<Desktop>();
+            if state.revealed.load(Ordering::Acquire) {
+                return;
+            }
+            let Some(main) = handle.get_webview_window("main") else {
+                return;
+            };
+            if main.is_visible().unwrap_or(true) {
+                return;
+            }
+            if main.set_decorations(true).is_ok() {
+                state.system_frame.store(true, Ordering::Release);
+            }
+            let _ = main.show();
+        });
+    });
 }
 
 fn restore(app: &AppHandle) {
@@ -198,6 +228,9 @@ pub(crate) fn frame(
     dark: bool,
     reveal: bool,
 ) -> Result<Metrics, String> {
+    if window.label() != "main" {
+        return Err("Unexpected window".into());
+    }
     if !matches!(edge, "native" | "16" | "18" | "20") {
         return Err("Invalid window outline".into());
     }
@@ -226,8 +259,17 @@ pub(crate) fn frame(
 
 #[tauri::command]
 pub(crate) fn caption(window: WebviewWindow, action: &str) -> Result<(), String> {
+    if window.label() != "main" {
+        return Err("Unexpected window".into());
+    }
     match action {
-        "ready" => window.show(),
+        "ready" => {
+            let state = window.state::<Desktop>();
+            if state.system_frame.swap(false, Ordering::AcqRel) {
+                let _ = window.set_decorations(false);
+            }
+            window.show().map(|()| state.revealed.store(true, Ordering::Release))
+        }
         "minimize" => window.minimize(),
         "maximize" if window.is_maximized().unwrap_or(false) => window.unmaximize(),
         "maximize" => window.maximize(),
@@ -244,6 +286,10 @@ pub(crate) fn builder(tray_allowed: bool) -> tauri::Builder<Wry> {
         .manage(Desktop {
             tray_allowed,
             ..Default::default()
+        })
+        .setup(|app| {
+            arm_startup_guard(app.handle().clone());
+            Ok(())
         })
         .on_menu_event(|app, event| match event.id().as_ref() {
             "serein.show" => restore(app),

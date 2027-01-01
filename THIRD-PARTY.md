@@ -21,4 +21,4 @@ Serein 的 [Apache 2.0 许可](LICENSE.md)仅覆盖项目有权许可的内容�
 
 ## 图形来源与品牌
 
-Atelier 中的五幅风景来自[项目的生成插画](docs/preview/README.md)，界面示例来自工作台与演示项目的运行截图。Serein 的标志与产品名称见[品牌说明](TRADEMARKS.md)。文档提及其他项目仅用于说明技术选型和设计参考。
+Atelier 和 Serein Native 中的十幅主题预览图来自[项目的生成插画](docs/preview/README.md)，界面示例来自工作台与演示项目的运行截图。Serein 的标志与产品名称见[品牌说明](TRADEMARKS.md)。文档提及其他项目仅用于说明技术选型和设计参考。

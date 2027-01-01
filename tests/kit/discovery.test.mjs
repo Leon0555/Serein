@@ -105,7 +105,10 @@ test('every label on the component, layout and native pages opens a relevant rou
       }
     }
   }
-  assert.equal(count,62)
+  assert.equal(count,63)
+  const windowPage=search('窗口外观','native')
+  assert.equal(windowPage.screen?.id,'native.Window')
+  assert.deepEqual(windowPage.items.map(item=>item.id),['settings'])
 })
 
 test('segmented choices lead to the right host API and equal-width guidance',()=>{

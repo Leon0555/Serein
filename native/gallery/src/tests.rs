@@ -1,4 +1,5 @@
 use super::*;
+mod sidebar;
 use egui::accesskit::{Action, ActionRequest, Toggled, TreeId, TreeUpdate};
 
 #[derive(Default)]

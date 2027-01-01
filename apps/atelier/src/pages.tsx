@@ -5,6 +5,7 @@ import type { WindowMetrics } from '@serein/electron/bridge'
 import { Check, BookmarkPlus, Bookmark, Trash2 } from 'lucide-react'
 import { Scene } from './controls'
 import { type Preset } from './state'
+import { SidebarOptions, type SidebarStyle } from '@serein/layouts'
 import { useNames } from './locale'
 
 function Cover({design:d}:{design:Design}){
@@ -16,10 +17,11 @@ function Cover({design:d}:{design:Design}){
   </span>
 }
 
-export function SavePreset({presets,design,close,save,editing,warnings}:{
-  presets:Preset[];design:Design;close:()=>void;save:(name:string,apply:boolean)=>boolean;editing:boolean;warnings:number
+export function SavePreset({presets,design,close,save,editing,warnings,stale}:{
+  presets:Preset[];design:Design;close:()=>void;save:(name:string,apply:boolean)=>boolean;editing:boolean;warnings:number;stale:boolean
 }){
-  const [apply,choose]=useState(!warnings)
+  const applyInitially=!warnings&&!stale
+  const [apply,choose]=useState(applyInitially)
   const [failed,fail]=useState(false)
   const {theme,densities,t}=useNames()
   const base=theme(design.theme)+' · '+(editing?t('副本','Copy'):densities[design.density])
@@ -30,13 +32,14 @@ export function SavePreset({presets,design,close,save,editing,warnings}:{
   const message= !input ? t('请输入预设名称',"Enter a preset name.") : input.length>32 ? t('名称最多 32 个字符',"Use up to 32 characters.") :
     presets.some(p=>p.name===input)?t('名称已存在，请换一个名称',"This name is taken. Choose another."):''
   const submit=()=>{if(!message&&!save(input,apply))fail(true)}
-  return <Modal title={editing?t('保存主题','Save theme'):t('保存预设',"Save preset")} close={close} dirty={value !== free || apply !== !warnings}>
+  return <Modal title={editing?t('保存主题','Save theme'):t('保存预设',"Save preset")} close={close} dirty={value !== free || apply !== applyInitially}>
     {cancel => <>
       <Cover design={design}/>
       <TextInput label={t('预设名称',"Preset name")} value={value} onChange={setValue} hasAutoFocus
         status={message?{type:'error',message}:undefined} onEnter={submit}/>
       {editing&&<>
-        {warnings>0&&<p role="status" className="promote-warn">{t(warnings+' 组文字对比度偏低。建议先保留为预设。',warnings+' contrast checks need attention. Consider saving without applying.')}</p>}
+        {stale&&<p role="status">{t('工作台外观已更新。默认仅保存预设，勾选后会覆盖当前外观。','Workbench settings changed. Turn on Apply to replace them with this draft.')}</p>}
+        {warnings>0&&<p role="status" className="promote-warn">{t(warnings+' 组配色对比度偏低。建议先保留为预设。',warnings+' contrast checks need attention. Consider saving without applying.')}</p>}
         <Switch value={apply} onChange={choose} label={t('同时应用到工作台','Apply to workbench')}/>
       </>}
       {failed&&<div role="alert" className="editor-error">{t('未能保存到本机。已保留输入，请检查存储空间后重试。','Could not save locally. Your input is intact. Check local storage and try again.')}</div>}
@@ -79,13 +82,14 @@ export function Presets({items,open,apply,remove}:{
   </article>)}</div>
 }
 
-export function WindowPage({edge,onEdge,info}:{edge:Edge;onEdge:(e:Edge)=>void;info:WindowMetrics|null}){
+export function WindowPage({edge,onEdge,info,sidebar,changeSidebar}:{sidebar:SidebarStyle;changeSidebar:(next:SidebarStyle)=>void;edge:Edge;onEdge:(e:Edge)=>void;info:WindowMetrics|null}){
   const {t}=useNames()
   const text=!window.serein ? t('在桌面窗口中打开，才能调整实际外框。',"Open the desktop app to change the window frame.") : !info ? t('正在读取窗口…',"Reading window settings…") :
     info.maximized||info.snapped ? t('恢复普通窗口后可比较圆角。',"Restore this window to compare corners.") :
     edge==='native'||!info.shaped ? t('当前使用系统原生外框。',"The window is using the system frame.") :
     info.shadow ? t('窗口最大化或贴靠时，圆角和阴影会自动收起。',"Corners and shadows disappear when the window is maximized or snapped.") : t('已保留圆角，窗口阴影暂不可用。',"Corners are active. The window shadow is unavailable.")
   return <div className="content-block">
+    <SidebarOptions layoutOnly value={sidebar} onChange={changeSidebar}/>
     <h2>{t('窗口圆角',"Window corners")}</h2>
     <div className="edges">
       {edges.map(key=><button key={key} className="surface edge" aria-pressed={key===edge}

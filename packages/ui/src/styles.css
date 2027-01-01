@@ -51,6 +51,12 @@ button:disabled{cursor:default}
 /* Astryx fill handles a fixed track. Intrinsic groups use one fraction per
    option so the longest label sizes every cell before the row wraps. */
 .row:has(>.sr-segments){flex-wrap:wrap;row-gap:4px;padding-block:6px}
+/* Astryx snapshots the selected surface on press. Keep both moving layers
+   on the live theme while preserving the system Highlight in forced colors. */
+@media (forced-colors:none){
+  .astryx-segmented-control.sr-segments::before,
+  .astryx-segmented-control.sr-segments::after{background-color:var(--color-background-surface)}
+}
 .row>.sr-segments,.astryx-segmented-control.sr-segments-icons{
   display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   width:max-content;max-width:100%
@@ -68,9 +74,10 @@ button:disabled{cursor:default}
   padding:10px 13px 10px 16px;translate:-50% 0;color:var(--base);background:var(--ink);border-radius:var(--radius-control);
   box-shadow:var(--depth);animation:enter var(--motion) var(--curve);font-size:var(--caption-size,13px)}
 .toast>span{overflow-wrap:anywhere}
-.toast small{display:block;font-size:var(--caption-size,13px);opacity:.85}
+.toast small{display:block;font-size:var(--caption-size,13px);color:inherit;opacity:.85}
 .toast button{display:grid;place-items:center;flex:none;font-size:var(--caption-size,13px);min-height:24px;min-width:24px;font-weight:600}
-.toast button:hover{text-decoration:underline}
+.toast button:not(:disabled):hover{text-decoration:underline}
+.toast button:disabled{opacity:.66;cursor:default}
 .toast button:focus-visible{outline-color:currentColor}
 /* Astryx already insets both slots by 16px. Apply the remaining gutter just once. */
 .astryx-dialog:has(.dialog-body) .astryx-dialog-header{padding-inline:8px}

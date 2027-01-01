@@ -2,7 +2,7 @@ name: Windows checks
 
 on:
   push:
-    branches: [main, serein-2.1-components]
+    branches: [main, serein-2.1-components, serein-2.6.2-interaction, serein-2.6.3-sidebars]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   verify:
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,12 +32,17 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Compile external TypeScript and Rust consumers and test CSS in Edge
         run: pnpm test:design
+      - name: Check shared sidebar colors
+        run: node tools/sidebar-palette.mjs --check
       - name: Build Atelier and browser example
         run: pnpm build
       - name: Build the independent kit
         run: pnpm kit
       - name: Verify all four templates, upgrades and rollbacks
         run: pnpm test:kit
+      - name: Upgrade all eight previous projects, launch a detached consumer and verify rollback
+        shell: pwsh
+        run: ./tests/kit/previous.ps1 -CheckDesktop
       - name: Check the copyable recipes and workspace in an independent app
         run: pnpm test:examples
       - name: Test Electron and Edge

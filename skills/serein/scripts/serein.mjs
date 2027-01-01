@@ -3,10 +3,11 @@ import { parseArgs } from 'node:util'
 import { createHash } from 'node:crypto'
 import { basename, dirname, resolve, join, sep, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { existsSync, readFileSync, writeFileSync, mkdirSync, lstatSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, unlinkSync, rmdirSync, lstatSync, readdirSync } from 'node:fs'
 import { inspectNative, nativeApp, switchNative } from './native.mjs'
 import { components, describe } from './components.mjs'
 import { describeSwitch, recoveryStatus } from './changes.mjs'
+import { withProject, newFile } from './transaction.mjs'
 import { validVersion } from './versions.mjs'
 import { readIcon, displayName, themeName, htmlName, brand, describeBrand } from './brand.mjs'
 import { upgrade, rollback, readProject } from './version.mjs'
@@ -14,14 +15,15 @@ import { upgrade, rollback, readProject } from './version.mjs'
 const help = [
   'Serein · Node 22.12+ · pnpm 11.25.0',
   '  create <empty-directory> [--name Lumen] [--id lumen] [--target desktop|tauri|react|native]',
-  '         native: [--layout assets|monitoring] [--icon path/to/square.png] [--theme sunset|ocean|turquoise|iris|nocturne] · cargo run --locked',
+  '         native: [--layout assets|monitoring] [--icon path/to/square.png] [--theme sunset|ocean|turquoise|iris|nocturne|jade|vermilion|lavender|stellar|mist] · cargo run --locked',
   '         React targets: [--layout sidebar|split|compact|dashboard|conversation|assets|monitoring] [--locale zh-CN|en]',
-  '         [--theme sunset|ocean|turquoise|iris|nocturne] [--icon path/to/square.png]',
+  '         [--theme sunset|ocean|turquoise|iris|nocturne|jade|vermilion|lavender|stellar|mist] [--icon path/to/square.png]',
   '         [--no-settings] [--no-commands] [--tray]',
   '  components [name] --project <project> | --target desktop|react|tauri|native [--json] [--brief]',
   '  brand <project> [--name NAME] [--icon square.png] [--theme THEME] [--dry-run] [--json]',
   '  inspect <project>      Verify a local project and print the pinned framework version',
-  '  upgrade <project> [--dry-run] [--json]    Apply the installed kit to a compatible project, preserving its own files',
+  '  upgrade <project> [--dry-run] [--json] [--allow-network]    Apply the installed kit to a compatible project, preserving its own files',
+  '  recover <project> [--dry-run] [--json]    Restore the state before an unfinished write',
   '  rollback <project> [--dry-run] [--json]   Revert the latest upgrade while retaining business code and preferences',
   '  version [--target native]   Show the kit or native crate version',
   'No installation, publication or network request is performed by create.',
@@ -107,8 +109,7 @@ function install(project,options) {
   }
   if(target==='native') {
     nativeApp(map,{name,id,theme},options)
-    writeNew(project,map)
-    const app=inspectNative(project)
+    const app=writeNew(project,map,inspectNative)
     console.log('Created',name,'· native ·',theme,'· Serein',app.version,'\n'+project)
     console.log('cargo run --locked')
     return
@@ -136,36 +137,62 @@ function install(project,options) {
     map.set('index.html', map.get('index.html').replace("connect-src 'none'", "connect-src ipc: http://ipc.localhost"))
     map.set('.gitignore', map.get('.gitignore').toString().trimEnd() + '\nsrc-tauri/target/\nsrc-tauri/gen/\nsrc-tauri/icons/app.ico\n')
   }
-  writeNew(project,map)
-  readProject(project)
+  writeNew(project,map,readProject)
   console.log('Created',name,'·',target,'·',layout,'·',theme,'· Serein',release.version,'\n'+project)
   console.log('pnpm install --frozen-lockfile\npnpm build\n'+(desktop?'pnpm start':'pnpm dev'))
 }
 
-function writeNew(project,map) {
-  check(!existsSync(project)||(lstatSync(project).isDirectory()&&!readdirSync(project).length),
-    'Destination must be empty. Choose a new folder or integrate the UI in your existing project.')
-  mkdirSync(project,{recursive:true})
-  for (const [file,body] of map) {
-    const dest=join(project,file)
-    mkdirSync(dirname(dest),{recursive:true})
-    writeFileSync(dest,body,{flag:'wx'})
+// Validate a sibling tree before publication. Preserve existing empty directories
+// (including cwd and ACLs) with exclusive links and compensate only our own writes.
+function writeNew(project,map,verify) {
+  function empty(){
+    const info=lstatSync(project,{throwIfNoEntry:false})
+    check(!info||(info.isDirectory()&&!readdirSync(project).length),
+      'Destination must be empty. Choose a new folder or integrate the UI in your existing project.')
+    return !!info
   }
+  empty()
+  mkdirSync(dirname(project),{recursive:true})
+  const stage=mkdtempSync(join(dirname(project),'.serein-create-'))
+  let published=false
+  try{
+    for(const [file,body] of map){
+      const dest=join(stage,file)
+      mkdirSync(dirname(dest),{recursive:true})
+      writeFileSync(dest,body,{flag:'wx'})
+    }
+    const result=verify(stage)
+    if(!empty()){
+      renameSync(stage,project)
+      published=true
+    }else{
+      const made=[],folders=[]
+      try{
+        for(const [file,body] of map){
+          const dest=join(project,file)
+          let parent=project
+          for(const part of file.split('/').slice(0,-1)){
+            parent=join(parent,part)
+            if(!folders.includes(parent)){mkdirSync(parent);folders.push(parent)}
+            check(lstatSync(parent).isDirectory(),'Check folder: '+parent)
+          }
+          newFile(join(stage,file),dest)
+          made.push([dest,sha(body)])
+        }
+      }catch(e){
+        for(const [file,hash] of made.reverse()){
+          if(lstatSync(file,{throwIfNoEntry:false})?.isFile()&&sha(readFileSync(file))===hash)unlinkSync(file)
+        }
+        for(const folder of folders.reverse())if(!readdirSync(folder).length)rmdirSync(folder)
+        throw e
+      }
+    }
+    return result
+  }finally{if(!published)rmSync(stage,{recursive:true,force:true,maxRetries:3})}
 }
 
-try {
-  const {values,positionals}=parseArgs({allowPositionals:true,strict:true,options:{
-    target:string, name:string, id:string, layout:string, theme:string, locale:string, icon:string,
-    'dry-run':bool,'no-settings':bool,'no-commands':bool,tray:bool,help:bool,project:string,json:bool,brief:bool}})
-  const [command,folder]=positionals
-  if(values.help||!command)console.log(help)
-  else if(command==='components'){
-    check(positionals.length<=2 && Object.keys(values).every(k=>['project','target','json','brief'].includes(k)),
-      'Expected one optional name, --project or --target, and optional --json or --brief.')
-    const result=components(assets(),folder,values)
-    console.log(values.json?json(result):describe(result))
-  }
-  else if(command==='brand') {
+function execute(command,folder,values,positionals){
+  if(command==='brand') {
     check(folder && positionals.length===2 && Object.keys(values).every(k=>['name','theme','icon','dry-run','json'].includes(k)),
       'Expected brand <project> [--name NAME] [--theme THEME] [--icon PNG] [--dry-run] [--json].')
     const dir=resolve(folder)
@@ -175,7 +202,7 @@ try {
   }
   else if(command==='upgrade'||command==='rollback') {
     check(folder && positionals.length===2,'Expected one project directory.\n'+help)
-    check(Object.keys(values).every(k=>['dry-run','json'].includes(k)),'Creation flags cannot be used with '+command)
+    check(Object.keys(values).every(k=>['dry-run','json','allow-network'].includes(k)),'Creation flags cannot be used with '+command)
     const dir=resolve(folder), dryRun=!!values['dry-run']
     let result
     if(existsSync(join(dir,'serein.lock'))) {
@@ -184,21 +211,21 @@ try {
     } else if(command==='rollback')result=rollback(dir,dryRun)
     else {
       const project=readProject(dir)
-      result=upgrade(project,assets().load(project.pkg.serein.target,project.pkg.serein.charts),dryRun)
+      result=upgrade(project,assets().load(project.pkg.serein.target,project.pkg.serein.charts),dryRun,!!values['allow-network'])
     }
     if(command==='upgrade')
       result.rollback=recoveryStatus(result,()=>result.target==='native'?switchNative(dir,undefined,true):rollback(dir,true))
     console.log(values.json?json(result):describeSwitch(result))
   }
   else if(values['dry-run']!==undefined) throw Error('Use --dry-run with brand, upgrade or rollback.')
-  else if(values.brief!==undefined || values.json!==undefined || values.project!==undefined) throw Error('Use --brief, --json or --project with components.')
+  else if(values.brief!==undefined || (values.json!==undefined&&command!=='inspect') || values.project!==undefined) throw Error('Use --brief, --json or --project with components.')
   else if(command==='version')console.log(values.target==='native'?assets().nativeVersion:assets().version)
   else{
     check(folder && positionals.length===2,'Expected one project directory.\n'+help)
     const dir=resolve(folder)
     if(command==='create')install(dir,values)
     else if(command==='inspect') {
-      check(!Object.keys(values).length,'Creation flags cannot be used with '+command)
+      check(Object.keys(values).every(k=>k==='json'),'Creation flags cannot be used with '+command)
       if(existsSync(join(dir,'serein.lock')))console.log(json(inspectNative(dir)))
       else{
         const {pkg}=readProject(dir)
@@ -206,10 +233,40 @@ try {
       }
     } else throw Error(help)
   }
+}
+
+try {
+  const {values,positionals}=parseArgs({allowPositionals:true,strict:true,options:{
+    target:string, name:string, id:string, layout:string, theme:string, locale:string, icon:string,
+    'dry-run':bool,'allow-network':bool,'no-settings':bool,'no-commands':bool,tray:bool,help:bool,project:string,json:bool,brief:bool}})
+  const [command,folder]=positionals
+  if(values['allow-network']&&command!=='upgrade')throw Error('--allow-network applies only to upgrade.')
+  if(values.help||!command)console.log(help)
+  else if(command==='components'){
+    check(positionals.length<=2 && Object.keys(values).every(k=>['project','target','json','brief'].includes(k)),
+      'Expected one optional name, --project or --target, and optional --json or --brief.')
+    const result=components(assets(),folder,values)
+    console.log(values.json?json(result):describe(result))
+  }
+  else if(command==='recover'){
+    check(folder&&positionals.length===2&&Object.keys(values).every(k=>['dry-run','json'].includes(k)),
+      'Expected recover <project> [--dry-run] [--json].')
+    const preview=!!values['dry-run']
+    const result=withProject(resolve(folder),!preview,command,preview)
+    const labels={clean:'没有未完成的操作。',recoverable:'可恢复至操作前，尚未写入。',recovered:'已恢复至操作前，请重新运行 inspect。'}
+    console.log(values.json?json(result):[result.reason||labels[result.status],...result.changes].join('\n'))
+    if(result.status==='conflict')process.exitCode=1
+  }
+  else if(folder&&['upgrade','rollback','brand','inspect'].includes(command)){
+    const write=command!=='inspect'&&!values['dry-run']&&(command!=='brand'||['name','theme','icon'].some(k=>Object.hasOwn(values,k)))
+    withProject(resolve(folder),write,command,!write,()=>execute(command,folder,values,positionals))
+  }
+  else execute(command,folder,values,positionals)
 }catch(error){
   const args=process.argv.slice(2)
-  if(['brand','upgrade','rollback'].includes(args[0])&&args.includes('--json'))
-    console.log(json({action:args[0],dryRun:args.includes('--dry-run'),status:'blocked',reason:error.message}))
+  if((['brand','upgrade','rollback','recover','inspect'].includes(args[0])&&args.includes('--json'))||(args[0]==='inspect'&&error.status))
+    console.log(json({action:args[0],dryRun:args.includes('--dry-run'),status:error.status||'blocked',reason:error.message,
+      changes:error.changes,conflicts:error.conflicts,code:error.diagnostic}))
   else console.error('Serein:',error.message)
   process.exitCode=1
 }

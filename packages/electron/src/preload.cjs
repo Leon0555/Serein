@@ -7,7 +7,7 @@ const main=role==='main'
 const host={
   role,edge:arg('edge'),comparing:arg('compare')==='true',
   settings:main&&flags.includes('settings'),commands:main&&flags.includes('commands'),
-  style:(dark,edge,language)=>ipcRenderer.invoke('serein:style',dark,edge,language),
+  style:(dark,edge,language,tinted=false)=>ipcRenderer.invoke('serein:style',dark,edge,language,tinted),
   listen:handler=>{
     const receive=(_,info)=>handler(info)
     ipcRenderer.on('serein:metrics',receive)

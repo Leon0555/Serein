@@ -46,7 +46,7 @@ body{line-height:1.5}
 .mini-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:4px 20px}
 .mini.sr-desktop .mini-head{padding-inline-start:max(20px,env(titlebar-area-x,0px));padding-inline-end:max(148px,calc(100% - env(titlebar-area-width,100%)))}
 .mini-head .icon-button{position:relative;z-index:2}
-.mini .brand{font-size:16px;height:38px;min-width:0;flex:1;padding:0}
+.mini .brand{margin:0;letter-spacing:normal;font-size:16px;height:38px;min-width:0;flex:1;padding:0}
 .mini .brand img{width:24px;border-radius:6px}
 .mini .icon-button{app-region:no-drag}
 .mini>main{overflow:auto;padding:4px 20px 16px;scrollbar-width:thin;container:body-area / inline-size}

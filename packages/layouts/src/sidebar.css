@@ -1,0 +1,93 @@
+@import './sidebar-palette.css';
+.sr-tone:not([data-tone=theme]){
+  --sr-body:color-mix(in srgb,var(--sr-mid) 78%,var(--sr-top));
+  --sr-base:color-mix(in srgb,var(--sr-deep) 94%,var(--sr-mid));
+  --sr-light:radial-gradient(ellipse 141% 101% at -5% -4% in oklab,var(--sr-lit),
+    color-mix(in srgb,var(--sr-lit) 42%,var(--sr-top)) 30%,var(--sr-body) 64%,var(--sr-base) 106%);
+}
+.shell[data-sidebar]{--sr-width:calc(var(--rail) + 12px);--sr-marker:var(--base)}
+.shell[data-sidebar]:where(:not([data-sidebar=floating]))>aside{
+  margin:0;border-radius:0;padding:12px 14px 16px;
+}
+.shell[data-sidebar]:not([data-sidebar=floating]).collapsed>aside{padding-inline:16px}
+.shell[data-sidebar=inset]{background:var(--rail-bg)}
+.shell[data-sidebar=inset]>aside{padding-top:32px;background:none}
+.shell[data-sidebar=inset]>aside .brand{padding-inline:9px}
+.shell[data-sidebar=inset]>aside .nav{padding-inline:14px}
+.shell[data-sidebar=inset]>.shell-main{
+  margin:34px 0 0;background:var(--base);border:0;box-shadow:none;
+  border-radius:16px 16px 0 16px;corner-shape:superellipse(1.26);
+}
+.shell[data-sidebar=inset]>.shell-main>.page{padding-top:23px}
+.shell[data-sidebar=inset]::after{display:none}
+.shell[data-sidebar]:not([data-tone=theme]):not([data-sidebar=inset])>aside{background:var(--sr-light)}
+/* Size the light to the rail, even across a full-width title bar. */
+.shell[data-sidebar=inset]:not([data-tone=theme]){
+  background:radial-gradient(ellipse calc(var(--sr-width) * 1.41) 101% at calc(var(--sr-width) * -.05) -4% in oklab,
+    var(--sr-lit),color-mix(in srgb,var(--sr-lit) 42%,var(--sr-top)) 30%,var(--sr-body) 64%,var(--sr-base) 106%);
+}
+.shell[data-sidebar]:not([data-tone=theme])>aside{
+  --nav-ink:white;--ink:white;--muted:#ffffffe8;--hovered:#ffffff1c;--wash:#fffffff2;
+  --accent:var(--sr-selected);color:white;
+}
+.shell[data-sidebar]:not([data-tone=theme])>aside .brand img.sr-monochrome{filter:brightness(0) invert(1)}
+.shell[data-sidebar]:not([data-tone=theme])>aside .nav-rule{background:#fff4}
+.shell[data-sidebar]:not([data-tone=theme])>aside :focus-visible{outline:2px solid white;outline-offset:2px}
+.shell[data-sidebar]:not([data-tone=theme])>aside .resize-grip:focus-visible::after{background:white}
+.shell[data-sidebar=groove]>aside{--sr-pad:14px}
+.shell[data-sidebar=groove].collapsed>aside{--sr-pad:16px}
+.shell[data-sidebar=groove]>aside nav{margin-right:calc(-1 * var(--sr-pad));padding-right:var(--sr-pad);padding-block:16px;margin-block:-16px}
+.shell[data-sidebar=groove]>aside .highlight{
+  background:var(--sr-marker);right:calc(-1 * var(--sr-pad) - .5px);border-radius:16px 0 0 16px;
+}
+.shell[data-sidebar=groove]>aside .highlight::before,.shell[data-sidebar=groove]>aside .highlight::after{
+  content:"";position:absolute;right:0;width:16px;height:16px;pointer-events:none;
+  background:radial-gradient(circle at 0 0,transparent 15.3px,var(--sr-marker) 16px);
+}
+.shell[data-sidebar=groove]>aside .highlight::before{bottom:100%}
+.shell[data-sidebar=groove]>aside .highlight::after{top:100%;transform:scaleY(-1)}
+.shell[data-sidebar=groove]>aside .foot-nav .highlight{right:calc(-1 * var(--sr-pad) - 48px)}
+.shell[data-sidebar=groove].collapsed>aside .foot-nav .highlight{right:calc(-1 * var(--sr-pad) - .5px)}
+.shell[data-sidebar=groove]>aside .foot-nav:has([aria-current]) .collapse-key{color:var(--nav-ink);position:relative}
+.shell[data-sidebar=groove]:not(.collapsed)>aside .foot-nav:has([aria-current]) .collapse-key{color:var(--sr-active,var(--accent))}
+.shell[data-sidebar=groove]>aside .nav[aria-current]{color:var(--sr-active,var(--accent))}
+.shell[data-sidebar=groove]{--sr-active:var(--accent)}
+.shell[data-sidebar=groove]:not([data-tone=theme]){--sr-active:var(--sr-selected)}
+:root[data-scheme=dark] .shell[data-sidebar=groove]:not([data-tone=theme]){--sr-active:color-mix(in srgb,var(--sr-lit) 48%,white)}
+:root[data-scheme=dark] .shell[data-sidebar=groove][data-tone=midnight]{--sr-active:var(--accent)}
+.shell[data-sidebar=groove]>.shell-main{position:relative}
+.sr-sidebar-options,.sr-sidebar-options section{display:grid;gap:14px}
+.sr-sidebar-options{gap:24px;container:sr-options / inline-size}
+.sr-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sr-choices.sr-tones{grid-template-columns:repeat(6,minmax(0,1fr))}
+.shell .sr-choices button{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;min-height:48px;
+  color:var(--ink);background:var(--panel,var(--rail-bg));padding:12px 6px;border:1px solid var(--hairline);
+  border-radius:var(--radius-control);font:inherit;cursor:pointer;transition:background-color var(--soft-motion);
+}
+.shell .sr-choices button:hover{background:var(--hovered)}
+.shell .sr-choices button[aria-pressed=true]{color:var(--accent);background:var(--wash);border-color:var(--accent);font-weight:620}
+.shell .sr-tones button{flex-direction:row;flex-wrap:wrap;padding-block:10px;gap:7px}
+.sr-dot{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--sr-light,var(--accent));color:white}
+.sr-dot[data-tone=theme]{background:var(--accent);color:var(--base)}
+.sr-mini{width:94px;max-width:100%;height:56px;display:block;position:relative;overflow:hidden;border-radius:7px;
+  background:var(--base);box-shadow:0 0 0 1px var(--hairline);--tile:color-mix(in srgb,var(--ink) 22%,var(--rail-bg))}
+.sr-mini::before,.sr-mini::after,.sr-mini i{position:absolute;content:""}
+.sr-mini::before{inset:0 68% 0 0;background:var(--sr-light,var(--tile))}
+.sr-mini[data-shape=floating]::before{inset:4px 68% 4px 4px;border-radius:5px}
+.sr-mini[data-shape=inset]::before{right:0}
+.sr-mini[data-shape=inset]::after{inset:7px 0 0 32%;border-radius:5px 5px 0 5px;background:var(--base)}
+.sr-mini i{top:20px;left:6%;width:21%;height:8px;background:var(--base);border-radius:3px}
+.sr-mini[data-shape=groove] i{width:27%;border-radius:4px 0 0 4px}
+.sr-mini[data-shape=floating] i{left:8%}
+@container sr-options (width<740px){
+  .sr-choices.sr-tones{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container body-area (width<630px){
+  .sr-choices{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shell .sr-tones button{flex-direction:column;font-size:12px}
+}
+@media(forced-colors:active){
+  .shell[data-sidebar]>aside .nav[aria-current],.sr-choices button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}
+  .shell[data-sidebar]>aside .brand img{filter:none!important}
+}

@@ -67,7 +67,9 @@ export function Range({label, min, max, value,onChange,unit='px',step=1}:
 function useDialogReturn() {
   const [opener]=useState(()=>document.activeElement as HTMLElement|null)
   useEffect(()=>()=>{requestAnimationFrame(()=>{
-    if(opener?.isConnected&&!document.querySelector('dialog[open]'))opener.focus({preventScroll:true})
+    const active=document.activeElement
+    if(opener?.isConnected && (!active||active===document.body) &&
+      !document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))opener.focus({preventScroll:true})
   })},[opener])
 }
 
@@ -162,18 +164,22 @@ export function Modal({title,close,children,width,size='md',dirty=false}: ModalP
 
 export type ToastMessage = { text: string; undo?: () => unknown; feedback?: string }
 export type Notice = (text: string, undo?: ToastMessage['undo'], owner?: object) => void
-type Message = ToastMessage & { owner?: object; feedbackOwner?: object }
+// Spreading a message to attach feedback must not create a new undo operation.
+// Keep the key internal. Standalone Toast consumers can still pass a plain value.
+const noticeKey = Symbol('notice')
+type Message = ToastMessage & { [noticeKey]: object; owner?: object; feedbackOwner?: object }
 
 /** Show one message at a time. Each undoable change keeps its own turn. */
 export function useNotices() {
   const [messages, set] = useState<Message[]>([])
   const notify = useCallback<Notice>((text, undo, owner) => {
+    const key = {}
     set(list => {
       const actions = list.filter(message => message.undo)
       // A successful save can coexist with a recent deletion. Keep the undo
       // next to the original action, even if the pointer pauses the toast.
       if (!undo && actions.length) return [{...actions[0], feedback:text, feedbackOwner:owner}, ...actions.slice(1)]
-      return [{text, undo, owner}, ...actions]
+      return [{[noticeKey]: key, text, undo, owner}, ...actions]
     })
   }, [])
   // A temporary notice can be attached to a pending undo. Retire only its own
@@ -184,7 +190,8 @@ export function useNotices() {
   ), [])
   const toast: Message | undefined = messages[0]
   // An undo may post a new notification. Dismiss only the message acted on.
-  const dismiss = useCallback(() => set(list => list.filter(m => m !== toast)), [toast])
+  const active = toast?.[noticeKey]
+  const dismiss = useCallback(() => set(list => list.filter(m => m[noticeKey] !== active)), [active])
   const clear = useCallback(() => set([]), [])
   return {notify, toast, dismiss, withdraw, clear, pending: messages.filter(m => m.undo).length}
 }
@@ -193,34 +200,45 @@ export type ToastProps = { value: ToastMessage; dismiss: () => void; pending?: n
 export function Toast({value, dismiss, pending = 0}: ToastProps) {
   const {t} = useSerein()
   const [paused,pause] = useState(false)
-  const [failed,fail] = useState<ToastMessage>()
-  const [busy,wait] = useState<ToastMessage>()
+  const key = (value as Partial<Message>)[noticeKey] ?? value
+  const [failures,mark] = useState<Set<object>>(() => new Set())
+  const failed = failures.has(key)
+  const fail = () => mark(previous => new Set(previous).add(key))
+  function finish() {
+    if (failed) mark(previous => {
+      const next = new Set(previous)
+      next.delete(key)
+      return next
+    })
+    dismiss()
+  }
+  const [busy,wait] = useState<object>()
   const fn = useRef(dismiss)
   fn.current = dismiss
   useEffect(() => {
-    if (paused || busy === value || failed === value) return
+    if (paused || busy || failed) return
     const timer = setTimeout(() => fn.current(), value.undo ? 6000 : 2600)
     return () => clearTimeout(timer)
-  }, [value, paused, busy, failed])
+  }, [key, value, paused, busy, failed])
   async function restore() {
     if (!value.undo || busy) return
-    wait(value)
+    wait(key)
     try {
-      if (await value.undo() === false) fail(value)
-      else dismiss()
-    } catch { fail(value) }
+      if (await value.undo() === false) fail()
+      else finish()
+    } catch { fail() }
     finally { wait(undefined) }
   }
   return <div className="toast" role="status" onMouseEnter={()=>pause(true)} onMouseLeave={()=>pause(false)}
     onFocus={()=>pause(true)} onBlur={()=>pause(false)}>
     <span>{value.feedback && <small>{value.feedback}</small>}{value.text}
-      {failed===value && <small>{t('未能撤销，请重试','Could not undo. Try again.')}</small>}
+      {failed && <small>{t('未能撤销，请重试','Could not undo. Try again.')}</small>}
       {pending>1 && <small>{t(pending+' 项可撤销',pending+' changes to undo')}</small>}
     </span>
     {value.undo && <button type="button" disabled={!!busy} onClick={restore}>
-      {failed===value ? t('重试','Retry') : t('撤销','Undo')}
+      {failed ? t('重试','Retry') : t('撤销','Undo')}
     </button>}
-    <button type="button" disabled={busy===value} aria-label={t('关闭提示','Dismiss')} onClick={dismiss}><X size={14}/></button>
+    <button type="button" disabled={busy===key} aria-label={t('关闭提示','Dismiss')} onClick={finish}><X size={14}/></button>
   </div>
 }
 

@@ -1,5 +1,8 @@
 //! Frame geometry and navigation reusable by apps with their own icon and page enum.
-use super::{Appearance, Icon, color, focus_ring, motion, symbols};
+use super::{
+    Appearance, Icon, SidebarLayout, SidebarStyle, SidebarTone, color, focus_ring, motion, sidebar,
+    symbols,
+};
 use eframe::egui::{
     self, Align, Align2, FontId, Frame, Layout, Margin, Rect, Response, Sense, Ui, WidgetInfo,
     accesskit, vec2,
@@ -41,13 +44,31 @@ impl Workspace {
     /// None selects the compact window without navigation. Narrow windows do not
     /// overwrite the user's sidebar preference.
     pub fn new(ui: &mut Ui, a: Appearance, collapsed: Option<bool>) -> Self {
+        Self::with_sidebar(ui, a, collapsed, SidebarStyle::default())
+    }
+    pub fn with_sidebar(
+        ui: &mut Ui,
+        a: Appearance,
+        collapsed: Option<bool>,
+        style: SidebarStyle,
+    ) -> Self {
         let bounds = ui.available_rect_before_wrap();
-        let p = ui.painter();
-        p.rect_filled(bounds, 0, color(a.base));
+        ui.painter().rect_filled(bounds, 0, color(a.base));
+        #[cfg(windows)]
+        let caption = super::window::chrome::current(ui);
+        #[cfg(windows)]
+        let integrated = caption.is_some();
+        #[cfg(not(windows))]
+        let integrated = false;
+        let inset = style.layout == SidebarLayout::Inset;
+        let band = if integrated && inset { 34. } else { 0. };
         let narrow = bounds.width() < 965.;
         let mut condensed = narrow || collapsed == Some(true);
         let gap = if narrow { 18. } else { 32. };
         let mut main = bounds.shrink2(vec2(gap, 22.));
+        if integrated {
+            main.min.y = bounds.top() + if inset { band + 23. } else { 42. };
+        }
         let sidebar = collapsed.map(|_| {
             // Resizing across the breakpoint must reserve the required content
             // width immediately. Only manual toggles interpolate the layout.
@@ -59,25 +80,59 @@ impl Workspace {
             );
             let width = egui::lerp(62.0..=RAIL, open);
             condensed = open == 0.;
-            let side = Rect::from_min_size(
-                bounds.min + vec2(12., 12.),
-                vec2(width, bounds.height() - 24.),
-            );
+            let floating = style.layout == SidebarLayout::Floating;
+            let side = if floating {
+                Rect::from_min_size(
+                    bounds.min + vec2(12., 12.),
+                    vec2(width, bounds.height() - 24.),
+                )
+            } else {
+                Rect::from_min_size(bounds.min, vec2(width + 12., bounds.height()))
+            };
             main.min.x = side.right() + gap;
-            ui.painter()
-                .rect_filled(side, a.sidebar_radius as u8, color(a.rail));
-            let mut info = egui::UiStackInfo::default();
+            let p = ui.painter();
+            if style.layout == SidebarLayout::Inset {
+                // Paint one continuous ramp, with the horizontal radius anchored to the rail.
+                style.tone.paint(p, bounds, side.width(), 0., color(a.rail));
+                sidebar::inset_panel(
+                    p,
+                    Rect::from_min_max(side.right_top() + vec2(0., band), bounds.max),
+                    color(a.base),
+                );
+            } else {
+                style.tone.paint(
+                    p,
+                    side,
+                    side.width(),
+                    if floating {
+                        a.sidebar_radius as f32
+                    } else {
+                        0.
+                    },
+                    color(a.rail),
+                );
+            }
+            let mut info = egui::UiStackInfo::default()
+                .with_tag_value("serein-sidebar", (style, side.right()));
             if open > 0. && open < 1. {
                 info = info.with_tag("serein-rail-transition");
+            }
+            let mut inside = side.shrink2(vec2(if floating { 9. } else { 14. }, 12.));
+            if integrated {
+                inside.min.y = bounds.top() + if inset { 32. } else { 24. };
             }
             ui.new_child(
                 egui::UiBuilder::new()
                     .ui_stack_info(info)
                     .id_salt("sidebar")
-                    .max_rect(side.shrink2(vec2(9., 12.)))
+                    .max_rect(inside)
                     .layout(Layout::top_down(Align::Min)),
             )
         });
+        #[cfg(windows)]
+        if let Some(caption) = caption {
+            caption.draw(ui, bounds, style.caption(a));
+        }
         let width = main.width().min(1120.);
         main = Rect::from_center_size(main.center(), vec2(width, main.height()));
         let content = ui.new_child(
@@ -121,6 +176,17 @@ pub fn navigation_item(
     current: bool,
     condensed: bool,
 ) -> Response {
+    let (style, right) = ui
+        .stack()
+        .iter()
+        .find_map(|s| {
+            s.tags()
+                .get_downcast::<(SidebarStyle, f32)>("serein-sidebar")
+        })
+        .copied()
+        .unwrap_or_default();
+    let edge = (style.layout == SidebarLayout::Groove).then_some(right);
+    let a = style.navigation(a);
     let height = (a.row as f32 - 6.).clamp(40., 50.);
     let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
     let r = r.on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -141,13 +207,17 @@ pub fn navigation_item(
                 rect.center().y - top,
             );
             let marker = face.translate(vec2(0., top + y - rect.center().y));
-            p.set(
-                slot,
-                egui::Shape::rect_filled(marker, radius, color(a.wash)),
-            );
+            p.set(slot, sidebar::marker(marker, radius, color(a.wash), edge));
         }
     } else {
-        p.rect_filled(face, radius, color(a.wash).gamma_multiply(active));
+        if active > 0. {
+            p.add(sidebar::marker(
+                face,
+                radius,
+                color(a.wash).gamma_multiply(active),
+                edge,
+            ));
+        }
     }
     if !current && state.hot > 0. {
         p.rect_filled(face, radius, color(a.hovered).gamma_multiply(state.hot));
@@ -170,7 +240,11 @@ pub fn navigation_item(
         };
         Workspace::sidebar_label(ui, rect, name, FontId::new(a.body as f32, family), ink);
     }
-    focus_ring(ui, a, &r);
+    let mut focus = a;
+    if style.tone != SidebarTone::Theme {
+        focus.accent = 0xffffffff;
+    }
+    focus_ring(ui, focus, &r);
     if condensed {
         tooltip(&r, |ui| {
             ui.label(name);

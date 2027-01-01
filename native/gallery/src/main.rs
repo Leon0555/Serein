@@ -8,10 +8,10 @@ mod manager;
 mod monitor_data;
 mod monitor_table;
 mod monitoring;
-#[path = "../../../templates/assets/review.rs"]
-mod review;
 mod navigation;
 mod preview;
+#[path = "../../../templates/assets/review.rs"]
+mod review;
 mod trends;
 use navigation::Page;
 mod storage;
@@ -32,6 +32,7 @@ struct Gallery {
     surface: Surface,
     store: Option<Store>,
     collapsed: bool,
+    sidebar: kit::SidebarStyle,
     prefs: Preferences,
     demo: appearance::Preview,
     brand: Option<egui::TextureHandle>,
@@ -46,6 +47,8 @@ struct Gallery {
     monitoring: monitoring::Monitoring,
     review: review::Review,
     landscape: Option<egui::TextureHandle>,
+    extra_landscape: Option<egui::TextureHandle>,
+    orange_glow: Option<egui::TextureHandle>,
 }
 
 fn png(bytes: &[u8]) -> image::RgbaImage {
@@ -70,6 +73,7 @@ impl Gallery {
             editor: editor.with_width(profile.list_width),
             prefs: profile.appearance,
             collapsed: profile.collapsed,
+            sidebar: profile.sidebar,
             store: Some(store),
             ..Self::default()
         }
@@ -101,7 +105,15 @@ impl Gallery {
                 include_bytes!("../../../apps/atelier/assets/landscapes.png"),
             )
         });
+        let extra = self.extra_landscape.get_or_insert_with(|| {
+            texture(
+                ui.ctx(),
+                "themes-extra",
+                include_bytes!("../../../apps/atelier/assets/landscapes-extra.png"),
+            )
+        });
         let a = self.surface.appearance(ui, self.prefs);
+        let mut sidebar = kit::SidebarStyle::themed(self.sidebar.layout, self.prefs.theme, a.dark);
         ui.style_mut().visuals.override_text_color = Some(color(a.ink));
         ui.spacing_mut().item_spacing = vec2(10., 8.);
         let brand = self.brand.get_or_insert_with(|| {
@@ -140,11 +152,12 @@ impl Gallery {
                 self.page = page;
             }
         }
-        let mut window = kit::Workspace::new(ui, a, Some(self.collapsed));
+        let mut window = kit::Workspace::with_sidebar(ui, a, Some(self.collapsed), sidebar);
         if let Some(side) = &mut window.sidebar {
             navigation::sidebar(
                 side,
                 a,
+                sidebar,
                 window.condensed,
                 window.narrow,
                 brand,
@@ -166,17 +179,26 @@ impl Gallery {
                 if self.page == Page::Editor {
                     self.editor.actions(ui, a);
                 }
+                if self.page == Page::Window {
+                    let b = kit::button(ui, a, "恢复默认", Button::Quiet, Some(Icon::Undo));
+                    kit::focus_ring(ui, a, &b);
+                    if b.clicked() {
+                        self.sidebar = kit::SidebarStyle::default();
+                    }
+                }
                 if self.page == Page::Appearance {
                     let b = kit::button(ui, a, "恢复默认", Button::Quiet, Some(Icon::Undo));
                     kit::focus_ring(ui, a, &b);
                     if b.clicked() {
                         self.prefs = Preferences::default();
+                        self.sidebar = kit::SidebarStyle::default();
                     }
                 }
                 if let Some(store) = &mut self.store
                     && let Some(reloaded) = store.header(ui, a)
                 {
                     self.prefs = reloaded.appearance;
+                    self.sidebar = reloaded.sidebar;
                     self.collapsed = reloaded.collapsed;
                     self.editor.width = reloaded.list_width;
                 }
@@ -193,9 +215,21 @@ impl Gallery {
                         ui.add_space(5.);
                         match self.page {
                             Page::Appearance => {
-                                appearance::themes(ui, a, &mut self.prefs, landscape);
+                                appearance::themes(
+                                    ui,
+                                    a,
+                                    &mut self.prefs,
+                                    landscape,
+                                    extra,
+                                    &mut self.orange_glow,
+                                );
                                 ui.add_space(12.);
                                 appearance::editor(ui, a, &mut self.prefs, &mut self.demo);
+                            }
+                            Page::Window => {
+                                sidebar.layout = self.sidebar.layout;
+                                kit::layout_options(ui, a, &mut sidebar);
+                                self.sidebar.layout = sidebar.layout;
                             }
                             Page::Assets => self.assets.show(ui, a),
                             Page::Trends => self.trends.show(ui, a),
@@ -232,6 +266,7 @@ impl Gallery {
                 Profile {
                     appearance: self.prefs,
                     collapsed: self.collapsed,
+                    sidebar: self.sidebar,
                     list_width: self.editor.width,
                 },
                 quit,
@@ -252,7 +287,13 @@ impl eframe::App for Gallery {
         if ui.ctx().options(|o| o.theme_preference) != scheme {
             ui.ctx().set_theme(scheme);
         }
-        self.surface.sync(ui, frame, self.prefs);
+        let sidebar = kit::SidebarStyle::themed(
+            self.sidebar.layout,
+            self.prefs.theme,
+            self.surface.appearance(ui, self.prefs).dark,
+        );
+        self.surface
+            .sync_with_sidebar(ui, frame, self.prefs, sidebar);
         #[cfg(windows)]
         self.show_with(ui, Some(frame));
         #[cfg(not(windows))]

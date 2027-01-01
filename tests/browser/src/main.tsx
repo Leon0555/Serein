@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BookOpen, Sun, Moon } from 'lucide-react'
 import { decodeTheme, defaults, fileLimit, type Design } from '@serein/tokens'
 import { decodeMotion, motion, motionSettings, type MotionRecipe } from '@serein/motion'
-import { SereinProvider, Segments, Row, Button, Modal, TextInput, type ButtonProps, type ButtonVariant, useAutosave, useSerein } from '@serein/ui'
+import { SereinProvider, Segments, Row, Button, Modal, TextInput, type ButtonProps, type ButtonVariant, Toast, useNotices, useAutosave, useSerein } from '@serein/ui'
 import { CompactLayout, SplitLayout, useAppKeys, CommandMenu, AssetLibrary } from '@serein/layouts'
 import '@serein/ui/styles.css'
 import '@serein/layouts/styles.css'
@@ -98,6 +98,24 @@ function TreeProbe(){
   </>
 }
 
+function NoticeProbe(){
+  const {toast,notify,dismiss,withdraw,pending}=useNotices()
+  const owner=useRef({})
+  const result=useRef<(ok:boolean)=>void>(()=>{})
+  const [calls,count]=useState(0)
+  const undo=()=>new Promise<boolean>(resolve=>{count(n=>n+1);result.current=resolve})
+  return <div className="browser-host">
+    <button onClick={()=>notify('Draft removed',undo)}>Remove</button>
+    <button onClick={()=>notify('Other removed',undo)}>Another</button>
+    <button onClick={()=>notify('Saved',undefined,owner.current)}>Feedback</button>
+    <button onClick={()=>withdraw(owner.current)}>Withdraw</button>
+    <button onClick={()=>result.current(true)}>Resolve</button>
+    <button onClick={()=>result.current(false)}>Reject</button>
+    <span id="operations">{calls}/{pending}</span>
+    {toast&&<Toast value={toast} dismiss={dismiss} pending={pending}/>}
+  </div>
+}
+
 function SegmentProbe(){
   const [density,setDensity]=useState<'compact'|'standard'|'relaxed'>('standard')
   const [light,setLight]=useState<'light'|'dark'>('light')
@@ -114,7 +132,7 @@ function SegmentProbe(){
 function App(){
   const [design,set]=useState<Design>({...defaults,theme:'turquoise'})
   return <SereinProvider design={design} locale="en">
-    {location.search==='?tree'?<TreeProbe/>:location.search==='?segments'?<SegmentProbe/>:<>
+    {location.search==='?notices'?<NoticeProbe/>:location.search==='?tree'?<TreeProbe/>:location.search==='?segments'?<SegmentProbe/>:<>
       <Notebook/>
       <Appearance apply={set}/>
     </>}

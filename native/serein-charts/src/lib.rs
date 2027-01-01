@@ -64,7 +64,16 @@ pub fn series_color(a: Appearance, second: bool) -> Color32 {
     if !second {
         return color(a.accent);
     }
-    match (matches!(a.theme, "ocean" | "iris" | "nocturne"), a.dark) {
+    if a.theme == "mist" {
+        return Color32::from_gray(if a.dark { 155 } else { 117 });
+    }
+    match (
+        matches!(
+            a.theme,
+            "ocean" | "iris" | "nocturne" | "stellar" | "lavender"
+        ),
+        a.dark,
+    ) {
         (true, true) => Color32::from_rgb(255, 172, 123),
         (true, false) => Color32::from_rgb(189, 91, 40),
         (false, true) => Color32::from_rgb(166, 180, 255),

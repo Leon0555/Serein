@@ -40,6 +40,12 @@ function mirror(src,dest,omit) {
   }
 }
 mirror(join(root,'skills','serein'),output)
+// Only the self-contained YAML reader ships with the CLI. Consumers need no install.
+const yaml=join(root,'node_modules','js-yaml')
+const readers=join(output,'scripts','vendor')
+mkdirSync(readers)
+copyFileSync(join(yaml,'dist','js-yaml.mjs'),join(readers,'js-yaml.mjs'))
+copyFileSync(join(yaml,'LICENSE'),join(readers,'js-yaml-LICENSE.md'))
 copyFileSync(join(root,'LICENSE.md'),join(output,'LICENSE.md'))
 copyFileSync(join(root,'TRADEMARKS.md'),join(output,'TRADEMARKS.md'))
 writeFileSync(join(output,'references/browse.md'),browseGuide('../assets/library/'))

@@ -2,6 +2,7 @@
 import { useState, useId, useRef, useLayoutEffect, type CSSProperties, type ReactNode } from 'react'
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { LayoutGroup, motion, slide, useMatch } from '@serein/motion'
+import { defaultSidebar, type SidebarStyle } from './sidebar-options'
 import { useSerein } from '@serein/ui'
 
 export type NavItem<P extends string>={id:P;label:string;icon:ReactNode;badge?:number;divider?:boolean;footer?:boolean}
@@ -9,11 +10,12 @@ export type SidebarProps<P extends string>={
   items:NavItem<P>[];current:P;onNavigate:(id:P)=>void;brand:ReactNode
   rail:number;collapsed:boolean;onRail:(width:number)=>void;onToggle:()=>void
   onDragging?:(dragging:boolean)=>void;actions?:ReactNode;children:ReactNode;overlay?:ReactNode
+  sidebar?:SidebarStyle
   embedded?:boolean;desktop?:boolean;className?:string
 }
 const clamp=(w:number)=>Math.min(320,Math.max(168,w))
 export function SidebarLayout<P extends string>({items,current,onNavigate,brand,rail,collapsed:preference,
-  onRail,onToggle,onDragging,actions,children,overlay,embedded=false,desktop=false,className=''}:SidebarProps<P>){
+  onRail,onToggle,onDragging,actions,children,sidebar=defaultSidebar,overlay,embedded=false,desktop=false,className=''}:SidebarProps<P>){
   const {ms,t}=useSerein()
   const narrow=useMatch('(max-width:960px)')
   const collapsed=preference||narrow
@@ -36,7 +38,7 @@ export function SidebarLayout<P extends string>({items,current,onNavigate,brand,
   }
   const toggle=collapsed?t('展开侧栏','Expand sidebar'):t('收起侧栏','Collapse sidebar')
   return <LayoutGroup id={group}>
-    <div className={['shell',desktop?'sr-desktop':'',collapsed?'collapsed':'',dragging?'dragging':'',className].filter(Boolean).join(' ')}
+    <div data-sidebar={sidebar.layout} data-tone={sidebar.tone} className={['shell sr-tone',desktop?'sr-desktop':'',collapsed?'collapsed':'',dragging?'dragging':'',className].filter(Boolean).join(' ')}
       style={{'--rail':(collapsed?64:clamp(rail))+'px'} as CSSProperties}>
       {desktop&&<div className="title-bar"/>}
       <aside>

@@ -133,7 +133,14 @@ export function switchNative(dir, kit, dryRun=false) {
     const desired = dependency(kit.map.get('Cargo.lock').toString())
     const previousVersion = 'version = "'+version+'"'
     const nextVersion = 'version = "'+next.version+'"'
-    check(manifest.replace(previousVersion,nextVersion) === incoming &&
+    // 2.6.3 enables three more bindings in the same windows-sys 0.61.2 crate.
+    // Accept only this exact additive delta. All other manifest and lock entries
+    // must still match, including the chart package when present.
+    const updated = manifest.replace(previousVersion,nextVersion)
+    const beforeFrame = incoming.replace(
+      '\n    "Win32_Graphics_Gdi", "Win32_UI_Shell", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging",',
+      ' "Win32_UI_WindowsAndMessaging",')
+    check((updated === incoming || updated === beforeFrame) &&
       dependency(lock).replace(previousVersion,nextVersion) === desired,
       'The native dependency graph changed. Review Cargo.lock manually.')
     if (pin.charts) {

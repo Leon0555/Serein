@@ -6,7 +6,15 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"/>
     <title>Lumen</title>
     <link rel="icon" href="/app.png" />
-    <style>body{margin:0}</style>
+    <style>
+      body{margin:0}
+      .boot-help{visibility:hidden;animation:boot-help 0s 10s forwards;padding:48px;font:15px/1.6 system-ui;color:CanvasText;background:Canvas;color-scheme:light dark}
+      .boot-help:lang(zh) [lang=en],.boot-help:lang(en) [lang=zh]{display:none}
+      @keyframes boot-help{to{visibility:visible}}
+    </style>
   </head>
-  <body><div id="root"></div><script type="module" src="./src/main.tsx"></script></body>
+  <body><div id="root"><div class="boot-help" role="status">
+    <span lang="zh">界面加载时间较长。如果仍未显示，请关闭窗口后重新打开应用。</span>
+    <span lang="en">The app is taking longer to load. If it does not appear, close the window and reopen the app.</span>
+  </div></div><script type="module" src="./src/main.tsx"></script></body>
 </html>

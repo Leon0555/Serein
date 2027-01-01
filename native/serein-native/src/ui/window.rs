@@ -1,4 +1,6 @@
-//! Keep the system caption, resize handles, Snap menu and shadow. Only tint this HWND.
+//! Sidebar workspaces may opt into an extended frame. Other hosts retain system chrome.
+pub(super) mod chrome;
+mod shadow;
 use super::Appearance;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
@@ -9,8 +11,8 @@ use std::{
 use windows_sys::Win32::{
     Graphics::Dwm::{
         DWMWA_BORDER_COLOR, DWMWA_CAPTION_COLOR, DWMWA_COLOR_DEFAULT, DWMWA_TEXT_COLOR,
-        DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND,
-        DwmSetWindowAttribute,
+        DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND,
+        DWMWCP_ROUND, DwmSetWindowAttribute,
     },
     UI::{
         Accessibility::{HCF_HIGHCONTRASTON, HIGHCONTRASTW},
@@ -40,6 +42,8 @@ impl Window {
         frame: &impl HasWindowHandle,
         a: Appearance,
         focused: bool,
+        ui: &eframe::egui::Ui,
+        integrated: bool,
     ) -> bool {
         // Read on activation and during use. Never wake a quiet window to poll.
         if self.focused != focused
@@ -76,6 +80,17 @@ impl Window {
         if let Ok(handle) = frame.window_handle()
             && let RawWindowHandle::Win32(raw) = handle.as_raw()
         {
+            // SAFETY: the borrowed window belongs to the current eframe UI thread.
+            let framed = unsafe {
+                chrome::sync(
+                    ui,
+                    raw.hwnd.get() as _,
+                    integrated
+                        && !self.contrast
+                        && !ui.input(|i| i.viewport().fullscreen.unwrap_or(false)),
+                    a.dark,
+                )
+            };
             let tint = |color| {
                 if self.contrast {
                     DWMWA_COLOR_DEFAULT
@@ -85,10 +100,14 @@ impl Window {
             };
             let values = [
                 u32::from(!self.contrast && a.dark),
-                DWMWCP_ROUND as u32,
+                if framed {
+                    DWMWCP_DONOTROUND
+                } else {
+                    DWMWCP_ROUND
+                } as u32,
                 tint(a.base),
                 tint(if focused { a.ink } else { a.muted }),
-                tint(a.stroke),
+                if framed { 0xFFFFFFFE } else { tint(a.stroke) },
             ];
             let key = (raw.hwnd.get(), values);
             if self.applied != Some(key) {

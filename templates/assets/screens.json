@@ -170,6 +170,7 @@
       "ids": ["metric","trend","sparkline"],
       "note": "指标、趋势与迷你趋势使用可选图表包。"
     },
+    "Window": {"labels":["窗口外观"],"ids":["settings"],"note":"sidebar_options 切换四种窗口布局与侧栏配色，Workspace::with_sidebar 绘制。"},
     "Review": {"labels":["记录检查"],"ids":["activity-log","split"],"note":"Ctrl + 0 检查记录，展开信息、编辑与撤销，暂停跟随日志。"},
     "Monitoring": {
       "labels": ["实时监控"],

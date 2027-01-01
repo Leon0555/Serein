@@ -1,7 +1,7 @@
 import { crc32 } from 'node:zlib'
 import { existsSync, lstatSync, readFileSync } from 'node:fs'
 import { dirname,join } from 'node:path'
-import { applyFiles } from './changes.mjs'
+import { applyFiles, readEditableJSON } from './changes.mjs'
 
 // Keep the same bounds for all hosts and reject truncated images before writing.
 export function readIcon(path) {
@@ -35,7 +35,7 @@ export function displayName(input) {
   return name
 }
 export function themeName(theme) {
-  if(!['turquoise','ocean','sunset','nocturne','iris'].includes(theme))throw Error('Unknown theme.')
+  if(!['turquoise','ocean','sunset','nocturne','iris','jade','vermilion','lavender','stellar','mist'].includes(theme))throw Error('Unknown theme.')
   return theme
 }
 export const htmlName=name=>name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -51,7 +51,7 @@ export function brand(dir,project,options) {
     if(!lstatSync(dirname(file)).isDirectory()||!lstatSync(file).isFile())throw Error('Expected a regular project file: '+key)
     return before[key]=readFileSync(file)
   }
-  const parse=key=>JSON.parse(take(key))
+  const parse=key=>readEditableJSON(take(key))
   function save(key,value) {
     const source=before[key].toString()
     const indent=source.match(/\n([ \t]+)"/)?.[1]??(source.includes('\n')?'  ':'')
@@ -59,11 +59,13 @@ export function brand(dir,project,options) {
     after[key]=Buffer.from(JSON.stringify(value,null,indent).replaceAll('\n',eol)+(source.endsWith('\n')?eol:''))
   }
   const config=parse('project.json')
-  const previous=displayName(config.name)
-  const name=displayName(options.name??previous)
-  const theme=themeName(options.theme??config.theme)
+  const previous=config.name
   const rename=options.name!==undefined
-  if(config.theme!==theme || name!==config.name){
+  // Queries and unrelated edits must preserve even noncanonical display names.
+  if(!rename && displayName(previous)!==previous)issues.push('应用名称含首尾空格，可用 --name 确认修改。')
+  const name=rename?displayName(options.name):previous
+  const theme=themeName(options.theme??config.theme)
+  if((options.theme!==undefined && config.theme!==theme) || (rename && name!==previous)){
     config.name=name
     config.theme=theme
     save('project.json',config)

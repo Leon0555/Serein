@@ -12,7 +12,7 @@ export type DesktopHost={
   recovery?:{read:()=>Promise<string>;write:(value:string)=>Promise<void>}
   comparing:boolean
   edge:'native'|'16'|'18'|'20'
-  style:(dark:boolean,edge:DesktopHost['edge'],language:string)=>Promise<WindowMetrics>
+  style:(dark:boolean,edge:DesktopHost['edge'],language:string,tinted?:boolean)=>Promise<WindowMetrics>
   listen:(fn:(next:WindowMetrics)=>void)=>()=>void
   preview?:()=>Promise<boolean>
   saveText?:(name:string,format:string,text:string)=>Promise<'ok'|'cancel'|'error'>

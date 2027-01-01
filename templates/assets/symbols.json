@@ -40,6 +40,11 @@
         "SelectionToolbar",
         "SettingsCenter",
         "SidebarLayout",
+        "SidebarOptions",
+        "defaultSidebar",
+        "readSidebar",
+        "themedSidebar",
+        "restoreAppearance",
         "ActivityLog",
         "SplitLayout",
         "useAppKeys",
@@ -57,7 +62,8 @@
         "NavItem",
         "PageSelection",
         "SettingsSection",
-        "SidebarProps"
+        "SidebarProps",
+        "SidebarStyle"
       ]
     },
     "@serein/motion": {
@@ -300,6 +306,7 @@
         "TimeInput",
         "TreeList",
         "TreeNode",
+        "SidebarStyle",
         "Workspace"
       ],
       "fn": [
@@ -328,6 +335,8 @@
         "list",
         "mark",
         "navigation_item",
+        "sidebar_options",
+        "layout_options",
         "page",
         "panel",
         "progress",
@@ -363,6 +372,8 @@
         "NoticeEvent",
         "Selection",
         "SelectionAction",
+        "SidebarLayout",
+        "SidebarTone",
         "Status",
         "Tone",
         "TreeListVariant"
@@ -485,9 +496,9 @@
         "note": "素材库使用 assets/library/workspace.tsx 和 library.json。保留宿主的数据与保存逻辑。"
       },
       {
-        "names": ["SidebarLayout","NavItem","SidebarProps"],
+        "names": ["SidebarLayout","NavItem","SidebarProps","SidebarOptions","SidebarStyle","defaultSidebar","readSidebar","themedSidebar","restoreAppearance"],
         "ids": [],
-        "note": "侧栏布局可折叠、调宽。新工程用 --layout sidebar。列表详情另查 SplitLayout。"
+        "note": "themedSidebar 解析整套主题，restoreAppearance 迁移旧偏好，SidebarOptions 的 layoutOnly 只显示布局。新工程用 --layout sidebar。保留原有宽度、折叠和导航。"
       },
       {
         "names": ["DashboardLayout"],
@@ -666,9 +677,9 @@
         "note": "横幅适合持续反馈。记录恢复可参考 status_panel。"
       },
       {
-        "names": ["Workspace","navigation_item"],
+        "names": ["Workspace","navigation_item","layout_options","sidebar_options","SidebarStyle","SidebarLayout","SidebarTone"],
         "ids": [],
-        "note": "原生窗口与导航，见 references/native.md。列表详情另查 Split。"
+        "note": "Workspace::with_sidebar 配合 SidebarStyle::themed 与 layout_options。开发者可用 sidebar_options 单独选色。原生宿主用 Surface::sync_with_sidebar 同步标题栏，见 references/native.md。"
       },
       {
         "names": ["segments","segment_row","Segment","choice_key"],
@@ -750,7 +761,8 @@
       "FormLayout": ["表单布局"],
       "InputGroup": ["输入组","输入框分组"],
       "InputGroupText": ["输入框前缀"],
-      "SidebarLayout": ["侧边栏","侧边栏布局","侧边栏导航"],
+      "SidebarLayout": ["侧边栏","侧边栏布局","侧边栏导航","悬浮侧栏","沉浸侧栏","流动凹槽","嵌入式内容区"],
+      "SidebarOptions": ["窗口布局","侧栏配色","深色侧栏","雾影","深邃","窗口外观"],
       "DashboardLayout": ["仪表盘布局"],
       "AssetLibrary": ["素材库管理"],
       "useAssetFilters": ["素材筛选"],
@@ -778,7 +790,8 @@
       "segment_row": ["分段设置行"],
       "segments": ["分段控制器","分段控件","分段选择","等宽分段","视图切换","分段切换","segmented control"],
       "form_body": ["表单布局"],
-      "Workspace": ["侧边栏","侧边栏布局","侧边栏导航","侧边导航"],
+      "Workspace": ["侧边栏","侧边栏布局","侧边栏导航","侧边导航","悬浮侧栏","沉浸侧栏","流动凹槽","嵌入式内容区"],
+      "sidebar_options": ["窗口布局","侧栏配色","深色侧栏","雾影","深邃"],
       "AssetLibrary": ["素材库管理"],
       "AssetFilters": ["素材筛选"],
       "design_preview": ["主题预览"],
@@ -788,7 +801,7 @@
       "status_panel": ["搜索结果为空"]
     }
   },
-  "verified": ["2.3.0","2.4.0","2.5.0","2.5.1"],
+  "verified": ["2.3.0","2.4.0","2.5.0","2.5.1","2.6.0"],
   "introduced": {
     "@serein/layouts.ActivityLog": "2.5.0",
     "serein_native::ui::ActivityLog": "2.5.0",

@@ -2,7 +2,7 @@ name: Serein Native
 
 on:
   push:
-    branches: [main, serein-2.1-components]
+    branches: [main, serein-2.1-components, serein-2.6.2-interaction, serein-2.6.3-sidebars]
     paths:
       - native/**
       - examples/fixtures/**
