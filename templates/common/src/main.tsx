@@ -119,7 +119,7 @@ function CompactWindow({ brand, desktop, page, navigate, commandButton, children
   return <div className={'shell mini' + (desktop ? ' sr-desktop' : '')}>
     {desktop && <div className="title-bar" />}
     <header className="mini-head">
-      <div className="brand">{brand}</div>
+      <h1 className="brand" aria-label={home ? project.name : t('设置','Settings')}>{brand}</h1>
       {commandButton}
       {project.features.settings && <button className="icon-button" aria-label={label} title={label}
         onClick={() => navigate(home ? 'settings' : 'home')}>

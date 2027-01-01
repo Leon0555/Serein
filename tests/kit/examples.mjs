@@ -82,7 +82,8 @@ async function exercise(layout) {
       await table.getByText('已完成',{exact:true}).waitFor()
       console.log('Bounded rows:',count)
     } else {
-      await b('删除 记录 001').click()
+      await b('删除 记录 001').press('Enter')
+      await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='记录 002')
       await b('删除 记录 002').click()
       await b('撤销').click()
       await b('记录 002').waitFor()
@@ -105,6 +106,9 @@ async function exercise(layout) {
       await b('撤销').click()
       await b('记录 001').waitFor()
       await b('删除 记录 001').click()
+      // Wait for the delete to commit before injecting an error into the undo write.
+      await b('记录 001').waitFor({state:'hidden'})
+      await b('撤销').waitFor()
       await page.evaluate(()=>{
          const write=Storage.prototype.setItem
          Storage.prototype.setItem=function(key,value){
@@ -120,6 +124,8 @@ async function exercise(layout) {
       const first=await page.evaluate(()=>JSON.parse(localStorage.getItem('serein.serein-test-days.items.v1')).map(row=>row.title))
       assert.deepEqual(first.slice(0,3),['本地清单','记录 001','记录 002'])
       await b('删除 记录 001').click()
+      await b('记录 001').waitFor({state:'hidden'})
+      await b('撤销').waitFor()
       // A second tab or damaged profile must never be overwritten by an old undo closure.
       const snapshot=await page.evaluate(()=>{
         const before=localStorage.getItem('serein.serein-test-days.items.v1')
@@ -127,6 +133,8 @@ async function exercise(layout) {
         return before
       })
       await b('撤销').click()
+      // Confirm the rejected undo before repairing storage for the retry.
+      await b('重试').waitFor()
       assert.equal(await page.evaluate(()=>localStorage.getItem('serein.serein-test-days.items.v1')),'broken')
       await page.evaluate(before=>localStorage.setItem('serein.serein-test-days.items.v1',before),snapshot)
       await b('重试').click()
@@ -169,6 +177,25 @@ async function sameOrigin(url) {
     return button(dialog,'添加')
   }
   try {
+    const keyboard=await open()
+    const addButton=button(keyboard,'添加')
+    await addButton.press('Enter')
+    const editor=keyboard.getByRole('dialog').getByRole('textbox')
+    await keyboard.waitForFunction(()=>document.activeElement?.matches('input'))
+    await editor.fill('中文输入')
+    await editor.dispatchEvent('keydown',{key:'Enter',isComposing:true})
+    assert.equal(await editor.inputValue(),'中文输入')
+    await editor.press('Enter')
+    await button(keyboard,'中文输入').waitFor()
+    await keyboard.waitForFunction(()=>document.activeElement?.textContent?.trim()==='添加')
+    await addButton.press('Enter')
+    await editor.press('Escape')
+    await keyboard.getByRole('dialog').waitFor({state:'hidden'})
+    await keyboard.waitForFunction(()=>document.activeElement?.textContent?.trim()==='添加')
+    await button(keyboard,'删除 中文输入').press('Enter')
+    await button(keyboard,'中文输入').waitFor({state:'hidden'})
+    await keyboard.waitForFunction(()=>document.activeElement?.textContent?.trim()==='添加')
+    await keyboard.close()
     const a=await open(), b=await open()
     const [left,right]=await Promise.all([draft(a,'第一项'),draft(b,'第二项')])
     await Promise.all([left.click(),right.click()])
@@ -501,6 +528,7 @@ async function tauriKeys(folder) {
           if (fail==='slow') return new Promise(()=>{})
         }
         if (name==='app_info') return {id:'local.serein.preview',version:'0.1.0'}
+        if (name==='initial_size' && fail==='size') return new Promise(()=>{})
         if (name==='initial_size'||name==='caption') return
         if (name==='frame') return {width:innerWidth,height:innerHeight,scale:1,shaped:true,
           shadow:true,snapped:false,maximized:false}
@@ -510,7 +538,7 @@ async function tauriKeys(folder) {
     await page.goto(server.resolvedUrls.local[0])
     await checkCommandKeys(page)
     await page.waitForFunction(()=>window.revealed)
-    for (const fault of ['frame','ready','slow']) {
+    for (const fault of ['frame','ready','slow','size']) {
       await page.goto(server.resolvedUrls.local[0]+'?'+fault)
       await page.waitForFunction(()=>window.revealed,null,{timeout:4000})
       assert.equal(await page.evaluate(()=>window.readyCalls),fault==='ready'?2:1)

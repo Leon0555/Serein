@@ -21,7 +21,7 @@
     "portable": "pnpm --filter @serein/atelier build && node tools/atelier-windows.mjs",
     "test:portable": "node --test tests/portable.test.mjs"
   },
-  "version": "2.6.1",
+  "version": "2.6.2",
   "devDependencies": {
     "js-yaml": "4.3.3"
   }

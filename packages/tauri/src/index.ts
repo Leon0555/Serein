@@ -38,8 +38,15 @@ export async function createDesktop(options: { id: string; tray: boolean; locale
       saved = { width:size.width, height:size.height }
     }
   } catch { /* A bad size never prevents opening the window. */ }
-  await invoke('initial_size', { width:saved.width ?? null, height:saved.height ?? null })
-    .catch(() => {}) // Keep the preset if a display disappeared during startup.
+  // The native startup guard also runs if the page itself never starts.
+  let timer: number | undefined
+  try {
+    await Promise.race([
+      invoke('initial_size', { width:saved.width ?? null, height:saved.height ?? null }),
+      new Promise<void>(resolve => { timer = window.setTimeout(resolve, 900) }),
+    ])
+  } catch { /* Keep the preset if a display disappeared during startup. */ }
+  finally { window.clearTimeout(timer) }
   const key = options.id + '.window.v1'
   let language = options.locale
   let prefs: Tray = { enabled: false, action: 'quit' }

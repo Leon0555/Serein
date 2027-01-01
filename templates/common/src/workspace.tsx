@@ -1,5 +1,5 @@
 // Replace this composition with product-specific behavior. The shell owns settings and native controls.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { needsWebLocks, storageKey, useStorageChange, writeStorage } from './storage'
 import { BookOpen, Check, Circle, CircleCheck, Files, ListChecks, Plus, Trash2 } from 'lucide-react'
 import { Button, DataGrid, Modal, StatusPanel, TextInput, useSerein, type Notice } from '@serein/ui'
@@ -51,6 +51,18 @@ export function Workspace({ layout, notify, records }: {
   const [draft, edit] = useState('')
   const [open, show] = useState(false)
   const [error, problem] = useState('')
+  const addButton = useRef<HTMLButtonElement>(null)
+  const afterDelete = useRef<{ button: HTMLElement; id: string; neighbor?: string } | null>(null)
+  useLayoutEffect(() => {
+    const intent = afterDelete.current
+    afterDelete.current = null
+    if (!intent || items.some(item => item.id === intent.id)) return
+    // A queued write must not steal focus from a different control.
+    if (document.activeElement !== document.body && document.activeElement !== intent.button) return
+    const row = intent.neighbor && document.querySelector<HTMLElement>(
+      '.workspace [data-item-id="' + CSS.escape(intent.neighbor) + '"]')
+    ;(row || addButton.current)?.focus()
+  }, [items])
   const revision = useRef(0)
   const submission = useRef<symbol | null>(null)
   useEffect(() => () => { submission.current = null }, [])
@@ -85,7 +97,7 @@ export function Workspace({ layout, notify, records }: {
   function toggle(row: Item) {
     return save(latest => latest.map(item => item.id === row.id ? { ...item, done: !row.done } : item))
   }
-  async function remove(row: Item) {
+  async function remove(row: Item, button?: HTMLElement) {
     let removed: Item | undefined
     let nextId: string | undefined
     const saved = await save(latest => {
@@ -93,10 +105,13 @@ export function Workspace({ layout, notify, records }: {
       if (at === -1) return
       removed = latest[at]
       nextId = latest[at + 1]?.id
+      if (button && button === document.activeElement) {
+        afterDelete.current = { button, id: row.id, neighbor: nextId ?? latest[at - 1]?.id }
+      }
       return latest.filter(item => item.id !== row.id)
     })
     const original = removed
-    if (!saved || !original) return
+    if (!saved || !original) { afterDelete.current = null; return }
     notify(t('已删除','Removed') + ' · ' + original.title, () => save(latest => {
       if (latest.some(item => item.id === original.id)) return latest
       if (latest.some(item => item.title === original.title)) {
@@ -112,21 +127,23 @@ export function Workspace({ layout, notify, records }: {
     ? t('未保存。请通过 HTTPS 或 localhost 打开，并使用支持 Web Locks 的浏览器。',
         'Not saved. Open via HTTPS or localhost in a browser with Web Locks.')
     : t('本机保存失败，请重试。','Could not save locally. Try again.')}</div> : null
-  const start = <Button label={addLabel} icon={<Plus />} variant="primary" onClick={() => show(true)} />
+  const start = <Button ref={addButton} label={addLabel} icon={<Plus />} variant="primary" onClick={() => show(true)} />
   const field = <div className="item-field" onKeyDown={event => {
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) add()
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+    event.preventDefault()
+    if (!event.repeat) add()
   }}>
-    <TextInput label={label} value={draft} onChange={value => { revision.current++; edit(value); problem('') }} />
+    <TextInput label={label} hasAutoFocus={open} value={draft} onChange={value => { revision.current++; edit(value); problem('') }} />
     {error && <span role="alert">{error}</span>}
   </div>
   const empty = <StatusPanel status="first" icon={<ListChecks />} title={t('添加第一条事项','Add your first item')} />
   function item(row: Item) {
     return <div key={row.id} className="item-row">
-      <button type="button" className="item-check" onClick={() => toggle(row)} aria-pressed={row.done}>
+      <button type="button" className="item-check" data-item-id={row.id} onClick={() => toggle(row)} aria-pressed={row.done}>
         {row.done ? <CircleCheck /> : <Circle />}<span>{row.title}</span>
       </button>
       <button type="button" className="icon-button" aria-label={t('删除','Remove')+' '+row.title}
-        onClick={() => remove(row)}><Trash2 size={16} /></button>
+        onClick={event => remove(row, event.currentTarget)}><Trash2 size={16} /></button>
     </div>
   }
   const list = items.length ? <div className="items">{items.map(item)}</div> : empty
@@ -140,13 +157,13 @@ export function Workspace({ layout, notify, records }: {
     if (layout === 'split') return <>
       {summary}
       <SplitLayout label={t('事项','Items')} detailLabel={t('详情','Details')} list={
-        items.length ? items.map(row => <button key={row.id} type="button" className="record"
+        items.length ? items.map(row => <button key={row.id} type="button" className="record" data-item-id={row.id}
           aria-pressed={row === active} onClick={() => select(row.id)}>
           {row.done ? <CircleCheck /> : <Files />}<span>{row.title}</span>
         </button>) : <span className="subtle">{t('暂无事项','No items')}</span>}>
         {active ? <div className="detail"><span className="subtle">{active.done ? completed : pending}</span>
           <h2>{active.title}</h2><div className="actions">
-            <Button label={t('删除','Remove')} onClick={() => remove(active)} />
+            <Button label={t('删除','Remove')} onClick={event => remove(active, event.currentTarget)} />
             <Button label={active.done ? t('重新打开','Reopen') : t('完成','Complete')}
               icon={<Check />} variant="primary" onClick={() => toggle(active)} />
           </div></div> : empty}

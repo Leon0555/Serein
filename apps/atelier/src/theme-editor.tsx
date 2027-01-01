@@ -116,13 +116,15 @@ function Geometry({studio:s}:{studio:Studio}){
 
 function Checks({studio:s}:{studio:Studio}){
   const {t}=useSerein()
-  const label=useLabels()
+  const label={...useLabels(),positive:t('成功','Success'),negative:t('错误','Error'),warning:t('警告','Warning')}
   return <div className="contrast-grid">
-    {s.checks.filter(r=>r.scheme===s.scheme).map(({scheme,foreground,background,min,ratio,pass})=>{
-      const colors=s.palette[scheme]
+    {s.checks.filter(r=>r.scheme===s.scheme).sort((a,b)=>Number(a.pass)-Number(b.pass))
+      .map(({scheme,foreground,background,min,ratio,pass,ink,surface,edit})=>{
       return <button type="button" key={foreground+background} className="contrast-item" data-pass={pass}
-        onClick={()=>s.reveal(scheme,foreground)}>
-        <span className="aa" style={{background:colors[background],color:colors[foreground]}}>Aa</span>
+        onClick={()=>s.reveal(scheme,edit)}>
+        <span className="aa" aria-hidden="true" style={{background:surface,color:ink}}>
+          {foreground==='field'?<span className="outline-sample"/>:'Aa'}
+        </span>
         <span><strong>{label[foreground]} · {label[background]}</strong>
           <small>{ratio.toFixed(2)}∶1　{t('目标','Target')} {min}∶1</small></span>
         {pass?<CircleCheck aria-label={t('通过','Pass')}/>:<CircleAlert aria-label={t('建议调整','Review')}/>}
@@ -185,7 +187,7 @@ export function ThemeEditor({studio:s}:{studio:Studio}){
         s.choose('checks')
       }}>
         {notice?<CircleAlert/>:<CircleCheck/>}
-        {notice?t(notice+' 处对比度偏低',notice+' contrast issues'):t('文字对比度通过','Text contrast passed')}
+        {notice?t(notice+' / '+s.checks.length+' 组对比度偏低',notice+' of '+s.checks.length+' pairs need review'):t('已检查的 '+s.checks.length+' 组配色达标',s.checks.length+' checked pairs pass')}
       </button>}
     </div>
     {s.pane==='colors'?<Colors studio={s} inspect={inspect}/>:s.pane==='shape'?<Geometry studio={s}/>:<Checks studio={s}/>}

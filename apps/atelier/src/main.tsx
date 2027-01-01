@@ -197,7 +197,7 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Patch)=>void;updat
     brand={<><img alt="" draggable="false" src={brand}/><span>Serein <b>Atelier</b></span></>}
     collapsed={state.collapsed} rail={rail} onRail={rail=>patch({rail})} onToggle={toggle} onDragging={setDragging}
     overlay={<>
-      {popup&&<SavePreset design={draft} editing={editing} warnings={editing?studio.warnings.length:0} presets={presets} close={()=>modal(false)} save={save}/>}
+      {popup&&<SavePreset stale={editing&&studio.stale} design={draft} editing={editing} warnings={editing?studio.warnings.length:0} presets={presets} close={()=>modal(false)} save={save}/>}
       {menu.open&&<CommandMenu commands={commands} close={()=>menu.show(false)}/>}
       {persistence!=='ok'?<div role="alert" className="toast">
         {persistence==='read'?t('未能读取偏好，原数据已保留','Cannot read preferences. Original data preserved.'):t('偏好未保存','Could not save preferences')}

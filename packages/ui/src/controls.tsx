@@ -67,7 +67,9 @@ export function Range({label, min, max, value,onChange,unit='px',step=1}:
 function useDialogReturn() {
   const [opener]=useState(()=>document.activeElement as HTMLElement|null)
   useEffect(()=>()=>{requestAnimationFrame(()=>{
-    if(opener?.isConnected&&!document.querySelector('dialog[open]'))opener.focus({preventScroll:true})
+    const active=document.activeElement
+    if(opener?.isConnected && (!active||active===document.body) &&
+      !document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))opener.focus({preventScroll:true})
   })},[opener])
 }
 

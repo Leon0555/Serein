@@ -61,6 +61,8 @@
 .contrast-item{padding:14px 16px;background:var(--panel);border:1px solid var(--hairline);color:var(--ink);
   border-radius:var(--radius-card);gap:12px;text-align:left}
 .contrast-item:hover{border-color:var(--field-stroke)}
+.outline-sample{width:26px;height:18px;border:2px solid currentColor;border-radius:5px}
+.contrast-item>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
 .contrast-item strong{font-size:13px;font-weight:570}
 .contrast-item small{display:block;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
 .contrast-item>svg{margin-left:auto;flex:none;color:var(--positive);width:16px}

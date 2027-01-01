@@ -5,31 +5,31 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@serein/tokens': file:vendor/serein-tokens-2.6.1.tgz
-  '@serein/motion': file:vendor/serein-motion-2.6.1.tgz
-  '@serein/ui': file:vendor/serein-ui-2.6.1.tgz
-  '@serein/layouts': file:vendor/serein-layouts-2.6.1.tgz
-  '@serein/charts': file:vendor/serein-charts-2.6.1.tgz
+  '@serein/tokens': file:vendor/serein-tokens-2.6.2.tgz
+  '@serein/motion': file:vendor/serein-motion-2.6.2.tgz
+  '@serein/ui': file:vendor/serein-ui-2.6.2.tgz
+  '@serein/layouts': file:vendor/serein-layouts-2.6.2.tgz
+  '@serein/charts': file:vendor/serein-charts-2.6.2.tgz
 
 importers:
 
   .:
     dependencies:
       '@serein/charts':
-        specifier: file:vendor/serein-charts-2.6.1.tgz
-        version: file:vendor/serein-charts-2.6.1.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/serein-charts-2.6.2.tgz
+        version: file:vendor/serein-charts-2.6.2.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@serein/layouts':
-        specifier: file:vendor/serein-layouts-2.6.1.tgz
-        version: file:vendor/serein-layouts-2.6.1.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/serein-layouts-2.6.2.tgz
+        version: file:vendor/serein-layouts-2.6.2.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@serein/motion':
-        specifier: file:vendor/serein-motion-2.6.1.tgz
-        version: file:vendor/serein-motion-2.6.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/serein-motion-2.6.2.tgz
+        version: file:vendor/serein-motion-2.6.2.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@serein/tokens':
-        specifier: file:vendor/serein-tokens-2.6.1.tgz
-        version: file:vendor/serein-tokens-2.6.1.tgz
+        specifier: file:vendor/serein-tokens-2.6.2.tgz
+        version: file:vendor/serein-tokens-2.6.2.tgz
       '@serein/ui':
-        specifier: file:vendor/serein-ui-2.6.1.tgz
-        version: file:vendor/serein-ui-2.6.1.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/serein-ui-2.6.2.tgz
+        version: file:vendor/serein-ui-2.6.2.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: 0.562.0
         version: 0.562.0(react@19.3.1)
@@ -367,34 +367,34 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@serein/charts@file:vendor/serein-charts-2.6.1.tgz':
-    resolution: {integrity: sha512-ei08u2qZfxUUdB3IVDLainHCYwQv/oGNj2aIwe3gGEzDL+zaPqTn+kJ1Z/STUITdYzQ5TLFf9nvl2rIfOIKXjg==, tarball: file:vendor/serein-charts-2.6.1.tgz}
-    version: 2.6.1
+  '@serein/charts@file:vendor/serein-charts-2.6.2.tgz':
+    resolution: {integrity: sha512-2H4d1NPyMem5+JgjYYown4M+fJSmZAmPL+7rg5k8BQO3X5hQ1m0++p0730Sb1PvXIynCufk9poaSo1qMfu1ZFg==, tarball: file:vendor/serein-charts-2.6.2.tgz}
+    version: 2.6.2
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@serein/layouts@file:vendor/serein-layouts-2.6.1.tgz':
-    resolution: {integrity: sha512-yy6HX6pkhe0C1NISHm2DPkn+ow6UPuBdQ1axN6+mAAPkobpclaA8lMlK+SI39vsaDEGE8wfmFxJB/vUfsYApOw==, tarball: file:vendor/serein-layouts-2.6.1.tgz}
-    version: 2.6.1
+  '@serein/layouts@file:vendor/serein-layouts-2.6.2.tgz':
+    resolution: {integrity: sha512-ilpQEMGYn4wgfpz19Cdt2Zq3r4/lvL0+x5tYJsUyappVbA7Ap6bE96VtooFmtuYe1Zufp4mvkFyKMSemyaX0tg==, tarball: file:vendor/serein-layouts-2.6.2.tgz}
+    version: 2.6.2
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@serein/motion@file:vendor/serein-motion-2.6.1.tgz':
-    resolution: {integrity: sha512-+HMoRM+B1W4RkVN2tliMkNt2RlVoWDF3ghXKC5uYvoxskz0b7L/h2Fu1SItIZzClJsqMzbI3FY5Bj3/bu6HF0A==, tarball: file:vendor/serein-motion-2.6.1.tgz}
-    version: 2.6.1
+  '@serein/motion@file:vendor/serein-motion-2.6.2.tgz':
+    resolution: {integrity: sha512-Gru+qNk7/uDOp3fD1ecWqil5jBWYN/qPVxkYR0Le8JTemxUaVOwhLxxGtgaes8/qa+Mk9ws8JFYZpt7Ous/d3w==, tarball: file:vendor/serein-motion-2.6.2.tgz}
+    version: 2.6.2
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@serein/tokens@file:vendor/serein-tokens-2.6.1.tgz':
-    resolution: {integrity: sha512-HxQ4rG5R98j+cn3lGBg4PVuKWaPRtBAzUzLau0MEAwl1/Y996BOesvZVb5PWImiT8TxfiBFulU/hVTnVkty/hg==, tarball: file:vendor/serein-tokens-2.6.1.tgz}
-    version: 2.6.1
+  '@serein/tokens@file:vendor/serein-tokens-2.6.2.tgz':
+    resolution: {integrity: sha512-AwM/QY7XNPNtpKfoIj+UHD9cUapinnsyfniN97dfbIuVCSDj9ARB5YBe6ecs3WsUWbdmf+tM88c2X/+Rx8ghww==, tarball: file:vendor/serein-tokens-2.6.2.tgz}
+    version: 2.6.2
 
-  '@serein/ui@file:vendor/serein-ui-2.6.1.tgz':
-    resolution: {integrity: sha512-DF0cW5mk75+Bd4Hg3KZ8pYyJo7m6cApmviTnmfnz3mPaZMaCfEyUIWScVhu+xjBl6rXY7fg4IIaivhb9Krtj9Q==, tarball: file:vendor/serein-ui-2.6.1.tgz}
-    version: 2.6.1
+  '@serein/ui@file:vendor/serein-ui-2.6.2.tgz':
+    resolution: {integrity: sha512-aD6CcQMm0LFI6EpRO+uuG1Xpj7zzzBMJpxk36GlEGTMbnvkKyV7bSEe+yOcKHpQ7hfaDF/10a1IudGALGwTfCA==, tarball: file:vendor/serein-ui-2.6.2.tgz}
+    version: 2.6.2
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
@@ -753,9 +753,9 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.71.1':
     optional: true
 
-  '@serein/charts@file:vendor/serein-charts-2.6.1.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@serein/charts@file:vendor/serein-charts-2.6.2.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@serein/ui': file:vendor/serein-ui-2.6.1.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@serein/ui': file:vendor/serein-ui-2.6.2.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       echarts: 6.1.0
       lucide-react: 0.562.0(react@19.3.1)
       react: 19.3.1
@@ -764,12 +764,12 @@ snapshots:
       - '@types/react'
       - remix
 
-  '@serein/layouts@file:vendor/serein-layouts-2.6.1.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@serein/layouts@file:vendor/serein-layouts-2.6.2.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@astryxdesign/core': 0.7.36(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@serein/motion': file:vendor/serein-motion-2.6.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@serein/tokens': file:vendor/serein-tokens-2.6.1.tgz
-      '@serein/ui': file:vendor/serein-ui-2.6.1.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@serein/motion': file:vendor/serein-motion-2.6.2.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@serein/tokens': file:vendor/serein-tokens-2.6.2.tgz
+      '@serein/ui': file:vendor/serein-ui-2.6.2.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@stylexjs/stylex': 0.19.2
       lucide-react: 0.562.0(react@19.3.1)
       react: 19.3.1
@@ -778,23 +778,23 @@ snapshots:
       - '@types/react'
       - remix
 
-  '@serein/motion@file:vendor/serein-motion-2.6.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@serein/motion@file:vendor/serein-motion-2.6.2.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@serein/tokens': file:vendor/serein-tokens-2.6.1.tgz
+      '@serein/tokens': file:vendor/serein-tokens-2.6.2.tgz
       motion: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - remix
 
-  '@serein/tokens@file:vendor/serein-tokens-2.6.1.tgz': {}
+  '@serein/tokens@file:vendor/serein-tokens-2.6.2.tgz': {}
 
-  '@serein/ui@file:vendor/serein-ui-2.6.1.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@serein/ui@file:vendor/serein-ui-2.6.2.tgz(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@astryxdesign/core': 0.7.36(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@astryxdesign/theme-neutral': 0.7.36(@astryxdesign/core@0.7.36(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
-      '@serein/motion': file:vendor/serein-motion-2.6.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@serein/tokens': file:vendor/serein-tokens-2.6.1.tgz
+      '@serein/motion': file:vendor/serein-motion-2.6.2.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@serein/tokens': file:vendor/serein-tokens-2.6.2.tgz
       '@stylexjs/stylex': 0.19.2
       lucide-react: 0.562.0(react@19.3.1)
       react: 19.3.1

@@ -6,7 +6,7 @@
 
 **最终验收**　从一个没有本次聊天记录的新对话开始，调用 `$serein` 创建第二个应用。项目可移到独立目录，安装、启动、修改品牌和升级，不需要重新调整每个控件。
 
-[后续路线图 · 2.4 至 2.6](roadmap-next.md)　·　[2.3.0 索引盘点](audits/2.3.0-skill/README.md)　·　[2.4.0 联合验收](preview/2.4.0/README.md)
+[后续路线图 · 2.4 至 2.8](roadmap-next.md)　·　[2.3.0 索引盘点](audits/2.3.0-skill/README.md)　·　[2.4.0 联合验收](preview/2.4.0/README.md)
 
 ## 版本与目标
 

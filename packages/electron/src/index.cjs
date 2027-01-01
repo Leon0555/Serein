@@ -262,7 +262,21 @@ function createDesktop({name,appId,html,icon,trayIcons,size='standard',features=
     tab.on('will-navigate',e=>e.preventDefault())
     tab.on('will-attach-webview',e=>e.preventDefault())
     if(child)tab.on('page-title-updated',e=>e.preventDefault())
+    // A renderer that never paints must not leave an invisible, single-instance process.
+    let waiting=true
+    const failedStart=()=>{
+      if(!waiting||w.isDestroyed())return
+      waiting=false
+      clearTimeout(timeout)
+      w.destroy()
+      if(!quitting)dialog.showErrorBox(name,text('窗口加载失败，请重新打开。','The window failed to load. Please reopen it.'))
+    }
+    const timeout=setTimeout(failedStart,15000)
+    w.once('closed',()=>clearTimeout(timeout))
     w.once('ready-to-show',()=>{
+      if(!waiting)return
+      waiting=false
+      clearTimeout(timeout)
       if(previous?.isDestroyed()||(child&&(!win||win.isDestroyed()))){w.destroy();return}
       if(stored.maximized===true)w.maximize()
       metrics(w)
@@ -288,7 +302,7 @@ function createDesktop({name,appId,html,icon,trayIcons,size='standard',features=
     })
     w.loadURL(entry).catch(error=>{
       console.error(error.message)
-      if(!w.isDestroyed())w.destroy()
+      failedStart()
     })
   }
   app.on('second-instance',front)
