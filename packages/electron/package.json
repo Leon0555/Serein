@@ -2,7 +2,7 @@
   "name": "@serein/electron",
   "private": true,
   "license": "Apache-2.0",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "type": "commonjs",
   "exports": {
     ".": "./src/index.cjs",

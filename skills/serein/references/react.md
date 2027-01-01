@@ -28,3 +28,13 @@ export function Filter() {
 ## 可选监控模板
 
 使用 `--layout monitoring` 创建含图表包的工程。组件查询、示例和数据口径见[时间与图表](monitoring.md)。普通项目的依赖保持不变。
+
+## 主题与窗口布局 · 2.6.3 起
+
+经典系列为落日（sunset）、海洋（ocean）、松石（turquoise）、鸢尾（iris）、夜幕（nocturne）和雾影（mist）。深邃系列为宝石（jade）、橙光（vermilion）、紫霭（lavender）和星海（stellar）。切换系列只浏览作品，选择具体主题才会生效。深邃系列始终使用深色侧栏，内容区独立响应明暗模式。雾影在浅色下使用雾灰侧栏，深色下使用哑光炭黑。
+
+普通窗口使用 18px 外圆角，最大化时恢复直角。Native 的圆角随显示比例缩放，独立阴影不接收鼠标输入。Windows 高对比度模式沿用系统外框。
+
+窗口布局、界面主题和明暗模式独立保存。普通设置仅提供布局，侧栏配色随主题变化。预览版旧侧栏按配色映射到新主题，保留布局、明暗和已有自定义色值。海洋和星海使用不同标识。
+
+从 @serein/layouts 导入 themedSidebar、restoreAppearance、SidebarOptions 和 SidebarLayout。用 restoreAppearance(saved.design, saved.sidebar) 迁移旧预览，用 themedSidebar(design.theme, savedLayout, dark) 计算显示样式。把样式传给 SidebarLayout 的 sidebar 及 SidebarOptions 的 value，打开 layoutOnly，只保存选择的 layout。引入 @serein/layouts/styles.css。开发者需要独立配色时可以直接传 SidebarStyle，配合 readSidebar 和不带 layoutOnly 的 SidebarOptions。

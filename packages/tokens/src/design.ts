@@ -4,6 +4,11 @@ export const themes = [
   { id: 'turquoise', name: '松石', accent: '#007769', night: '#57DDC0', light: '#EEF6F3', dark: '#1D2A28', swatch: '#1EA592' },
   { id: 'iris', name: '鸢尾', accent: '#7644B9', night: '#C6A0FF', light: '#F4F1F9', dark: '#282433', swatch: '#996ADB' },
   { id: 'nocturne', name: '夜幕', accent: '#394F76', night: '#ADC6F0', light: '#F0F2F5', dark: '#212633', swatch: '#455984' },
+  { id: 'mist', name: '雾影', accent: '#202020', night: '#F0F0F0', light: '#F1F1F1', dark: '#101010', swatch: '#222222', canvas: ['#FFFFFF','#F6F6F6','#191919','#232323'] },
+  { id: 'jade', name: '宝石', accent: '#006D4D', night: '#5ADDB0', light: '#EDF5F1', dark: '#1C2B26', swatch: '#14845D', canvas: ['#FCFEFD','#F3F8F5','#141B19','#1C2522'] },
+  { id: 'vermilion', name: '橙光', accent: '#B6360A', night: '#FF996F', light: '#FBF1EB', dark: '#322521', swatch: '#DC510F', canvas: ['#FFFDFA','#FCF5F0','#1D1816','#28211E'] },
+  { id: 'lavender', name: '紫霭', accent: '#6942AC', night: '#C7ADFF', light: '#F4F0FA', dark: '#2B2638', swatch: '#8764CD', canvas: ['#FDFCFF','#F7F4FC','#1B1921','#24212D'] },
+  { id: 'stellar', name: '星海', accent: '#2258AF', night: '#8ABFFF', light: '#EDF3FC', dark: '#202C3A', swatch: '#3872C9', canvas: ['#FCFDFF','#F3F7FD','#141A22','#1B2430'] },
 ] as const
 
 export const modes = { system: '跟随系统', light: '浅色', dark: '深色' }
@@ -44,7 +49,7 @@ export function isDesign(input:unknown):input is Design {
 
 
 export const english = {
-  themes:{sunset:'Sunset',ocean:'Ocean',turquoise:'Turquoise',iris:'Iris',nocturne:'Nocturne'},
+  themes:{sunset:'Sunset',ocean:'Ocean',turquoise:'Turquoise',iris:'Iris',nocturne:'Nocturne',jade:'Emerald',vermilion:'Orange Glow',lavender:'Lavender',stellar:'Starry Sea',mist:'Mist'},
   densities:{compact:'Compact',standard:'Standard',relaxed:'Comfortable'},
   motions:{lively:'Lively',soft:'Subtle',off:'Off'},
   modes:{system:'System',light:'Light',dark:'Dark'},
@@ -75,11 +80,16 @@ export function isColors(x:unknown):x is ThemeColors{
 export function themeColors(d:Design):ThemeColors {
   if(d.colors)return d.colors
   const p=selected(d.theme)
+  const [base,panel,night,darkPanel]='canvas' in p?p.canvas:['#FFFFFF','#F8F8F9','#19191B','#222225']
+  if(d.theme==='mist')return {
+    light:{accent:p.accent,onAccent:'#FFFFFF',base,panel,rail:p.light,stroke:'#E4E4E4',ink:'#1B1B1B',muted:'#656565',field:'#7D7D7D'},
+    dark:{accent:p.night,onAccent:'#171717',base:night,panel:darkPanel,rail:p.dark,stroke:'#393939',ink:'#F4F4F4',muted:'#B5B5B5',field:'#808080'},
+  }
   return {
-    light:{accent:p.accent,onAccent:'#FFFFFF',base:'#FFFFFF',panel:'#F8F8F9',rail:p.light,
-      stroke:'#E7E7EB',ink:'#1F2025',muted:'#67686F',field:'#868791'},
-    dark:{accent:p.night,onAccent:'#1C181B',base:'#19191B',panel:'#222225',rail:p.dark,
-      stroke:'#36363B',ink:'#F3F3F5',muted:'#B2B2BD',field:'#7D7E87'},
+    light:{accent:p.accent,onAccent:'#FFFFFF',base,panel,rail:p.light,
+      stroke:'#E7E7EB',ink:'#1F2025',muted:'#67686F',field:'canvas' in p?'#7B7D85':'#868791'},
+    dark:{accent:p.night,onAccent:'#1C181B',base:night,panel:darkPanel,rail:p.dark,
+      stroke:'#36363B',ink:'#F3F3F5',muted:'#B2B2BD',field:'canvas' in p?'#858690':'#7D7E87'},
   }
 }
 

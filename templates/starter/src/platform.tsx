@@ -4,6 +4,6 @@ import type { DesktopHost } from '@serein/electron/bridge'
 
 declare global { interface Window { serein: DesktopHost } }
 
-export function usePlatform(notify: Notice) {
-  return useDesktop(window.serein, notify)
+export function usePlatform(notify: Notice, tinted=false) {
+  return useDesktop(window.serein, notify,tinted)
 }

@@ -8,6 +8,6 @@ import project from '../project.json'
 const app = await invoke<{ id: string; version: string }>('app_info')
 const host = await createDesktop({ id: app.id, tray: project.features.tray, locale: project.locale })
 
-export function usePlatform(notify: Notice) {
+export function usePlatform(notify: Notice, _tinted=false) {
   return useDesktop(host, notify)
 }

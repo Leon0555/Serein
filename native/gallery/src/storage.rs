@@ -17,6 +17,8 @@ pub struct Profile {
     #[serde(default)]
     pub collapsed: bool,
     #[serde(default)]
+    pub sidebar: serein_native::ui::SidebarStyle,
+    #[serde(default)]
     pub list_width: u16,
 }
 
@@ -38,7 +40,27 @@ pub fn path() -> PathBuf {
 fn read(path: &Path) -> io::Result<Profile> {
     match fs::read(path) {
         Ok(data) => {
-            let profile: Profile = serde_json::from_slice(&data)?;
+            let mut profile: Profile = serde_json::from_slice(&data)?;
+            use serein_native::{Preset, ui::SidebarTone};
+            // Preview builds persisted a separate rail. Migrate once, leaving layout and mode intact.
+            if matches!(
+                profile.appearance.theme,
+                Preset::Sunset
+                    | Preset::Ocean
+                    | Preset::Turquoise
+                    | Preset::Iris
+                    | Preset::Nocturne
+            ) {
+                profile.appearance.theme = match profile.sidebar.tone {
+                    SidebarTone::Theme => profile.appearance.theme,
+                    SidebarTone::Jade => Preset::Jade,
+                    SidebarTone::Orange => Preset::Vermilion,
+                    SidebarTone::Iris => Preset::Lavender,
+                    SidebarTone::Ocean => Preset::Stellar,
+                    SidebarTone::Midnight => Preset::Mist,
+                };
+            }
+            profile.sidebar.tone = SidebarTone::Theme;
             if !(8..=24).contains(&profile.appearance.card)
                 || !(4..=16).contains(&profile.appearance.control)
             {

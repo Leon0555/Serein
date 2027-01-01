@@ -43,6 +43,7 @@ test('Atelier legacy presets resolve to typed design values without trusting sto
 test('Unfocused field edges stay visible on default surfaces in every palette', () => {
   for (const {id} of themes) {
     for (const [scheme, colors] of Object.entries(designTokens({...defaults, theme:id}).colors)) {
+      assert.ok(contrast(colors.accent,colors.onAccent)>=4.5, id+' button '+scheme)
       for (const surface of ['base', 'panel', 'rail', 'elevated', 'fill']) {
         const ratio = contrast(colors.field, colors[surface])
         assert.ok(ratio >= 3, [id, scheme, surface, ratio.toFixed(2)].join(' '))
@@ -146,7 +147,7 @@ fn main() {
   execFileSync(exe,[],opts)
 })
 
-test('independent CSS follows both OS preferences and explicit scheme, including all five palettes', async () => {
+test('independent CSS follows both OS preferences and explicit scheme, including all ten palettes', async () => {
   const {chromium}=await import('playwright')
   const browser=await chromium.launch({headless:true,...(process.platform==='win32'?{channel:'msedge'}:{})})
   try {
@@ -165,7 +166,7 @@ test('independent CSS follows both OS preferences and explicit scheme, including
     await page.evaluate(()=>document.documentElement.dataset.scheme='light')
     assert.deepEqual(await actual(),['rgb(39, 85, 145)','17px','0s'])
     await page.evaluate(()=>delete document.documentElement.dataset.scheme)
-    for(const theme of ['sunset','ocean','turquoise','iris','nocturne']){
+    for(const {id:theme} of themes){
       const d={...defaults,theme}
       await style(d)
       for(const scheme of ['light','dark']){

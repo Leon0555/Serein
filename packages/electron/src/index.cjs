@@ -89,9 +89,9 @@ function createDesktop({name,appId,html,icon,trayIcons,size='standard',features=
        event.senderFrame?.url!==entry||(mainOnly&&w!==win))throw Error('Invalid window')
     return w
   }
-  ipcMain.handle('serein:style',(event,dark,edge,language)=>{
+  ipcMain.handle('serein:style',(event,dark,edge,language,tinted=false)=>{
     const w=owner(event)
-    if(typeof dark!=='boolean'||!edges.includes(edge)||!['zh-CN','en'].includes(language))throw Error('Invalid style')
+    if(typeof tinted!=='boolean'||typeof dark!=='boolean'||!edges.includes(edge)||!['zh-CN','en'].includes(language))throw Error('Invalid style')
     const s=styles.get(w)
     if(s.role==='main'&&language!==locale){locale=language;trayMenu()}
     if(windows&&(edge!=='native')!==s.custom){
@@ -99,9 +99,10 @@ function createDesktop({name,appId,html,icon,trayIcons,size='standard',features=
       return metrics(w)
     }
     s.edge=edge
-    if(s.dark!==dark){
+    if(s.dark!==dark||!!s.tinted!==tinted){
       s.dark=dark
-      if(windows)w.setTitleBarOverlay(overlay(dark))
+      s.tinted=tinted
+      if(windows)w.setTitleBarOverlay(overlay(dark||tinted))
     }
     return metrics(w)
   })

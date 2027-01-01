@@ -40,7 +40,7 @@
 
 ## 需要 Atelier 的设计时
 
-在工作台选择「设计值 JSON」导出。把文件放到应用内，用 `Design::from_json(include_bytes!("../my.tokens.json"))?` 解析，传给 `Surface`。原生组件库自带五种主题，也可以只传 `Preset`。可编辑的主题预设 JSON 要先在 Atelier 导入并重新导出设计值。
+在工作台选择「设计值 JSON」导出。把文件放到应用内，用 `Design::from_json(include_bytes!("../my.tokens.json"))?` 解析，传给 `Surface`。原生组件库自带十种主题，也可以只传 `Preset`。可编辑的主题预设 JSON 要先在 Atelier 导入并重新导出设计值。
 
 ## 升级和回退
 
@@ -54,3 +54,13 @@
 ## 可选监控模板
 
 使用 `--layout monitoring` 创建含图表包的工程。组件查询、示例和数据口径见[时间与图表](monitoring.md)。普通项目的依赖保持不变。
+
+## 主题与窗口布局 · 2.6.3 起
+
+经典系列为落日（sunset）、海洋（ocean）、松石（turquoise）、鸢尾（iris）、夜幕（nocturne）和雾影（mist）。深邃系列为宝石（jade）、橙光（vermilion）、紫霭（lavender）和星海（stellar）。切换系列只浏览作品，选择具体主题才会生效。深邃系列始终使用深色侧栏，内容区独立响应明暗模式。雾影在浅色下使用雾灰侧栏，深色下使用哑光炭黑。
+
+普通窗口使用 18px 外圆角，最大化时恢复直角。Native 的圆角随显示比例缩放，独立阴影不接收鼠标输入。Windows 高对比度模式沿用系统外框。
+
+窗口布局、界面主题和明暗模式独立保存。普通设置仅提供布局，侧栏配色随主题变化。预览版旧侧栏按配色映射到新主题，保留布局、明暗和已有自定义色值。海洋和星海使用不同标识。
+
+使用 SidebarStyle::themed(layout, prefs.theme, appearance.dark) 得到样式。每帧先用 surface.sync_with_sidebar 同步一体化标题栏，再用 Workspace::with_sidebar 绘制窗口。窗口外观页调用 layout_options，只持久化 layout。开发者仍可直接构造 SidebarStyle 和使用 sidebar_options。保留系统窗口装饰与缩放能力，Windows 高对比度自动使用原生标题栏。无侧栏应用沿用 surface.sync。

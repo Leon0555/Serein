@@ -5,6 +5,7 @@ import type { WindowMetrics } from '@serein/electron/bridge'
 import { Check, BookmarkPlus, Bookmark, Trash2 } from 'lucide-react'
 import { Scene } from './controls'
 import { type Preset } from './state'
+import { SidebarOptions, type SidebarStyle } from '@serein/layouts'
 import { useNames } from './locale'
 
 function Cover({design:d}:{design:Design}){
@@ -81,13 +82,14 @@ export function Presets({items,open,apply,remove}:{
   </article>)}</div>
 }
 
-export function WindowPage({edge,onEdge,info}:{edge:Edge;onEdge:(e:Edge)=>void;info:WindowMetrics|null}){
+export function WindowPage({edge,onEdge,info,sidebar,changeSidebar}:{sidebar:SidebarStyle;changeSidebar:(next:SidebarStyle)=>void;edge:Edge;onEdge:(e:Edge)=>void;info:WindowMetrics|null}){
   const {t}=useNames()
   const text=!window.serein ? t('在桌面窗口中打开，才能调整实际外框。',"Open the desktop app to change the window frame.") : !info ? t('正在读取窗口…',"Reading window settings…") :
     info.maximized||info.snapped ? t('恢复普通窗口后可比较圆角。',"Restore this window to compare corners.") :
     edge==='native'||!info.shaped ? t('当前使用系统原生外框。',"The window is using the system frame.") :
     info.shadow ? t('窗口最大化或贴靠时，圆角和阴影会自动收起。',"Corners and shadows disappear when the window is maximized or snapped.") : t('已保留圆角，窗口阴影暂不可用。',"Corners are active. The window shadow is unavailable.")
   return <div className="content-block">
+    <SidebarOptions layoutOnly value={sidebar} onChange={changeSidebar}/>
     <h2>{t('窗口圆角',"Window corners")}</h2>
     <div className="edges">
       {edges.map(key=><button key={key} className="surface edge" aria-pressed={key===edge}

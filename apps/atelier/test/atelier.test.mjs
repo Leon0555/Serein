@@ -91,7 +91,7 @@ test('Atelier · Windows Electron round trip',{skip:process.platform!=='win32',t
       assert.equal(s.edge,'18')
       assert.equal(await page.evaluate(()=>typeof window.require),'undefined')
       assert.equal(await page.evaluate(()=>navigator.windowControlsOverlay.visible),true)
-      assert.equal(await page.locator('.palette').count(),5)
+      assert.equal(await page.locator('.palette').count(),6)
       assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.shell')).borderRadius),'18px')
       await homeFits(page)
     })

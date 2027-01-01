@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { ArrowLeft, Activity, Search, Folders, ListChecks, SlidersHorizontal, Settings2, Layers, BookOpenCheck } from 'lucide-react'
 import { defaults, isDesign, themes, type Design } from '@serein/tokens'
 import { Button, SereinProvider, Toast, useSerein, useNotices } from '@serein/ui'
-import { CommandMenu, SidebarLayout, useAppKeys, type Command, type NavItem } from '@serein/layouts'
+import { CommandMenu, SidebarLayout, defaultSidebar, themedSidebar, restoreAppearance, type SidebarStyle, useAppKeys, type Command, type NavItem } from '@serein/layouts'
 import project from '../project.json'
 import { usePlatform } from './platform'
 import { Preferences } from './preferences'
@@ -14,7 +14,7 @@ import '@serein/layouts/styles.css'
 import './app.css'
 
 type Page = 'home' | 'settings'
-type Options = { locale: string; design: Design; rail: number; collapsed: boolean }
+type Options = { sidebar:SidebarStyle; locale: string; design: Design; rail: number; collapsed: boolean }
 type Patch = Partial<Omit<Options, 'design'>> & { design?: Partial<Design> }
 function merge(base: Options, patch: Patch): Options {
   return { ...base, ...patch, design: { ...base.design, ...patch.design } }
@@ -24,13 +24,13 @@ const theme = themes.find(t => t.id === project.theme)
 if (!theme) throw Error('Unknown project theme')
 const initial: Options = {
   design: { ...defaults, theme: theme.id }, locale: project.locale,
-  rail: 200, collapsed: false,
+  rail: 200, collapsed: false, sidebar:defaultSidebar,
 }
 function load(): Options {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (data && isDesign(data.design) && ['en', 'zh-CN'].includes(data.locale)) return {
-      design: data.design, locale: data.locale,
+      ...restoreAppearance(data.design,data.sidebar), locale: data.locale,
       rail: Number.isInteger(data.rail) ? data.rail : initial.rail,
       collapsed: data.collapsed === true,
     }
@@ -66,11 +66,12 @@ function Root() {
 function Shell({ options, update, failed }: {
   options: Options; update: (patch: Patch) => void; failed: boolean
 }) {
-  const { t } = useSerein()
+  const { t, dark } = useSerein()
   const [page, navigate] = useState<Page>('home')
   const {toast, notify, dismiss, pending} = useNotices()
   const records = useItems()
-  const { desktop, tray } = usePlatform(notify)
+  const sidebar=themedSidebar(options.design.theme,options.sidebar.layout,dark)
+  const { desktop, tray } = usePlatform(notify,project.layout!=='compact' && sidebar.layout==='inset' && sidebar.tone!=='theme')
   const { settings, commands } = project.features
   const compact = project.layout === 'compact'
   const dashboard = project.layout === 'dashboard'
@@ -101,10 +102,10 @@ function Shell({ options, update, failed }: {
   const brand = <><img alt="" draggable={false} src="./app.png" />
     <span title={project.name}>{project.name}</span></>
   const content = page === 'settings' ?
-    <Preferences update={update} tray={tray} /> :
+    <Preferences update={update} tray={tray} sidebar={compact?undefined:sidebar} /> :
     <Workspace layout={project.layout} notify={notify} records={records} />
   if (compact) return <CompactWindow {...{ brand, desktop, page, navigate, commandButton }}>{content}{overlays}</CompactWindow>
-  return <SidebarLayout<Page> desktop={desktop} items={items} current={page} onNavigate={navigate}
+  return <SidebarLayout<Page> sidebar={sidebar} desktop={desktop} items={items} current={page} onNavigate={navigate}
     brand={brand} rail={options.rail} collapsed={options.collapsed} onRail={rail => update({ rail })}
     onToggle={toggle} actions={commandButton} overlay={overlays}>{content}</SidebarLayout>
 }

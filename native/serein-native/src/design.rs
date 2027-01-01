@@ -10,6 +10,11 @@ pub enum Preset {
     Turquoise,
     Iris,
     Nocturne,
+    Mist,
+    Jade,
+    Vermilion,
+    Lavender,
+    Stellar,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
@@ -78,12 +83,17 @@ impl From<Preset> for Preferences {
 }
 
 impl Preset {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 10] = [
         Self::Sunset,
         Self::Ocean,
         Self::Turquoise,
         Self::Iris,
         Self::Nocturne,
+        Self::Mist,
+        Self::Jade,
+        Self::Vermilion,
+        Self::Lavender,
+        Self::Stellar,
     ];
     pub fn label(self) -> &'static str {
         catalog::THEMES[self as usize].1

@@ -28,29 +28,55 @@ pub fn themes(
     a: Appearance,
     prefs: &mut Preferences,
     landscape: &egui::TextureHandle,
+    extra: &egui::TextureHandle,
+    orange_glow: &mut Option<egui::TextureHandle>,
 ) {
-    section(ui, a, "主题", |ui| {
-        kit::segments(
-            ui,
-            a,
-            "mode",
-            &mut prefs.mode,
-            &[
-                Segment::new(Mode::System, "跟随系统").icon(Icon::Monitor),
-                Segment::new(Mode::Light, "浅色").icon(Icon::Sun),
-                Segment::new(Mode::Dark, "深色").icon(Icon::Moon),
-            ],
-        );
+    let family = ui.scope_id().with("family");
+    let mut deep = ui
+        .data(|d| d.get_temp::<(Preset, bool)>(family))
+        .filter(|(id, _)| *id == prefs.theme)
+        .map_or((prefs.theme as usize) >= 6, |(_, v)| v);
+    ui.allocate_ui_with_layout(
+        vec2(ui.available_width(), a.button as f32),
+        Layout::left_to_right(Align::Center),
+        |ui| {
+            kit::title(ui, a, "主题");
+            kit::segments(
+                ui,
+                a,
+                "theme-family",
+                &mut deep,
+                &[Segment::new(false, "经典"), Segment::new(true, "深邃")],
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                kit::segments(
+                    ui,
+                    a,
+                    "mode",
+                    &mut prefs.mode,
+                    &[
+                        Segment::new(Mode::System, "跟随系统").icon(Icon::Monitor),
+                        Segment::new(Mode::Light, "浅色").icon(Icon::Sun),
+                        Segment::new(Mode::Dark, "深色").icon(Icon::Moon),
+                    ],
+                );
+            });
+        },
+    );
+    ui.data_mut(|d| {
+        d.insert_temp(family, (prefs.theme, deep));
     });
+    let offset = if deep { 6 } else { 0 };
+    let count = if deep { 4 } else { 6 };
     ui.add_space(7.);
     let width = ui.available_width();
     let gap = (width * 0.019).clamp(10., 18.);
-    let w = (width - 4. * gap - 6.) / 5.;
-    let h = (w * 0.66).clamp(66., 144.);
+    let w = (width - (count - 1) as f32 * gap - 6.) / count as f32;
+    let h = (width * 0.115).clamp(66., 138.);
     let (strip, _) = ui.allocate_exact_size(vec2(width, h + 40.), Sense::hover());
-    let group = ui.scope_id().with("themes");
+    let group = ui.scope_id().with(("themes", deep));
     let mut choice = None;
-    for (i, theme) in Preset::ALL.into_iter().enumerate() {
+    for (i, theme) in Preset::ALL.into_iter().skip(offset).take(count).enumerate() {
         let tile = Rect::from_min_size(strip.min + vec2(3. + i as f32 * (w + gap), 4.), vec2(w, h));
         let hit = Rect::from_min_max(tile.min, tile.max + vec2(0., 32.));
         let id = group.with(i);
@@ -69,22 +95,42 @@ pub fn themes(
         if r.clicked() {
             choice = Some(i);
         }
-        if let Some(next) = kit::choice_key(ui, id, i, 5) {
+        if let Some(next) = kit::choice_key(ui, id, i, count) {
             choice = Some(next);
         }
         let f = kit::motion::feedback(ui, a, id, &r);
-        // Match the five focus points of Atelier's original single image.
-        let focus = [0.44, 0.35, 0.21, 0.36, 0.58][i];
+        let index = i + offset;
         let inner = tile.shrink(f.down);
-        let texture = landscape.resolution_vec2();
         let zoom = (1. + f.hot * 0.035).max(1.);
+        let (landscape, focus, height, anchor) = if theme == Preset::Vermilion {
+            // Same cover crop as Atelier. Keep the swifts and low horizon in frame.
+            let dawn = orange_glow.get_or_insert_with(|| {
+                super::texture(
+                    ui.ctx(),
+                    "orange-glow",
+                    include_bytes!("../../../apps/atelier/assets/orange-glow.png"),
+                )
+            });
+            (&*dawn, 0.24, 1.0_f32, None)
+        } else {
+            let focus = [0.44, 0.35, 0.21, 0.36, 0.58]
+                .get(index)
+                .copied()
+                .unwrap_or(0.5);
+            let sheet = if index < 5 { landscape } else { extra };
+            (
+                sheet,
+                focus,
+                1.0_f32 / 5.10,
+                Some(((index % 5) as f32 + 0.5) / 5.),
+            )
+        };
+        let texture = landscape.resolution_vec2();
         let ratio = w / h * texture.y / texture.x;
-        let dy = (1.0_f32 / 5.10).min(1. / ratio) / zoom;
+        let dy = height.min(1. / ratio) / zoom;
         let dx = dy * ratio;
-        let uv = Rect::from_min_size(
-            egui::pos2((1. - dx) * focus, (i as f32 + 0.5) / 5. - dy / 2.),
-            vec2(dx, dy),
-        );
+        let top = anchor.map_or(1. - dy, |center| center - dy / 2.);
+        let uv = Rect::from_min_size(egui::pos2((1. - dx) * focus, top), vec2(dx, dy));
         let radius = a.card_radius as u8;
         egui::Image::from_texture(landscape)
             .uv(uv)
@@ -133,7 +179,7 @@ pub fn themes(
         }
     }
     if let Some(next) = choice {
-        prefs.theme = Preset::ALL[next];
+        prefs.theme = Preset::ALL[offset + next];
         ui.memory_mut(|m| m.request_focus(group.with(next)));
         ui.ctx().request_repaint();
     }

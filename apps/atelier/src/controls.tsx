@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button, Modal, Range, Row, Segments, Selector, Switch, TextInput, type Notice } from '@serein/ui'
 import { themes, exportDesign, type ThemeID, type Design, type Mode, type DesignFormat } from '@serein/tokens'
+import {themedSidebar} from '@serein/layouts'
 import { Check, Copy, Download, FileCode2, Monitor, Sun, Moon, Maximize2, SlidersHorizontal, Radius,
   SquareRoundCorner, Layers2, Zap } from 'lucide-react'
 import { saveText } from './exchange'
@@ -10,30 +11,35 @@ export type Patch = (changes: Partial<Design>) => void
 
 export function Scene({id}: {id:ThemeID}) {
   const scene=scenes[id]
-  return <span className="scene" aria-hidden="true" style={{
+  return <span data-theme-art={id} className={scene.extra?"scene extra-landscape":"scene"} aria-hidden="true" style={{
     '--strip': scene.strip, '--focus': scene.left
   } as CSSProperties} />
 }
 
 export function ThemePicker({design,update,chooseMode}:{design:Design;update:Patch;chooseMode:(m:Mode)=>void}) {
   const {t,modes,theme}=useNames()
+  const activeFamily=themedSidebar(design.theme).tone==='theme'?'classic':'deep'
+  const [browsing,browse]=useState<'classic'|'deep'>(activeFamily)
+  useEffect(()=>browse(activeFamily),[activeFamily,design.theme])
+  const choices=themes.filter(p=>(themedSidebar(p.id).tone==='theme')===(browsing==='classic'))
   return <section className="swatches" aria-label={t('外观主题',"Appearance themes")}>
-    <div className="section-heading"><h2>{design.colors?t('自定义主题 · ','Custom theme · ')+theme(design.theme):t('主题','Theme')}</h2>
+    <div className="section-heading"><div className="theme-group"><h2>{design.colors?t('自定义主题 · ','Custom theme · ')+theme(design.theme):t('主题','Theme')}</h2>
+      <Segments label={t("主题系列","Theme family")} values={{classic:t("经典","Classic"),deep:t("深邃","Deep")}} value={browsing} onChange={browse}/></div>
       <div className="mode-picker"><Segments label={t('明暗模式',"Appearance")} values={modes} value={design.mode} onChange={chooseMode}
         icons={{system:<Monitor/>,light:<Sun/>,dark:<Moon/>}}/></div>
     </div>
-    <div className="themes" role="radiogroup" aria-label={t('选择主题',"Choose theme")}>
-      {themes.map((palette,i)=>{
+    <div className="themes" style={{gridTemplateColumns:"repeat("+choices.length+",minmax(0,1fr))"}} role="radiogroup" aria-label={t('选择主题',"Choose theme")}>
+      {choices.map((palette,i)=>{
         const active=palette.id===design.theme
-        return <button key={palette.id} role="radio" aria-checked={active} tabIndex={active?0:-1} className="palette"
+        return <button key={palette.id} role="radio" aria-checked={active} tabIndex={active||browsing!==activeFamily&&i===0?0:-1} className="palette"
           onClick={()=>update({theme:palette.id,colors:undefined})} onKeyDown={e=>{
-            const delta:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1,Home:-i,End:themes.length-i-1}
+            const delta:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1,Home:-i,End:choices.length-i-1}
             if(!Object.hasOwn(delta,e.key)) return
             e.preventDefault()
-            const index=(i+delta[e.key]+themes.length)%themes.length
+            const index=(i+delta[e.key]+choices.length)%choices.length
             const target=e.currentTarget.parentElement?.children[index] as HTMLButtonElement
             target.focus()
-            update({theme:themes[index].id,colors:undefined})
+            update({theme:choices[index].id,colors:undefined})
           }}>
           <span className="painting"><Scene id={palette.id}/>{active && <span className="picked"><Check size={13} strokeWidth={3}/></span>}</span>
           <span className="caption">{theme(palette.id)}</span>

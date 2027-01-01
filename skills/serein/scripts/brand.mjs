@@ -35,7 +35,7 @@ export function displayName(input) {
   return name
 }
 export function themeName(theme) {
-  if(!['turquoise','ocean','sunset','nocturne','iris'].includes(theme))throw Error('Unknown theme.')
+  if(!['turquoise','ocean','sunset','nocturne','iris','jade','vermilion','lavender','stellar','mist'].includes(theme))throw Error('Unknown theme.')
   return theme
 }
 export const htmlName=name=>name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')

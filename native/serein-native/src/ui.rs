@@ -29,20 +29,24 @@ mod modal;
 pub mod motion;
 mod pagination;
 pub use pagination::Pagination;
+mod activity;
 mod picker;
 mod rows;
 mod settings;
-mod activity;
 pub use activity::ActivityLog;
 mod split;
 mod symbols;
 mod tabs;
 mod time;
 pub use time::TimeInput;
+mod sidebar;
+mod sidebar_options;
 mod typography;
 #[cfg(windows)]
 mod window;
 mod workspace;
+pub use sidebar::{SidebarLayout, SidebarStyle, SidebarTone};
+pub use sidebar_options::{layout_options, sidebar_options};
 
 pub use controls::{
     Segment, busy_button, checkbox, choice_key, icon_button, radios, range, segments, switch,
@@ -82,18 +86,41 @@ impl Surface {
 
     /// Call before painting, with the active preset. OS settings are read only.
     pub fn sync(&mut self, ui: &Ui, frame: &eframe::Frame, preset: impl Into<Design>) {
-        let prefs = preset.into();
+        self.sync_frame(ui, frame, preset.into(), None);
+    }
+    /// Opt into integrated window controls on Windows. Pair with a root
+    /// Workspace::with_sidebar and keep the default resizable decorations.
+    pub fn sync_with_sidebar(
+        &mut self,
+        ui: &Ui,
+        frame: &eframe::Frame,
+        preset: impl Into<Design>,
+        sidebar: SidebarStyle,
+    ) {
+        self.sync_frame(ui, frame, preset.into(), Some(sidebar));
+    }
+    fn sync_frame(
+        &mut self,
+        ui: &Ui,
+        frame: &eframe::Frame,
+        prefs: Design,
+        sidebar: Option<SidebarStyle>,
+    ) {
         let system_dark = ui.ctx().system_theme() == Some(egui::Theme::Dark);
         #[cfg(windows)]
         {
             self.reduced = self.window.sync(
                 frame,
-                prefs.resolve(system_dark, false),
+                sidebar
+                    .unwrap_or_default()
+                    .caption(prefs.resolve(system_dark, false)),
                 ui.input(|i| i.focused),
+                ui,
+                sidebar.is_some(),
             );
         }
         #[cfg(not(windows))]
-        let _ = frame;
+        let _ = (frame, sidebar);
         let a = prefs.resolve(system_dark, self.reduced);
         if self.motion_ms != Some(a.soft_ms) {
             motion::setup(ui.ctx(), a);

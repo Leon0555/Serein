@@ -1,4 +1,4 @@
-import { durations, isDesign, scales, themeColors, type Design, type Scheme, type Palette, type Swatch } from './design'
+import { durations, isDesign, scales, selected, themeColors, type Design, type Scheme, type Palette, type Swatch } from './design'
 
 // Store concrete sRGB values here. Consumers without a CSS engine must not
 // need var(), color-mix(), a browser font parser, or a second palette.
@@ -12,7 +12,8 @@ function mix(front:string, back:string, percent:number) {
 function semantic(d:Design, scheme:Scheme, color:Palette) {
   const dark=scheme==='dark'
   const original=themeColors({...d,colors:undefined})[scheme]
-  const changed=(key:Swatch)=>original[key]!==color[key].toUpperCase()
+  const deep='canvas' in selected(d.theme)
+  const changed=(key:Swatch)=>deep||original[key]!==color[key].toUpperCase()
   const warm=!dark && d.theme==='sunset' && !changed('accent') && !changed('base')
   return {
     ...color,

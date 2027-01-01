@@ -2,7 +2,7 @@ name: Windows checks
 
 on:
   push:
-    branches: [main, serein-2.1-components, serein-2.6.2-interaction]
+    branches: [main, serein-2.1-components, serein-2.6.2-interaction, serein-2.6.3-sidebars]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -32,6 +32,8 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Compile external TypeScript and Rust consumers and test CSS in Edge
         run: pnpm test:design
+      - name: Check shared sidebar colors
+        run: node tools/sidebar-palette.mjs --check
       - name: Build Atelier and browser example
         run: pnpm build
       - name: Build the independent kit

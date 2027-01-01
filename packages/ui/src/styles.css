@@ -51,6 +51,12 @@ button:disabled{cursor:default}
 /* Astryx fill handles a fixed track. Intrinsic groups use one fraction per
    option so the longest label sizes every cell before the row wraps. */
 .row:has(>.sr-segments){flex-wrap:wrap;row-gap:4px;padding-block:6px}
+/* Astryx snapshots the selected surface on press. Keep both moving layers
+   on the live theme while preserving the system Highlight in forced colors. */
+@media (forced-colors:none){
+  .astryx-segmented-control.sr-segments::before,
+  .astryx-segmented-control.sr-segments::after{background-color:var(--color-background-surface)}
+}
 .row>.sr-segments,.astryx-segmented-control.sr-segments-icons{
   display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   width:max-content;max-width:100%

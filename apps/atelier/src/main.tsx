@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { defaults, isDesign, type Design } from '@serein/tokens'
 import { useMatch, useModeChange } from '@serein/motion'
 import { Button, SereinProvider, Toast, useSerein, useNotices } from '@serein/ui'
-import { CommandMenu, SidebarLayout, useAppKeys, type Command, type NavItem } from '@serein/layouts'
+import { CommandMenu, SidebarLayout, themedSidebar, useAppKeys, type Command, type NavItem } from '@serein/layouts'
 import { LayoutGrid, Shapes, PanelsTopLeft, Bookmark, Settings2, PanelsLeftBottom,
   RotateCcw, Paintbrush, BookmarkPlus, Spline, AppWindow, Search, Undo2 } from 'lucide-react'
 import brand from '../assets/brand/mark.svg'
@@ -128,7 +128,8 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Patch)=>void;updat
   const narrow=useMatch('(max-width:960px)')
   const {design:d,rail,edge,presets}=state
   const examples=useExamples(notify,withdraw)
-  const info=useFrame(edge,notify)
+  const sidebar=themedSidebar(d.theme,state.sidebar.layout,dark)
+  const info=useFrame(edge,notify,sidebar.layout==='inset' && sidebar.tone!=='theme')
   const chooseMode=useModeChange(d,mode=>update({mode}))
   const toggle=()=>narrow?notify(t('加宽窗口后可展开侧栏','Widen the window to expand the sidebar')):patch({collapsed:!state.collapsed})
   const navigate=(next:Page)=>{
@@ -154,8 +155,8 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Patch)=>void;updat
   ]
   if(supportSettings)items.push({id:'settings',label:t('设置','Settings'),icon:<Settings2/>,footer:true})
   const reset=()=>{
-    patch({design:defaults})
-    notify(t('已恢复默认外观','Appearance reset'),()=>patch({design:d}))
+    patch({design:defaults,sidebar:{layout:'floating',tone:'theme'}})
+    notify(t('已恢复默认外观','Appearance reset'),()=>patch({design:d,sidebar:state.sidebar}))
   }
   const promptSave=()=>{
     if(persistence==='read')return
@@ -193,8 +194,8 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Patch)=>void;updat
     </div>:page==='presets'?<div className="actions">{recovery.action}{presets.length>0&&saveButton}</div>:page==='window'&&host?.preview?
     <Button label={previewTitle} icon={<AppWindow/>} onClick={openPreview}/>:page==='layouts'&&supportCommands?
     <Button icon={<Search/>} variant="ghost" label={t('命令面板','Commands')} endContent={host?<kbd>Ctrl K</kbd>:undefined} onClick={()=>menu.show(true)}/>:null
-  return <SidebarLayout items={items} current={page} onNavigate={navigate} actions={actions} desktop={!!host}
-    brand={<><img alt="" draggable="false" src={brand}/><span>Serein <b>Atelier</b></span></>}
+  return <SidebarLayout sidebar={sidebar} items={items} current={page} onNavigate={navigate} actions={actions} desktop={!!host}
+    brand={<><img className="sr-monochrome" alt="" draggable="false" src={brand}/><span>Serein <b>Atelier</b></span></>}
     collapsed={state.collapsed} rail={rail} onRail={rail=>patch({rail})} onToggle={toggle} onDragging={setDragging}
     overlay={<>
       {popup&&<SavePreset stale={editing&&studio.stale} design={draft} editing={editing} warnings={editing?studio.warnings.length:0} presets={presets} close={()=>modal(false)} save={save}/>}
@@ -213,7 +214,7 @@ function Workbench({state,patch,update}:{state:State;patch:(s:Patch)=>void;updat
     {page==='library'&&<Suspense fallback={<div role="status" aria-busy="true"/>}><Library notify={notify} actions={libraryActions}/></Suspense>}
     {page==='layouts'&&<Examples model={examples}/>}
     {page==='motion'&&<MotionLab notify={notify}/>}
-    {page==='window'&&<WindowPage edge={edge} onEdge={value=>patch({edge:value})} info={info}/>}
+    {page==='window'&&<WindowPage sidebar={sidebar} changeSidebar={({layout})=>patch({sidebar:{layout,tone:'theme'}})} edge={edge} onEdge={value=>patch({edge:value})} info={info}/>}
     {page==='presets'&&<Presets items={presets} open={promptSave}
       apply={p=>{patch({design:p.design});navigate('home');notify(t('已应用「'+p.name+'」','Applied “'+p.name+'”'),()=>patch({design:d}))}}
       remove={recovery.remove}/>}

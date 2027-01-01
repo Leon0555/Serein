@@ -9,6 +9,7 @@
   font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets"; background: transparent;
   color: #26262c; user-select: none; cursor: default;
 }
+:root:has(.shell.sr-desktop[data-sidebar=inset]:not([data-tone=theme])) #sr-native-caption button,
 [data-caption="dark"] #sr-native-caption button { color: #efeff2 }
 #sr-native-caption button:hover { background: #85858526 }
 #sr-native-caption button:active { background: #85858540 }

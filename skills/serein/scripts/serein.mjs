@@ -15,9 +15,9 @@ import { upgrade, rollback, readProject } from './version.mjs'
 const help = [
   'Serein · Node 22.12+ · pnpm 11.25.0',
   '  create <empty-directory> [--name Lumen] [--id lumen] [--target desktop|tauri|react|native]',
-  '         native: [--layout assets|monitoring] [--icon path/to/square.png] [--theme sunset|ocean|turquoise|iris|nocturne] · cargo run --locked',
+  '         native: [--layout assets|monitoring] [--icon path/to/square.png] [--theme sunset|ocean|turquoise|iris|nocturne|jade|vermilion|lavender|stellar|mist] · cargo run --locked',
   '         React targets: [--layout sidebar|split|compact|dashboard|conversation|assets|monitoring] [--locale zh-CN|en]',
-  '         [--theme sunset|ocean|turquoise|iris|nocturne] [--icon path/to/square.png]',
+  '         [--theme sunset|ocean|turquoise|iris|nocturne|jade|vermilion|lavender|stellar|mist] [--icon path/to/square.png]',
   '         [--no-settings] [--no-commands] [--tray]',
   '  components [name] --project <project> | --target desktop|react|tauri|native [--json] [--brief]',
   '  brand <project> [--name NAME] [--icon square.png] [--theme THEME] [--dry-run] [--json]',

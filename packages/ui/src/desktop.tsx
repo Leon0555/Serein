@@ -5,7 +5,7 @@ type CloseAction = 'quit' | 'tray' | 'ask'
 type WindowMetrics = { shaped: boolean }
 type Desktop = {
   edge: 'native' | '16' | '18' | '20'
-  style: (dark: boolean, edge: Desktop['edge'], language: string) => Promise<WindowMetrics>
+  style: (dark: boolean, edge: Desktop['edge'], language: string, tinted?:boolean) => Promise<WindowMetrics>
   listen: (fn: (info: WindowMetrics) => void) => () => void
   tray?: 'shown' | 'hidden'
   closeAction?: CloseAction
@@ -14,7 +14,7 @@ type Desktop = {
 }
 
 // Only the preferences UI is shared. Each desktop host owns its native lifecycle.
-export function useDesktop(host: Desktop, notify: Notice) {
+export function useDesktop(host: Desktop, notify: Notice, tinted=false) {
   const { dark, locale, t } = useSerein()
   const [enabled, setEnabled] = useState(host.tray === 'shown')
   const [choice, setChoice] = useState<CloseAction>(host.closeAction ?? 'quit')
@@ -29,11 +29,11 @@ export function useDesktop(host: Desktop, notify: Notice) {
       doc.style.setProperty('--window-radius', custom ? host.edge + 'px' : '0px')
     }
     const off = host.listen(shape)
-    host.style(dark, host.edge, locale).then(shape).catch(() => {
+    host.style(dark, host.edge, locale,tinted).then(shape).catch(() => {
       if (active) notify(t('窗口样式应用失败','Window style could not be applied'))
     })
     return () => { active = false; off() }
-  }, [host, dark, locale, t, notify])
+  }, [host, dark, locale, t, notify,tinted])
 
   async function change(value: boolean | CloseAction) {
     if (busy || !host.setTray || !host.setCloseAction) return
