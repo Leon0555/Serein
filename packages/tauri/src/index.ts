@@ -63,6 +63,8 @@ export async function createDesktop(options: { id: string; tray: boolean; locale
   let saveSize: number | undefined
   let serial = 0
   let ready = false
+  let revealing = false
+  let fallback: number | undefined
   let resume: number | undefined
   const caption = (action: string) => invoke<void>('caption', { action })
   const bar = document.createElement('div')
@@ -106,12 +108,28 @@ export async function createDesktop(options: { id: string; tray: boolean; locale
     }
     return metrics
   }
+  // Keep the normal two-frame paint, but don't make visibility depend on a
+  // successful frame call or on animation callbacks in a hidden WebView.
+  async function reveal() {
+    if (ready || revealing) return
+    revealing = true
+    window.clearTimeout(fallback)
+    fallback = undefined
+    try {
+      // "ready" only calls window.show(). It is safe to repeat, unlike a toggle.
+      await caption('ready').catch(() => caption('ready'))
+      ready = true
+      await sync(true)
+    } catch (error) {
+      console.warn('Serein window initialization failed', error)
+    } finally { revealing = false }
+  }
   function refresh() {
     window.clearTimeout(resume)
     if (!ready || document.hidden || !innerWidth || !innerHeight) return
-    void sync()
+    void sync().catch(() => {})
     // The shadow follows the page after a restore. Never draw a floating frame first.
-    resume = window.setTimeout(() => { if (!document.hidden) void sync(true) }, 180)
+    resume = window.setTimeout(() => { if (!document.hidden) void sync(true).catch(() => {}) }, 180)
   }
   window.addEventListener('resize', refresh)
   window.addEventListener('focus', refresh)
@@ -134,16 +152,13 @@ export async function createDesktop(options: { id: string; tray: boolean; locale
       language = locale
       dark = isDark
       edge = outline
-      if (changed && prefs.enabled) await apply(prefs)
-      const result = await sync()
-      if (!ready) {
-        ready = true
-        requestAnimationFrame(() => requestAnimationFrame(async () => {
-          await caption('ready')
-          await sync(true)
-        }))
+      if (!ready && fallback === undefined) fallback = window.setTimeout(reveal, 800)
+      try {
+        if (changed && prefs.enabled) await apply(prefs)
+        return await sync()
+      } finally {
+        if (!ready) requestAnimationFrame(() => requestAnimationFrame(reveal))
       }
-      return result
     },
     listen(fn: (next: WindowMetrics) => void) {
       listeners.add(fn)

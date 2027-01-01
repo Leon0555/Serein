@@ -1,5 +1,6 @@
 // Cross-workspace acceptance, with a fresh home, local caches, and no development credentials.
 import assert from 'node:assert/strict'
+import { portableApp } from './portable-app.mjs'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { mkdtempSync, mkdirSync, existsSync, cpSync, readFileSync, writeFileSync, readdirSync, appendFileSync } from 'node:fs'
@@ -38,7 +39,7 @@ writeFileSync(runEnv.GIT_CONFIG_GLOBAL,'')
 if(!values.react&&!values.existing){
   const runtime=process.env.electron_config_cache ?? join(root,'.cache/electron')
   const cache=join(area,'electron-cache')
-  cpSync(runtime,cache,{recursive:true,filter:file=>!file.endsWith('.zip')||file.includes('electron-v')})
+  if(existsSync(runtime))cpSync(runtime,cache,{recursive:true,filter:file=>!file.endsWith('.zip')||file.includes('electron-v')})
   runEnv.electron_config_cache=cache
 }
 const pnpm=process.env.npm_execpath
@@ -266,6 +267,16 @@ if(values.react){
       const saved=await page.evaluate(()=>localStorage.getItem('app.preferences.v1'))
       assert.ok(saved)
     }finally{await app.close()}
+    if (label==='upgraded' && values.previous) {
+      // Exercise the upgraded packager on a second, customized app. Restore the
+      // two fixture edits before checking that rollback preserves the real edits.
+      const files=['package.json','electron/main.cjs'].map(name=>join(project,name))
+      const pristine=files.map(path=>readFileSync(path))
+      try {
+        await portableApp(project,_electron,executablePath,{profile:session,env:runEnv,
+          inspect:page=>action(page,false,'detached-upgraded')})
+      } finally { files.forEach((path,i)=>writeFileSync(path,pristine[i])) }
+    }
     assert.equal(sha(source),originalSource)
     assert.equal(json(join(project,'package.json')).serein.version,edition)
   }

@@ -1,7 +1,7 @@
 // Windows unpacked app. Recreate only from a freshly built project and the exact Electron runtime.
-import { createRequire } from 'node:module'
-import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, cpSync, readdirSync, lstatSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { createRequire, isBuiltin } from 'node:module'
+import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, cpSync, readdirSync, lstatSync, realpathSync } from 'node:fs'
+import { dirname, join, resolve, relative, isAbsolute, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 
@@ -46,6 +46,109 @@ async function windowsExecutable(require, runtime, image, filename, pkg) {
   return Buffer.from(exe.generate())
 }
 
+// Resolve literal imports without executing application code. Copy installed
+// production packages (including their data and licenses), never a developer's
+// entire node_modules. Relative paths inside electron/ retain their meaning.
+function runtimeFiles(base, pkg, require, extra) {
+  const ts = require('typescript')
+  const root = join(base,'node_modules')
+  const files = new Map()
+  const visiting = new Set()
+  const inside = (dir,file) => {
+    const path = relative(dir,file)
+    return path && !isAbsolute(path) && !path.startsWith('..'+sep) && path !== '..'
+  }
+  function collect(name, from, dest, ancestors, optional=false) {
+    if (name==='electron' || name==='@serein/electron' || isBuiltin(name)) return
+    if (!/^(?:@[\w-][\w.-]*\/)?[\w-][\w.-]*$/.test(name)) throw Error('Unsupported package name: '+name)
+    const paths = createRequire(join(from,'package.json')).resolve.paths(name) ?? []
+    const folder = paths.map(p=>join(p,name)).find(p=>inside(root,p) && existsSync(join(p,'package.json')))
+    if (!folder && optional) return
+    if (!folder) throw Error('Missing main-process dependency: '+name+'. Run pnpm install.')
+    const source = realpathSync(folder)
+    if (!inside(root,source)) throw Error('Use a self-contained installed package for '+name)
+    // An ancestor with this name is visible to Node; a different version must be nested.
+    if (ancestors.get(name)===source) return
+    const target = join(dest,'node_modules',name)
+    if (files.has(join(target,'package.json'))) return
+    if (visiting.has(source)) throw Error('Unsupported dependency cycle through '+name)
+    visiting.add(source)
+    const next = new Map(ancestors).set(name,source)
+    const manifest = JSON.parse(readFileSync(join(source,'package.json'),'utf8'))
+    function list(dir) {
+      for (const item of readdirSync(dir,{withFileTypes:true})) {
+        if (item.name==='node_modules' || item.name==='.git') continue
+        const path = join(dir,item.name)
+        const rel = relative(source,path)
+        if (item.isDirectory()) list(path)
+        else if (!item.isFile() || /\.(?:node|dll|exe)$/i.test(item.name) || /^(\.env(?:\..*)?|\.npmrc)$/i.test(item.name))
+          throw Error('Unsupported file in '+name+': '+rel+'. Use a dedicated packager.')
+        else files.set(join(target,rel),path)
+      }
+    }
+    list(source)
+    const {dependencies,optionalDependencies,peerDependencies,peerDependenciesMeta} = manifest
+    for (const dep of Object.keys({...dependencies,...optionalDependencies,...peerDependencies})) {
+      const optional = Object.hasOwn(optionalDependencies??{},dep) ||
+        (!Object.hasOwn(dependencies??{},dep) && peerDependenciesMeta?.[dep]?.optional)
+      collect(dep,source,target,next,optional)
+    }
+    visiting.delete(source)
+  }
+  const app = join(base,'electron')
+  function check(specifier, file, cjs=false) {
+    if (!specifier || !ts.isStringLiteralLike(specifier))
+      throw Error('Dynamic module in '+relative(base,file)+'. Use a literal import or a dedicated packager.')
+    const id = specifier.text
+    if (id==='electron' || id.startsWith('electron/') || isBuiltin(id)) return
+    if (id.startsWith('.')) {
+      const local = createRequire(file).resolve(id)
+      if (local === join(base,'package.json') || extra.some(path=>local===join(base,path))) return
+      if (!inside(app,local)) throw Error('Module outside electron/: '+id)
+      if (lstatSync(resolve(dirname(file),id),{throwIfNoEntry:false})?.isDirectory() ||
+          realpathSync(local)!==local) throw Error('Require the actual file, not a folder or link: '+id)
+      return include(local)
+    }
+    const name = id.split('/').slice(0,id.startsWith('@')?2:1).join('/')
+    if (!Object.hasOwn(pkg.dependencies??{},name) && !Object.hasOwn(pkg.optionalDependencies??{},name))
+      throw Error('Declare the main-process dependency in dependencies: '+name)
+    if (cjs) createRequire(file).resolve(id)
+    collect(name,base,'',new Map())
+  }
+  // Follow only the application entry and explicit runtime assets. A developer's
+  // scratch files, notes and environment must never enter the portable by accident.
+  function include(file) {
+    const rel = relative(base,file)
+    if (files.has(rel)) return
+    if (!inside(app,file) || rel.split(sep).some(part=>part.startsWith('.') || /^node_modules$/i.test(part)) ||
+        !/\.(?:[cm]?js|json|html|css|svg|png|jpe?g|ico|webp|woff2?|wav|txt)$/i.test(rel) ||
+        !lstatSync(file,{throwIfNoEntry:false})?.isFile() || realpathSync(file)!==file)
+      throw Error('Unsupported runtime file: '+rel)
+    files.set(rel,file)
+    if (!/\.[cm]?js$/i.test(file)) return
+    const code = ts.createSourceFile(file,readFileSync(file,'utf8'),ts.ScriptTarget.Latest)
+    function visit(node) {
+      if (ts.isCallExpression(node) && ['require','require.resolve','import','module.require'].includes(node.expression.getText(code)))
+        check(node.arguments[0],file,node.expression.kind!==ts.SyntaxKind.ImportKeyword)
+      if ((ts.isImportDeclaration(node)||ts.isExportDeclaration(node)) && node.moduleSpecifier)
+        check(node.moduleSpecifier,file)
+      ts.forEachChild(node,visit)
+    }
+    visit(code)
+  }
+  if (pkg.main!=='electron/main.cjs' || lstatSync(app).isSymbolicLink()) throw Error('Expected electron/main.cjs')
+  include(join(base,pkg.main))
+  const assets = pkg.sereinRuntimeFiles ?? []
+  if (!Array.isArray(assets)) throw Error('Expected an array of runtime file paths in sereinRuntimeFiles.')
+  for (const path of assets) {
+    if (typeof path!=='string' || !path.startsWith('electron/') || /[\\:*?"<>|]/.test(path) ||
+        path.split('/').some(part=>!part || part.startsWith('.') || /[. ]$/.test(part)))
+      throw Error('Unsupported runtime file: '+path)
+    include(join(base,path))
+  }
+  return files
+}
+
 export async function packageWindows({base,out,name,executable=name,required,extra,framework,icon='dist/app.png'}){
   const require = createRequire(join(base,'package.json'))
   const pkg = require('./package.json')
@@ -64,6 +167,7 @@ export async function packageWindows({base,out,name,executable=name,required,ext
     if (!existsSync(join(base,file))) throw Error('Missing '+file)
   }
   if (existsSync(out)) throw Error('A build with this name already exists. Archive the previous output or bump your app version.')
+  const modules = runtimeFiles(base,pkg,require,extra)
   const binary = await windowsExecutable(require, runtime, join(base, icon), executable+'.exe', pkg)
   const dest = join(out,'resources','app')
   const copy = (src,to,skip=()=>false) => cpSync(src,to,{recursive:true,errorOnExist:true,force:false,
@@ -75,12 +179,17 @@ export async function packageWindows({base,out,name,executable=name,required,ext
   }
   mkdirSync(dest,{recursive:true})
   copy(join(base,'dist'),join(dest,'dist'))
-  copy(join(base,'electron'),join(dest,'electron'))
   for (const file of extra) {
     mkdirSync(dirname(join(dest,file)),{recursive:true})
     copyFileSync(join(base,file),join(dest,file))
   }
-  writeFileSync(join(dest,'package.json'),JSON.stringify({name,productName,version,main,private:true},null,2)+'\n',{flag:'wx'})
+  const serein = pkg.serein && {target:pkg.serein.target,version:pkg.serein.version,charts:pkg.serein.charts}
+  const manifest = {name,productName,version,main,private:true,type:pkg.type,serein}
+  writeFileSync(join(dest,'package.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'})
+  for (const [file,source] of modules) {
+    mkdirSync(dirname(join(dest,file)),{recursive:true})
+    copyFileSync(source,join(dest,file))
+  }
   const target=join(dest,'node_modules','@serein','electron')
   mkdirSync(join(target,'src'),{recursive:true})
   for (const file of ['package.json','src/index.cjs','src/preload.cjs','src/window.cjs','src/shadow.cjs'])

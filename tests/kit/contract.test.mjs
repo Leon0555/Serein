@@ -341,3 +341,72 @@ test('an interrupted upgrade restores the original files and the previous recove
   good('rollback',dir)
   interrupted()
 })
+
+test('brand inspection is byte-for-byte read-only, including untrimmed existing names',()=>{
+  const dir=join(scratch,'whitespace brand')
+  good('create',dir,'--target','desktop','--id','winter-port')
+  const name='  冬港  '
+  const config={...json(dir,'project.json'),name}
+  writeFileSync(join(dir,'project.json'),JSON.stringify(config,null,'\t').replaceAll('\n','\r\n')+'\r\n')
+  const before=fileHashes(dir)
+  good('brand',dir)
+  assert.deepEqual(fileHashes(dir),before)
+  for(const flags of [['--json'],['--dry-run','--json']]){
+    const report=JSON.parse(good('brand',dir,...flags))
+    assert.deepEqual(report.changes,[])
+    assert.equal(report.name,name)
+    assert.ok(report.issues.length)
+    assert.deepEqual(fileHashes(dir),before)
+  }
+  good('brand',dir,'--theme','ocean')
+  assert.equal(json(dir,'project.json').name,name)
+  good('brand',dir,'--name',name)
+  assert.equal(json(dir,'project.json').name,name.trim())
+})
+
+test('broken lock syntax, importer, resolution or snapshot blocks inspection and upgrade without writes',()=>{
+  const dir=join(scratch,'bad lock')
+  good('create',dir,'--target','react')
+  const raw=from(dir,'pnpm-lock.yaml')
+  for(const text of [
+    raw.replace('importers:','importers: ['),
+    raw.replace('specifier: file:vendor/serein-tokens-','specifier: file:vendor/different-'),
+    raw.replace('resolution: {integrity: sha512-','invalid-field: {integrity: sha512-').replace(/(serein-tokens-[^\n]*tgz':\r?\n    )resolution:/,'$1typo:'),
+    raw.replace('snapshots:','unrelated:'),
+  ]){
+    assert.notEqual(text,raw)
+    writeFileSync(join(dir,'pnpm-lock.yaml'),text)
+    const before=fileHashes(dir)
+    assert.match(bad('inspect',dir),/pnpm-lock|Locked package/)
+    for(const flags of [['--dry-run'],[]])bad('upgrade',dir,...flags)
+    assert.deepEqual(fileHashes(dir),before)
+  }
+})
+test('broken lock in a restore point blocks both rollback paths and reports why',()=>{
+  const dir=join(scratch,'bad restore')
+  const previous=join(root,json(root,'.cache/serein-test-kit.json').folder,'scripts/serein.mjs')
+  runner(previous,true,'create',dir,'--target','react')
+  good('upgrade',dir)
+  const history='.serein/rollback.json'
+  const state=json(dir,history)
+  state.before['pnpm-lock.yaml']=state.before['pnpm-lock.yaml'].replace('importers:','importers: [')
+  writeFileSync(join(dir,history),JSON.stringify(state))
+  const before=fileHashes(dir)
+  const report=JSON.parse(good('upgrade',dir,'--json','--dry-run'))
+  assert.equal(report.rollback.status,'blocked')
+  assert.match(report.rollback.reason,/pnpm-lock\.yaml/)
+  assert.match(bad('rollback',dir,'--dry-run'),/pnpm-lock\.yaml/)
+  assert.match(bad('rollback',dir),/pnpm-lock\.yaml/)
+  assert.deepEqual(fileHashes(dir),before)
+})
+test('extended JSON keeps exact large numeric identifiers through a brand edit',()=>{
+  const dir=join(scratch,'integer identity')
+  good('create',dir,'--target','tauri')
+  const names=['project.json','package.json','src-tauri/tauri.conf.json']
+  for(const name of names)writeFileSync(join(dir,name),from(dir,name).replace('{','{"externalId":9007199254740993,'))
+  const before=fileHashes(dir)
+  good('brand',dir,'--name','远帆','--dry-run')
+  assert.deepEqual(fileHashes(dir),before)
+  good('brand',dir,'--name','远帆')
+  for(const name of names)assert.match(from(dir,name),/"externalId":\s*9007199254740993\b/)
+})

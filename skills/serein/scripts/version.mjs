@@ -1,6 +1,6 @@
 import { validVersion, newer } from './versions.mjs'
 import { join } from 'node:path'
-import { applyFiles, planSwitch, readHistory } from './changes.mjs'
+import { applyFiles, planSwitch, readHistory, readEditableJSON } from './changes.mjs'
 import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -27,8 +27,22 @@ function state(dir) {
   return Object.fromEntries(names.map(n=>[n,text(dir,n)]))
 }
 
+// The portable Skill carries the pinned ESM distribution and license.
+const bundled = new URL('./vendor/js-yaml.mjs',import.meta.url)
+const {load,JSON_SCHEMA} = await import(existsSync(bundled)?bundled.href:'js-yaml')
+function readLock(text) {
+  let lock
+  try { lock=load(text,{schema:JSON_SCHEMA}) }
+  catch { throw Error('Invalid pnpm-lock.yaml syntax. Restore a valid lockfile before continuing.') }
+  const record=value=>value&&typeof value==='object'&&!Array.isArray(value)
+  check(lock?.lockfileVersion==='9.0' && record(lock.importers?.['.']?.dependencies) &&
+    record(lock.packages) && record(lock.snapshots) && record(lock.overrides),
+    'Unexpected pnpm-lock.yaml structure. Check the importer, packages, snapshots and overrides.')
+  return lock
+}
 function verify(dir,files,incoming={}){
-  const pkg=JSON.parse(files[names[0]])
+  const pkg=readEditableJSON(files[names[0]])
+  const lock=readLock(files[names[2]])
   const {target,version,charts}=pkg.serein??{}
   check(charts===undefined||charts===true,'Invalid chart option.')
   check(['desktop','tauri','react'].includes(target)&&validVersion(version),'Expected an independent Serein project.')
@@ -45,7 +59,14 @@ function verify(dir,files,incoming={}){
     const body=incoming[ref.slice(5)]
     check(body||lstatSync(file).isFile(),'Expected a local package for '+name)
     const hash=digest(body??readFileSync(file),'sha512','base64')
-    check(files[names[2]].includes('integrity: sha512-'+hash+', tarball: '+ref+'}'),'Locked package does not match '+ref.slice(5))
+    const id='@serein/'+name
+    const specifier=lock.importers['.'].dependencies[id]
+    const resolved=lock.packages[id+'@'+ref]?.resolution
+    const pinned=specifier?.version
+    check(lock.overrides[id]===ref && specifier?.specifier===ref && typeof pinned==='string' &&
+      (pinned===ref || pinned.startsWith(ref+'(')) && lock.snapshots[id+'@'+pinned] &&
+      resolved?.tarball===ref && resolved.integrity==='sha512-'+hash,
+      'Locked package does not match '+ref.slice(5)+' in pnpm-lock.yaml')
   }
   return pkg
 }
@@ -54,26 +75,31 @@ export function readProject(dir){
   return {dir,files,pkg:verify(dir,files)}
 }
 
-// The 1.0.0 generator copied these two build files into the user's project.
-// Only migrate pristine copies. Never merge changes into product code.
-const stock100 = {
-  'vite.config.mjs': '2beee00590c8035998a57fe8d122f5683c23b665b44becb83f91e8a0a489f652',
-  'tools/portable.mjs': '99d5db2997c5ff806e4d896005c405cd897706902e61d1de467d4b7e2e36858b',
+// Only migrate exact stock files from known releases. The same allowlist
+// protects rollback, including edits made after an upgrade.
+const stock = {
+  'vite.config.mjs': ['2beee00590c8035998a57fe8d122f5683c23b665b44becb83f91e8a0a489f652'],
+  'tools/portable.mjs': [
+    '99d5db2997c5ff806e4d896005c405cd897706902e61d1de467d4b7e2e36858b', // 1.0.0
+    '455d0088c5e26dd7b11e618f71a7fb23303aff5baf85d1753a8ce4a94a617841', // 2.6.0
+  ],
 }
-const original = (name,body) => digest(body.replaceAll('\r\n','\n')) === stock100[name]
+const original = (name,body) => stock[name].includes(digest(body.replaceAll('\r\n','\n')))
 function migrateBuild(dir, pkg, files, next, kit, plan) {
-  if (pkg.serein.version !== '1.0.0') return
-  for (const name of Object.keys(stock100)) {
+  for (const name of Object.keys(stock)) {
     if (!kit.map.has(name)) continue
     const desktop = name === 'tools/portable.mjs'
+    if (!desktop && pkg.serein.version !== '1.0.0') continue
     if (desktop) under(dir, 'tools')
     const before = existsSync(join(dir,name)) ? text(dir,name) : ''
+    if (before === kit.map.get(name).toString()) continue
     const deps = ['png-to-ico','resedit']
-    if (!original(name,before) || (desktop && (!pkg.devDependencies || deps.some(dep =>
+    if (!original(name,before) || (desktop && (!pkg.devDependencies?.typescript || deps.some(dep =>
       pkg.dependencies[dep] || (pkg.devDependencies[dep] && pkg.devDependencies[dep] !== kit.pkg.devDependencies[dep]))))) {
       plan.warnings.push('Preserved customized build. Review and merge manually: '+name)
       continue
     }
+    if (desktop) plan.warnings.push('打包只收集主进程入口和静态依赖。请将通过路径加载的资源列入 package.json 的 sereinRuntimeFiles，并在工程外试运行。')
     if (desktop) for (const dep of deps) {
       if(pkg.devDependencies[dep]!==kit.pkg.devDependencies[dep])plan.dependencies.push(dep)
       pkg.devDependencies[dep] = kit.pkg.devDependencies[dep]
@@ -84,12 +110,12 @@ function migrateBuild(dir, pkg, files, next, kit, plan) {
 }
 
 // Resolve in an isolated, temporary folder. Preflight never creates a project cache.
-function supplementLock(next,kit){
+function supplementLock(next,kit,online){
   const stage=mkdtempSync(join(tmpdir(),'serein-lock-'))
-  try {return resolveLock(stage,next,kit)}
+  try {return resolveLock(stage,next,kit,online)}
   finally {rmSync(stage,{recursive:true,force:true})}
 }
-function resolveLock(stage,next,kit){
+function resolveLock(stage,next,kit,online){
   const data=JSON.parse(next[names[0]])
   const {dependencies,devDependencies,optionalDependencies,peerDependencies}=data
   const extra={dependencies,devDependencies,optionalDependencies,peerDependencies}
@@ -103,22 +129,35 @@ function resolveLock(stage,next,kit){
   writeFileSync(join(stage,names[2]),kit.map.get(names[2]))
   mkdirSync(join(stage,'vendor'))
   for(const [file,contents] of kit.map)if(file.startsWith('vendor/'))writeFileSync(join(stage,file),contents)
-  const args=['install','--offline','--ignore-scripts','--lockfile-only','--no-frozen-lockfile','--ignore-pnpmfile']
+  const args=['install',online?'--prefer-offline':'--offline','--ignore-scripts','--lockfile-only','--no-frozen-lockfile','--ignore-pnpmfile']
   const opts={cwd:stage,windowsHide:true,stdio:'pipe'}
-  if(process.platform==='win32')execFileSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c','pnpm.cmd '+args.join(' ')],opts)
-  else execFileSync('pnpm',args,opts)
+  try {
+    if(process.platform==='win32')execFileSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c','pnpm.cmd '+args.join(' ')],opts)
+    else execFileSync('pnpm',args,opts)
+  } catch(err) {
+    // Registry diagnostics can contain credentials. Only emit the code and
+    // public dependency names already present in the consumer's manifest.
+    const log=String(err.stdout??'')+' '+String(err.stderr??'')
+    const code=log.match(/\bERR_PNPM_[A-Z0-9_]+\b/)?.[0]??(err.code==='ENOENT'?'PNPM_NOT_FOUND':'PNPM_RESOLUTION_FAILED')
+    const names=Object.entries(extra).flatMap(([group,deps])=>Object.keys(deps??{}).filter(name=>
+      !name.startsWith('@serein/')&&/^(@[\w.-]+\/)?[\w.-]+$/.test(name)&&
+      (log.includes(name)||deps[name]!==kit.pkg[group]?.[name])))
+    const hint=online?'检查 pnpm 版本、源和网络。':'确认 pnpm 已安装并预热离线缓存。经授权后可使用 upgrade <project> --dry-run --allow-network 重试。'
+    throw Object.assign(Error(code+' · '+(names.length?'请核对 '+names.slice(0,8).join('、')+' · ':'')+hint),{diagnostic:code})
+  }
   const written=text(stage,names[2])
   // If adding the new kit would also move a project-owned dependency, require explicit review.
-  const direct=lock=>{
+  const direct=raw=>{
+    const importer=readLock(raw).importers['.']
     const list=new Map()
-    const body=lock.split('\nimporters:\n')[1]?.split('\npackages:\n')[0]
-    check(body && body.includes('  .:'),'Unexpected pnpm lockfile. Review the upgrade manually.')
-    for(const [,name,entry] of body.matchAll(/^      '?([@/\w.-]+)'?:\n(?:^        specifier: .*\n)?^        version: ([^\n]+)/gm)){
-      if (!name.startsWith('@serein/'))list.set(name,entry.split('(')[0])
+    for(const entries of [importer.dependencies,importer.devDependencies,importer.optionalDependencies]){
+      for(const [name,entry] of Object.entries(entries??{})){
+        if(!name.startsWith('@serein/'))list.set(name,entry.version.split('(')[0])
+      }
     }
     return list
   }
-  const previous=direct(next[names[2]].replaceAll('\r\n','\n'))
+  const previous=direct(next[names[2]])
   const after=direct(written.replaceAll('\r\n','\n'))
   for(const [name,value] of previous)check(after.get(name)===value,'Would change a direct dependency: '+name)
   return written
@@ -126,13 +165,13 @@ function resolveLock(stage,next,kit){
 // A display-name change is independent of dependencies. Compare against the exact
 // original bytes after substituting only the managed field. All other edits block.
 function retainedName(current, previous, expected) {
-  const old=JSON.parse(previous), now=JSON.parse(current)
+  const old=readEditableJSON(previous), now=readEditableJSON(current)
   if(!old.productName || typeof now.productName!=='string' || now.productName===old.productName || json(now)!==current)return
   const restored=json({...now,productName:old.productName})
   if(digest(restored)===expected || restored===previous)return now.productName
 }
 
-export function upgrade({dir,pkg,files},kit,dryRun=false){
+export function upgrade({dir,pkg,files},kit,dryRun=false,online=false){
   const {version:current,target,charts}=pkg.serein
   check(kit.pkg.serein.charts===charts && kit.pkg.serein.target===target,'An upgrade must keep the current target and chart option.')
   const version=kit.pkg.serein.version
@@ -150,6 +189,8 @@ export function upgrade({dir,pkg,files},kit,dryRun=false){
     pkg.dependencies[key]=kit.pkg.dependencies[key]
     next[names[1]]=next[names[1]].replace(spec(part,current),spec(part,version))
   }
+  if(target==='react' && newer('2.6.1',current))
+    plan.warnings.push('保留 Web 业务源码。若仍使用 app.items.v1 或 app.preferences.v1，请先核对旧数据归属，再参照新模板迁移。')
   migrateBuild(dir,pkg,files,next,kit,plan)
   pkg.serein.version=version
   next[names[0]]=json(pkg)
@@ -170,8 +211,8 @@ export function upgrade({dir,pkg,files},kit,dryRun=false){
   check(!pkg.pnpm && pkg.packageManager===kit.pkg.packageManager,'Review custom package manager settings manually: package.json.')
   if(sameDeps) next[names[2]]=kit.map.get(names[2]).toString()
   else {
-    plan.warnings.push('含额外依赖。已在临时目录离线解析，保留原有直接依赖版本。')
-    next[names[2]]=supplementLock(next,kit)
+    plan.warnings.push('含额外依赖。已在临时目录'+(online?'允许联网':'离线')+'解析，保留原有直接依赖版本。')
+    next[names[2]]=supplementLock(next,kit,online)
   }
   const backup={before:{...files},expected:Object.fromEntries(Object.keys(next).map(n=>[n,digest(next[n])]))}
   // Check every incoming archive before touching the destination.
@@ -198,7 +239,7 @@ export function rollback(dir,dryRun=false){
   const {target,version,charts}=pkg.serein
   const plan=planSwitch('rollback',target,version,undefined,parts(target,charts).map(part=>'@serein/'+part),dryRun)
   const {before,expected}=JSON.parse(readHistory(dir,plan))
-  for(const name of Object.keys(stock100)) {
+  for(const name of Object.keys(stock)) {
     if(!Object.hasOwn(before,name))continue
     check(original(name,before[name]),'Invalid stock build restore point: '+name)
     if(name.startsWith('tools/'))under(dir,'tools')

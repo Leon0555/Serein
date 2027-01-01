@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { storageKey, useStorageChange, writeStorage } from './storage'
 import { createRoot } from 'react-dom/client'
 import { ArrowLeft, Activity, Search, Folders, ListChecks, SlidersHorizontal, Settings2, Layers, BookOpenCheck } from 'lucide-react'
 import { defaults, isDesign, themes, type Design } from '@serein/tokens'
@@ -14,7 +15,11 @@ import './app.css'
 
 type Page = 'home' | 'settings'
 type Options = { locale: string; design: Design; rail: number; collapsed: boolean }
-const key = 'app.preferences.v1'
+type Patch = Partial<Omit<Options, 'design'>> & { design?: Partial<Design> }
+function merge(base: Options, patch: Patch): Options {
+  return { ...base, ...patch, design: { ...base.design, ...patch.design } }
+}
+const key = storageKey('preferences')
 const theme = themes.find(t => t.id === project.theme)
 if (!theme) throw Error('Unknown project theme')
 const initial: Options = {
@@ -38,19 +43,28 @@ function isCommandSource(value: unknown): value is {commands: Command[]} {
 function Root() {
   const [options, setOptions] = useState(load)
   const [failed, fail] = useState(false)
-  function persist(next: Options) {
-    setOptions(next)
-    try {
+  // Retain just the fields changed here. The next lock holder may be a different tab.
+  const pending = useRef<Patch | null>(null)
+  const reload = useCallback(() => setOptions(merge(load(), pending.current ?? {})), [])
+  useStorageChange(key, reload)
+  function persist(patch: Patch) {
+    setOptions(current => merge(current, patch))
+    pending.current = { ...pending.current, ...patch, design: { ...pending.current?.design, ...patch.design } }
+    void writeStorage(key, () => {
+      if (!pending.current) return
+      const next = merge(load(), pending.current)
       localStorage.setItem(key, JSON.stringify(next))
+      pending.current = null
+      setOptions(next)
       fail(false)
-    } catch { fail(true) }
+    }).catch(() => fail(true))
   }
   return <SereinProvider design={options.design} locale={options.locale}>
-    <Shell options={options} update={patch => persist({ ...options, ...patch })} failed={failed} />
+    <Shell options={options} update={persist} failed={failed} />
   </SereinProvider>
 }
 function Shell({ options, update, failed }: {
-  options: Options; update: (patch: Partial<Options>) => void; failed: boolean
+  options: Options; update: (patch: Patch) => void; failed: boolean
 }) {
   const { t } = useSerein()
   const [page, navigate] = useState<Page>('home')

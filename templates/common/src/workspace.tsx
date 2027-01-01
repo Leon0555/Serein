@@ -1,16 +1,18 @@
 // Replace this composition with product-specific behavior. The shell owns settings and native controls.
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { needsWebLocks, storageKey, useStorageChange, writeStorage } from './storage'
 import { BookOpen, Check, Circle, CircleCheck, Files, ListChecks, Plus, Trash2 } from 'lucide-react'
 import { Button, DataGrid, Modal, StatusPanel, TextInput, useSerein, type Notice } from '@serein/ui'
 import { CompactLayout, ConversationLayout, DashboardLayout, SplitLayout } from '@serein/layouts'
 
 type Item = { id: string; title: string; done: boolean }
-const store = 'app.items.v1'
+const store = storageKey('items')
 function load(): Item[] | undefined {
   try {
     const records = JSON.parse(localStorage.getItem(store) ?? '[]')
-    if (Array.isArray(records) && records.every(row => row && typeof row.id === 'string'
-        && typeof row.title === 'string' && typeof row.done === 'boolean')) return records
+    if (Array.isArray(records) && records.every(row => row && typeof row.id === 'string' && row.id.trim()
+        && typeof row.title === 'string' && typeof row.done === 'boolean')
+        && new Set(records.map(row => row.id)).size === records.length) return records
   } catch { /* Never replace unreadable data with an empty list. */ }
   return undefined
 }
@@ -19,19 +21,25 @@ function load(): Item[] | undefined {
 export function useItems() {
   const [items, set] = useState(load)
   const [failed, fail] = useState(false)
-  function save(next: Item[]) {
+  const reload = useCallback(() => set(load()), [])
+  useStorageChange(store, reload)
+  async function save(change: (latest: Item[]) => Item[] | undefined) {
     try {
-      if (!load()) { fail(true); return false }
-      localStorage.setItem(store, JSON.stringify(next))
-      set(next)
-      fail(false)
-      return true
+      return await writeStorage(store, () => {
+        const latest = load()
+        if (!latest) { fail(true); return false }
+        const next = change(latest)
+        if (next && next !== latest) localStorage.setItem(store, JSON.stringify(next))
+        set(next ?? latest)
+        fail(false)
+        return next !== undefined
+      })
     } catch {
       fail(true)
       return false
     }
   }
-  return { items: items ?? [], unreadable: !items, reload: () => set(load()), failed, save }
+  return { items: items ?? [], unreadable: !items, reload, failed, save }
 }
 
 export function Workspace({ layout, notify, records }: {
@@ -43,6 +51,9 @@ export function Workspace({ layout, notify, records }: {
   const [draft, edit] = useState('')
   const [open, show] = useState(false)
   const [error, problem] = useState('')
+  const revision = useRef(0)
+  const submission = useRef<symbol | null>(null)
+  useEffect(() => () => { submission.current = null }, [])
   if (records.unreadable) return <StatusPanel status="error"
     title={t('暂时无法读取本机清单', 'Could not read the local list')}
     action={<Button label={t('重试', 'Retry')} onClick={records.reload} />} />
@@ -51,41 +62,61 @@ export function Workspace({ layout, notify, records }: {
   const addLabel = t('添加','Add')
   const label = t('事项名称','Item name')
   const completed = t('已完成','Completed'), pending = t('待办','Open')
-  const close = () => { show(false); edit(''); problem('') }
-  function add() {
+  const close = () => { submission.current = null; show(false); edit(''); problem('') }
+  async function add() {
+    if (submission.current) return
     const title = draft.trim()
     if (!title || title.length > 80) return problem(t('请输入 1 至 80 个字符','Enter 1–80 characters'))
-    if (items.some(item => item.title === title)) return problem(t('已有同名事项','This name is already used'))
-    const item = { id: crypto.randomUUID(), title, done: false }
-    if (save([item, ...items])) { select(item.id); close() }
+    const ticket = submission.current = Symbol()
+    const sent = revision.current
+    const saved = await save(latest => {
+      // A different tab may have held the lock while the dialog was discarded.
+      if (submission.current !== ticket) return
+      if (latest.some(item => item.title === title)) {
+        if (sent === revision.current) problem(t('已有同名事项','This name is already used'))
+        return
+      }
+      return [{ id: crypto.randomUUID(), title, done: false }, ...latest]
+    })
+    if (submission.current !== ticket) return
+    submission.current = null
+    if (saved && sent === revision.current) { select(''); close() }
   }
   function toggle(row: Item) {
-    save(items.map(item => item.id === row.id ? { ...item, done: !item.done } : item))
+    return save(latest => latest.map(item => item.id === row.id ? { ...item, done: !row.done } : item))
   }
-  function remove(row: Item) {
-    const nextId = items[items.findIndex(item => item.id === row.id) + 1]?.id
-    if (save(items.filter(item => item.id !== row.id))) {
-      notify(t('已删除','Removed') + ' · ' + row.title, () => {
-        const current = load()
-        if (!current) return false
-        if (current.some(item => item.id === row.id)) return true
-        if (current.some(item => item.title === row.title)) {
-          notify(t('已有同名事项，请先移除冲突项','An item with this name already exists'))
-          return false
-        }
-        const next = current.findIndex(item => item.id === nextId)
-        current.splice(next === -1 ? current.length : next, 0, row)
-        return save(current)
-      })
-    }
+  async function remove(row: Item) {
+    let removed: Item | undefined
+    let nextId: string | undefined
+    const saved = await save(latest => {
+      const at = latest.findIndex(item => item.id === row.id)
+      if (at === -1) return
+      removed = latest[at]
+      nextId = latest[at + 1]?.id
+      return latest.filter(item => item.id !== row.id)
+    })
+    const original = removed
+    if (!saved || !original) return
+    notify(t('已删除','Removed') + ' · ' + original.title, () => save(latest => {
+      if (latest.some(item => item.id === original.id)) return latest
+      if (latest.some(item => item.title === original.title)) {
+        notify(t('已有同名事项，请先移除冲突项','An item with this name already exists'))
+        return
+      }
+      const next = latest.findIndex(item => item.id === nextId)
+      return latest.toSpliced(next === -1 ? latest.length : next, 0, original)
+    }))
   }
 
-  const message = failed ? <div role="alert">{t('本机保存失败，请重试。','Could not save locally. Try again.')}</div> : null
+  const message = failed ? <div role="alert">{needsWebLocks()
+    ? t('未保存。请通过 HTTPS 或 localhost 打开，并使用支持 Web Locks 的浏览器。',
+        'Not saved. Open via HTTPS or localhost in a browser with Web Locks.')
+    : t('本机保存失败，请重试。','Could not save locally. Try again.')}</div> : null
   const start = <Button label={addLabel} icon={<Plus />} variant="primary" onClick={() => show(true)} />
   const field = <div className="item-field" onKeyDown={event => {
     if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) add()
   }}>
-    <TextInput label={label} value={draft} onChange={value => { edit(value); problem('') }} />
+    <TextInput label={label} value={draft} onChange={value => { revision.current++; edit(value); problem('') }} />
     {error && <span role="alert">{error}</span>}
   </div>
   const empty = <StatusPanel status="first" icon={<ListChecks />} title={t('添加第一条事项','Add your first item')} />

@@ -96,6 +96,8 @@ node "<tool>" upgrade . --dry-run --json
 node "<tool>" rollback . --dry-run --json
 ~~~
 
+如 `inspect` 提示 `recoverable`，先执行 `node "<tool>" recover . --dry-run --json`。核实来源与清单，经确认再执行 `recover . --json`，复查 `inspect`。遇到 `busy` 等待写入结束，`conflict` 或 `blocked` 保留现场。详见[中断恢复](references/maintenance.md#中断恢复)。额外依赖默认离线解析，只有明确授权才可加 `--allow-network`。
+
 分别预览用户需要的操作即可。`ready` 表示该操作的预检通过。`unchanged` 表示已经是目标版本，仍需看 `rollback` 的结果。`blocked` 时报告冲突，先保留改动。明确要求后才去掉 `--dry-run` 执行。回退只恢复框架依赖和受管构建文件，详见[维护说明](references/maintenance.md)。
 
 ## 验证与交付

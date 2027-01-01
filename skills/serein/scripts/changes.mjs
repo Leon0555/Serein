@@ -1,42 +1,14 @@
-import { randomUUID } from 'node:crypto'
-import { dirname,join } from 'node:path'
-import { lstatSync,readFileSync,renameSync,writeFileSync,unlinkSync } from 'node:fs'
+import { join,dirname } from 'node:path'
+import { lstatSync,readFileSync } from 'node:fs'
+export { applyFiles } from './transaction.mjs'
 
-// Replace generated files, or create new ones exclusively when before[key] is null. Only undo writes still owned by this operation.
-export function applyFiles(dir,before,after,changes,verify=()=>{}) {
-  const done=[]
-  function unchanged(file,expected) {
-    return lstatSync(dirname(file)).isDirectory() && lstatSync(file).isFile()
-      && readFileSync(file).equals(Buffer.from(expected))
-  }
-  function swap(file,body) {
-    const tmp=file+'.'+randomUUID()+'.tmp'
-    writeFileSync(tmp,body,{flag:'wx'})
-    try{renameSync(tmp,file)}catch(e){unlinkSync(tmp); throw e}
-  }
-  try {
-    for(const key of changes) {
-      const file=join(dir,key)
-      if(before[key]===null) {
-        if(!lstatSync(dirname(file)).isDirectory())throw Error('Check directory: '+key)
-        writeFileSync(file,after[key],{flag:'wx'})
-      } else {
-        if(!unchanged(file,before[key]))throw Error('Concurrent edit: '+key)
-        swap(file,after[key])
-      }
-      done.push(key)
-    }
-    verify()
-  } catch(err) {
-    for(const key of done.reverse()) {
-      const file=join(dir,key)
-      if(unchanged(file,after[key])) {
-        if(before[key]===null)unlinkSync(file)
-        else swap(file,before[key])
-      }
-    }
-    throw err
-  }
+// A display name or framework update must not round a product's 64-bit ID.
+// Node 22.12+ exposes the original JSON token for each primitive.
+export function readEditableJSON(text) {
+  return JSON.parse(text,(key,value,context)=>{
+    if(typeof value!=='number'||JSON.stringify(value)===context.source)return value
+    return JSON.rawJSON(context.source)
+  })
 }
 
 // The plan names only files owned by this switch. Dry runs stop before mkdir,

@@ -2407,7 +2407,7 @@ dependencies = [
 
 [[package]]
 name = "serein-native"
-version = "2.6.0"
+version = "2.6.1"
 dependencies = [
  "eframe",
  "fontique",

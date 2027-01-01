@@ -6,11 +6,11 @@ import { SettingsCenter } from '@serein/layouts'
 import { Row, Segments, useSerein } from '@serein/ui'
 
 export function Preferences({ update, tray }: {
-  update: (value: { design?: Design; locale?: string }) => void
+  update: (value: { design?: Partial<Design>; locale?: string }) => void
   tray: ReactNode
 }) {
   const { t, design, locale } = useSerein()
-  const set = (value: Partial<Design>) => update({ design: { ...design, ...value } })
+  const set = (value: Partial<Design>) => update({ design: value })
   const chooseMode = useModeChange(design, mode => set({ mode }))
   const en = locale === 'en'
   const mode = t('明暗模式','Appearance'), language = t('语言','Language')
