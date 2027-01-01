@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { portableApp } from './portable-app.mjs'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { mkdtempSync, mkdirSync, existsSync, cpSync, readFileSync, writeFileSync, readdirSync, appendFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, existsSync, cpSync, readFileSync, writeFileSync, readdirSync, appendFileSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createHash } from 'node:crypto'
@@ -12,7 +12,8 @@ import { parseArgs } from 'node:util'
 
 const root=resolve(import.meta.dirname,'../..')
 const {values}=parseArgs({options:{existing:{type:'boolean'},'registry-cache':{type:'string'},online:{type:'boolean'},baseline:{type:'boolean'},previous:{type:'string'},'store-dir':{type:'string'},kit:{type:'string'},react:{type:'boolean'}}})
-const area=mkdtempSync(join(tmpdir(),'Serein-standalone-'))
+// Windows TEMP may use an 8.3 alias. Vite must index inline CSS and HTML under the same path.
+const area=realpathSync.native(mkdtempSync(join(process.env.RUNNER_TEMP || tmpdir(),'Serein-standalone-')))
 console.log('QA area',area)
 const read=(path)=>readFileSync(path,'utf8')
 const json=(path)=>JSON.parse(read(path))
