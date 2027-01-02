@@ -46,6 +46,8 @@ Serein 是面向桌面应用和网站的开源设计系统。React 和 Rust 共�
 
 ## 快速开始
 
+**[Serein 2.7.0 快速上手指南](docs/quickstart.md)**　跟着示例安装 Skill，用 Codex 创建新应用，或在已有项目中试用一个页面。
+
 | 独立下载 | 用途 | 解压后打开 |
 | --- | --- | --- |
 | [**Serein Atelier 2.7.0**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Atelier-2.7.0-win-x64.zip) | 调整主题、试用 React 组件、复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
