@@ -6,7 +6,9 @@
 
 **最终验收**　从一个没有本次聊天记录的新对话开始，调用 `$serein` 创建第二个应用。项目可移到独立目录，安装、启动、修改品牌和升级，不需要重新调整每个控件。
 
-[后续路线图 · 2.4 至 2.8](roadmap-next.md)　·　[2.3.0 索引盘点](audits/2.3.0-skill/README.md)　·　[2.4.0 联合验收](preview/2.4.0/README.md)
+[稳定维护与后续规划](roadmap-next.md)　·　[2.3.0 索引盘点](audits/2.3.0-skill/README.md)　·　[2.4.0 联合验收](preview/2.4.0/README.md)
+
+**当前状态**　[2.7.0](https://github.com/Leon0555/Serein/releases/tag/v2.7.0) 已冻结，进入稳定维护期。2.7.x 按实际项目反馈修补，2.8.0 暂缓立项。保留 [npm 与 crates.io 独立发行规划](roadmap-next.md#registry-distribution)，暂不绑定版本。
 
 ## 版本与目标
 
