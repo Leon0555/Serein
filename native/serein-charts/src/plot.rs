@@ -295,8 +295,9 @@ impl Trend<'_> {
 
     fn legend(&self, ui: &mut Ui, a: Appearance, state: &mut Cursor) {
         let at = state.index(self.times);
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 6.;
+        let line_width = ui.available_width();
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = vec2(6., 3.);
             let (r, time) = ui.allocate_exact_size(vec2(58., 30.), Sense::hover());
             ui.painter().text(
                 r.center(),
@@ -324,12 +325,23 @@ impl Trend<'_> {
                     "—".into()
                 };
                 let other = self.series[1 - i].id;
-                ui.add_enabled_ui(state.visible(other), |ui| {
+                let measure = |text: &str| {
+                    ui.painter()
+                        .layout_no_wrap(text.into(), FontId::proportional(13.), color(a.ink))
+                        .size()
+                        .x
+                        .ceil()
+                };
+                let value_width = measure(&value);
+                let width = (33. + measure(s.label) + 8. + value_width + 7.).min(line_width);
+                let size = vec2(width, 32.);
+                ui.allocate_ui_with_layout(size, Layout::left_to_right(Align::Center), |ui| {
                     if !state.visible(other) {
+                        ui.disable();
                         ui.set_opacity(1.);
                     }
                     let on = state.visible(s.id);
-                    let (r, b) = ui.allocate_exact_size(vec2(113., 32.), Sense::click());
+                    let (r, b) = ui.allocate_exact_size(size, Sense::click());
                     b.widget_info(|| {
                         WidgetInfo::selected(egui::Role::CheckBox, b.enabled(), on, s.label)
                     });
@@ -353,18 +365,30 @@ impl Trend<'_> {
                     if i == 1 {
                         p.hline(x + 11. ..=x + 18., y, Stroke::new(2.5, c));
                     }
-                    let r = p.text(
-                        pos2(x + 26., y),
-                        Align2::LEFT_CENTER,
-                        s.label,
+                    let value_x = r.right() - 7. - value_width;
+                    let label = p.layout(
+                        s.label.into(),
                         FontId::proportional(13.),
                         color(a.nav_ink),
+                        f32::INFINITY,
                     );
+                    let label_area =
+                        Rect::from_min_max(pos2(x + 26., r.top()), pos2(value_x - 6., r.bottom()));
+                    let r = Align2::LEFT_CENTER.anchor_size(label_area.left_center(), label.size());
+                    if r.width() > label_area.width() {
+                        b.clone().on_hover_text(s.label);
+                    }
+                    p.with_clip_rect(label_area)
+                        .galley(r.min, label, color(a.nav_ink));
                     if !on {
-                        p.hline(r.x_range(), y, Stroke::new(1., color(a.muted)));
+                        p.hline(
+                            r.intersect(label_area).x_range(),
+                            y,
+                            Stroke::new(1., color(a.muted)),
+                        );
                     }
                     p.text(
-                        pos2(x + 60., y),
+                        pos2(value_x, y),
                         Align2::LEFT_CENTER,
                         value,
                         FontId::proportional(13.),

@@ -46,11 +46,12 @@ for(const target of ['desktop','react','tauri','native'])for(const layout of ['a
   assert.equal(plan.to,to)
   assert.equal(plan.target,target)
   if(desktop) {
-    assert.equal(plan.changes.includes(portable),!charts,'Migrate only a pristine packaging script')
+    const changed=!charts && !readFileSync(join(dir,portable)).equals(readFileSync(join(root,build.folder,'assets/desktop',portable)))
+    assert.equal(plan.changes.includes(portable),changed,'Only a changed pristine script needs migration')
     if(charts)assert.ok(plan.warnings.some(text=>text.includes(portable)))
-    else assert.ok(plan.warnings.some(text=>text.includes('sereinRuntimeFiles')))
+    if(changed)assert.ok(plan.warnings.some(text=>text.includes('sereinRuntimeFiles')))
   }
-  if(target==='react')assert.ok(plan.warnings.some(text=>text.includes('app.items.v1')))
+  if(target==='react')assert.equal(plan.warnings.some(text=>text.includes('app.items.v1')),from==='2.6.0')
   assert.equal(plan.dependencies.some(d=>d.includes('charts')),charts)
   assert.deepEqual(snapshot(dir),inputs)
   // Drop the writer between pin replacements, without throwing or cleanup.

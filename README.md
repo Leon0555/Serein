@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
-  <a href="docs/preview/2.6.3/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  <a href="docs/preview/2.7.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
 </p>
 
 <p align="center">
@@ -48,13 +48,13 @@ Serein 是面向桌面应用和网站的开源设计系统。React 和 Rust 共�
 
 | 独立下载 | 用途 | 解压后打开 |
 | --- | --- | --- |
-| [**Serein Atelier 2.6.3**](https://github.com/Leon0555/Serein/releases/download/v2.6.3/Serein-Atelier-2.6.3-win-x64.zip) | 调整主题、试用 React 组件、复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
-| [**Serein Native 2.6.3**](https://github.com/Leon0555/Serein/releases/download/v2.6.3/Serein-Native-2.6.3-win-x64.zip) | 试用 Rust 原生控件、编辑器和记录管理，预览设计值 | `Native/Serein Native.exe` |
-| [**通用 Agent Skill 2.6.3**](https://github.com/Leon0555/Serein/releases/download/v2.6.3/Serein-Agent-Skill-2.6.3.zip) | 创建 Electron、Tauri、Web 或 Rust 原生工程，定制品牌与维护版本 | 保留完整的 `serein/`，[安装或使用命令行](docs/reuse.md#安装或迁移技能) |
+| [**Serein Atelier 2.7.0**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Atelier-2.7.0-win-x64.zip) | 调整主题、试用 React 组件、复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
+| [**Serein Native 2.7.0**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Native-2.7.0-win-x64.zip) | 试用 Rust 原生控件、编辑器和记录管理，预览设计值 | `Native/Serein Native.exe` |
+| [**通用 Agent Skill 2.7.0**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Agent-Skill-2.7.0.zip) | 创建 Electron、Tauri、Web 或 Rust 原生工程，定制品牌与维护版本 | 保留完整的 `serein/`，[安装或使用命令行](docs/reuse.md#安装或迁移技能) |
 
 两个 Windows x64 程序都能单独运行，无需安装开发工具。只想创建项目，下载 Skill 即可。
 
-[2.6.3 更新说明](docs/preview/2.6.3/README.md)　·　按项目版本查找[可用组件与示例](docs/browse.md)，用一条命令更换应用名称、图标和默认主题。升级前先预览改动，确认能否回退。
+[2.7.0 更新说明](docs/preview/2.7.0/README.md)　·　用日常语言描述需求，按项目版本查找[可用组件与示例](docs/browse.md)，了解哪些步骤需要应用自己实现。升级前先预览改动，确认能否回退。
 
 ### 同一套设计，两种界面
 
@@ -157,7 +157,7 @@ Electron、Tauri 和 Web 三个 React 模板默认共用一份清单示例。把
 
 [指标与趋势](docs/chart-trends.md)　·　[实时监控与可选项目模板](docs/chart-monitoring.md)
 
-[构建与交付](docs/backup.md)　·　[2.6.3 版本说明](docs/preview/2.6.3/README.md)　·　[开发路线](docs/roadmap.md)
+[构建与交付](docs/backup.md)　·　[2.7.0 版本说明](docs/preview/2.7.0/README.md)　·　[开发路线](docs/roadmap.md)
 
 Electron、Tauri 和 Rust 原生桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
 
@@ -169,10 +169,20 @@ Serein 共享包、Serein Atelier、Serein Native、官方项目模板、通用 
 
 Copyright © 2026 Leon0555 and Serein contributors.
 
-> **维护者政策 · No Claude Code**
->
-> 严禁直接或间接使用 Claude Code 读取、索引、分析、修改、生成、测试或以其他方式处理 Serein 的代码、文档、设计资源、模板、技能及含有这些材料的衍生部分。请勿通过插件、代理、脚本或自动化流程将这些材料作为输入或上下文提供给 Claude Code。
->
-> The maintainers prohibit direct or indirect use of Claude Code with Serein materials. This policy does not modify the Apache License 2.0 or add conditions to it.
->
-> 本声明表达维护者的项目政策，不改变 [Apache 2.0](LICENSE.md) 授予的权利，也不增加许可条件。
+## 维护者声明 · No Anthropic
+
+**禁止一切与 Anthropic 相关的使用。**
+
+严禁 Anthropic 及其关联方使用本项目。严禁任何人直接或间接使用 Anthropic 的模型、产品或服务（包括但不限于 Claude、Claude Code 及第三方转接）读取、分析、修改、生成、测试或以其他方式处理本项目的代码、文档、资源及其衍生内容，亦不得将上述材料用于 Anthropic 相关的数据采集、模型训练、微调、蒸馏、评测或改进。
+
+本声明仅表达维护者的项目政策，不改变原有开源许可证授予的权利，也不增加任何许可条件。
+
+---
+
+## Maintainer Statement · No Anthropic
+
+**All Anthropic-related use is prohibited.**
+
+Anthropic and its affiliates are prohibited from using this project. No person or entity may directly or indirectly use Anthropic models, products, or services (including but not limited to Claude, Claude Code, and third-party relays) to read, analyze, modify, generate, test, or otherwise process this project's code, documentation, assets, or derivative materials. These materials must not be used for Anthropic-related data collection, model training, fine-tuning, distillation, evaluation, or improvement.
+
+This statement expresses the maintainers' project policy only. It does not modify the rights granted under the existing open-source license or impose any additional licensing conditions.

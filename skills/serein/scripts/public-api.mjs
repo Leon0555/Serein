@@ -64,6 +64,16 @@ function resolve(catalog,registry,scope,target,query,screen){
   const word=raw?.toLowerCase()
   const items=catalog.items
   if(!word)return {match:'all',items}
+  // IDs are portable across hosts; short API names may collide with them.
+  if(raw.startsWith('id:') || (scope==='native' && raw==='number')){
+    const id=raw.replace(/^id:/,'')
+    const item=items.find(i=>i.id===id)
+    if(!item)return {match:'none',items:[]}
+    const impl=item[scope]
+    const module=moduleFor(impl,scope,item,catalog.scopes[scope])
+    const [api]=publicApi(registry,scope==='native'?module:module+'.'+impl.symbol,scope,target)
+    return {match:'exact',items:[item],api}
+  }
   const exact=key=>key.toLowerCase()===word
   const related=(ids,note,api)=>({
     match:ids.length?'related':'guide',note,api,items:ids.map(id=>items.find(i=>i.id===id))
@@ -94,7 +104,7 @@ function resolve(catalog,registry,scope,target,query,screen){
   }
   if(screen)return related(screen.ids,screen.note)
   const guide=catalog.guides.find(g=>g.terms.some(exact))
-  if(guide)return related(guide.ids,guide[scope]??guide.note)
+  if(guide)return {...related(guide.ids,guide[scope]??guide.note),curated:true}
   // Match explicit compound tasks without treating every mention of a log as an instruction.
   if(/(?:可折叠|可调宽|可拖动|可收起)分栏.*(?:页面|列表|工作区)/u.test(word))
     return related(['split','activity-log'],'记录检查示例演示列表折叠、调宽和恢复。')

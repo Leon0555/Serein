@@ -1,3 +1,4 @@
+import {taskPlan,resolveAvailability} from './tasks.mjs'
 import {lookup,moduleFor,primaryExample} from './public-api.mjs'
 import { existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
@@ -40,6 +41,18 @@ export function components(release, query, options) {
   const registry=JSON.parse(files.get('symbols.json'))
   const choice=result.target?lookup(catalog,registry,JSON.parse(files.get('screens.json')),scope,result.target,word)
     :{match:'unverified',items:[]}
+  const plan=result.target?taskPlan(word,result.target,choice):undefined
+  if(plan){
+    const ids=new Set(plan.steps.flatMap(s=>s.ids))
+    // An exact screen or API is handled by lookup. For a sentence, return
+    // only catalog items required for the task rather than unrelated term hits.
+    choice.items=[...ids].map(id=>catalog.items.find(i=>i.id===id))
+    choice.match=ids.size?'related':'guide'
+    plan.mode=options.project?'integrate':'create'
+    const start=options.project?'保留原工程、宿主与版本，按需接入。':
+      plan.layout?'新工程可选 --layout '+plan.layout+'。':'新工程使用原生默认布局，省略 --layout。'
+    choice.note=start+'见 '+plan.guide+'。'
+  }
   const version=scope==='native'?release.nativeVersion:release.version
   const knownPin=result.version===info.baseline || catalog.items.some(item=>item.priorVersions.includes(result.version))
   const fallback=knownPin?'upgrade-required':'unverified'
@@ -64,9 +77,10 @@ export function components(release, query, options) {
   }
   if (items.some(i=>['selection','toolbar','context'].includes(i.id)&&i.componentStatus==='upgrade-required'))
     result.note='优先查询「数据表格」并复用已有勾选和行操作。确需新版工具栏时再确认升级，保留业务文件与宿主。'
+  if(plan)resolveAvailability(plan,items)
   const {match,api}=choice
   const optional=items.some(i=>i.componentStatus==='optional')||(api?.module.includes('charts')&&result.source==='project'&&!result.charts)
-  const task=match==='related'?primaryExample(items):undefined
+  const task=!plan&&match==='related'?primaryExample(items):undefined
   const hints=[result.note,task?.note??choice.note]
   if(options.brief && items.length===1 && match==='exact') hints.push(items[0].usage)
   if(result.source==='project' && word && result.version && result.version!==version){
@@ -96,21 +110,25 @@ export function components(release, query, options) {
     }
   }
   result.note=hints.filter(Boolean).join(' ')||undefined
-  const output={...result,match,api,screen:choice.screen,...(task?{starter:task.starter}:{}),items}
+  const output={...result,...(plan?{plan}:{}),match,api,screen:choice.screen,...(task?{starter:task.starter}:{}),items}
   if(options.brief){
     output.items=items.map(({id,title,module,symbol,componentStatus,example,exampleStatus})=>
       ({id,title,module,symbol,componentStatus,example,exampleStatus}))
   }
   return output
 }
-export function describe({target,version,source,note,match,api,screen,items}) {
+export function describe({plan,target,version,source,note,match,api,screen,items}) {
   const status={optional:'可选，当前未安装',available:'可用','upgrade-required':'需升级',unverified:'待核对'}
   const origin=source==='kit'?'当前套件':source==='project'?'项目锁定':'项目待核对'
   const lines=[[origin,target,version].filter(Boolean).join(' · ')]
   if(screen)lines.push(({library:'Atelier · 组件库',layout:'Atelier · 布局示例',native:'Serein Native'})[screen.id.split('.')[0]]+' → '+screen.labels.join(' / '))
   if (api && match!=='exact') lines.push(api.path+' · '+api.kind+' · '+status[api.status])
   if (note) lines.push(note)
-  if (match==='related') lines.push('相关组件供参考，请按用途选择。')
+  if(plan) for(const step of plan.steps){
+    const label={direct:'直接支持',compose:'组合支持',custom:'宿主或业务实现',unsupported:'平台不支持',unverified:'待核实'}
+    lines.push(step.title+' · '+label[step.support]+(step.status&&step.status!=='available'?'（'+status[step.status]+'）':'')+'  '+step.action)
+  }
+  if (!plan && match==='related') lines.push('相关组件供参考，请按用途选择。')
   for(const i of items) {
     if(!i.usage) {
       lines.push(i.title+' · '+i.symbol+' · '+i.module+' · 组件'+status[i.componentStatus]+

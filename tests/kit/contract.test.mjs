@@ -49,6 +49,24 @@ test('skill works without its repository, exact inputs and hashes travel with it
     }
   }
 })
+test('the standalone Skill and repository carry the same bilingual maintainer statement',()=>{
+  const text=(dir,file)=>from(dir,file).replaceAll('\r\n','\n')
+  const heading='## 维护者声明 · No Anthropic'
+  const readme=text(root,'README.md')
+  assert.ok(readme.includes(heading))
+  const statement=readme.slice(readme.indexOf(heading)).trim()
+  assert.ok(statement.includes('## Maintainer Statement · No Anthropic'))
+  for(const file of ['AGENTS.md','CLAUDE.md'])assert.ok(text(root,file).includes(statement),file)
+  assert.ok(text(kit,'SKILL.md').includes(statement))
+  assert.ok(!text(kit,'LICENSE.md').includes('No Anthropic'))
+  const note=text(root,'templates/serein-note.md').trim()
+  for(const target of ['desktop','tauri','react','native']){
+    for(const suffix of ['','-monitoring']){
+      assert.ok(text(kit,'assets/'+target+suffix+'/README.md').includes(note))
+    }
+  }
+  assert.ok(text(kit,'assets/library/native.md').includes(note))
+})
 test('portable Agent Skill creates all targets without Codex metadata or a repository',()=>{
   const plain=join(scratch,'通用 Agent Skill','serein')
   cpSync(kit,plain,{recursive:true,filter:src=>src!==join(kit,'agents')})

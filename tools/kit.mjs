@@ -174,6 +174,12 @@ for(const [source,outputName,relative] of [
   if (body.split(marker).length!==2) throw Error('Missing library import in '+source)
   writeFileSync(join(library,outputName),body.replace(marker,relative))
 }
+// Native assets replace the base README, while the other asset layouts append to it.
+const policy=readFileSync(join(root,'templates/serein-note.md'),'utf8').trim()
+for(const dir of readdirSync(asset)){
+  const file=dir==='library'?join(library,'native.md'):join(asset,dir,'README.md')
+  writeFileSync(file,readFileSync(file,'utf8').trimEnd()+'\n\n'+policy+'\n')
+}
 const files={}
 function index(dir){
   for(const entry of readdirSync(dir,{withFileTypes:true})){
