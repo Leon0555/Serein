@@ -1,10 +1,22 @@
 # 在 React 项目中复用 Serein
 
-**Serein 2.6.0　·　React 组件与工作区接入**　[组件索引与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
+**Serein 2.7.0　·　React 组件与工作区接入**　[组件索引与两端示例](browse.md)　[跨技术栈设计值](design.md)　·　[Rust 原生组件](../native/serein-native/README.md)
 
 新项目先看[复用指南](reuse.md)。已有 React 工程可按[已有页面接入](../skills/serein/references/react.md)只使用需要的包。下面的示例路径指向框架工作区。
 
-在 2.6.0 套件中，用 `components "设置页、开关、自动保存" --project . --brief --json` 查现有工程。若有 `starter`，从这一个文件开始。只有关联项时，先核对 `api` 里的准确导出名和用途，按需查看完整示例。
+### 从一个任务找到组件
+
+想在监控页加入暂停采样、修改阈值和保存设置的功能，可以先让 Skill 根据项目依赖查找可用组件。将下方 `<tool>` 替换为[套件脚本路径](reuse.md#选择使用方式)，在项目根目录运行。
+
+```powershell
+node "<tool>" components "监控趋势，能暂停恢复，调整刷新间隔和阈值，保存设置" --project . --brief --json
+```
+
+- **先读任务。** 有 `plan` 时，逐项查看 `steps`。趋势图可组合现成组件，暂停时怎样冻结采样、何时触发告警、把设置存到哪里由应用决定。
+- **再查版本。** 分别检查组件和示例的可用性。已有工程缺少图表依赖时，先核对[可选图表包](chart-monitoring.md)，保留现有页面和路由。
+- **最后选示例。** 优先阅读 `guide` 或 `starter` 指向的文件。没有工程时，将 `--project .` 换成 `--target react`、`--target desktop` 或 `--target tauri`。另见[检索结果说明](preview/2.7.0/README.md)。
+
+### 接入 React 页面
 
 先看 [最小 React 应用](../tests/browser/src/main.tsx)。它和 [Atelier](../apps/atelier/src/main.tsx) 共用控件、布局和动效。前者在普通浏览器运行，后者多了一层 Electron 桌面能力。
 
@@ -88,6 +100,8 @@ createRoot(document.getElementById('root')!).render(
 `SettingsCard` 提供标题、可选说明、图标、操作区、内容与底栏。用 `action` 放总开关，在应用层将 `isDisabled` 传给需要停用的字段。这样键盘仍可操作总开关，填写到一半的内容也可以保留。示例只操作页面状态，实际保存与错误恢复由项目负责。
 
 ## 组合布局
+
+先分清两种选择。创建项目时的 `--layout` 决定页面从哪种业务示例开始。[窗口外观](../skills/serein/references/react.md#主题与窗口布局--263-起)决定侧栏如何与内容区衔接。切换窗口外观时，保留页面数据和导航状态。
 
 | 布局 | 常用方式 | 可运行参考 |
 | --- | --- | --- |

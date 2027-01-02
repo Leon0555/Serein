@@ -1,6 +1,6 @@
 # 批量处理 · 从用户选择到可取消队列
 
-新建桌面工程可选 `--target desktop --layout sidebar`。已有工程保持宿主、存储位置和权限。组件只负责交互。先看 [文件输入](../../assets/library/attachments.tsx)、[进度和重试](../../assets/library/progress.tsx) 及 [偏好](../../assets/library/settings.tsx)。原生用 [记录页](../../assets/library/records.rs) 和 [反馈](../../assets/library/basics.rs)。
+新建桌面工程可选 `--target desktop --layout sidebar`。已有工程保持宿主、存储位置和权限。组件只负责交互。先看 [文件输入](../../../../apps/atelier/src/recipes/attachments.tsx)、[进度和重试](../../../../apps/atelier/src/recipes/progress.tsx) 及 [偏好](../../../../templates/assets/settings.tsx)。原生用 [记录页](../../../../templates/assets/records.rs) 和 [反馈](../../../../templates/assets/basics.rs)。
 
 ## Electron
 

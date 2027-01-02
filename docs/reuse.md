@@ -1,6 +1,6 @@
 # 用 Serein 开始下一个项目
 
-[回到 Atelier](../README.md)　·　[组件用法](components.md)　·　[2.7.0 更新说明](preview/2.7.0/README.md)　·　[使用许可](../LICENSE.md)
+[项目首页](../README.md)　·　[快速上手](quickstart.md)　·　[组件用法](components.md)　·　[2.7.0 更新说明](preview/2.7.0/README.md)　·　[使用许可](../LICENSE.md)
 
 ## 选一个入口
 
@@ -13,7 +13,7 @@
 | 用 Rust 直接绘制窗口 | 选 [Serein Native](../native/README.md)。新建工程用通用 Skill 的 `--target native`，已有项目可直接依赖 Cargo 本地源码 |
 | 新建带 Rust 后端的桌面应用 | 使用 [Tauri 模板](../skills/serein/references/tauri.md)，准备 Windows x64 开发环境。 |
 | 在现有 React 页面使用控件 | 参考[三个包的接入示例](../skills/serein/references/react.md)。保留原路由、脚本和依赖，按需添加布局。 |
-| 把成品带到另一台 Windows 电脑 | 复制完整程序目录，保留运行时和第三方声明。无需携带技能、私库凭据和开发环境。 |
+| 把成品带到另一台 Windows 电脑 | 复制完整程序目录，保留运行时和第三方声明。无需携带技能、仓库凭据和开发环境。 |
 
 ### 最快的用法
 

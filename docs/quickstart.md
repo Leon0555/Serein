@@ -2,7 +2,7 @@
 
 Serein 为 React 网页、Electron、Tauri 和 Rust 原生桌面应用提供组件、主题与页面模板。已有项目可以先选一个页面试用。
 
-**[下载通用 Agent Skill 2.7.0（ZIP）](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Agent-Skill-2.7.0.zip)**　·　[查看界面与示例](https://github.com/Leon0555/Serein/tree/v2.7.0)
+**[下载通用 Agent Skill 2.7.0（ZIP）](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Agent-Skill-2.7.0.zip)**　·　[查看界面与示例](../README.md)
 
 开发只需下载上面的 Skill。Atelier 和 Serein Native 是可选的预览工具，无需克隆仓库或从 npm、crates.io 安装 Serein。
 
@@ -18,7 +18,7 @@ Serein 为 React 网页、Electron、Tauri 和 Rust 原生桌面应用提供组�
 node "$HOME\.agents\skills\serein\scripts\serein.mjs" version
 ```
 
-在 Codex 中打开项目，新建对话并输入 `$serein`。如果列表中找不到它，检查 `serein\SKILL.md` 是否多嵌套了一层目录，再重启 Codex。使用其他工具或命令行，见[完整接入指南](https://github.com/Leon0555/Serein/blob/v2.7.0/docs/reuse.md)。
+在 Codex 中打开项目，新建对话并输入 `$serein`。如果列表中找不到它，检查 `serein\SKILL.md` 是否多嵌套了一层目录，再重启 Codex。使用其他工具或命令行，见[完整接入指南](reuse.md)。
 
 ## 2. 复制一句给 Codex
 
@@ -42,8 +42,8 @@ node "$HOME\.agents\skills\serein\scripts\serein.mjs" version
 
 > 把本项目使用的 Serein 升级到最新版本。
 
-Skill 会先检查兼容性和本地改动。升级验证后，你会收到一份组件复用建议，确认后再实施。手动接入组件的项目请先[核对接入方式](https://github.com/Leon0555/Serein/blob/v2.7.0/docs/reuse.md)，避免直接套用模板升级流程。
+Skill 会先检查兼容性和本地改动。升级验证后，你会收到一份组件复用建议，确认后再实施。手动接入组件的项目请先[核对接入方式](reuse.md)，避免直接套用模板升级流程。
 
 ---
 
-[组件索引](https://github.com/Leon0555/Serein/blob/v2.7.0/docs/browse.md)　·　[Codex 技能安装说明](https://learn.chatgpt.com/docs/build-skills)　·　[Apache 2.0](https://github.com/Leon0555/Serein/blob/v2.7.0/LICENSE.md)　·　[维护者声明 · No Anthropic](https://github.com/Leon0555/Serein/tree/v2.7.0#维护者声明--no-anthropic)
+[组件索引](browse.md)　·　[Codex 技能安装说明](https://learn.chatgpt.com/docs/build-skills)　·　[Apache 2.0](../LICENSE.md)　·　[维护者声明 · No Anthropic](../README.md#维护者声明--no-anthropic)

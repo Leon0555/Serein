@@ -15,7 +15,7 @@ cargo run --locked
 
 | 入口 | 作用 |
 |---|---|
-| `project.json` | 窗口名称和初始主题。可选 `sunset`、`ocean`、`turquoise`、`iris`、`nocturne` |
+| `project.json` | 窗口名称和初始主题。经典系列可选 `sunset`、`ocean`、`turquoise`、`iris`、`nocturne`、`mist`。深邃系列可选 `jade`、`vermilion`、`lavender`、`stellar`。已有用户偏好优先。 |
 | `public/app.png`、`build.rs` | 将自己的方形 PNG 编译成窗口与 Windows EXE 图标。MSVC 需要 Windows SDK 的 `rc.exe`，GNU 需要 `windres` |
 | `src/main.rs` | 窗口、主题、快捷键与可替换的 `Card` 示例 |
 | `src/host.rs` | 明暗偏好保存在 `%LOCALAPPDATA%\<Cargo 包名>\mode.json`，文件名和输入内容不会写入偏好 |

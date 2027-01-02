@@ -1,6 +1,6 @@
 # 监控 · 秒级更新、阈值与设置
 
-新工程用 `--layout monitoring`。已有项目先查 `inspect` 与图表组件的 `componentStatus`。缺少可选图表包时不要覆盖工程或自动安装依赖。入口见[图表文档](../monitoring.md)、[原生图表](../../assets/library/charts.rs)、[原生设置](../../assets/library/settings.rs)、[React 图表](../../assets/library/charts.tsx)。
+新工程用 `--layout monitoring`。已有项目先查 `inspect` 与图表组件的 `componentStatus`。缺少可选图表包时不要覆盖工程或自动安装依赖。入口见[图表文档](../monitoring.md)、[原生图表](../../../../templates/assets/charts.rs)、[原生设置](../../../../templates/assets/settings.rs)、[React 图表](../../../../templates/assets/charts.tsx)。
 
 ## 原生更新循环
 

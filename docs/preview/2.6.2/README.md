@@ -24,4 +24,4 @@
 - [主题、历史与保存](../../../apps/atelier/test/studio.test.mjs)
 - [模板、键盘与 Tauri 桥接](../../../tests/kit/examples.mjs)
 - [跨版本回归](../../../tests/kit/reuse.mjs)
-- [路线图及 2.8.0 发行计划](../../roadmap-next.md)
+- [路线图与独立发行储备规划](../../roadmap-next.md)

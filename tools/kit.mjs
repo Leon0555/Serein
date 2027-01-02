@@ -163,16 +163,34 @@ write(join(withCharts,'serein.lock'),{target:'native',version:nativeVersion,char
 // Normal projects don't receive the optional layout or its sample data.
 const library=join(asset,'library')
 mirror(join(root,'templates/assets'),library)
+const docTargets=new Map([[join(root,'docs/browse.md'),join(output,'references/browse.md')]])
+for(const file of readdirSync(library)) docTargets.set(join(root,'templates/assets',file),join(library,file))
 const recipes=recipeFiles()
-for(const file of recipes) copyFileSync(join(root,'apps/atelier/src/recipes',file),join(library,file))
+for(const file of recipes){
+  const source=join(root,'apps/atelier/src/recipes',file)
+  copyFileSync(source,join(library,file))
+  docTargets.set(source,join(library,file))
+}
 for(const [source,outputName,relative] of [
   ['apps/atelier/src/assets-example.tsx','workspace.tsx','./library.json'],
   ['native/gallery/src/assets.rs','assets.rs','library.json']
 ]){
+  docTargets.set(join(root,source),join(library,outputName))
   const body=readFileSync(join(root,source),'utf8')
   const marker='../../../templates/assets/library.json'
   if (body.split(marker).length!==2) throw Error('Missing library import in '+source)
   writeFileSync(join(library,outputName),body.replace(marker,relative))
+}
+// Resolve repository links against the same source paths used to build the offline library.
+for(const name of ['SKILL.md','references/maintenance.md',...readdirSync(join(output,'references/tasks'))
+  .filter(file=>file.endsWith('.md')).map(file=>'references/tasks/'+file)]){
+  const file=join(output,name)
+  const source=join(root,'skills/serein',name)
+  const text=readFileSync(file,'utf8').replace(/\]\((\.\.\/[^)#]+)\)/g,(link,url)=>{
+    const dest=docTargets.get(resolve(dirname(source),url))
+    return dest?']('+relative(dirname(file),dest).replaceAll('\\','/')+')':link
+  })
+  writeFileSync(file,text)
 }
 // Native assets replace the base README, while the other asset layouts append to it.
 const policy=readFileSync(join(root,'templates/serein-note.md'),'utf8').trim()

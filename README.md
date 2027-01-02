@@ -7,66 +7,104 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
-  <a href="LICENSE.md"><img src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
-  <a href="docs/preview/2.7.0/README.md"><img src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  为 React 与 Rust 原生应用打造的开源设计系统。<br>
+  描述界面需求，AI Agent 帮你匹配组件与示例。
 </p>
 
 <p align="center">
-  <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
-  <a href="docs/components.md">组件手册</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Leon0555/Serein/actions/workflows/windows.yml?query=branch%3Amain"><img height="18" src="https://img.shields.io/github/actions/workflow/status/Leon0555/Serein/windows.yml?branch=main&amp;label=CI&amp;style=flat&amp;labelColor=393E46" alt="CI · main 分支构建状态"></a>
+  <a href="LICENSE.md"><img height="18" src="https://img.shields.io/badge/Apache-2.0-9E503C?style=flat&amp;labelColor=393E46" alt="Apache 2.0"></a>
+  <a href="docs/preview/2.7.0/README.md"><img height="18" src="https://img.shields.io/badge/Windows-x64-38638D?style=flat&amp;labelColor=393E46" alt="Windows x64 · 桌面验证记录"></a>
+  <a href="docs/components.md"><img height="18" src="https://img.shields.io/badge/React-393E46.svg?logo=react&amp;logoColor=61DAFB" alt="React 组件与接入指南"></a>
+  <a href="native/serein-native/README.md"><img height="18" src="https://img.shields.io/badge/Rust-393E46.svg?logo=rust&amp;logoColor=FFB08A" alt="Rust 原生组件与接入指南"></a>
+</p>
+
+<p align="center">
+  <a href="docs/quickstart.md"><strong>快速上手</strong></a> &nbsp;·&nbsp;
+  <a href="#快速开始">下载</a> &nbsp;·&nbsp;
+  <a href="#主题与布局">主题</a> &nbsp;·&nbsp;
+  <a href="docs/browse.md">组件</a> &nbsp;·&nbsp;
   <a href="#agent-skill">Agent Skill</a>
 </p>
 
 <p align="center">
-  <strong>用一套设计系统，构建 React 界面与 Rust 原生应用。</strong>
-</p>
-
-<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/preview/1.0.1/atelier-dark.png">
-    <img src="docs/preview/1.0.1/atelier-light.png" width="1200" alt="Serein Atelier 工作台。上方是五套主题，左侧调节密度、圆角与动效，右侧实时预览导出表单。">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/preview/2.7.0/atelier-dark.png">
+    <img src="docs/preview/2.7.0/atelier-light.png" width="1200" alt="Serein Atelier 2.7.0 工作台，选择主题、调整界面密度与圆角，并实时预览表单">
   </picture>
 </p>
 
 <p align="center"><strong>Looks good. Feels right.</strong>　悦目，亦顺手。</p>
 
-Serein 是面向桌面应用和网站的开源设计系统。React 和 Rust 共享主题、间距、圆角与动效，在各自的渲染环境里处理键盘导航、表单编辑与操作反馈。
+Serein 把应用中反复用到的界面和交互做成可复用的组件与页面模板。你可以从一个设置页开始，也可以直接搭建带有目录筛选、批量操作和撤销功能的素材库。
 
-在 **Serein Atelier** 里调好外观，导出一份设计值，就能在 **Serein Native** 的 Rust 控件上检验效果。要开始新项目，可以用 **Agent Skill** 生成独立工程，也可以把需要的组件接入现有应用。
-
-<details>
-<summary>应用示例 · 拾光</summary>
-
-「拾光」用松石主题和极简布局，把批量重命名放进一个小窗口。输入名称，逐行核对新旧文件名，再确认更改。这个示例只操作演示数据，不会修改本地文件。
-
-![拾光使用松石主题，在同一个窗口里预览五个文件的新名称](docs/preview/1.0.0/shiguang.png)
-
-</details>
+在 **Atelier** 里试用组件、调整外观，导出设计值。React 和 Rust 原生界面共享配色、间距、圆角与动效规则，各自使用熟悉的技术栈。交付的应用可以独立运行。
 
 ## 快速开始
 
-**[Serein 2.7.0 快速上手指南](docs/quickstart.md)**　跟着示例安装 Skill，用 Codex 创建新应用，或在已有项目中试用一个页面。
+**[快速上手指南](docs/quickstart.md)**　安装 Skill，用 Codex 新建应用，或先在已有项目里试用一个页面。
 
-| 独立下载 | 用途 | 解压后打开 |
+| 下载 2.7.0 | 适合谁 | 解压后打开 |
 | --- | --- | --- |
-| [**Serein Atelier 2.7.0**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Atelier-2.7.0-win-x64.zip) | 调整主题、试用 React 组件、复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
-| [**Serein Native 2.7.0**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Native-2.7.0-win-x64.zip) | 试用 Rust 原生控件、编辑器和记录管理，预览设计值 | `Native/Serein Native.exe` |
-| [**通用 Agent Skill 2.7.0**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Agent-Skill-2.7.0.zip) | 创建 Electron、Tauri、Web 或 Rust 原生工程，定制品牌与维护版本 | 保留完整的 `serein/`，[安装或使用命令行](docs/reuse.md#安装或迁移技能) |
+| [**通用 Agent Skill**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Agent-Skill-2.7.0.zip) | 在新项目或已有工程中使用 Serein | 保留完整的 `serein/`，[安装或使用命令行](docs/reuse.md#安装或迁移技能) |
+| [**Serein Atelier**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Atelier-2.7.0-win-x64.zip) | 试用 React 组件，编辑主题，复制 TSX 示例 | `Atelier/Serein Atelier.exe` |
+| [**Serein Native**](https://github.com/Leon0555/Serein/releases/download/v2.7.0/Serein-Native-2.7.0-win-x64.zip) | 体验 Rust 原生控件，预览同一套设计值 | `Native/Serein Native.exe` |
 
-两个 Windows x64 程序都能单独运行，无需安装开发工具。只想创建项目，下载 Skill 即可。
+开发项目只需下载 Skill 并准备对应工具链。两个演示应用均可在 Windows 11 x64 上独立运行。[版本说明](docs/preview/2.7.0/README.md) · [全部下载](https://github.com/Leon0555/Serein/releases/tag/v2.7.0)
 
-[2.7.0 更新说明](docs/preview/2.7.0/README.md)　·　用日常语言描述需求，按项目版本查找[可用组件与示例](docs/browse.md)，了解哪些步骤需要应用自己实现。升级前先预览改动，确认能否回退。
+### 选择技术栈
 
-### 同一套设计，两种界面
+| 目标 | 界面与运行方式 | 从这里开始 |
+| --- | --- | --- |
+| Electron | React 桌面应用，自带 Chromium | [创建桌面项目](docs/reuse.md#手动创建桌面项目) |
+| Tauri | React 界面、Rust 后端，使用系统 WebView2 | [准备 Windows 环境](skills/serein/references/tauri.md) |
+| Web | 浏览器中运行 React，保留已有路由和构建方式 | [接入现有页面](skills/serein/references/react.md) |
+| Rust 原生 | egui 与 eframe 直接绘制窗口，无需 WebView | [新建或接入 Cargo 工程](skills/serein/references/native.md) |
 
-在 Atelier 中选择「海洋」，调好圆角，导出「设计值 JSON」。切到 Serein Native，按 `Ctrl + 6` 进入设计预览，再按 `Ctrl + O` 打开文件。左右对照设计参数和真实控件，切换明暗模式时，应用本身的外观保持不变。
+<details>
+<summary><strong>对照 React 和 Rust 的外观</strong> · 查看 Serein Native 实拍</summary>
 
-![Serein Native 打开海洋主题。左侧显示设计值，右侧是深色控件和实时配色](docs/preview/2.0.0/design.png)
+在 Atelier 导出「设计值 JSON」，打开 Serein Native，按 `Ctrl + 6` 进入设计预览，再按 `Ctrl + O` 载入文件。[查看原生演示与快捷键](native/gallery/README.md)
 
-Rust 原生窗口由 egui 和 eframe 绘制，无需 WebView。打开随包的 `Native/Examples/`，可以试用由 Skill 创建的文件名片，以及直接接入组件库的 Cargo 计数器。
+![Serein Native 2.7.0 的外观设置，落日主题与深色模式](docs/preview/2.7.0/native.png)
 
-[七个原生页面](native/gallery/README.md)　·　[跨技术栈设计值](docs/design.md)　·　[最小 Cargo 示例](native/serein-native/examples/minimal.rs)　·　[React 桌面交互](docs/preview/1.4.0/README.md)
+</details>
+
+## 主题与布局
+
+![经典系列：落日、海洋、松石、鸢尾、夜幕、雾影。深邃系列：宝石、橙光、紫霭、星海。](docs/preview/2.7.0/themes.png)
+
+**经典**系列的侧栏随界面切换明暗。**深邃**系列始终保留深色侧栏，内容区仍可选浅色、深色或跟随系统。窗口布局单独设置，换主题时保留原有布局。
+
+| 悬浮侧栏 · 海洋 | 沉浸侧栏 · 雾影 |
+| :---: | :---: |
+| [![海洋主题下的素材目录与文件筛选](docs/preview/2.7.0/floating.png)](docs/preview/2.7.0/floating.png) | [![雾影深色模式下的指标与趋势](docs/preview/2.7.0/flush.png)](docs/preview/2.7.0/flush.png) |
+| **流动凹槽 · 宝石** | **嵌入式内容区 · 紫霭** |
+| [![宝石主题下的主题编辑器与配色对照](docs/preview/2.7.0/groove.png)](docs/preview/2.7.0/groove.png) | [![紫霭主题下的组件试用和代码示例](docs/preview/2.7.0/inset.png)](docs/preview/2.7.0/inset.png) |
+
+[主题与参数](docs/preview/2.6.3/README.md)　·　[跨端设计值](docs/design.md)　·　[交互准则](docs/interaction-principles.md)
+
+## Agent Skill
+
+在 Codex 中输入 `$serein`，或在支持 Agent Skills 的工具中选择 Serein。描述用户要完成的任务，Skill 会按项目的技术栈和版本查找可复用的组件、示例与接入说明。
+
+> 用 Serein 给现有项目加一个监控页。可以暂停趋势图、调整刷新间隔和告警阈值，重启后保留设置。先告诉我哪些功能可以复用，哪些需要自己实现。
+
+这个例子里，可以组合趋势图和数值输入控件。采样何时暂停、告警何时触发、设置保存到哪里，由应用决定。也可以用命令行[在本地查询](docs/components.md#从一个任务找到组件)。
+
+[文件批处理](skills/serein/references/tasks/files.md)　·　[本地素材库](skills/serein/references/tasks/assets.md)　·　[实时监控](skills/serein/references/tasks/monitoring.md)　·　[项目升级与回退](docs/reuse.md#升级回退与交付)
+
+## 技术与文档
+
+| 想了解什么 | 文档与源码 |
+| --- | --- |
+| 组件与布局 | [React 组件手册](docs/components.md) · [Rust 原生组件](native/serein-native/README.md) · [组件索引](docs/browse.md) |
+| 图表与数据 | [指标与趋势](docs/chart-trends.md) · [监控模板](docs/chart-monitoring.md) · [React 图表](packages/charts/) · [Rust 图表](native/serein-charts/) |
+| 设计与实现 | [架构](docs/architecture.md) · [设计变量](packages/tokens/) · [动效](packages/motion/) · [UI](packages/ui/) · [布局](packages/layouts/) |
+| 开发与维护 | [模板](templates/) · [Skill 源码](skills/serein/) · [构建与交付](docs/backup.md) · [路线图](docs/roadmap.md) |
+
+<details>
+<summary><strong>从源码构建工作台和示例项目</strong></summary>
 
 ### 从源码打开工作台
 
@@ -78,11 +116,9 @@ pnpm build
 pnpm start
 ```
 
-从「工作台」试用落日、海洋、松石、鸢尾和夜幕五套主题。在「组件库」复制 TSX 示例，或到「动效实验室」慢放一次过渡，比较不同节奏。
-
 ### 创建项目
 
-下面的命令适用于源码仓库。在仓库根目录生成一次套件，再任选一个模板。目标目录须为空或尚未创建。已下载 Skill 的用户可以[直接从解压目录创建项目](docs/reuse.md#选择使用方式)。
+在仓库根目录生成一次套件。以下命令任选一组，从仓库根目录运行。目标目录须为空或尚未创建。已下载 Skill 的用户可以[直接从解压目录创建项目](docs/reuse.md#选择使用方式)。
 
 ```powershell
 pnpm kit
@@ -115,8 +151,7 @@ pnpm build
 pnpm start
 ```
 
-<details>
-<summary><strong>Web 应用</strong>　用海洋主题创建一个 React 看板</summary>
+**Web 应用**　用海洋主题创建一个 React 看板。
 
 在 Serein 仓库根目录执行。网页模板无需 Electron。
 
@@ -127,41 +162,28 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-</details>
-
 四种宿主都能用 `--layout monitoring` 创建[监控页面](docs/chart-monitoring.md)，也能用 `--layout assets` 创建[素材库](docs/browse.md)。普通项目不会引入图表依赖。
 
 Electron、Tauri 和 Web 三个 React 模板默认共用一份清单示例。把 [`src/workspace.tsx`](templates/common/src/workspace.tsx) 换成自己的页面，在 `project.json` 里设置默认外观。生成的项目独立运行，无需启动 Atelier。
 
 已有 React 项目可以[按需接入组件](skills/serein/references/react.md)，保留现有路由和构建方式。
 
-## Agent Skill
+</details>
 
-[安装完整的 Serein 技能套件](docs/reuse.md)，让支持 Agent Skills 的编程助手使用同一套模板、组件示例和版本管理脚本。在 Codex 中输入 `$serein` 即可调用。
+<details>
+<summary><strong>独立应用示例 · 拾光</strong></summary>
 
-> 用 Serein 做一个阅读记录应用。左边按阅读状态筛选，右边展示书名和作者。沿用海洋主题，重启后保留书单。
+用松石主题和极简布局，在一个窗口里预览批量重命名的结果。示例只操作演示数据。
 
-## 技术与文档
+![拾光使用松石主题，预览五个文件的新名称](docs/preview/1.0.0/shiguang.png)
 
-`React`　`Astryx`　`Electron`　`Tauri`　`Rust`　`egui`　`TypeScript`
+</details>
 
-| 模块 | 在项目中使用 |
-| --- | --- |
-| [Tokens](packages/tokens/) · [Motion](packages/motion/) | 主题色、间距、圆角与动效偏好 |
-| [UI](packages/ui/) · [Layouts](packages/layouts/) | 表单、对话框、表格，以及侧栏、分栏、看板、对话和极简布局 |
-| [Charts · React](packages/charts/) · [Rust](native/serein-charts/) | 指标卡、迷你趋势、进度环、趋势图、柱状图、环图与时间范围 |
-| [Electron](packages/electron/) | 桌面窗口、托盘和系统集成 |
-| [Tauri](packages/tauri/) | Windows 桌面宿主、Rust 命令与托盘 |
-| [Serein Native](native/) | Rust 原生桌面组件、独立 Cargo 模板和设计预览 |
-| [Atelier](apps/atelier/) | 调整外观、试用组件、管理预设与导出样式 |
+桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
 
-[设计与架构](docs/architecture.md)　·　[项目模板](templates/)　·　[浏览器示例](tests/browser/)　·　[技能源码](skills/serein/)
+## 致谢
 
-[指标与趋势](docs/chart-trends.md)　·　[实时监控与可选项目模板](docs/chart-monitoring.md)
-
-[构建与交付](docs/backup.md)　·　[2.7.0 版本说明](docs/preview/2.7.0/README.md)　·　[开发路线](docs/roadmap.md)
-
-Electron、Tauri 和 Rust 原生桌面模板已在 Windows 11 x64 实测。macOS 和 Linux 尚未完成实机验证。
+感谢 [Astryx](https://github.com/meta/astryx) 提供 React 组件基础，[egui](https://github.com/emilk/egui) 提供 Rust 原生界面框架，以及 [Apache ECharts](https://github.com/apache/echarts) 和 [egui_plot](https://crates.io/crates/egui_plot) 提供图表能力。完整清单见[第三方声明](THIRD-PARTY.md)。
 
 ## 许可与品牌
 

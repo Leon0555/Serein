@@ -94,7 +94,7 @@ ui::motion::page(&mut window.content, a, self.page, |content| {
 
 | 入口 | 组件负责 | 应用负责 |
 | --- | --- | --- |
-| `Surface`、`Preferences` | 按五套主题、明暗模式、密度、圆角、动效与阴影计算外观，读取系统偏好并设置标题栏和字体 | 持有偏好，选择窗口尺寸和图标 |
+| `Surface`、`Preferences` | 按[十套主题](../../docs/design.md)、明暗模式、密度、圆角、动效与阴影计算外观，读取系统偏好并设置标题栏和字体 | 持有偏好，选择窗口尺寸和图标 |
 | `page`、`header`、`card`、`panel` | 页边距、标题和操作区对齐、圆角卡片、双栏内的纵向布局 | 页面结构、内容和尺寸 |
 | `Workspace`、`navigation_item`、`tooltip`、`shortcut` | 可收起的侧栏、窄窗自动收纳、当前项、键盘与悬停提示、快捷键标记 | 页面、导航命令与快捷键绑定 |
 | `setting_row`、`settings_card` | 设置行对齐，空间不足时上下排列 | 标签、当前值和变化后的操作 |

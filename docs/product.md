@@ -1,6 +1,8 @@
 # Serein 产品需求书
 
-**01 / 03　·　产品需求　·　目标版本 1.0**
+**01 / 03　·　产品需求　·　1.0 历史记录**
+
+> 这里保留立项时的决策。当前支持范围见[快速上手](quickstart.md)、[主题与窗口布局](preview/2.6.3/README.md)和[稳定维护计划](roadmap-next.md)。
 
 [架构与设计规范](architecture.md)　·　[开发路线图](roadmap.md)
 

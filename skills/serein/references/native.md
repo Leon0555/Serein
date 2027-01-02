@@ -22,7 +22,7 @@
 
 ## 创建或接入
 
-- **新工程**　在空目录按 [SKILL.md](../SKILL.md) 选择 `--target native`，主题支持 `sunset`、`ocean`、`turquoise`、`iris` 和 `nocturne`。Node.js 仅用于套件脚本。生成后需要 Rust 稳定工具链、Visual Studio C++ 构建工具和 Windows SDK。首次构建可能需要下载 Cargo 依赖。
+- **新工程**　在空目录按 [SKILL.md](../SKILL.md) 选择 `--target native`，通过 `--theme` 指定[主题](#主题与窗口布局--263-起)，例如 `--theme jade`。Node.js 仅用于套件脚本。生成后需要 Rust 稳定工具链、Visual Studio C++ 构建工具和 Windows SDK。首次构建可能需要下载 Cargo 依赖。
 - **已有 Cargo 工程**　从完整套件的 `assets/native/vendor/` 找到 `serein-native-<版本>`。复制整份源码和 `assets/native/SEREIN-*.md`。在原有 `[dependencies]` 下按实际目录添加 `serein-native = { version = "=<版本>", path = "vendor/serein-native-<版本>" }`。沿用项目自己的锁文件和入口。可单独参考这个库的 `examples/minimal.rs`。
 - **已有 Tauri 工程**　即使包含 `src-tauri/Cargo.toml`，仍用原项目的 React 组件与 Tauri 接口。不要把 native 模板覆盖上去。
 

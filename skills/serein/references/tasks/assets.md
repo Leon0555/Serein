@@ -1,6 +1,6 @@
 # 本地资源 · 导入、整理、恢复
 
-新建使用 `--layout assets`。已有 React 工程先读 [素材库页面](../../assets/library/workspace.tsx) 和 [附件](../../assets/library/attachments.tsx)，原生使用 [素材页](../../assets/library/assets.rs)。沿用已有路由、数据和模板。目录与文件使用稳定 ID，切换目录或过滤后重新检查勾选项。
+新建使用 `--layout assets`。已有 React 工程先读 [素材库页面](../../../../apps/atelier/src/assets-example.tsx) 和 [附件](../../../../apps/atelier/src/recipes/attachments.tsx)，原生使用 [素材页](../../../../native/gallery/src/assets.rs)。沿用已有路由、数据和模板。目录与文件使用稳定 ID，切换目录或过滤后重新检查勾选项。
 
 ## 浏览器副本
 

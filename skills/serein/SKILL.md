@@ -56,7 +56,7 @@ node "<tool>" components "serein_native::Autosave" --target native
 ```
 
 1. **找入口。** 先用界面标题、任务短语或区分大小写的代码名查 `--brief --json`。读 `target`、`version`、`match`、`note`。有 `screen` 时可回到对应页面。查精确代码名时优先看 `api.path`、`api.kind` 和 `api.status`。React 的点号分开模块和命名导出。Rust 的 `Button` 是样式枚举，`button` 才绘制按钮。行外观 `Selection` 与集合 `PageSelection` 分开使用。
-2. **选最少的实现。** `exact` 为具体用途，`related` 提供候选，附属接口可能只出现在说明里。`guide` 给出操作路径或接口说明。`none` 时核对宿主、导出名和 [随包索引](references/browse.md)，不要编造组件。省略查询词得到 `all`，共 36 个常规用途和 7 个可选图表用途。
+2. **选最少的实现。** `exact` 为具体用途，`related` 提供候选，附属接口可能只出现在说明里。`guide` 给出操作路径或接口说明。`none` 时核对宿主、导出名和 [组件索引](../../docs/browse.md)，不要编造组件。省略查询词得到 `all`，共 36 个常规用途和 7 个可选图表用途。
 3. **判断兼容。** 分别读 `api.status`、`componentStatus` 和 `exampleStatus`。若有 `api.since`，它指明该接口的引入版本。例如原生 2.5.0 可用 `segments`，有标题时可分两行排版。`segment_row` 自 2.5.1 起可用。只有 `available` 的示例可直接采用。`optional` 指项目未安装可选图表包。遇到 `upgrade-required` 优先用当前版本已有接口组合。`unverified` 时先 `inspect` 并查工程里的接口。保留原宿主、业务入口和锁定版本，未经要求不安装依赖或升级。
 4. **只打开需要的文件。** 用 `id:<选中项的 ID>` 去掉 `--brief` 再查，读取用法、键盘操作、版本和状态约束。返回 `starter` 时先看这份组合示例。其他候选无需逐项打开。按相对套件根目录的 `example` 路径去重。同一份示例可能涵盖多个用途。React 在现有 `SereinProvider` 下渲染默认导出，Rust 可临时放在 `src/bin/` 里试用。对照 exampleStatus，旧版工程不要直接复制新版接口。
 
@@ -79,6 +79,13 @@ node "<tool>" create "./LumenWeb" --target react --name "Lumen Web" --id lumen-w
 node "<tool>" create "./LumenNative" --target native --name "Lumen" --id lumen-native --theme ocean
 ```
 
+四种工程都可以用 `--theme` 指定初始主题。窗口外观、明暗模式和页面模板分别选择。已有项目先检查锁定版本支持的主题。
+
+| 系列 | 主题与参数 |
+| --- | --- |
+| 经典 | 落日 `sunset`、海洋 `ocean`、松石 `turquoise`、鸢尾 `iris`、夜幕 `nocturne`、雾影 `mist` |
+| 深邃 | 宝石 `jade`、橙光 `vermilion`、紫霭 `lavender`、星海 `stellar` |
+
 **Rust 原生**　支持 `--name`、`--id`、`--theme`、`--icon` 和可选的 `--layout assets` 或 `--layout monitoring`。生成时需要 Node.js 22.12+。进入新工程运行 `cargo test --locked` 和 `cargo run --locked`。版本用 `node "<tool>" version --target native` 查看。详见[原生说明](references/native.md)。
 
 **Electron、Tauri 和 React**　按下表选择网页或桌面功能。
@@ -86,7 +93,6 @@ node "<tool>" create "./LumenNative" --target native --name "Lumen" --id lumen-n
 | 选项 | 取值 |
 | --- | --- |
 | `--layout` | `sidebar` 侧栏、`split` 列表详情、`compact` 工具、`dashboard` 看板、`conversation` 对话、`assets` 素材库、`monitoring` 实时监控 |
-| `--theme` | `sunset` 落日、`ocean` 海洋、`turquoise` 松石、`iris` 鸢尾、`nocturne` 夜幕 |
 | 可选 | `--no-settings`、`--no-commands`、`--locale en`、`--icon "<方形 PNG>"` |
 | Windows 桌面 | 仅在需要时加 `--tray`，使设置页提供托盘开关，初始关闭。 |
 
