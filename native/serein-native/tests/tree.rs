@@ -19,9 +19,10 @@ fn tree_guides_are_opt_in_and_end_at_the_last_direct_child() {
     .unwrap();
     let mut library = AssetLibrary::new(&root, "last");
     let render = |tree: &mut serein_native::ui::TreeList| {
-        let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             tree.show(ui, a, "folders", &root, "last");
         });
+        out.textures_delta.clear();
         let mut guides = Vec::new();
         let mut labels = Vec::new();
         for shape in out.shapes {

@@ -164,4 +164,4 @@ Atelier 组件页在同一个真实组件上调参数和预览状态，展示双
 
 `pnpm kit` 生成四套独立模板。Rust 原生应用使用版本锁定的本地 crate 和独立的 Cargo 工程，详见[原生依赖切换](adr/0004-native.md)。Electron、Tauri 和 React 网页共用四个界面包，前两者各自增加对应的宿主适配包。`vendor/`、依赖清单、工作区配置和锁文件一起跟随新应用。工具在写入前检查模板内容，升级时切换依赖，按[构建脚本保护规则](adr/0002-windows-build.md)更新未定制的旧模板，并记录上一次回退点。旧项目不会随 Atelier 更新。便携构建只打入应用与运行所需的文件。
 
-工作区包采用 `@serein/` 前缀，`private: true` 用于防止误发到 npm。使用及分发条件见 [Apache 2.0](../LICENSE.md)。[维护者政策](../README.md)单独说明对 Claude Code 的立场。品牌及第三方内容见[品牌说明](../TRADEMARKS.md)和[第三方说明](../THIRD-PARTY.md)。
+工作区包采用 `@serein/` 前缀，`private: true` 用于防止误发到 npm。使用及分发条件见 [Apache 2.0](../LICENSE.md)。[维护者声明 · No Anthropic](../README.md#维护者声明--no-anthropic) 单独说明项目政策。品牌及第三方内容见[品牌说明](../TRADEMARKS.md)和[第三方说明](../THIRD-PARTY.md)。

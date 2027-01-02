@@ -17,4 +17,4 @@
 | 应用版本 | 独立项目的 `package.json` 或 `Cargo.toml` 中的 `version`，如拾光 0.1.1。写入成品属性，独立于框架版本。 |
 | 回退点 | 一次显式升级前的依赖清单、锁文件和随升级改动的原版构建脚本。原生工程记录切换前的源码版本和摘要。还原点位于项目本地的 `.serein/`。 |
 | Apache 2.0 | Serein 自有内容所用的开源许可。品牌权益及第三方材料另行说明。 |
-| 维护者政策 | 禁止直接或间接使用 Claude Code 处理 Serein 材料。该政策不修改 Apache 2.0。 |
+| [维护者声明 · No Anthropic](README.md#维护者声明--no-anthropic) | 维护者禁止一切与 Anthropic 相关的使用。该声明不改变 Apache 2.0 授予的权利，也不增加许可条件。 |

@@ -1,6 +1,6 @@
 # Serein 后续版本路线图
 
-**2.6.3 已验收 · 包含 2.6.1 和 2.6.2 的改进**　[版本记录](roadmap.md)　·　[组件设计与交互准则](interaction-principles.md)　·　[组件手册](components.md)
+**[2.7.0 已验收](preview/2.7.0/README.md) · 从需求找到可复用的实现**　[版本记录](roadmap.md)　·　[组件设计与交互准则](interaction-principles.md)　·　[组件手册](components.md)
 
 **Beautiful by default. 生来精致。**　**Looks good. Feels right. 悦目，亦顺手。**
 
@@ -51,7 +51,7 @@ A、B 是每个版本的框架要求，从 2.2.0 的第一批组件开始。C �
 | [2.6.1](preview/2.6.1/README.md) | 可靠性加固 | 中断后旧版检查无法恢复 | 合入 2.6.3，覆盖升级与回退 |
 | [2.6.2](preview/2.6.2/README.md) | 交互与设计一致性 | 检查遗漏、焦点丢失和意外覆盖 | 实际窗口与模板检查 |
 | [2.6.3](preview/2.6.3/README.md) | 窗口布局和侧栏配色 | 侧栏风格单一 | React 与原生端统一验收 |
-| 2.7.0 | AI 需求理解与验证 | 复合需求缺少完整方案 | 任务拆解、能力边界与独立验证 |
+| [2.7.0](preview/2.7.0/README.md) | AI 需求理解与验证 | 复合需求缺少完整方案 | 任务拆解、能力边界与独立验证 |
 | 2.7.x | 持续维护 | 真实工程的兼容和性能反馈 | 按影响修正 |
 | 2.8.0 | 独立发行 | 现有工程按需接入困难 | npm、crates.io 与离线 Skill 并行交付 |
 

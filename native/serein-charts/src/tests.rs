@@ -128,3 +128,64 @@ fn pointer_can_inspect_pin_and_release_a_bucket() {
     frame(vec![Event::PointerMoved(middle), click(true)]);
     assert_eq!(frame(vec![click(false)]), (None, false));
 }
+
+#[test]
+fn legend_labels_and_readings_have_room_on_small_and_large_surfaces() {
+    for (dark, width) in [(false, 340.), (true, 760.)] {
+        let ctx = egui::Context::default();
+        let a = serein_native::Preferences::default().resolve(dark, true);
+        let chart = Trend {
+            title: "延迟 (ms)",
+            times: &["12:34:56".into()],
+            unit: "ms",
+            precision: 0,
+            series: [
+                Series {
+                    id: "main",
+                    label: "接口延迟",
+                    values: &[Some(1234.)],
+                },
+                Series {
+                    id: "goal",
+                    label: "Threshold",
+                    values: &[Some(5678.)],
+                },
+            ],
+        };
+        let mut state = Cursor::default();
+        kit::Surface::default().install(&ctx, serein_native::Preferences::default());
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, 650.))),
+                ..Default::default()
+            },
+            |ui| chart.show(ui, a, &mut state),
+        );
+        output.textures_delta.clear();
+        let painted = |key: &str| {
+            output
+                .shapes
+                .iter()
+                .find_map(|s| match &s.shape {
+                    Shape::Text(t) if t.galley.text() == key => {
+                        Some(Rect::from_min_size(t.pos, t.galley.size()))
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("Missing {key}"))
+        };
+        for (name, value) in [("接口延迟", 1234.), ("Threshold", 5678.)] {
+            let label = painted(name);
+            let reading = painted(&number(Some(value), 0));
+            assert!(
+                label.right() + 5. <= reading.left(),
+                "{label:?} overlaps {reading:?}"
+            );
+            assert!((label.center().y - reading.center().y).abs() < 1.);
+            assert!(
+                reading.right() <= width - 16.,
+                "{reading:?} outside {width}"
+            );
+        }
+    }
+}

@@ -44,7 +44,7 @@ fn segments_share_the_longest_label_width_and_stay_put_across_selection() {
     let a = Preferences::default().resolve(false, true);
     let measure = |width: f32, mut selected: u8| {
         let mut cells = Vec::new();
-        let _ = ctx.run_ui(Default::default(), |root| {
+        let mut out = ctx.run_ui(Default::default(), |root| {
             root.set_width(width);
             let id = root.scope_id().with("segments");
             let group = ui::segments(
@@ -83,6 +83,7 @@ fn segments_share_the_longest_label_width_and_stay_put_across_selection() {
             );
             assert!((cells[2].right() - group.rect.right() + 4.).abs() < 0.01);
         });
+        out.textures_delta.clear();
         cells
     };
     let wide = measure(600., 0);
@@ -97,7 +98,7 @@ fn a_localized_group_moves_below_its_label_before_any_choice_is_squeezed() {
     let a = Preferences::default().resolve(false, true);
     let show = |width| {
         let mut group = egui::Rect::NOTHING;
-        let _ = ctx.run_ui(Default::default(), |root| {
+        let mut out = ctx.run_ui(Default::default(), |root| {
             root.set_width(width);
             group = ui::segment_row(
                 root,
@@ -114,6 +115,7 @@ fn a_localized_group_moves_below_its_label_before_any_choice_is_squeezed() {
             )
             .rect;
         });
+        out.textures_delta.clear();
         group
     };
     let wide = show(600.);
@@ -216,7 +218,7 @@ fn multiselect_skips_locked_options_and_preserves_them_when_cleared() {
     let a = Preferences::default().resolve(false, true);
     let mut selected = vec![1];
     let mut frame = |events| {
-        let out = ctx.run_ui(
+        let mut out = ctx.run_ui(
             egui::RawInput {
                 events,
                 ..Default::default()
@@ -225,6 +227,7 @@ fn multiselect_skips_locked_options_and_preserves_them_when_cleared() {
                 selector.inline(root, a, &mut selected);
             },
         );
+        out.textures_delta.clear();
         (
             selected.clone(),
             out.platform_output.accesskit_update.unwrap(),
@@ -274,7 +277,7 @@ fn reorder_focus_is_not_painted_over_by_the_next_row() {
     let a = Preferences::default().resolve(false, true);
     let mut items = ["封面", "正文", "附录"].map(|name| (name.to_owned(), name.to_owned()));
     let mut draw = |events: Vec<Event>| {
-        ctx.run_ui(
+        let mut out = ctx.run_ui(
             egui::RawInput {
                 events,
                 ..Default::default()
@@ -284,8 +287,9 @@ fn reorder_focus_is_not_painted_over_by_the_next_row() {
                     ui::reorder_list(root, a, &mut items);
                 });
             },
-        )
-        .shapes
+        );
+        out.textures_delta.clear();
+        out.shapes
     };
     draw(vec![]);
     draw(vec![Event::Key {
